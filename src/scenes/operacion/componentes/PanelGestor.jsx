@@ -2,7 +2,8 @@
 // El detalle completo del gestor será otra fase.
 import { useEffect, useState } from 'react'
 import PropTypes from 'prop-types'
-import { Box, Drawer, IconButton, Skeleton, Typography } from '@mui/material'
+import { Link } from 'react-router-dom'
+import { Box, ButtonBase, Drawer, IconButton, Skeleton, Typography } from '@mui/material'
 import CloseIcon from '@mui/icons-material/Close'
 import ErrorOutlineIcon from '@mui/icons-material/ErrorOutline'
 import { colores } from '../../../tema/seroTheme'
@@ -73,6 +74,14 @@ const PanelGestor = ({ gestor, contexto, fecha, version, onCerrar }) => {
 								Entrada {gestor.entrada ? hora(gestor.entrada) : 'sin registro'}
 								{gestor.salida ? ` · Salida ${hora(gestor.salida)}` : ''} · {numero(gestor.visitas)} {gestor.visitas === 1 ? 'visita' : 'visitas'}
 							</Typography>
+							{/* S05-H5.2: detalle completo (ruta de visitas, fotos y señales) */}
+							<ButtonBase
+								component={Link}
+								to={`/operacion/gestor/${gestor.id_usuario}${fecha ? `?fecha=${fecha}` : ''}`}
+								sx={{ mt: 1, color: colores.marino, fontSize: 14, borderRadius: '4px', '&:hover': { textDecoration: 'underline' } }}
+							>
+								Ver ruta, fotos y señales ›
+							</ButtonBase>
 						</Box>
 						<IconButton onClick={onCerrar} aria-label="Cerrar panel" sx={{ mt: -0.5, mr: -1 }}>
 							<CloseIcon />

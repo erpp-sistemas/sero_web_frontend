@@ -10,6 +10,10 @@ export const operacionHoyRequest = (ctx) => axios.get('/operacion/hoy', { params
 export const operacionVisitasGestorRequest = (ctx, idUsuario, fecha) =>
 	axios.get(`/operacion/hoy/gestor/${encodeURIComponent(idUsuario)}`, { params: { ...params(ctx), ...(fecha ? { fecha } : {}) } })
 
+// S05-H5.2: detalle del gestor en un día (fecha opcional: hoy por omisión).
+export const operacionDetalleGestorRequest = (ctx, idUsuario, fecha) =>
+	axios.get(`/operacion/gestor/${encodeURIComponent(idUsuario)}/dia`, { params: { ...params(ctx), ...(fecha ? { fecha } : {}) } })
+
 export const operacionPagosMesRequest = (ctx) => axios.get('/operacion/pagos-mes', { params: params(ctx), timeout: 180000 })
 
 export const operacionExportarRequest = (ctx) => axios.get('/operacion/hoy/exportar', { params: params(ctx) })

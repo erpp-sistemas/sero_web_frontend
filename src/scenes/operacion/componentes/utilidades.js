@@ -85,3 +85,14 @@ export const fraseAcumulado = ({ modo, horaReferencia, visitas, promedioAEstaHor
 	if (alCierre) return `En el día hicieron ${numero(visitas)} visitas; un día normal hacen ${numero(Math.round(normal))}.${cuanto}`
 	return `A las ${horaReferencia} llevan ${numero(visitas)} visitas; un día normal llevan ${numero(Math.round(normal))}.${cuanto}`
 }
+
+// Distancia aproximada en línea recta: "≈ 40 m" o "≈ 1.6 km".
+export const distanciaTexto = (m) => (m === null || m === undefined ? '' : m >= 1000 ? `≈ ${(m / 1000).toFixed(1)} km` : `≈ ${m} m`)
+
+// "45 s", "1 min 35 s", "12 min", "1 h 5 min" (segundos entre visitas).
+export const tiempoCorto = (s) => {
+	if (s === null || s === undefined) return ''
+	if (s < 60) return `${s} s`
+	if (s < 120) return `1 min ${s - 60} s`
+	return duracion(Math.round(s / 60))
+}

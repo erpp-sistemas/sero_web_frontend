@@ -1,0 +1,173 @@
+// S05-H5.2: "Ruta de visitas" del día: puntos numerados en el orden en que se registraron las visitas, unidos por una
+// línea punteada. NO es un recorrido GPS: la app no registra por dónde caminó el gestor; solo une la ubicación de cada
+// gestión. Color por resultado (completa / incompleta / foto pendiente) y número en cada punto (no solo color).
+import { useEffect, useRef, useState } from 'react'
+import PropTypes from 'prop-types'
+import { Box, Typography } from '@mui/material'
+import MapOutlinedIcon from '@mui/icons-material/MapOutlined'
+import InfoOutlinedIcon from '@mui/icons-material/InfoOutlined'
+import mapboxgl from 'mapbox-gl'
+import 'mapbox-gl/dist/mapbox-gl.css'
+import { MAPBOX_TOKEN } from '../../../config/mapbox'
+import { colores } from '../../../tema/seroTheme'
+
+const COLOR_VISITA = { completa: '#1E7A47', incompleta: '#9A5B00', pendiente: '#58687F' }
+
+const datosMapa = (visitas, seleccionada) => {
+	const conUbicacion = visitas.filter((v) => v.latitud !== null && v.longitud !== null)
+	return {
+		linea: {
+			type: 'FeatureCollection',
+			features: conUbicacion.length > 1
+				? [{ type: 'Feature', geometry: { type: 'LineString', coordinates: conUbicacion.map((v) => [v.longitud, v.latitud]) }, properties: {} }]
+				: [],
+		},
+		puntos: {
+			type: 'FeatureCollection',
+			features: conUbicacion.map((v) => ({
+				type: 'Feature',
+				geometry: { type: 'Point', coordinates: [v.longitud, v.latitud] },
+				properties: { numero: v.numero, color: COLOR_VISITA[v.estado] ?? colores.marino, elegida: v.numero === seleccionada ? 1 : 0 },
+			})),
+		},
+	}
+}
+
+const RutaVisitas = ({ visitas, seleccionada, onElegir, clave }) => {
+	const contenedor = useRef(null)
+	const mapa = useRef(null)
+	const listo = useRef(false)
+	const visitasRef = useRef(visitas)
+	const onElegirRef = useRef(onElegir)
+	const encuadre = useRef(null)
+	const [falla, setFalla] = useState(!MAPBOX_TOKEN)
+	visitasRef.current = visitas
+	onElegirRef.current = onElegir
+
+	const encuadrar = (m, lista) => {
+		const puntos = lista.filter((v) => v.latitud !== null && v.longitud !== null)
+		if (!puntos.length) return
+		const limites = new mapboxgl.LngLatBounds()
+		puntos.forEach((v) => limites.extend([v.longitud, v.latitud]))
+		m.fitBounds(limites, { padding: 40, maxZoom: 17, duration: 0 })
+	}
+
+	useEffect(() => {
+		if (!MAPBOX_TOKEN || !contenedor.current) return undefined
+		let m
+		try {
+			mapboxgl.accessToken = MAPBOX_TOKEN
+			m = new mapboxgl.Map({ container: contenedor.current, style: 'mapbox://styles/mapbox/light-v11', center: [-101.19, 19.7], zoom: 12 })
+		} catch {
+			setFalla(true)
+			return undefined
+		}
+		mapa.current = m
+		m.addControl(new mapboxgl.NavigationControl({ showCompass: false }), 'top-right')
+		m.on('error', (e) => {
+			if (e?.error?.status === 401 || e?.error?.status === 403) setFalla(true)
+		})
+		m.on('load', () => {
+			const d = datosMapa(visitasRef.current, null)
+			m.addSource('ruta-linea', { type: 'geojson', data: d.linea })
+			m.addSource('ruta-puntos', { type: 'geojson', data: d.puntos })
+			m.addLayer({ id: 'ruta-linea', type: 'line', source: 'ruta-linea', paint: { 'line-color': colores.marino, 'line-width': 1.5, 'line-opacity': 0.6, 'line-dasharray': [2, 2] } })
+			m.addLayer({
+				id: 'ruta-puntos',
+				type: 'circle',
+				source: 'ruta-puntos',
+				paint: {
+					'circle-color': ['get', 'color'],
+					'circle-radius': ['case', ['==', ['get', 'elegida'], 1], 12, 9],
+					'circle-stroke-color': ['case', ['==', ['get', 'elegida'], 1], colores.verde, '#FFFFFF'],
+					'circle-stroke-width': ['case', ['==', ['get', 'elegida'], 1], 3, 1.5],
+				},
+			})
+			m.addLayer({
+				id: 'ruta-numeros',
+				type: 'symbol',
+				source: 'ruta-puntos',
+				layout: { 'text-field': ['to-string', ['get', 'numero']], 'text-size': 10, 'text-allow-overlap': true, 'text-font': ['DIN Pro Medium', 'Arial Unicode MS Regular'] },
+				paint: { 'text-color': '#FFFFFF' },
+			})
+			m.on('click', 'ruta-puntos', (e) => {
+				const n = e.features?.[0]?.properties?.numero
+				if (n) onElegirRef.current(Number(n))
+			})
+			m.on('mouseenter', 'ruta-puntos', () => { m.getCanvas().style.cursor = 'pointer' })
+			m.on('mouseleave', 'ruta-puntos', () => { m.getCanvas().style.cursor = '' })
+			listo.current = true
+			encuadrar(m, visitasRef.current)
+			encuadre.current = clave
+		})
+		return () => {
+			listo.current = false
+			m.remove()
+			mapa.current = null
+		}
+	}, []) // eslint-disable-line react-hooks/exhaustive-deps
+
+	useEffect(() => {
+		const m = mapa.current
+		if (!m || !listo.current) return
+		const d = datosMapa(visitas, seleccionada)
+		m.getSource('ruta-linea')?.setData(d.linea)
+		m.getSource('ruta-puntos')?.setData(d.puntos)
+		if (encuadre.current !== clave) {
+			encuadre.current = clave
+			encuadrar(m, visitas)
+		}
+	}, [visitas, seleccionada, clave])
+
+	// Al elegir una visita en la línea de tiempo, el mapa la centra.
+	useEffect(() => {
+		const m = mapa.current
+		const v = visitas.find((x) => x.numero === seleccionada)
+		if (m && listo.current && v && v.latitud !== null) m.easeTo({ center: [v.longitud, v.latitud], duration: 300 })
+	}, [seleccionada]) // eslint-disable-line react-hooks/exhaustive-deps
+
+	const sinUbicacion = visitas.filter((v) => v.latitud === null).length
+	return (
+		<Box component="section" aria-labelledby="titulo-ruta" sx={{ minWidth: 0 }}>
+			<Typography id="titulo-ruta" variant="h2" component="h2" sx={{ color: colores.tinta, mb: 1 }}>
+				Ruta de visitas
+			</Typography>
+			<Box sx={{ display: 'flex', gap: 1, alignItems: 'flex-start', bgcolor: colores.seleccion, borderRadius: '4px', px: 1.5, py: 1, mb: 1.5 }}>
+				<InfoOutlinedIcon sx={{ fontSize: 18, color: colores.marino, mt: '1px' }} aria-hidden />
+				<Typography sx={{ fontSize: 13, color: colores.tinta }}>
+					Une las visitas en el orden en que se registraron. <strong style={{ fontWeight: 500 }}>No es un recorrido GPS</strong>: la app no registra por dónde caminó el gestor, solo dónde guardó cada visita.
+				</Typography>
+			</Box>
+			{falla ? (
+				<Box sx={{ height: 420, border: `1px solid ${colores.linea}`, borderRadius: '4px', display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', bgcolor: colores.banda }}>
+					<MapOutlinedIcon sx={{ fontSize: 32, color: colores.deshabilitado }} />
+					<Typography sx={{ color: colores.texto2, mt: 1 }}>Mapa no disponible</Typography>
+				</Box>
+			) : (
+				<Box ref={contenedor} role="region" aria-label="Mapa de la ruta de visitas del día" sx={{ height: 420, border: `1px solid ${colores.linea}`, borderRadius: '4px', overflow: 'hidden' }} />
+			)}
+			<Box sx={{ display: 'flex', flexWrap: 'wrap', gap: 2, mt: 1, fontSize: 12, color: colores.texto2 }}>
+				{[['completa', 'Completa'], ['incompleta', 'Incompleta'], ['pendiente', 'Foto pendiente']].map(([k, t]) => (
+					<Box key={k} component="span" sx={{ display: 'inline-flex', alignItems: 'center', gap: 0.75 }}>
+						<Box component="span" aria-hidden sx={{ width: 14, height: 14, borderRadius: '50%', bgcolor: COLOR_VISITA[k], color: '#fff', fontSize: 8, display: 'inline-flex', alignItems: 'center', justifyContent: 'center' }}>1</Box>
+						{t}
+					</Box>
+				))}
+				<Box component="span" sx={{ display: 'inline-flex', alignItems: 'center', gap: 0.75 }}>
+					<Box component="span" aria-hidden sx={{ width: 18, borderTop: `2px dashed ${colores.marino}` }} />
+					Orden de registro
+				</Box>
+				{sinUbicacion > 0 && <Box component="span">{sinUbicacion} sin ubicación (no aparecen en el mapa)</Box>}
+			</Box>
+		</Box>
+	)
+}
+
+RutaVisitas.propTypes = {
+	visitas: PropTypes.array.isRequired,
+	seleccionada: PropTypes.number,
+	onElegir: PropTypes.func.isRequired,
+	clave: PropTypes.string,
+}
+
+export default RutaVisitas

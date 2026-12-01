@@ -33,6 +33,7 @@ import EditarUsuario from './scenes/usuarios/EditarUsuario' // S02-H2.4
 import RolesPermisos from './scenes/roles-permisos' // S02-H2.6
 import PlazasServicios from './scenes/plazas-servicios' // S02-H2.5
 import Operacion from './scenes/operacion' // S05-H5.1
+import DetalleGestorOperacion from './scenes/operacion/gestor' // S05-H5.2
 import WorkAttendance from './scenes/work-attendance'
 import AccountHistory from "./scenes/account-history"
 import ValidPayment from './scenes/valid-payment'
@@ -192,6 +193,7 @@ function App() {
                         <Route path="/plazas-servicios" element={<PlazasServicios />} />
                         {/* S05-H5.1: Operación (beta) › Hoy en campo */}
                         <Route path="/operacion" element={<Operacion />} />
+                        <Route path="/operacion/gestor/:id_usuario" element={<DetalleGestorOperacion />} />
                         <Route path="/task" element={<Navigate to="/plazas-servicios" replace />} />
                         <Route path="/service" element={<Navigate to="/plazas-servicios" replace />} />
                         <Route path="/process" element={<Navigate to="/plazas-servicios" replace />} />
