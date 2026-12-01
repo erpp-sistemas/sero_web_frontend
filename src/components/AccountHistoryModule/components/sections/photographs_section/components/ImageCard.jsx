@@ -13,7 +13,6 @@ import { DateTimePicker, LocalizationProvider } from "@mui/x-date-pickers"
 import { AdapterDayjs } from "@mui/x-date-pickers/AdapterDayjs"
 import { useStoreZustand } from "../../../../../../zustan_store/useStoreZustand"
 import dayjs from "dayjs"
-import { store } from "../../../../../../redux/store"
 import axios from "axios"
 import { ImCancelCircle } from "react-icons/im"
 import { FaRegCircleCheck } from "react-icons/fa6"
@@ -21,21 +20,17 @@ import { IoLaptop } from "react-icons/io5"
 import { FaMobile } from "react-icons/fa"
 import { TiTick } from "react-icons/ti"
 import { IoDuplicate } from "react-icons/io5"
-import useAccountData from "../../../../../../hooks/accountDataHook"
-import useCombinedSlices from "../../../../../../hooks/useCombinedSlices"
 import PropTypes from 'prop-types'
 
 function ImageCard({ photoObject }) {
 
-	const { setImageData, plazaNumber } = useStoreZustand()
-	const{setAccountData} = useAccountData()
-	const {informationContributor}=useCombinedSlices()
-	const [checked, setChecked] = useState(photoObject.active)
+	const { setImageData } = useStoreZustand()
+	const [checked] = useState(photoObject.active)
 	const [visible, setVisible] = useState(false)
 	const [visibleAvatar, setVisibleAvatar] = useState(false)
 	const [dialogOpen, setDialogOpen] = useState(false)
 	const [valueDateTime, setValueDateTime] = useState(null)
-	const [showSuccessAlert, setShowSuccessAlert] = useState(false)
+	const [showSuccessAlert] = useState(false)
 	const [openDialogSwitch, setOpenDialogSwitch] = React.useState(false)
 	const [users, setUsers] = useState([])
 	const [selectedUserId, setSelectedUserId] = useState("")
@@ -79,58 +74,6 @@ function ImageCard({ photoObject }) {
 		element.classList.remove("animate__animated", "animate__bounce")
 	}
 
-	const handleImageDuplication = async () => {
-
-		if (
-			!validateInputs.avatarInput &&
-			!validateInputs.dateTimeInput 
-		) {
-			console.error("¡Por favor, te faltan campos por llenar ");
-			return;
-		}
-
-		const ImageData = {
-			imageId: photoObject.image_id,
-			account: informationContributor[0].account,
-			type: photoObject.image_type,
-			user_id: selectedUserId,
-			date_capture: valueDateTime.format("YYYY-MM-DD HH:mm:ss"),
-			session_user_id: store.getState().user.user_id,
-		}
-
-		try {
-			const response = await axios.post(
-				`http://localhost:3000/api/DuplicatePhoto/${plazaNumber}/`,
-				ImageData
-			)
-			const { message} = response.data
-			if (message === "Operación exitosa") {
-				const getResponse = await axios.get(
-				`http://localhost:3000/api/AccountHistoryByCount/${plazaNumber}/${informationContributor[0].account}/`
-				)
-
-				if (getResponse.status === 200) {
-					const accountHistory = getResponse.data
-					setAccountData(accountHistory) 
-					setValidateInputs({
-					dateTimeInput: false,
-					avatarInput: false,
-				})
-				} else {
-					console.error('Error obteniendo datos de la cuenta:', getResponse.status, getResponse.data)
-					throw new Error('Error obteniendo datos de la cuenta')
-				}
-
-			} else {
-				console.error("Error en la operación:", response.data.message);
-			}
-
-		} catch (error) {
-			console.error("Error al enviar datos al backend:", error);
-		}
-
-	}
-
 	const [anchorEl, setAnchorEl] = useState(null)
 	const open = Boolean(anchorEl)
 
@@ -160,37 +103,6 @@ function ImageCard({ photoObject }) {
 			...prev,
 			dateTimeInput: !!newValue,
 		}))
-	}
-
-	const handleCheckboxChange = (
-		imageId,
-		newCheckedState,
-		userId,
-		setChecked
-	) => {
-		const payload = {
-		imageId,
-		active: newCheckedState ? 1 : 0,
-		userId,
-	}
-
-    axios
-
-		.patch("http://localhost:3000/api/UpdatePhotoState", payload)
-		.then((response) => {
-			if (response.data.message === "Operación exitosa") {
-			setShowSuccessAlert(true)
-			}
-			setTimeout(() => {
-			setShowSuccessAlert(false);
-			}, 3000)
-		})
-		.catch((error) => {
-			console.error("Error updating photo state:", error);
-		})
-
-		setChecked(newCheckedState)
-
 	}
 
 	const uniqueUserIds = new Set()
@@ -446,13 +358,6 @@ function ImageCard({ photoObject }) {
 
 				<DialogActions>
 				<Button
-					endIcon={<IoDuplicate />}
-					onClick={handleImageDuplication}
-					color="secondary"
-				>
-					Duplicar Archivo
-				</Button>
-				<Button
 					onClick={handleCloseDialog}
 					endIcon={<ImCancelCircle />}
 					color="secondary"
@@ -487,13 +392,6 @@ function ImageCard({ photoObject }) {
 					startIcon={<FaRegCircleCheck />}
 					onClick={() => {
 					setOpenDialogSwitch(false)
-					const newCheckedState = !checked
-					handleCheckboxChange(
-						photoObject.image_id,
-						newCheckedState,
-						store.getState().user.user_id,
-						setChecked
-					)
 					}}
 					autoFocus
 				>

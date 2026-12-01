@@ -105,35 +105,6 @@ function PhotographsSections() {
 		session_user_id: "",
 	})
 
-  React.useEffect(() => {
-
-	const postImageData = async () => {
-		
-		try {
-			const response = await axios.post(
-				`http://localhost:3000/api/InsertPhoto/${plazaNumber}/`,
-				imageDataNew
-			)
-			return response
-		} catch (error) {
-			console.error("Error:", error);
-		}
-
-	}
-
-	if (
-		imageDataNew.account &&
-		imageDataNew.user_id &&
-		imageDataNew.namePhoto &&
-		imageDataNew.imageUrl &&
-		imageDataNew.active &&
-		imageDataNew.service_id &&
-		imageDataNew.session_user_id
-	) {
-		postImageData()
-	}
-	}, [imageDataNew.account, imageDataNew.user_id, imageDataNew.namePhoto, imageDataNew.imageUrl, imageDataNew.active, imageDataNew.service_id, imageDataNew.session_user_id, imageDataNew, plazaNumber])
-
   const handleFileUpload = async () => {
     if (
       !validateInputs.inputFile &&
