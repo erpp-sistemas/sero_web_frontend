@@ -3,13 +3,16 @@
 import { useEffect, useMemo, useState } from 'react'
 import { obtenerMiMenuRequest } from '../api/usuariosAdmin'
 
+// Grupos que el menú marca con la etiqueta "beta" (S05-H5.1; el nombre guardado en la base no la lleva).
+const GRUPOS_BETA = new Set(['operacion_grupo'])
+
 // Agrupa como lo hacía el menú anterior: menús padre (parent_menu_id = 0) ordenados por "orden" y sus hijos debajo.
 export const agruparMenus = (menus) => {
 	const lista = Array.isArray(menus) ? menus : []
 	const grupos = lista
 		.filter((m) => m.parent_menu_id === 0)
 		.sort((a, b) => (a.orden || 0) - (b.orden || 0))
-		.map((m) => ({ id: m.menu_id, nombre: m.name, icono: m.icon_mui, items: [] }))
+		.map((m) => ({ id: m.menu_id, nombre: m.name, icono: m.icon_mui, beta: GRUPOS_BETA.has(m.recurso), items: [] }))
 	const porId = new Map(grupos.map((g) => [g.id, g]))
 	lista.forEach((m) => {
 		if (m.parent_menu_id === 0) return

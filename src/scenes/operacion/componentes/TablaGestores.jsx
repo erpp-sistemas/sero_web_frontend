@@ -1,0 +1,166 @@
+// S05-H5.1: tabla compacta de gestores (DESIGN.md › densidad compacta: fila 32 px, 13 px). Viene ordenada del backend
+// (lo que requiere atención primero). Filtros por estado con conteo; 10 filas y "Ver todos".
+import PropTypes from 'prop-types'
+import { Box, ButtonBase, Table, TableBody, TableCell, TableContainer, TableHead, TableRow, Tooltip, Typography } from '@mui/material'
+import BatteryAlertIcon from '@mui/icons-material/BatteryAlert'
+import { colores } from '../../../tema/seroTheme'
+import { ChipEstado } from '../../usuarios/componentes/comunes'
+import { ESTADOS_GESTOR, FILTROS, haceMinutos, hora, numero, textoEstado } from './utilidades'
+
+const FILAS_INICIALES = 10
+
+const Pill = ({ activo, texto, conteo, onClick }) => (
+	<ButtonBase
+		onClick={onClick}
+		aria-pressed={activo}
+		sx={{
+			height: 28,
+			px: 1.25,
+			gap: 0.75,
+			borderRadius: 9999,
+			fontSize: 13,
+			border: `1px solid ${activo ? colores.marino : colores.borde}`,
+			bgcolor: activo ? colores.seleccion : colores.blanco,
+			color: activo ? colores.tinta : colores.texto2,
+			'&:hover': { bgcolor: activo ? colores.seleccion : colores.banda },
+		}}
+	>
+		{texto}
+		<Box component="span" sx={{ color: colores.texto3, fontFeatureSettings: '"tnum"' }}>{conteo}</Box>
+	</ButtonBase>
+)
+Pill.propTypes = { activo: PropTypes.bool, texto: PropTypes.string, conteo: PropTypes.number, onClick: PropTypes.func }
+
+const celdaNumero = { textAlign: 'right', fontFeatureSettings: '"tnum"' }
+
+const TablaGestores = ({ gestores, filtro, onFiltro, verTodos, onVerTodos, onAbrirGestor, seleccionado }) => {
+	const definicion = FILTROS.find((f) => f.clave === filtro) ?? FILTROS[0]
+	const filtrados = gestores.filter(definicion.aplica)
+	const visibles = verTodos ? filtrados : filtrados.slice(0, FILAS_INICIALES)
+	// Solo se muestran las pills con algo (más "Todos" y la elegida).
+	const pills = FILTROS.map((f) => ({ ...f, conteo: gestores.filter(f.aplica).length })).filter((f) => f.clave === 'todos' || f.conteo > 0 || f.clave === filtro)
+
+	return (
+		<Box component="section" aria-labelledby="titulo-gestores" sx={{ minWidth: 0 }}>
+			<Typography id="titulo-gestores" variant="h2" component="h2" sx={{ color: colores.tinta, mb: 1.5 }}>
+				Gestores
+			</Typography>
+			<Box role="group" aria-label="Filtrar por estado" sx={{ display: 'flex', flexWrap: 'wrap', gap: 1, mb: 1.5 }}>
+				{pills.map((f) => (
+					<Pill key={f.clave} activo={f.clave === filtro} texto={f.texto} conteo={f.conteo} onClick={() => onFiltro(f.clave)} />
+				))}
+			</Box>
+			<TableContainer sx={{ border: `1px solid ${colores.linea}`, borderRadius: '4px', overflowX: 'auto' }}>
+				<Table size="small" stickyHeader aria-label="Gestores de hoy" sx={{ minWidth: 720, '& td, & th': { height: 32, py: '6px', px: '12px', fontSize: 13 } }}>
+					<TableHead>
+						<TableRow>
+							<TableCell>Gestor</TableCell>
+							<TableCell>Estado</TableCell>
+							<TableCell>Entrada</TableCell>
+							<TableCell>Última visita</TableCell>
+							<TableCell sx={celdaNumero}>Visitas</TableCell>
+							<TableCell sx={celdaNumero}>Incompletas</TableCell>
+							<TableCell sx={celdaNumero}>Batería</TableCell>
+						</TableRow>
+					</TableHead>
+					<TableBody>
+						{visibles.length === 0 && (
+							<TableRow>
+								<TableCell colSpan={7} sx={{ color: colores.texto2, textAlign: 'center', py: 3 }}>
+									Nadie en este filtro ahora.
+								</TableCell>
+							</TableRow>
+						)}
+						{visibles.map((g) => {
+							const activo = seleccionado === g.id_usuario
+							return (
+								<TableRow
+									key={g.id_usuario}
+									hover
+									selected={activo}
+									sx={{
+										'&.Mui-selected, &.Mui-selected:hover': { bgcolor: colores.seleccion, boxShadow: `inset 2px 0 0 ${colores.verde}` },
+									}}
+								>
+									<TableCell sx={{ maxWidth: 240 }}>
+										<ButtonBase
+											onClick={() => onAbrirGestor(g)}
+											sx={{ fontSize: 13, fontWeight: 500, color: colores.tinta, textAlign: 'left', borderRadius: '4px', '&:hover': { color: colores.marino, textDecoration: 'underline' } }}
+										>
+											<Box component="span" sx={{ whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis', maxWidth: 220, display: 'block' }}>
+												{g.nombre}
+											</Box>
+										</ButtonBase>
+										{!g.asignado && (
+											<Typography component="span" sx={{ display: 'block', fontSize: 12, color: colores.texto3 }}>
+												No asignado a este proceso
+											</Typography>
+										)}
+									</TableCell>
+									<TableCell>
+										<ChipEstado tipo={ESTADOS_GESTOR[g.estado]?.tipo ?? 'neutro'}>{textoEstado(g)}</ChipEstado>
+									</TableCell>
+									<TableCell sx={{ fontFeatureSettings: '"tnum"', whiteSpace: 'nowrap' }}>
+										{g.entrada ? hora(g.entrada) : g.sin_registro_entrada ? (
+											<Box component="span" sx={{ color: '#B42318' }}>Sin registro</Box>
+										) : (
+											<Box component="span" sx={{ color: colores.texto3 }}>—</Box>
+										)}
+										{g.salida && <Box component="span" sx={{ color: colores.texto3 }}> – {hora(g.salida)}</Box>}
+									</TableCell>
+									<TableCell sx={{ whiteSpace: 'nowrap' }}>
+										{g.ultima_visita ? (
+											<Tooltip title={`Última visita: ${hora(g.ultima_visita)}`}>
+												<span>{haceMinutos(g.minutos_desde_ultima_visita)}</span>
+											</Tooltip>
+										) : (
+											<Box component="span" sx={{ color: colores.texto3 }}>Sin visitas</Box>
+										)}
+									</TableCell>
+									<TableCell sx={celdaNumero}>{numero(g.visitas)}</TableCell>
+									<TableCell sx={{ ...celdaNumero, color: g.incompletas > 0 ? '#9A5B00' : colores.tinta }}>
+										{numero(g.incompletas)}
+										{g.pendientes > 0 && (
+											<Tooltip title="Visitas recientes con foto pendiente de subir">
+												<Box component="span" sx={{ color: colores.texto3 }}> +{g.pendientes}</Box>
+											</Tooltip>
+										)}
+									</TableCell>
+									<TableCell sx={{ ...celdaNumero, whiteSpace: 'nowrap', color: g.bateria !== null && g.bateria < 20 ? '#B42318' : colores.tinta }}>
+										{g.bateria === null ? (
+											<Box component="span" sx={{ color: colores.texto3 }}>—</Box>
+										) : (
+											<Tooltip title={`Lectura de las ${hora(g.bateria_hora)}`}>
+												<Box component="span" sx={{ display: 'inline-flex', alignItems: 'center', gap: 0.5 }}>
+													{g.bateria < 20 && <BatteryAlertIcon sx={{ fontSize: 16 }} aria-label="Batería baja" />}
+													{g.bateria}%
+												</Box>
+											</Tooltip>
+										)}
+									</TableCell>
+								</TableRow>
+							)
+						})}
+					</TableBody>
+				</Table>
+			</TableContainer>
+			{filtrados.length > FILAS_INICIALES && (
+				<ButtonBase onClick={() => onVerTodos(!verTodos)} sx={{ mt: 1.5, color: colores.marino, fontSize: 14, px: 1, py: 0.5, borderRadius: '4px', '&:hover': { bgcolor: colores.banda } }}>
+					{verTodos ? 'Ver solo los primeros 10 ›' : `Ver todos (${filtrados.length}) ›`}
+				</ButtonBase>
+			)}
+		</Box>
+	)
+}
+
+TablaGestores.propTypes = {
+	gestores: PropTypes.array.isRequired,
+	filtro: PropTypes.string.isRequired,
+	onFiltro: PropTypes.func.isRequired,
+	verTodos: PropTypes.bool,
+	onVerTodos: PropTypes.func.isRequired,
+	onAbrirGestor: PropTypes.func.isRequired,
+	seleccionado: PropTypes.number,
+}
+
+export default TablaGestores

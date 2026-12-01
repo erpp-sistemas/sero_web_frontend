@@ -1,0 +1,107 @@
+// S05-H5.1: 4 indicadores de "Hoy en campo" (DESIGN.md › Cifra / KPI: número 300, etiqueta debajo, sin tarjeta pesada).
+import PropTypes from 'prop-types'
+import { Box, Skeleton, Tooltip, Typography } from '@mui/material'
+import { colores } from '../../../tema/seroTheme'
+import { montoTablero, numero } from './utilidades'
+
+const Cifra = ({ valor, etiqueta, detalle, children }) => (
+	<Box sx={{ minWidth: 0, py: { xs: 1, md: 0 } }}>
+		<Typography sx={{ fontSize: { xs: 32, md: 40 }, fontWeight: 300, lineHeight: 1.03, letterSpacing: '-0.02em', color: colores.tinta, fontFeatureSettings: '"tnum"' }}>
+			{valor}
+		</Typography>
+		<Typography sx={{ color: colores.texto2, mt: 1 }}>{etiqueta}</Typography>
+		{detalle && <Typography sx={{ fontSize: 13, color: colores.texto3, mt: 0.25 }}>{detalle}</Typography>}
+		{children}
+	</Box>
+)
+Cifra.propTypes = { valor: PropTypes.node, etiqueta: PropTypes.node, detalle: PropTypes.node, children: PropTypes.node }
+
+const Variacion = ({ pct }) => {
+	if (pct === null || pct === undefined) return null
+	const arriba = pct >= 0
+	return (
+		<Box component="span" sx={{ color: arriba ? '#1E7A47' : '#B42318', fontWeight: 500 }}>
+			{arriba ? '▲' : '▼'} {Math.abs(pct)}% {arriba ? 'arriba' : 'abajo'}
+		</Box>
+	)
+}
+Variacion.propTypes = { pct: PropTypes.number }
+
+const Indicadores = ({ indicadores: i, pagos, pagosError }) => (
+	<Box
+		component="section"
+		aria-label="Indicadores de hoy"
+		sx={{
+			display: 'grid',
+			gridTemplateColumns: { xs: '1fr 1fr', md: 'repeat(4, minmax(0, 1fr))' },
+			columnGap: 4,
+			rowGap: 3,
+			pb: 4,
+			mb: 4,
+			borderBottom: `1px solid ${colores.linea}`,
+		}}
+	>
+		<Cifra
+			valor={
+				<>
+					{numero(i.trabajando)}
+					<Box component="span" sx={{ color: colores.texto3 }}> / {numero(i.asignados)}</Box>
+				</>
+			}
+			etiqueta="Gestores trabajando / asignados"
+			detalle={`${numero(i.sin_entrada)} sin entrada · ${numero(i.sin_actividad)} sin actividad`}
+		/>
+		<Cifra
+			valor={numero(i.visitas)}
+			etiqueta="Visitas de hoy"
+			detalle={
+				i.promedio_a_esta_hora === null ? (
+					'Sin días hábiles para comparar'
+				) : (
+					<Tooltip title={`Promedio de los últimos ${i.dias_promedio} días hábiles a esta misma hora: ${numero(i.promedio_a_esta_hora)} visitas`}>
+						<span>
+							<Variacion pct={i.variacion_pct} /> vs. promedio ({numero(Math.round(i.promedio_a_esta_hora))})
+						</span>
+					</Tooltip>
+				)
+			}
+		/>
+		<Cifra
+			valor={i.pct_completas === null ? '—' : `${new Intl.NumberFormat('es-MX', { maximumFractionDigits: 1 }).format(i.pct_completas)}%`}
+			etiqueta="Visitas completas"
+			detalle={
+				<Tooltip title="Predio localizado: fachada, evidencia y ubicación. Otro estatus: fachada y ubicación. Las visitas de menos de 30 min sin foto se cuentan como pendientes.">
+					<span>
+						{numero(i.incompletas)} {i.incompletas === 1 ? 'incompleta' : 'incompletas'}
+						{i.pendientes > 0 ? ` · ${numero(i.pendientes)} con foto pendiente` : ''}
+					</span>
+				</Tooltip>
+			}
+		/>
+		{pagos ? (
+			<Cifra
+				valor={montoTablero(pagos.monto)}
+				etiqueta="Pagos válidos del mes"
+				detalle={
+					<Tooltip title={`Pagos del ${pagos.desde.slice(8)} al ${pagos.hasta.slice(8)} con gestión válida (ventana de ${pagos.ventana_dias} días), igual que Reportes › Pagos válidos.`}>
+						<span>{numero(pagos.cuentas)} {pagos.cuentas === 1 ? 'cuenta' : 'cuentas'}</span>
+					</Tooltip>
+				}
+			/>
+		) : (
+			<Cifra
+				valor={pagosError ? '—' : <Skeleton width={120} sx={{ fontSize: 40 }} />}
+				etiqueta="Pagos válidos del mes"
+				detalle={pagosError ? 'No se pudieron calcular' : 'Calculando…'}
+			/>
+		)}
+	</Box>
+)
+
+Indicadores.propTypes = {
+	indicadores: PropTypes.object.isRequired,
+	pagos: PropTypes.object,
+	pagosError: PropTypes.bool,
+}
+
+export default Indicadores

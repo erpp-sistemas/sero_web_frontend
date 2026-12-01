@@ -1,0 +1,14 @@
+// S05-H5.1 Operación (beta) › Hoy (/operacion). Todas las llamadas llevan la sesión (permiso operacion.read;
+// exportar, operacion.export).
+import axios from './axios'
+
+const params = ({ idPlaza, idServicio, idProceso }) => ({ place_id: idPlaza, service_id: idServicio, process_id: idProceso })
+
+export const operacionHoyRequest = (ctx) => axios.get('/operacion/hoy', { params: params(ctx) })
+
+export const operacionVisitasGestorRequest = (ctx, idUsuario) =>
+	axios.get(`/operacion/hoy/gestor/${encodeURIComponent(idUsuario)}`, { params: params(ctx) })
+
+export const operacionPagosMesRequest = (ctx) => axios.get('/operacion/pagos-mes', { params: params(ctx), timeout: 180000 })
+
+export const operacionExportarRequest = (ctx) => axios.get('/operacion/hoy/exportar', { params: params(ctx) })

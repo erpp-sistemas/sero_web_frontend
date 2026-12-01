@@ -171,6 +171,14 @@ const ContenidoMenu = ({ grupos, cargando, error, cerrado, onAlternar, onIr, esA
 							>
 								<Box component="span" sx={{ flex: 1, minWidth: 0, textAlign: 'left', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>
 									{grupo.nombre}
+									{grupo.beta && (
+										<Box
+											component="span"
+											sx={{ ml: 0.75, px: 0.75, py: '1px', borderRadius: 9999, bgcolor: colores.seleccion, color: colores.marino, fontSize: 10.5, letterSpacing: '0.04em', textTransform: 'lowercase', fontWeight: 500 }}
+										>
+											beta
+										</Box>
+									)}
 								</Box>
 								<ExpandMoreIcon sx={{ fontSize: 16, transform: abierto ? 'rotate(180deg)' : 'none', transition: 'transform 150ms' }} />
 							</ButtonBase>

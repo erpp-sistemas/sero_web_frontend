@@ -13,10 +13,10 @@ import SelectorContexto from './SelectorContexto'
 import BuscadorPantallas from './BuscadorPantallas'
 import { colores, medidas } from '../../tema/seroTheme'
 
-// Selector de contexto Plaza › Servicio › Proceso de la barra superior. Apagado mientras las pantallas viejas
-// tengan su propio selector (mostrarían valores distintos). Ponerlo en true cuando se rehagan esas pantallas
-// (regla en docs/DESIGN.md › Barra superior).
-const MOSTRAR_SELECTOR_CONTEXTO = false
+// Selector de contexto Plaza › Servicio › Proceso de la barra superior. Solo en las pantallas rehechas que lo usan:
+// las viejas tienen su propio selector y mostrarían valores distintos (regla en docs/DESIGN.md › Barra superior).
+// Al rehacer una pantalla, se le quita su selector y se agrega aquí su ruta.
+const RUTAS_CON_SELECTOR_CONTEXTO = ['/operacion'] // S05-H5.1
 
 const BarraSuperior = ({ pantallas, esMovil, onAbrirMenu }) => {
 	const location = useLocation()
@@ -56,7 +56,7 @@ const BarraSuperior = ({ pantallas, esMovil, onAbrirMenu }) => {
 						</Typography>
 					</Box>
 				) : (
-					MOSTRAR_SELECTOR_CONTEXTO && <SelectorContexto />
+					RUTAS_CON_SELECTOR_CONTEXTO.includes(location.pathname) && <SelectorContexto />
 				)}
 			</Box>
 
