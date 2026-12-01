@@ -5,7 +5,7 @@ import { Box, ButtonBase, Table, TableBody, TableCell, TableContainer, TableHead
 import BatteryAlertIcon from '@mui/icons-material/BatteryAlert'
 import { colores } from '../../../tema/seroTheme'
 import { ChipEstado } from '../../usuarios/componentes/comunes'
-import { ESTADOS_GESTOR, FILTROS, haceMinutos, hora, numero, textoEstado } from './utilidades'
+import { ESTADOS_GESTOR, FILTROS, duracion, haceMinutos, hora, numero, textoEstado } from './utilidades'
 
 const FILAS_INICIALES = 10
 
@@ -33,7 +33,7 @@ Pill.propTypes = { activo: PropTypes.bool, texto: PropTypes.string, conteo: Prop
 
 const celdaNumero = { textAlign: 'right', fontFeatureSettings: '"tnum"' }
 
-const TablaGestores = ({ gestores, filtro, onFiltro, verTodos, onVerTodos, onAbrirGestor, seleccionado }) => {
+const TablaGestores = ({ gestores, filtro, onFiltro, verTodos, onVerTodos, onAbrirGestor, seleccionado, alCierre = false }) => {
 	const definicion = FILTROS.find((f) => f.clave === filtro) ?? FILTROS[0]
 	const filtrados = gestores.filter(definicion.aplica)
 	const visibles = verTodos ? filtrados : filtrados.slice(0, FILAS_INICIALES)
@@ -57,17 +57,19 @@ const TablaGestores = ({ gestores, filtro, onFiltro, verTodos, onVerTodos, onAbr
 							<TableCell>Gestor</TableCell>
 							<TableCell>Estado</TableCell>
 							<TableCell>Entrada</TableCell>
+							{alCierre && <TableCell>Primera visita</TableCell>}
 							<TableCell>Última visita</TableCell>
+							{alCierre && <TableCell>Horas entre ellas</TableCell>}
 							<TableCell sx={celdaNumero}>Visitas</TableCell>
 							<TableCell sx={celdaNumero}>Incompletas</TableCell>
-							<TableCell sx={celdaNumero}>Batería</TableCell>
+							{!alCierre && <TableCell sx={celdaNumero}>Batería</TableCell>}
 						</TableRow>
 					</TableHead>
 					<TableBody>
 						{visibles.length === 0 && (
 							<TableRow>
-								<TableCell colSpan={7} sx={{ color: colores.texto2, textAlign: 'center', py: 3 }}>
-									Nadie en este filtro ahora.
+								<TableCell colSpan={alCierre ? 8 : 7} sx={{ color: colores.texto2, textAlign: 'center', py: 3 }}>
+									{alCierre ? 'Nadie en este filtro.' : 'Nadie en este filtro ahora.'}
 								</TableCell>
 							</TableRow>
 						)}
@@ -108,36 +110,55 @@ const TablaGestores = ({ gestores, filtro, onFiltro, verTodos, onVerTodos, onAbr
 										)}
 										{g.salida && <Box component="span" sx={{ color: colores.texto3 }}> – {hora(g.salida)}</Box>}
 									</TableCell>
-									<TableCell sx={{ whiteSpace: 'nowrap' }}>
-										{g.ultima_visita ? (
+									{alCierre && (
+										<TableCell sx={{ fontFeatureSettings: '"tnum"', whiteSpace: 'nowrap' }}>
+											{g.primera_visita ? hora(g.primera_visita) : <Box component="span" sx={{ color: colores.texto3 }}>—</Box>}
+										</TableCell>
+									)}
+									<TableCell sx={{ whiteSpace: 'nowrap', fontFeatureSettings: '"tnum"' }}>
+										{!g.ultima_visita ? (
+											<Box component="span" sx={{ color: colores.texto3 }}>Sin visitas</Box>
+										) : alCierre ? (
+											hora(g.ultima_visita)
+										) : (
 											<Tooltip title={`Última visita: ${hora(g.ultima_visita)}`}>
 												<span>{haceMinutos(g.minutos_desde_ultima_visita)}</span>
 											</Tooltip>
-										) : (
-											<Box component="span" sx={{ color: colores.texto3 }}>Sin visitas</Box>
 										)}
 									</TableCell>
+									{alCierre && (
+										<TableCell sx={{ fontFeatureSettings: '"tnum"', whiteSpace: 'nowrap' }}>
+											{g.minutos_entre_visitas === null ? <Box component="span" sx={{ color: colores.texto3 }}>—</Box> : duracion(g.minutos_entre_visitas)}
+										</TableCell>
+									)}
 									<TableCell sx={celdaNumero}>{numero(g.visitas)}</TableCell>
 									<TableCell sx={{ ...celdaNumero, color: g.incompletas > 0 ? '#9A5B00' : colores.tinta }}>
 										{numero(g.incompletas)}
+										{g.incompletas_altas && (
+											<Tooltip title={`${g.pct_incompletas}% de sus visitas están incompletas`}>
+												<Box component="span" sx={{ color: '#9A5B00' }}> ({Math.round(g.pct_incompletas)}%)</Box>
+											</Tooltip>
+										)}
 										{g.pendientes > 0 && (
 											<Tooltip title="Visitas recientes con foto pendiente de subir">
 												<Box component="span" sx={{ color: colores.texto3 }}> +{g.pendientes}</Box>
 											</Tooltip>
 										)}
 									</TableCell>
-									<TableCell sx={{ ...celdaNumero, whiteSpace: 'nowrap', color: g.bateria !== null && g.bateria < 20 ? '#B42318' : colores.tinta }}>
-										{g.bateria === null ? (
-											<Box component="span" sx={{ color: colores.texto3 }}>—</Box>
-										) : (
-											<Tooltip title={`Lectura de las ${hora(g.bateria_hora)}`}>
-												<Box component="span" sx={{ display: 'inline-flex', alignItems: 'center', gap: 0.5 }}>
-													{g.bateria < 20 && <BatteryAlertIcon sx={{ fontSize: 16 }} aria-label="Batería baja" />}
-													{g.bateria}%
-												</Box>
-											</Tooltip>
-										)}
-									</TableCell>
+									{!alCierre && (
+										<TableCell sx={{ ...celdaNumero, whiteSpace: 'nowrap', color: g.bateria !== null && g.bateria < 20 ? '#B42318' : colores.tinta }}>
+											{g.bateria === null ? (
+												<Box component="span" sx={{ color: colores.texto3 }}>—</Box>
+											) : (
+												<Tooltip title={`Lectura de las ${hora(g.bateria_hora)}`}>
+													<Box component="span" sx={{ display: 'inline-flex', alignItems: 'center', gap: 0.5 }}>
+														{g.bateria < 20 && <BatteryAlertIcon sx={{ fontSize: 16 }} aria-label="Batería baja" />}
+														{g.bateria}%
+													</Box>
+												</Tooltip>
+											)}
+										</TableCell>
+									)}
 								</TableRow>
 							)
 						})}
@@ -161,6 +182,7 @@ TablaGestores.propTypes = {
 	onVerTodos: PropTypes.func.isRequired,
 	onAbrirGestor: PropTypes.func.isRequired,
 	seleccionado: PropTypes.number,
+	alCierre: PropTypes.bool,
 }
 
 export default TablaGestores

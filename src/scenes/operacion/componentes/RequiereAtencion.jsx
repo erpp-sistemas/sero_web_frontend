@@ -12,17 +12,17 @@ const ICONO = {
 	advertencia: { Icono: WarningAmberOutlinedIcon, color: '#9A5B00' },
 }
 
-const RequiereAtencion = ({ alertas, diaInhabil, onFiltrar }) => (
+const RequiereAtencion = ({ alertas, diaInhabil, onFiltrar, titulo = 'Requiere tu atención', vacio = 'Todo en orden por ahora' }) => (
 	<Box component="section" aria-labelledby="titulo-atencion" sx={{ mb: 4 }}>
 		<Typography id="titulo-atencion" variant="overline" component="h2" sx={{ textTransform: 'uppercase', display: 'block', mb: 1 }}>
-			Requiere tu atención
+			{titulo}
 		</Typography>
 		<Box sx={{ border: `1px solid ${colores.linea}`, borderRadius: '4px' }}>
 			{alertas.length === 0 ? (
 				<Box sx={{ display: 'flex', alignItems: 'center', gap: 1.5, px: 2, py: 1.5 }}>
 					<CheckCircleOutlineIcon sx={{ fontSize: 20, color: '#1E7A47' }} />
 					<Typography sx={{ color: colores.tinta }}>
-						Todo en orden por ahora{diaInhabil ? '. Hoy es día inhábil: no hay alertas de entrada.' : '.'}
+						{vacio}{diaInhabil ? '. Hoy es día inhábil: no hay alertas de entrada.' : '.'}
 					</Typography>
 				</Box>
 			) : (
@@ -63,6 +63,8 @@ RequiereAtencion.propTypes = {
 	alertas: PropTypes.arrayOf(PropTypes.shape({ tipo: PropTypes.string, gravedad: PropTypes.string, texto: PropTypes.string, filtro: PropTypes.string })).isRequired,
 	diaInhabil: PropTypes.bool,
 	onFiltrar: PropTypes.func.isRequired,
+	titulo: PropTypes.string,
+	vacio: PropTypes.string,
 }
 
 export default RequiereAtencion

@@ -27,7 +27,7 @@ const ChipVisita = ({ visita }) => {
 }
 ChipVisita.propTypes = { visita: PropTypes.object.isRequired }
 
-const PanelGestor = ({ gestor, contexto, version, onCerrar }) => {
+const PanelGestor = ({ gestor, contexto, fecha, version, onCerrar }) => {
 	const [datos, setDatos] = useState(null)
 	const [error, setError] = useState('')
 	const idUsuario = gestor?.id_usuario
@@ -36,13 +36,13 @@ const PanelGestor = ({ gestor, contexto, version, onCerrar }) => {
 	useEffect(() => {
 		setDatos(null)
 		setError('')
-	}, [idUsuario, contexto])
+	}, [idUsuario, contexto, fecha])
 
 	// Carga al abrir y otra vez cada que la pantalla se actualiza (version), sin vaciar lo que ya se ve.
 	useEffect(() => {
 		if (!idUsuario) return undefined
 		let vigente = true
-		operacionVisitasGestorRequest(contexto, idUsuario)
+		operacionVisitasGestorRequest(contexto, idUsuario, fecha)
 			.then(({ data }) => {
 				if (!vigente) return
 				setDatos(data)
@@ -52,7 +52,7 @@ const PanelGestor = ({ gestor, contexto, version, onCerrar }) => {
 		return () => {
 			vigente = false
 		}
-	}, [idUsuario, contexto, version])
+	}, [idUsuario, contexto, fecha, version])
 
 	return (
 		<Drawer
@@ -66,7 +66,7 @@ const PanelGestor = ({ gestor, contexto, version, onCerrar }) => {
 					<Box sx={{ display: 'flex', alignItems: 'flex-start', gap: 1, px: 3, pt: 3, pb: 2, borderBottom: `1px solid ${colores.linea}` }}>
 						<Box sx={{ flex: 1, minWidth: 0 }}>
 							<Typography variant="overline" component="p" sx={{ textTransform: 'uppercase', display: 'block' }}>
-								Visitas de hoy
+								Visitas del día
 							</Typography>
 							<Typography sx={{ fontSize: 20, fontWeight: 300, color: colores.tinta, mt: 0.5 }}>{gestor.nombre}</Typography>
 							<Typography sx={{ color: colores.texto2, mt: 0.5, fontSize: 13 }}>
@@ -120,6 +120,7 @@ const PanelGestor = ({ gestor, contexto, version, onCerrar }) => {
 PanelGestor.propTypes = {
 	gestor: PropTypes.object,
 	contexto: PropTypes.object.isRequired,
+	fecha: PropTypes.string,
 	version: PropTypes.number,
 	onCerrar: PropTypes.func.isRequired,
 }

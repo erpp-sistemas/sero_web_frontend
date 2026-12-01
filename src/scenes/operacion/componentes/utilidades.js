@@ -6,6 +6,7 @@ export const ESTADOS_GESTOR = {
 	sin_actividad: { tipo: 'advertencia', texto: 'Sin actividad' },
 	trabajando: { tipo: 'exito', texto: 'Trabajando' },
 	termino: { tipo: 'info', texto: 'Terminó' },
+	no_trabajo: { tipo: 'advertencia', texto: 'No trabajó' },
 	aun_no_entra: { tipo: 'neutro', texto: 'Aún no entra' },
 }
 
@@ -53,17 +54,34 @@ export const FILTROS = [
 	{ clave: 'sin_actividad', texto: 'Sin actividad', aplica: (g) => g.estado === 'sin_actividad' },
 	{ clave: 'trabajando', texto: 'Trabajando', aplica: (g) => g.estado === 'trabajando' },
 	{ clave: 'termino', texto: 'Terminó', aplica: (g) => g.estado === 'termino' },
+	{ clave: 'no_trabajo', texto: 'No trabajó', aplica: (g) => g.estado === 'no_trabajo' },
 	{ clave: 'aun_no_entra', texto: 'Aún no entra', aplica: (g) => g.estado === 'aun_no_entra' },
 	{ clave: 'sin_evidencia', texto: 'Sin evidencia', aplica: (g) => g.sin_evidencia > 0 },
+	{ clave: 'incompletas_altas', texto: 'Más de 20% incompletas', aplica: (g) => g.incompletas_altas },
 	{ clave: 'bateria_baja', texto: 'Batería baja', aplica: (g) => g.bateria_baja },
 ]
 
 export const filtroPorClave = (clave) => FILTROS.find((f) => f.clave === clave) ?? FILTROS[0]
 
-export const colorEstado = {
-	sin_entrada: '#B42318',
-	sin_actividad: '#9A5B00',
-	trabajando: '#1E7A47',
-	termino: '#254061',
-	aun_no_entra: '#58687F',
+// Mapa (ajustes 2026-12-01): se distinguen por color, tamaño y forma (no solo color).
+//   trabajando: relleno verde señal con borde tinta; sin actividad: ámbar y más grande; terminó: círculo hueco gris.
+export const estiloPunto = {
+	trabajando: { relleno: '#17E85D', borde: '#0F2340', radio: 6, grosor: 1.5, opacidad: 1 },
+	sin_actividad: { relleno: '#9A5B00', borde: '#FFFFFF', radio: 10, grosor: 2, opacidad: 1 },
+	termino: { relleno: '#FFFFFF', borde: '#9AA8BD', radio: 6, grosor: 2.5, opacidad: 0 },
+}
+export const estiloPor = (estado) => estiloPunto[estado] ?? estiloPunto.termino
+
+// "A las 10:30 llevan 321 visitas; un día normal llevan 164. Van 96% arriba."
+export const fraseAcumulado = ({ modo, horaReferencia, visitas, promedioAEstaHora, promedioDia, variacion }) => {
+	const alCierre = modo !== 'en_curso'
+	const normal = alCierre ? promedioDia : promedioAEstaHora
+	if (normal === null || normal === undefined) return `Llevan ${numero(visitas)} visitas. Todavía no hay días hábiles para comparar.`
+	const cuanto = variacion === null || variacion === undefined
+		? ''
+		: variacion === 0
+			? ' Van igual que un día normal.'
+			: ` ${alCierre ? 'Fueron' : 'Van'} ${Math.abs(variacion)}% ${variacion > 0 ? 'arriba' : 'abajo'}.`
+	if (alCierre) return `En el día hicieron ${numero(visitas)} visitas; un día normal hacen ${numero(Math.round(normal))}.${cuanto}`
+	return `A las ${horaReferencia} llevan ${numero(visitas)} visitas; un día normal llevan ${numero(Math.round(normal))}.${cuanto}`
 }

@@ -6,8 +6,9 @@ const params = ({ idPlaza, idServicio, idProceso }) => ({ place_id: idPlaza, ser
 
 export const operacionHoyRequest = (ctx) => axios.get('/operacion/hoy', { params: params(ctx) })
 
-export const operacionVisitasGestorRequest = (ctx, idUsuario) =>
-	axios.get(`/operacion/hoy/gestor/${encodeURIComponent(idUsuario)}`, { params: params(ctx) })
+// fecha: la del día que muestra la pantalla (en el resumen del día anterior es otra que hoy).
+export const operacionVisitasGestorRequest = (ctx, idUsuario, fecha) =>
+	axios.get(`/operacion/hoy/gestor/${encodeURIComponent(idUsuario)}`, { params: { ...params(ctx), ...(fecha ? { fecha } : {}) } })
 
 export const operacionPagosMesRequest = (ctx) => axios.get('/operacion/pagos-mes', { params: params(ctx), timeout: 180000 })
 

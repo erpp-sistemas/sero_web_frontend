@@ -27,7 +27,7 @@ const Variacion = ({ pct }) => {
 }
 Variacion.propTypes = { pct: PropTypes.number }
 
-const Indicadores = ({ indicadores: i, pagos, pagosError }) => (
+const Indicadores = ({ indicadores: i, pagos, pagosError, alCierre = false }) => (
 	<Box
 		component="section"
 		aria-label="Indicadores de hoy"
@@ -41,26 +41,39 @@ const Indicadores = ({ indicadores: i, pagos, pagosError }) => (
 			borderBottom: `1px solid ${colores.linea}`,
 		}}
 	>
-		<Cifra
-			valor={
-				<>
-					{numero(i.trabajando)}
-					<Box component="span" sx={{ color: colores.texto3 }}> / {numero(i.asignados)}</Box>
-				</>
-			}
-			etiqueta="Gestores trabajando / asignados"
-			detalle={`${numero(i.sin_entrada)} sin entrada · ${numero(i.sin_actividad)} sin actividad`}
-		/>
+		{alCierre ? (
+			<Cifra
+				valor={
+					<>
+						{numero(i.trabajaron)}
+						<Box component="span" sx={{ color: colores.texto3 }}> / {numero(i.asignados)}</Box>
+					</>
+				}
+				etiqueta="Gestores que trabajaron / asignados"
+				detalle={`${numero(i.no_trabajaron)} no ${i.no_trabajaron === 1 ? 'trabajó' : 'trabajaron'}`}
+			/>
+		) : (
+			<Cifra
+				valor={
+					<>
+						{numero(i.trabajando)}
+						<Box component="span" sx={{ color: colores.texto3 }}> / {numero(i.asignados)}</Box>
+					</>
+				}
+				etiqueta="Gestores trabajando / asignados"
+				detalle={`${numero(i.sin_entrada)} sin entrada · ${numero(i.sin_actividad)} sin actividad`}
+			/>
+		)}
 		<Cifra
 			valor={numero(i.visitas)}
-			etiqueta="Visitas de hoy"
+			etiqueta={alCierre ? 'Visitas del día' : 'Visitas de hoy'}
 			detalle={
-				i.promedio_a_esta_hora === null ? (
+				(alCierre ? i.promedio_dia : i.promedio_a_esta_hora) === null ? (
 					'Sin días hábiles para comparar'
 				) : (
-					<Tooltip title={`Promedio de los últimos ${i.dias_promedio} días hábiles a esta misma hora: ${numero(i.promedio_a_esta_hora)} visitas`}>
+					<Tooltip title={alCierre ? `Un día promedio de los últimos ${i.dias_promedio} días hábiles: ${numero(i.promedio_dia)} visitas` : `Promedio de los últimos ${i.dias_promedio} días hábiles a esta misma hora: ${numero(i.promedio_a_esta_hora)} visitas`}>
 						<span>
-							<Variacion pct={i.variacion_pct} /> vs. promedio ({numero(Math.round(i.promedio_a_esta_hora))})
+							<Variacion pct={i.variacion_pct} /> vs. {alCierre ? 'un día promedio' : 'promedio'} ({numero(Math.round(alCierre ? i.promedio_dia : i.promedio_a_esta_hora))})
 						</span>
 					</Tooltip>
 				)
@@ -102,6 +115,7 @@ Indicadores.propTypes = {
 	indicadores: PropTypes.object.isRequired,
 	pagos: PropTypes.object,
 	pagosError: PropTypes.bool,
+	alCierre: PropTypes.bool,
 }
 
 export default Indicadores

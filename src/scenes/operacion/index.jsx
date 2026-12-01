@@ -23,8 +23,8 @@ import Indicadores from './componentes/Indicadores'
 import TablaGestores from './componentes/TablaGestores'
 import PanelGestor from './componentes/PanelGestor'
 import MapaHoy from './componentes/MapaHoy'
-import VisitasPorHora from './componentes/VisitasPorHora'
-import { fechaLarga, filtroPorClave, hora, textoEstado } from './componentes/utilidades'
+import VisitasAcumuladas from './componentes/VisitasAcumuladas'
+import { duracion, fechaLarga, filtroPorClave, fraseAcumulado, hora, textoEstado } from './componentes/utilidades'
 
 const CADA_MS = 2 * 60 * 1000
 const MINIMO_ENTRE_RECARGAS_MS = 30 * 1000
@@ -166,10 +166,13 @@ const Operacion = () => {
 				{ header: 'Estado', key: 'estado', width: 26 },
 				{ header: 'Entrada', key: 'entrada', width: 10 },
 				{ header: 'Salida', key: 'salida', width: 10 },
+				{ header: 'Primera visita', key: 'primera', width: 14 },
 				{ header: 'Última visita', key: 'ultima', width: 14 },
+				{ header: 'Horas entre ellas', key: 'entre', width: 16 },
 				{ header: 'Visitas', key: 'visitas', width: 10 },
 				{ header: 'Completas', key: 'completas', width: 11 },
 				{ header: 'Incompletas', key: 'incompletas', width: 12 },
+				{ header: '% incompletas', key: 'pct_incompletas', width: 14 },
 				{ header: 'Foto pendiente', key: 'pendientes', width: 14 },
 				{ header: 'Localizados sin evidencia', key: 'sin_evidencia', width: 24 },
 				{ header: 'Batería (%)', key: 'bateria', width: 12 },
@@ -180,7 +183,9 @@ const Operacion = () => {
 				estado: textoEstado(f),
 				entrada: f.entrada ? hora(f.entrada) : f.sin_registro_entrada ? 'Sin registro' : '',
 				salida: hora(f.salida),
+				primera: hora(f.primera_visita),
 				ultima: hora(f.ultima_visita),
+				entre: f.minutos_entre_visitas === null ? '' : duracion(f.minutos_entre_visitas),
 				asignado: f.asignado ? 'Sí' : 'No',
 			}))
 			hoja.getRow(1).font = { bold: true }
@@ -188,7 +193,7 @@ const Operacion = () => {
 			const url = URL.createObjectURL(new Blob([buffer], { type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' }))
 			const a = document.createElement('a')
 			a.href = url
-			a.download = `hoy-en-campo-${data.generado_en.slice(0, 16).replace(':', '')}.xlsx`
+			a.download = data.modo === 'resumen_anterior' ? `resumen-${data.fecha}.xlsx` : `hoy-en-campo-${data.generado_en.slice(0, 16).replace(':', '')}.xlsx`
 			a.click()
 			URL.revokeObjectURL(url)
 		} catch (e) {
@@ -199,6 +204,7 @@ const Operacion = () => {
 	}
 
 	const d = datos?.clave === clave ? datos.data : null
+	const alCierre = Boolean(d && d.modo !== 'en_curso')
 	const definicionFiltro = filtroPorClave(filtro)
 	const puntos = useMemo(() => {
 		if (!d) return []
@@ -234,7 +240,15 @@ const Operacion = () => {
 
 	const descripcion = d ? (
 		<Box component="span" sx={{ display: 'flex', flexWrap: 'wrap', columnGap: 1.5, rowGap: 0.25 }}>
-			<Box component="span" sx={{ '&::first-letter': { textTransform: 'uppercase' } }}>{fechaLarga(d.fecha)}</Box>
+			<Box component="span" sx={{ '&::first-letter': { textTransform: 'uppercase' } }}>
+				{d.modo === 'resumen_anterior' ? `Resumen del ${fechaLarga(d.fecha)}` : fechaLarga(d.fecha)}
+			</Box>
+			{d.modo === 'fin_del_dia' && (
+				<Box component="span" sx={{ color: colores.texto2 }}>Resumen del día · la jornada terminó a las {d.horario.salida}</Box>
+			)}
+			{d.modo === 'resumen_anterior' && (
+				<Box component="span" sx={{ color: colores.texto2 }}>Hoy aún no hay actividad; la jornada empieza a las {d.horario.entrada}</Box>
+			)}
 			<Box component="span" sx={{ color: colores.texto3 }}>
 				{actualizando ? 'actualizando…' : haceCuanto}
 				{d.hora_simulada ? ` · hora simulada ${hora(d.generado_en)}` : ''}
@@ -276,8 +290,14 @@ const Operacion = () => {
 						{errorRefresco}
 					</Alert>
 				)}
-				<RequiereAtencion alertas={d.alertas} diaInhabil={d.dia_inhabil} onFiltrar={filtrar} />
-				<Indicadores indicadores={d.indicadores} pagos={pagos} pagosError={pagosError} />
+				<RequiereAtencion
+					alertas={d.alertas}
+					diaInhabil={d.dia_inhabil && !alCierre}
+					onFiltrar={filtrar}
+					titulo={alCierre ? 'Resumen del día' : undefined}
+					vacio={alCierre ? 'Todos trabajaron y nadie pasó del 20% de visitas incompletas' : undefined}
+				/>
+				<Indicadores indicadores={d.indicadores} pagos={pagos} pagosError={pagosError} alCierre={alCierre} />
 				<Box ref={tablaRef} sx={{ scrollMarginTop: 16, mb: 5 }}>
 					<TablaGestores
 						gestores={d.gestores}
@@ -287,11 +307,27 @@ const Operacion = () => {
 						onVerTodos={setVerTodos}
 						onAbrirGestor={(g) => setGestorAbierto(g.id_usuario)}
 						seleccionado={gestorAbierto}
+						alCierre={alCierre}
 					/>
 				</Box>
 				<Box sx={{ display: 'grid', gridTemplateColumns: { xs: '1fr', lg: 'minmax(0, 1fr) minmax(0, 1fr)' }, gap: 4 }}>
-					<MapaHoy puntos={puntos} claveEncuadre={clave} />
-					<VisitasPorHora datos={d.visitas_por_hora} diasPromedio={d.indicadores.dias_promedio} />
+					<MapaHoy
+						puntos={puntos}
+						claveEncuadre={`${clave}-${d.fecha}`}
+						subtitulo={alCierre ? 'Cada punto es dónde registró su última visita del día.' : undefined}
+					/>
+					<VisitasAcumuladas
+						datos={d.acumulado}
+						diasPromedio={d.indicadores.dias_promedio}
+						frase={fraseAcumulado({
+							modo: d.modo,
+							horaReferencia: d.hora_referencia,
+							visitas: d.indicadores.visitas,
+							promedioAEstaHora: d.indicadores.promedio_a_esta_hora,
+							promedioDia: d.indicadores.promedio_dia,
+							variacion: d.indicadores.variacion_pct,
+						})}
+					/>
 				</Box>
 			</>
 		)
@@ -305,7 +341,7 @@ const Operacion = () => {
 				<EncabezadoPagina eyebrow="Operación · beta" titulo="Hoy en campo" descripcion={descripcion} acciones={puedeVer ? acciones : null} />
 				{contenido}
 			</Box>
-			{contexto && <PanelGestor gestor={gestorPanel} contexto={contexto} version={datos?.recibido} onCerrar={() => setGestorAbierto(null)} />}
+			{contexto && <PanelGestor gestor={gestorPanel} contexto={contexto} fecha={d?.fecha} version={datos?.recibido} onCerrar={() => setGestorAbierto(null)} />}
 		</TemaSero>
 	)
 }

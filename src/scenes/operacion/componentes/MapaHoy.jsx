@@ -1,5 +1,6 @@
 // S05-H5.1: mapa con la ÚLTIMA VISITA de hoy de cada gestor (no es su posición actual: la app ya no manda recorrido
-// desde diciembre de 2025). Verde trabajando; ámbar y más grande sin actividad; marino terminó.
+// porque la app no hace seguimiento de ubicación). Trabajando: verde con borde tinta; sin actividad: ámbar y más grande;
+// terminó: círculo hueco gris (color, tamaño y forma distintos).
 // Los datos se cambian sin volver a crear el mapa (sin parpadeo); el encuadre solo se ajusta la primera vez o al
 // cambiar de proceso.
 import { useEffect, useRef, useState } from 'react'
@@ -10,7 +11,7 @@ import mapboxgl from 'mapbox-gl'
 import 'mapbox-gl/dist/mapbox-gl.css'
 import { MAPBOX_TOKEN } from '../../../config/mapbox'
 import { colores } from '../../../tema/seroTheme'
-import { colorEstado, hora, textoEstado } from './utilidades'
+import { estiloPor, hora, textoEstado } from './utilidades'
 
 const FUENTE = 'ultimas-visitas'
 
@@ -23,8 +24,11 @@ const geojson = (puntos) => ({
 			id: p.id_usuario,
 			nombre: p.nombre,
 			estado: p.estado,
-			color: colorEstado[p.estado] ?? colores.marino,
-			radio: p.estado === 'sin_actividad' ? 9 : 6,
+			relleno: estiloPor(p.estado).relleno,
+			borde: estiloPor(p.estado).borde,
+			radio: estiloPor(p.estado).radio,
+			grosor: estiloPor(p.estado).grosor,
+			opacidad: estiloPor(p.estado).opacidad,
 			ultima: hora(p.ultima_visita),
 			textoEstado: textoEstado(p),
 			resaltado: p.resaltado ? 1 : 0,
@@ -39,15 +43,19 @@ const encuadrar = (mapa, puntos) => {
 	mapa.fitBounds(limites, { padding: 48, maxZoom: 15, duration: 0 })
 }
 
-const Leyenda = ({ color, grande, texto }) => (
-	<Box component="span" sx={{ display: 'inline-flex', alignItems: 'center', gap: 0.75, fontSize: 12, color: colores.texto2 }}>
-		<Box component="span" aria-hidden sx={{ width: grande ? 14 : 10, height: grande ? 14 : 10, borderRadius: '50%', bgcolor: color, border: '1.5px solid #fff', boxShadow: `0 0 0 1px ${colores.borde}` }} />
-		{texto}
-	</Box>
-)
-Leyenda.propTypes = { color: PropTypes.string, grande: PropTypes.bool, texto: PropTypes.string }
+const Leyenda = ({ estado, texto }) => {
+	const e = estiloPor(estado)
+	const lado = e.radio * 2
+	return (
+		<Box component="span" sx={{ display: 'inline-flex', alignItems: 'center', gap: 0.75, fontSize: 12, color: colores.texto2 }}>
+			<Box component="span" aria-hidden sx={{ width: lado, height: lado, borderRadius: '50%', bgcolor: e.opacidad ? e.relleno : 'transparent', border: `${e.grosor}px solid ${e.borde}`, boxSizing: 'border-box' }} />
+			{texto}
+		</Box>
+	)
+}
+Leyenda.propTypes = { estado: PropTypes.string, texto: PropTypes.string }
 
-const MapaHoy = ({ puntos, claveEncuadre }) => {
+const MapaHoy = ({ puntos, claveEncuadre, subtitulo = 'Cada punto es dónde registró su última visita de hoy, no dónde está ahora.' }) => {
 	const contenedor = useRef(null)
 	const mapa = useRef(null)
 	const listo = useRef(false)
@@ -83,11 +91,13 @@ const MapaHoy = ({ puntos, claveEncuadre }) => {
 				id: FUENTE,
 				type: 'circle',
 				source: FUENTE,
+				layout: { 'circle-sort-key': ['get', 'radio'] }, // los grandes (sin actividad) encima
 				paint: {
-					'circle-color': ['get', 'color'],
-					'circle-radius': ['get', 'radio'],
-					'circle-stroke-color': ['case', ['==', ['get', 'resaltado'], 1], colores.tinta, '#FFFFFF'],
-					'circle-stroke-width': ['case', ['==', ['get', 'resaltado'], 1], 2.5, 1.5],
+					'circle-color': ['get', 'relleno'],
+					'circle-opacity': ['get', 'opacidad'],
+					'circle-radius': ['case', ['==', ['get', 'resaltado'], 1], ['+', ['get', 'radio'], 2], ['get', 'radio']],
+					'circle-stroke-color': ['get', 'borde'],
+					'circle-stroke-width': ['case', ['==', ['get', 'resaltado'], 1], ['+', ['get', 'grosor'], 1.5], ['get', 'grosor']],
 				},
 			})
 			m.on('click', FUENTE, (e) => {
@@ -134,7 +144,7 @@ const MapaHoy = ({ puntos, claveEncuadre }) => {
 				Última visita de cada gestor
 			</Typography>
 			<Typography sx={{ fontSize: 13, color: colores.texto3, mb: 1.5 }}>
-				Cada punto es dónde registró su última visita de hoy, no dónde está ahora.
+				{subtitulo}
 			</Typography>
 			{falla ? (
 				<Box sx={{ height: 360, border: `1px solid ${colores.linea}`, borderRadius: '4px', display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', bgcolor: colores.banda }}>
@@ -145,9 +155,9 @@ const MapaHoy = ({ puntos, claveEncuadre }) => {
 				<Box ref={contenedor} role="region" aria-label="Mapa de la última visita de cada gestor" sx={{ height: 360, border: `1px solid ${colores.linea}`, borderRadius: '4px', overflow: 'hidden' }} />
 			)}
 			<Box sx={{ display: 'flex', flexWrap: 'wrap', gap: 2, mt: 1 }}>
-				<Leyenda color={colorEstado.trabajando} texto="Trabajando" />
-				<Leyenda color={colorEstado.sin_actividad} grande texto="Sin actividad" />
-				<Leyenda color={colorEstado.termino} texto="Terminó" />
+				<Leyenda estado="trabajando" texto="Trabajando" />
+				<Leyenda estado="sin_actividad" texto="Sin actividad" />
+				<Leyenda estado="termino" texto="Terminó" />
 				{puntos.length === 0 && <Typography component="span" sx={{ fontSize: 12, color: colores.texto3 }}>Aún no hay visitas hoy.</Typography>}
 			</Box>
 		</Box>
@@ -157,6 +167,7 @@ const MapaHoy = ({ puntos, claveEncuadre }) => {
 MapaHoy.propTypes = {
 	puntos: PropTypes.array.isRequired,
 	claveEncuadre: PropTypes.string,
+	subtitulo: PropTypes.string,
 }
 
 export default MapaHoy
