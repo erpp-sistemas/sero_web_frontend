@@ -5,6 +5,7 @@
 // skeleton ni parpadeo y sin perder filtro, "ver todos" ni el panel abierto; se pausa con la pestaña oculta.
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { useSelector } from 'react-redux'
+import { useNavigate } from 'react-router-dom'
 import { Alert, Box, Button, Skeleton, Tooltip } from '@mui/material'
 import FileDownloadOutlinedIcon from '@mui/icons-material/FileDownloadOutlined'
 import ErrorOutlineIcon from '@mui/icons-material/ErrorOutline'
@@ -21,12 +22,28 @@ import { EncabezadoPagina, EstadoPantalla } from '../usuarios/componentes/comune
 import RequiereAtencion from './componentes/RequiereAtencion'
 import Indicadores from './componentes/Indicadores'
 import TablaGestores from './componentes/TablaGestores'
-import PanelGestor from './componentes/PanelGestor'
 import MapaHoy from './componentes/MapaHoy'
 import VisitasAcumuladas from './componentes/VisitasAcumuladas'
 import { duracion, fechaLarga, filtroPorClave, fraseAcumulado, hora, textoEstado } from './componentes/utilidades'
 
 const CADA_MS = 2 * 60 * 1000
+
+// sessionStorage puede fallar (modo privado, bloqueado): la pantalla funciona igual sin él.
+const leerSesion = (clave, porDefecto) => {
+	try {
+		const v = sessionStorage.getItem(`operacion.hoy.${clave}`)
+		return v === null ? porDefecto : JSON.parse(v)
+	} catch {
+		return porDefecto
+	}
+}
+const guardarSesion = (clave, valor) => {
+	try {
+		sessionStorage.setItem(`operacion.hoy.${clave}`, JSON.stringify(valor))
+	} catch {
+		// sin almacenamiento: no pasa nada
+	}
+}
 const MINIMO_ENTRE_RECARGAS_MS = 30 * 1000
 const EVENTO_GESTION = 'on-register-form-dynamic-changed'
 
@@ -59,12 +76,16 @@ const Operacion = () => {
 	const [errorRefresco, setErrorRefresco] = useState('')
 	const [pagos, setPagos] = useState(null)
 	const [pagosError, setPagosError] = useState(false)
-	const [filtro, setFiltro] = useState('todos')
-	const [verTodos, setVerTodos] = useState(false)
-	const [gestorAbierto, setGestorAbierto] = useState(null)
+	// Filtro y "ver todos" de la tabla: se guardan en la sesión del navegador para conservarlos al volver del detalle.
+	const [filtro, setFiltroEstado] = useState(() => leerSesion('filtro', 'todos'))
+	const [verTodos, setVerTodosEstado] = useState(() => leerSesion('verTodos', false))
+	const setFiltro = (v) => { setFiltroEstado(v); guardarSesion('filtro', v) }
+	const setVerTodos = (v) => { setVerTodosEstado(v); guardarSesion('verTodos', v) }
+	const navigate = useNavigate()
+	const claveAnterior = useRef(leerSesion('clave', null))
 	const [exportando, setExportando] = useState(false)
 	const ultimaCarga = useRef(0)
-	const enCurso = useRef(false)
+	const enCurso = useRef(null) // clave de la petición en curso
 	const claveVigente = useRef(clave)
 	claveVigente.current = clave
 	const tablaRef = useRef(null)
@@ -73,8 +94,11 @@ const Operacion = () => {
 	const haceCuanto = useHaceCuanto(datos?.recibido)
 
 	const cargar = useCallback(async ({ silenciosa = false } = {}) => {
-		if (!contexto || enCurso.current) return
-		enCurso.current = true
+		// Un refresco automático no se encima con otra petición del mismo proceso. Una carga por cambio de proceso nunca
+		// se bloquea (antes, si la del proceso anterior seguía en curso, la nueva no se pedía y la pantalla se quedaba en
+		// "Cargando" hasta el siguiente refresco); la respuesta vieja se descarta por la clave.
+		if (!contexto || (silenciosa && enCurso.current === clave)) return
+		enCurso.current = clave
 		ultimaCarga.current = Date.now()
 		const pedida = clave
 		if (silenciosa) setActualizando(true)
@@ -89,7 +113,7 @@ const Operacion = () => {
 			if (silenciosa) setErrorRefresco(mensajeDeError(e, 'No se pudo actualizar; se muestran los datos anteriores.'))
 			else setError({ status: e?.response?.status ?? 0, mensaje: mensajeDeError(e, 'No se pudo cargar la operación de hoy.') })
 		} finally {
-			enCurso.current = false
+			if (enCurso.current === pedida) enCurso.current = null
 			setActualizando(false)
 		}
 	}, [contexto, clave])
@@ -112,9 +136,13 @@ const Operacion = () => {
 		setError(null)
 		setPagos(null)
 		setPagosError(false)
-		setFiltro('todos')
-		setVerTodos(false)
-		setGestorAbierto(null)
+		// Solo un cambio real de plaza/servicio/proceso reinicia los filtros (al volver del detalle se conservan).
+		if (claveAnterior.current !== null && claveAnterior.current !== clave) {
+			setFiltro('todos')
+			setVerTodos(false)
+		}
+		claveAnterior.current = clave
+		guardarSesion('clave', clave)
 		cargar()
 		cargarPagos()
 	}, [clave, cargandoPermisos, puedeVer]) // eslint-disable-line react-hooks/exhaustive-deps
@@ -305,8 +333,12 @@ const Operacion = () => {
 						onFiltro={(c) => { setFiltro(c); setVerTodos(false) }}
 						verTodos={verTodos}
 						onVerTodos={setVerTodos}
-						onAbrirGestor={(g) => setGestorAbierto(g.id_usuario)}
-						seleccionado={gestorAbierto}
+						onAbrirGestor={(g, filtroDetalle) => {
+							const p = new URLSearchParams()
+							if (d.fecha) p.set('fecha', d.fecha)
+							if (filtroDetalle) p.set('filtro', filtroDetalle)
+							navigate(`/operacion/gestor/${g.id_usuario}?${p.toString()}`)
+						}}
 						alCierre={alCierre}
 					/>
 				</Box>
@@ -333,7 +365,6 @@ const Operacion = () => {
 		)
 	}
 
-	const gestorPanel = d && gestorAbierto ? d.gestores.find((g) => g.id_usuario === gestorAbierto) ?? null : null
 
 	return (
 		<TemaSero>
@@ -341,7 +372,6 @@ const Operacion = () => {
 				<EncabezadoPagina eyebrow="Operación · beta" titulo="Hoy en campo" descripcion={descripcion} acciones={puedeVer ? acciones : null} />
 				{contenido}
 			</Box>
-			{contexto && <PanelGestor gestor={gestorPanel} contexto={contexto} fecha={d?.fecha} version={datos?.recibido} onCerrar={() => setGestorAbierto(null)} />}
 		</TemaSero>
 	)
 }

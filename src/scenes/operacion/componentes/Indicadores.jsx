@@ -83,7 +83,7 @@ const Indicadores = ({ indicadores: i, pagos, pagosError, alCierre = false }) =>
 			valor={i.pct_completas === null ? '—' : `${new Intl.NumberFormat('es-MX', { maximumFractionDigits: 1 }).format(i.pct_completas)}%`}
 			etiqueta="Visitas completas"
 			detalle={
-				<Tooltip title="Predio localizado: fachada, evidencia y ubicación. Otro estatus: fachada y ubicación. Las visitas de menos de 30 min sin foto se cuentan como pendientes.">
+				<Tooltip title="Predio localizado: fachada, evidencia y ubicación. Otro estatus: evidencia y ubicación (no se pide fachada porque no se encontró el predio). Las visitas de menos de 30 min sin foto se cuentan como pendientes.">
 					<span>
 						{numero(i.incompletas)} {i.incompletas === 1 ? 'incompleta' : 'incompletas'}
 						{i.pendientes > 0 ? ` · ${numero(i.pendientes)} con foto pendiente` : ''}

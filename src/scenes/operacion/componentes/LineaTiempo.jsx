@@ -7,7 +7,7 @@ import { Box, ButtonBase, Tooltip, Typography } from '@mui/material'
 import ScheduleIcon from '@mui/icons-material/Schedule'
 import { colores } from '../../../tema/seroTheme'
 import { ChipEstado } from '../../usuarios/componentes/comunes'
-import { distanciaTexto, duracion, hora, tiempoCorto } from './utilidades'
+import { distanciaTexto, duracion, etiquetaFoto, hora, tiempoCorto } from './utilidades'
 
 const mono = { fontFamily: "'JetBrains Mono', ui-monospace, monospace", fontSize: 12 }
 
@@ -19,7 +19,7 @@ const ChipResultado = ({ visita }) => {
 ChipResultado.propTypes = { visita: PropTypes.object.isRequired }
 
 const Hueco = ({ minutos }) => (
-	<Box component="li" role="separator" sx={{ display: 'flex', alignItems: 'center', gap: 1, py: 1, px: 1.5, my: 0.5, bgcolor: '#FFF4DE', borderRadius: '4px' }}>
+	<Box role="separator" sx={{ display: 'flex', alignItems: 'center', gap: 1, py: 1, px: 1.5, my: 0.5, bgcolor: '#FFF4DE', borderRadius: '4px' }}>
 		<ScheduleIcon sx={{ fontSize: 16, color: '#9A5B00' }} aria-hidden />
 		<Typography sx={{ fontSize: 13, color: '#9A5B00' }}>Hueco de {duracion(minutos)} sin visitas</Typography>
 	</Box>
@@ -42,9 +42,9 @@ const LineaTiempo = ({ visitas, reglas, seleccionada, onElegir, onVerFoto }) => 
 		<Box component="ol" aria-label="Visitas en orden" sx={{ listStyle: 'none', m: 0, p: 0 }}>
 			{visitas.map((v) => {
 				const activa = v.numero === seleccionada
-				const senales = []
-				if (v.rapida) senales.push(`Rápida: ${tiempoCorto(v.segundos_desde_anterior)} y ${distanciaTexto(v.metros_desde_anterior).replace('≈ ', '')} después de la anterior`)
-				if (v.lejos_domicilio) senales.push(`A ${distanciaTexto(v.metros_domicilio).replace('≈ ', '')} del domicilio de la cuenta`)
+				const revisar = []
+				if (v.lejos_domicilio) revisar.push(`lejos del domicilio: a ${distanciaTexto(v.metros_domicilio).replace('≈ ', '')} de la dirección de la cuenta`)
+				if (v.rapida) revisar.push(`muy seguida y lejos de la anterior: ${tiempoCorto(v.segundos_desde_anterior)} después y a ${distanciaTexto(v.metros_desde_anterior).replace('≈ ', '')}`)
 				return (
 					<Box key={v.id} component="li" sx={{ p: 0 }}>
 						{v.hueco_previo_minutos !== null && <Hueco minutos={v.hueco_previo_minutos} />}
@@ -84,21 +84,24 @@ const LineaTiempo = ({ visitas, reglas, seleccionada, onElegir, onVerFoto }) => 
 								{v.faltan.length > 0 && (
 									<Typography sx={{ fontSize: 13, color: '#9A5B00', mt: 0.25 }}>{v.faltan.join(' · ')}</Typography>
 								)}
-								{senales.map((s) => (
+								{revisar.map((s) => (
 									<Typography key={s} sx={{ fontSize: 13, color: '#B42318', mt: 0.25 }}>
-										Señal: {s}
+										Para revisar: {s}
 									</Typography>
 								))}
 								{v.fotos.length > 0 && (
 									<Box sx={{ display: 'flex', gap: 1, mt: 1, flexWrap: 'wrap' }}>
 										{v.fotos.map((f, i) => (
-											<Tooltip key={f.id} title={`${f.tipo} · ${hora(f.hora)}`}>
+											<Tooltip key={f.id} title={`${etiquetaFoto(f.tipo)} · ${hora(f.hora)}`}>
 												<ButtonBase
 													onClick={(e) => { e.stopPropagation(); onVerFoto(v, i) }}
-													aria-label={`Ver ${f.tipo} de la cuenta ${v.cuenta}`}
-													sx={{ width: 64, height: 48, borderRadius: '4px', overflow: 'hidden', border: `1px solid ${colores.linea}`, bgcolor: colores.banda }}
+													aria-label={`Ver ${etiquetaFoto(f.tipo).toLowerCase()} de la cuenta ${v.cuenta}`}
+													sx={{ display: 'flex', flexDirection: 'column', alignItems: 'stretch', width: 72, borderRadius: '4px', overflow: 'hidden', border: `1px solid ${colores.linea}`, bgcolor: colores.blanco }}
 												>
-													<Box component="img" src={f.url} alt="" loading="lazy" sx={{ width: '100%', height: '100%', objectFit: 'cover' }} />
+													<Box component="img" src={f.url} alt="" loading="lazy" sx={{ width: '100%', height: 54, objectFit: 'cover', bgcolor: colores.banda }} />
+													<Box component="span" sx={{ fontSize: 11, lineHeight: 1.6, color: colores.tinta, textAlign: 'center', borderTop: `1px solid ${colores.linea}` }}>
+														{etiquetaFoto(f.tipo)}
+													</Box>
 												</ButtonBase>
 											</Tooltip>
 										))}
@@ -115,7 +118,7 @@ const LineaTiempo = ({ visitas, reglas, seleccionada, onElegir, onVerFoto }) => 
 				)
 			})}
 			<Typography component="li" sx={{ fontSize: 12, color: colores.texto3, pt: 1.5, borderTop: `1px solid ${colores.linea}` }}>
-				Distancias en línea recta entre las ubicaciones guardadas. Señales: menos de {reglas.rapida_segundos / 60} min y más de {reglas.rapida_metros} m desde la anterior, o más de {reglas.lejos_metros} m del domicilio; son para revisar y no cambian los pagos válidos.
+				Distancias en línea recta entre las ubicaciones guardadas. "Para revisar": más de {reglas.lejos_metros} m del domicilio, o menos de {reglas.rapida_segundos / 60} min y más de {reglas.rapida_metros} m desde la anterior, o más de {reglas.hueco_minutos} min sin visitas antes. No cambian los pagos válidos.
 			</Typography>
 		</Box>
 	)

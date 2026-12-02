@@ -13,7 +13,8 @@ import { colores } from '../../../tema/seroTheme'
 
 const COLOR_VISITA = { completa: '#1E7A47', incompleta: '#9A5B00', pendiente: '#58687F' }
 
-const datosMapa = (visitas, seleccionada) => {
+// resaltadas: Set con los números del filtro elegido (null = todas); las demás se atenúan.
+const datosMapa = (visitas, seleccionada, resaltadas) => {
 	const conUbicacion = visitas.filter((v) => v.latitud !== null && v.longitud !== null)
 	return {
 		linea: {
@@ -27,13 +28,13 @@ const datosMapa = (visitas, seleccionada) => {
 			features: conUbicacion.map((v) => ({
 				type: 'Feature',
 				geometry: { type: 'Point', coordinates: [v.longitud, v.latitud] },
-				properties: { numero: v.numero, color: COLOR_VISITA[v.estado] ?? colores.marino, elegida: v.numero === seleccionada ? 1 : 0 },
+				properties: { numero: v.numero, color: COLOR_VISITA[v.estado] ?? colores.marino, elegida: v.numero === seleccionada ? 1 : 0, atenuada: resaltadas && !resaltadas.has(v.numero) ? 1 : 0 },
 			})),
 		},
 	}
 }
 
-const RutaVisitas = ({ visitas, seleccionada, onElegir, clave }) => {
+const RutaVisitas = ({ visitas, seleccionada, onElegir, clave, resaltadas = null }) => {
 	const contenedor = useRef(null)
 	const mapa = useRef(null)
 	const listo = useRef(false)
@@ -42,6 +43,11 @@ const RutaVisitas = ({ visitas, seleccionada, onElegir, clave }) => {
 	const encuadre = useRef(null)
 	const [falla, setFalla] = useState(!MAPBOX_TOKEN)
 	visitasRef.current = visitas
+	// Filtro y selección vigentes al terminar de cargar el mapa (si la página abre ya filtrada).
+	const resaltadasRef = useRef(resaltadas)
+	const seleccionadaRef = useRef(seleccionada)
+	resaltadasRef.current = resaltadas
+	seleccionadaRef.current = seleccionada
 	onElegirRef.current = onElegir
 
 	const encuadrar = (m, lista) => {
@@ -68,7 +74,7 @@ const RutaVisitas = ({ visitas, seleccionada, onElegir, clave }) => {
 			if (e?.error?.status === 401 || e?.error?.status === 403) setFalla(true)
 		})
 		m.on('load', () => {
-			const d = datosMapa(visitasRef.current, null)
+			const d = datosMapa(visitasRef.current, seleccionadaRef.current, resaltadasRef.current)
 			m.addSource('ruta-linea', { type: 'geojson', data: d.linea })
 			m.addSource('ruta-puntos', { type: 'geojson', data: d.puntos })
 			m.addLayer({ id: 'ruta-linea', type: 'line', source: 'ruta-linea', paint: { 'line-color': colores.marino, 'line-width': 1.5, 'line-opacity': 0.6, 'line-dasharray': [2, 2] } })
@@ -78,6 +84,8 @@ const RutaVisitas = ({ visitas, seleccionada, onElegir, clave }) => {
 				source: 'ruta-puntos',
 				paint: {
 					'circle-color': ['get', 'color'],
+					'circle-opacity': ['case', ['==', ['get', 'atenuada'], 1], 0.2, 1],
+					'circle-stroke-opacity': ['case', ['==', ['get', 'atenuada'], 1], 0.3, 1],
 					'circle-radius': ['case', ['==', ['get', 'elegida'], 1], 12, 9],
 					'circle-stroke-color': ['case', ['==', ['get', 'elegida'], 1], colores.verde, '#FFFFFF'],
 					'circle-stroke-width': ['case', ['==', ['get', 'elegida'], 1], 3, 1.5],
@@ -88,7 +96,7 @@ const RutaVisitas = ({ visitas, seleccionada, onElegir, clave }) => {
 				type: 'symbol',
 				source: 'ruta-puntos',
 				layout: { 'text-field': ['to-string', ['get', 'numero']], 'text-size': 10, 'text-allow-overlap': true, 'text-font': ['DIN Pro Medium', 'Arial Unicode MS Regular'] },
-				paint: { 'text-color': '#FFFFFF' },
+				paint: { 'text-color': '#FFFFFF', 'text-opacity': ['case', ['==', ['get', 'atenuada'], 1], 0.35, 1] },
 			})
 			m.on('click', 'ruta-puntos', (e) => {
 				const n = e.features?.[0]?.properties?.numero
@@ -110,14 +118,14 @@ const RutaVisitas = ({ visitas, seleccionada, onElegir, clave }) => {
 	useEffect(() => {
 		const m = mapa.current
 		if (!m || !listo.current) return
-		const d = datosMapa(visitas, seleccionada)
+		const d = datosMapa(visitas, seleccionada, resaltadas)
 		m.getSource('ruta-linea')?.setData(d.linea)
 		m.getSource('ruta-puntos')?.setData(d.puntos)
 		if (encuadre.current !== clave) {
 			encuadre.current = clave
 			encuadrar(m, visitas)
 		}
-	}, [visitas, seleccionada, clave])
+	}, [visitas, seleccionada, clave, resaltadas])
 
 	// Al elegir una visita en la línea de tiempo, el mapa la centra.
 	useEffect(() => {
@@ -168,6 +176,7 @@ RutaVisitas.propTypes = {
 	seleccionada: PropTypes.number,
 	onElegir: PropTypes.func.isRequired,
 	clave: PropTypes.string,
+	resaltadas: PropTypes.instanceOf(Set),
 }
 
 export default RutaVisitas

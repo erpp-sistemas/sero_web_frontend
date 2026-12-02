@@ -96,3 +96,11 @@ export const tiempoCorto = (s) => {
 	if (s < 120) return `1 min ${s - 60} s`
 	return duracion(Math.round(s / 60))
 }
+
+// Etiqueta corta del tipo de foto guardado por la app ("Fachada predio" → "Fachada", "Evidencia" → "Evidencia").
+export const etiquetaFoto = (tipo) => {
+	const t = String(tipo ?? '').toLowerCase()
+	if (t.includes('fachada')) return 'Fachada'
+	if (t.includes('evidencia')) return 'Evidencia'
+	return tipo || 'Foto'
+}

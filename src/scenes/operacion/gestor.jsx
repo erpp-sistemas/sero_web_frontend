@@ -1,51 +1,69 @@
-// S05-H5.2: Operación (beta) › detalle del gestor (/operacion/gestor/:id_usuario?fecha=AAAA-MM-DD).
-// Ruta de visitas (no es recorrido GPS), línea de tiempo con huecos y distancias, fotos y qué falta, avance de
-// asignaciones y señales de calidad. Plan: docs/sprints/S05-H5.2-detalle-gestor-plan.md
+// S05-H5.2: Operación (beta) › detalle del gestor (/operacion/gestor/:id_usuario?fecha=AAAA-MM-DD&filtro=…).
+// Ruta de visitas (no es recorrido GPS), línea de tiempo, fotos, avance de asignaciones y "Para revisar".
+// Plan: docs/sprints/S05-H5.2-detalle-gestor-plan.md (y ajustes del 2026-12-01: regla de visita completa corregida,
+// filtros con explicación, tarjetas que filtran, mapa y lista conectados, pendientes y exportar).
 // Usa el selector de contexto de la barra superior; datos de GET /operacion/gestor/:id/dia (token + operacion.read).
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import PropTypes from 'prop-types'
 import { useNavigate, useParams, useSearchParams } from 'react-router-dom'
-import { Box, Button, ButtonBase, Skeleton, Typography } from '@mui/material'
+import { Alert, Box, Button, ButtonBase, Skeleton, Typography } from '@mui/material'
 import ArrowBackIcon from '@mui/icons-material/ArrowBack'
+import FileDownloadOutlinedIcon from '@mui/icons-material/FileDownloadOutlined'
 import ErrorOutlineIcon from '@mui/icons-material/ErrorOutline'
 import LockOutlinedIcon from '@mui/icons-material/LockOutlined'
 import PlaceOutlinedIcon from '@mui/icons-material/PlaceOutlined'
 import PersonOffOutlinedIcon from '@mui/icons-material/PersonOffOutlined'
+import InfoOutlinedIcon from '@mui/icons-material/InfoOutlined'
 import TemaSero from '../../tema/TemaSero'
 import { colores } from '../../tema/seroTheme'
 import useMisPermisos from '../../hooks/useMisPermisos'
 import useContexto from '../../hooks/useContexto'
 import { mensajeDeError } from '../../api/usuariosAdmin'
-import { operacionDetalleGestorRequest } from '../../api/operacion'
+import { operacionDetalleGestorRequest, operacionExportarDetalleRequest } from '../../api/operacion'
 import { EncabezadoPagina, EstadoPantalla } from '../usuarios/componentes/comunes'
 import RutaVisitas from './componentes/RutaVisitas'
 import LineaTiempo from './componentes/LineaTiempo'
 import VisorFotos from './componentes/VisorFotos'
+import DialogoPendientes from './componentes/DialogoPendientes'
+import { FILTROS_VISITAS, filtroVisitas } from './componentes/filtrosVisitas'
 import { distanciaTexto, duracion, fechaLarga, hora, numero } from './componentes/utilidades'
 
 const CADA_MS = 2 * 60 * 1000
 
-const FILTROS_VISITAS = [
-	{ clave: 'todas', texto: 'Todas', aplica: () => true },
-	{ clave: 'incompletas', texto: 'Incompletas', aplica: (v) => v.estado === 'incompleta' },
-	{ clave: 'senales', texto: 'Con señales', aplica: (v) => v.rapida || v.lejos_domicilio },
-	{ clave: 'huecos', texto: 'Después de un hueco', aplica: (v) => v.hueco_previo_minutos !== null },
-]
+// Número que filtra (o abre algo) al hacer clic.
+const Enlace = ({ children, onClick, etiqueta }) => (
+	<ButtonBase
+		onClick={onClick}
+		aria-label={etiqueta}
+		sx={{ font: 'inherit', color: colores.marino, textDecoration: 'underline', textUnderlineOffset: 2, borderRadius: '4px', verticalAlign: 'baseline' }}
+	>
+		{children}
+	</ButtonBase>
+)
+Enlace.propTypes = { children: PropTypes.node, onClick: PropTypes.func, etiqueta: PropTypes.string }
 
-const Cifra = ({ valor, etiqueta, detalle }) => (
+const Cifra = ({ valor, etiqueta, detalle, onValor, etiquetaValor }) => (
 	<Box sx={{ minWidth: 0 }}>
-		<Typography sx={{ fontSize: { xs: 28, md: 32 }, fontWeight: 300, lineHeight: 1.05, color: colores.tinta, fontFeatureSettings: '"tnum"' }}>{valor}</Typography>
+		<Typography component="div" sx={{ fontSize: { xs: 28, md: 32 }, fontWeight: 300, lineHeight: 1.05, color: colores.tinta, fontFeatureSettings: '"tnum"' }}>
+			{onValor ? (
+				<ButtonBase onClick={onValor} aria-label={etiquetaValor} sx={{ font: 'inherit', color: 'inherit', borderRadius: '4px', '&:hover': { textDecoration: 'underline' } }}>
+					{valor}
+				</ButtonBase>
+			) : (
+				valor
+			)}
+		</Typography>
 		<Typography sx={{ color: colores.texto2, mt: 0.75 }}>{etiqueta}</Typography>
-		{detalle && <Typography sx={{ fontSize: 13, color: colores.texto3, mt: 0.25 }}>{detalle}</Typography>}
+		{detalle && <Typography component="div" sx={{ fontSize: 13, color: colores.texto3, mt: 0.25 }}>{detalle}</Typography>}
 	</Box>
 )
-
-Cifra.propTypes = { valor: PropTypes.node, etiqueta: PropTypes.node, detalle: PropTypes.node }
+Cifra.propTypes = { valor: PropTypes.node, etiqueta: PropTypes.node, detalle: PropTypes.node, onValor: PropTypes.func, etiquetaValor: PropTypes.string }
 
 const DetalleGestor = () => {
 	const { id_usuario: idUsuario } = useParams()
-	const [busqueda] = useSearchParams()
+	const [busqueda, setBusqueda] = useSearchParams()
 	const fecha = busqueda.get('fecha') || undefined
+	const filtro = filtroVisitas(busqueda.get('filtro') || 'todas').clave
 	const navigate = useNavigate()
 	const { puede, cargando: cargandoPermisos, error: errorPermisos } = useMisPermisos()
 	const { plaza, servicio, proceso } = useContexto()
@@ -59,10 +77,20 @@ const DetalleGestor = () => {
 
 	const [datos, setDatos] = useState(null) // { clave, data }
 	const [error, setError] = useState(null)
-	const [filtro, setFiltro] = useState('todas')
 	const [seleccionada, setSeleccionada] = useState(null)
 	const [visor, setVisor] = useState(null) // { visita, indice }
+	const [pendientesAbierto, setPendientesAbierto] = useState(false)
+	const [exportando, setExportando] = useState(false)
+	const [aviso, setAviso] = useState('')
 	const puedeVer = puede('operacion', 'read')
+
+	// El filtro vive en la dirección (?filtro=): se conserva al recargar y al compartir el enlace.
+	const setFiltro = (clave_) => {
+		const p = new URLSearchParams(busqueda)
+		if (clave_ === 'todas') p.delete('filtro')
+		else p.set('filtro', clave_)
+		setBusqueda(p, { replace: true })
+	}
 
 	const cargar = useCallback(async () => {
 		if (!contexto) return
@@ -82,7 +110,6 @@ const DetalleGestor = () => {
 		if (cargandoPermisos || !puedeVer || !contexto) return
 		setDatos(null)
 		setError(null)
-		setFiltro('todas')
 		setSeleccionada(null)
 		cargar()
 	}, [clave, cargandoPermisos, puedeVer]) // eslint-disable-line react-hooks/exhaustive-deps
@@ -95,13 +122,70 @@ const DetalleGestor = () => {
 		return () => clearInterval(t)
 	}, [d?.en_curso, cargar])
 
-	const definicion = FILTROS_VISITAS.find((f) => f.clave === filtro) ?? FILTROS_VISITAS[0]
-	const visitasFiltradas = d ? d.visitas.filter(definicion.aplica) : []
+	const definicion = filtroVisitas(filtro)
+	const visitasFiltradas = useMemo(() => (d ? d.visitas.filter(definicion.aplica) : []), [d, definicion])
+	const resaltadas = useMemo(() => (filtro === 'todas' ? null : new Set(visitasFiltradas.map((v) => v.numero))), [filtro, visitasFiltradas])
 
-	const volver = (
-		<Button variant="outlined" startIcon={<ArrowBackIcon />} onClick={() => navigate('/operacion')}>
-			Hoy en campo
-		</Button>
+	// Clic en un punto del mapa: si su visita no está en el filtro, se quita el filtro para poder mostrarla.
+	const elegirDesdeMapa = (n) => {
+		if (resaltadas && !resaltadas.has(n)) setFiltro('todas')
+		setSeleccionada(n)
+	}
+
+	const exportar = async () => {
+		setExportando(true)
+		try {
+			const { data } = await operacionExportarDetalleRequest(contexto, idUsuario, fecha)
+			const filas = data.visitas.filter(definicion.aplica)
+			const { default: ExcelJS } = await import('exceljs')
+			const libro = new ExcelJS.Workbook()
+			const hoja = libro.addWorksheet('Visitas')
+			hoja.columns = [
+				{ header: 'N.º', key: 'numero', width: 6 },
+				{ header: 'Hora', key: 'hora', width: 8 },
+				{ header: 'Cuenta', key: 'cuenta', width: 18 },
+				{ header: 'Estatus del predio', key: 'estatus', width: 22 },
+				{ header: 'Resultado', key: 'resultado', width: 14 },
+				{ header: 'Qué falta', key: 'falta', width: 44 },
+				{ header: 'Distancia al domicilio (m)', key: 'domicilio', width: 24 },
+				{ header: 'Para revisar', key: 'revisar', width: 60 },
+			]
+			filas.forEach((v) => hoja.addRow({
+				numero: v.numero,
+				hora: hora(v.hora),
+				cuenta: v.cuenta,
+				estatus: v.estatus_predio ?? '',
+				resultado: v.estado === 'completa' ? 'Completa' : v.estado === 'pendiente' ? 'Foto pendiente' : 'Incompleta',
+				falta: v.faltan.join('; '),
+				domicilio: v.metros_domicilio ?? '',
+				revisar: v.para_revisar.join('; '),
+			}))
+			hoja.getRow(1).font = { bold: true }
+			const buffer = await libro.xlsx.writeBuffer()
+			const url = URL.createObjectURL(new Blob([buffer], { type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' }))
+			const a = document.createElement('a')
+			a.href = url
+			a.download = `visitas-${data.gestor.id_usuario}-${data.fecha}${filtro === 'todas' ? '' : `-${filtro}`}.xlsx`
+			a.click()
+			URL.revokeObjectURL(url)
+		} catch (e) {
+			setAviso(mensajeDeError(e, 'No se pudo exportar.'))
+		} finally {
+			setExportando(false)
+		}
+	}
+
+	const acciones = (
+		<>
+			<Button variant="outlined" startIcon={<ArrowBackIcon />} onClick={() => navigate('/operacion')}>
+				Hoy en campo
+			</Button>
+			{puedeVer && puede('operacion', 'export') && d && d.visitas.length > 0 && (
+				<Button variant="outlined" startIcon={<FileDownloadOutlinedIcon />} onClick={exportar} disabled={exportando}>
+					{exportando ? 'Exportando…' : filtro === 'todas' ? 'Exportar' : 'Exportar lo filtrado'}
+				</Button>
+			)}
+		</>
 	)
 
 	let contenido
@@ -116,74 +200,114 @@ const DetalleGestor = () => {
 				icono={error.status === 404 ? PersonOffOutlinedIcon : error.status === 403 ? LockOutlinedIcon : ErrorOutlineIcon}
 				titulo={titulos[error.status] ?? 'No se pudo cargar el detalle del gestor'}
 				descripcion={error.status === 404 ? 'O no está a tu cargo. Revisa el proceso elegido arriba.' : error.mensaje}
-				accion={[0, 500].includes(error.status) || !titulos[error.status] ? <Button variant="outlined" onClick={() => { setError(null); cargar() }}>Reintentar</Button> : volver}
+				accion={[0, 500].includes(error.status) || !titulos[error.status] ? <Button variant="outlined" onClick={() => { setError(null); cargar() }}>Reintentar</Button> : null}
 			/>
 		)
 	} else if (!d) contenido = <Esqueleto />
 	else {
 		const r = d.resumen
 		const a = d.asignaciones
+		const contar = (clave_) => d.visitas.filter(filtroVisitas(clave_).aplica).length
+		const paraRevisar = r.lejos_domicilio + r.rapidas + r.huecos
 		contenido = (
 			<>
+				{aviso && <Alert severity="warning" onClose={() => setAviso('')} sx={{ mb: 3 }}>{aviso}</Alert>}
 				<Box component="section" aria-label="Resumen del día" sx={{ display: 'grid', gridTemplateColumns: { xs: '1fr 1fr', md: 'repeat(4, minmax(0, 1fr))' }, gap: 3, pb: 4, mb: 4, borderBottom: `1px solid ${colores.linea}` }}>
 					<Cifra
 						valor={numero(r.visitas)}
+						onValor={() => setFiltro('todas')}
+						etiquetaValor="Ver todas las visitas"
 						etiqueta="Visitas"
-						detalle={`${numero(r.completas)} completas · ${numero(r.incompletas)} incompletas${r.pendientes ? ` · ${numero(r.pendientes)} con foto pendiente` : ''}`}
+						detalle={
+							<>
+								<Enlace onClick={() => setFiltro('completas')} etiqueta="Ver las visitas completas">{numero(r.completas)} completas</Enlace>
+								{' · '}
+								<Enlace onClick={() => setFiltro('incompletas')} etiqueta="Ver las visitas incompletas">{numero(r.incompletas)} incompletas</Enlace>
+								{r.pendientes ? ` · ${numero(r.pendientes)} con foto pendiente` : ''}
+							</>
+						}
 					/>
 					<Cifra
 						valor={r.minutos_entre_visitas === null ? '—' : duracion(r.minutos_entre_visitas)}
 						etiqueta="Entre la primera y la última visita"
-						detalle={r.primera_visita ? `${hora(r.primera_visita)} – ${hora(r.ultima_visita)} · ${distanciaTexto(r.metros_recorridos_aprox).replace('≈ ', '≈ ')} entre visitas` : 'Sin visitas'}
+						detalle={
+							r.primera_visita
+								? `${hora(r.primera_visita)} – ${hora(r.ultima_visita)} · Recorrió ${distanciaTexto(r.metros_recorridos_aprox)} en línea recta entre visitas`
+								: 'Sin visitas'
+						}
 					/>
 					<Cifra
 						valor={numero(a.pendientes)}
+						onValor={() => setPendientesAbierto(true)}
+						etiquetaValor="Ver las cuentas pendientes"
 						etiqueta="Asignaciones pendientes"
-						detalle={`Pendientes: ${numero(a.pendientes)} cuentas · Atendidas ${d.en_curso ? 'hoy' : 'ese día'}: ${numero(a.atendidas_hoy)}`}
+						detalle={
+							<>
+								Pendientes: <Enlace onClick={() => setPendientesAbierto(true)} etiqueta="Ver las cuentas pendientes">{numero(a.pendientes)} {a.pendientes === 1 ? 'cuenta' : 'cuentas'}</Enlace>
+								{` · Atendidas ${d.en_curso ? 'hoy' : 'ese día'}: ${numero(a.atendidas_hoy)}`}
+							</>
+						}
 					/>
 					<Cifra
-						valor={numero(r.rapidas + r.lejos_domicilio + r.huecos)}
-						etiqueta="Señales para revisar"
-						detalle={`${numero(r.huecos)} ${r.huecos === 1 ? 'hueco' : 'huecos'} · ${numero(r.rapidas)} ${r.rapidas === 1 ? 'rápida' : 'rápidas'} · ${numero(r.lejos_domicilio)} lejos del domicilio`}
+						valor={numero(paraRevisar)}
+						etiqueta="Para revisar"
+						detalle={
+							<>
+								<Enlace onClick={() => setFiltro('lejos')} etiqueta="Ver las visitas lejos del domicilio">{numero(r.lejos_domicilio)} lejos del domicilio</Enlace>
+								{' · '}
+								<Enlace onClick={() => setFiltro('rapidas')} etiqueta="Ver las visitas muy seguidas y lejos de la anterior">{numero(r.rapidas)} muy seguidas</Enlace>
+								{' · '}
+								<Enlace onClick={() => setFiltro('huecos')} etiqueta="Ver las visitas después de mucho tiempo sin visitas">{numero(r.huecos)} después de mucho tiempo sin visitas</Enlace>
+							</>
+						}
 					/>
 				</Box>
 				{d.visitas.length === 0 ? (
 					<EstadoPantalla icono={PersonOffOutlinedIcon} titulo={d.en_curso ? 'Todavía no hay visitas hoy' : 'No registró visitas ese día'} descripcion="En este proceso." />
 				) : (
-					<Box sx={{ display: 'grid', gridTemplateColumns: { xs: '1fr', lg: 'minmax(0, 1fr) minmax(0, 1fr)' }, gap: 4, alignItems: 'start' }}>
-						<Box sx={{ position: { lg: 'sticky' }, top: { lg: 16 } }}>
-							<RutaVisitas visitas={d.visitas} seleccionada={seleccionada} onElegir={setSeleccionada} clave={clave} />
+					<>
+						<Box role="group" aria-label="Filtrar visitas" sx={{ display: 'flex', flexWrap: 'wrap', gap: 1, mb: 1 }}>
+							{FILTROS_VISITAS.map((f) => {
+								const n = contar(f.clave)
+								const activo = f.clave === filtro
+								if (n === 0 && !activo && f.clave !== 'todas') return null
+								return (
+									<ButtonBase
+										key={f.clave}
+										onClick={() => setFiltro(f.clave)}
+										aria-pressed={activo}
+										sx={{ height: 28, px: 1.25, gap: 0.75, borderRadius: 9999, fontSize: 13, border: `1px solid ${activo ? colores.marino : colores.borde}`, bgcolor: activo ? colores.seleccion : colores.blanco, color: activo ? colores.tinta : colores.texto2 }}
+									>
+										{f.texto}
+										<Box component="span" sx={{ color: colores.texto3 }}>{n}</Box>
+									</ButtonBase>
+								)
+							})}
 						</Box>
-						<Box component="section" aria-labelledby="titulo-linea" sx={{ minWidth: 0 }}>
-							<Typography id="titulo-linea" variant="h2" component="h2" sx={{ color: colores.tinta, mb: 1.5 }}>
-								Línea de tiempo
-							</Typography>
-							<Box role="group" aria-label="Filtrar visitas" sx={{ display: 'flex', flexWrap: 'wrap', gap: 1, mb: 1.5 }}>
-								{FILTROS_VISITAS.map((f) => {
-									const n = d.visitas.filter(f.aplica).length
-									const activo = f.clave === filtro
-									return (
-										<ButtonBase
-											key={f.clave}
-											onClick={() => setFiltro(f.clave)}
-											aria-pressed={activo}
-											sx={{ height: 28, px: 1.25, gap: 0.75, borderRadius: 9999, fontSize: 13, border: `1px solid ${activo ? colores.marino : colores.borde}`, bgcolor: activo ? colores.seleccion : colores.blanco, color: activo ? colores.tinta : colores.texto2 }}
-										>
-											{f.texto}
-											<Box component="span" sx={{ color: colores.texto3 }}>{n}</Box>
-										</ButtonBase>
-									)
-								})}
+						{definicion.explica && (
+							<Box role="note" sx={{ display: 'flex', gap: 1, alignItems: 'flex-start', mb: 2, color: colores.texto2 }}>
+								<InfoOutlinedIcon sx={{ fontSize: 18, color: colores.marino, mt: '1px' }} aria-hidden />
+								<Typography sx={{ fontSize: 13 }}>{definicion.explica}</Typography>
 							</Box>
-							<LineaTiempo
-								visitas={visitasFiltradas}
-								reglas={d.reglas}
-								seleccionada={seleccionada}
-								onElegir={setSeleccionada}
-								onVerFoto={(visita, indice) => setVisor({ visita, indice })}
-							/>
+						)}
+						<Box sx={{ display: 'grid', gridTemplateColumns: { xs: '1fr', lg: 'minmax(0, 1fr) minmax(0, 1fr)' }, gap: 4, alignItems: 'start', mt: definicion.explica ? 0 : 2 }}>
+							<Box sx={{ position: { lg: 'sticky' }, top: { lg: 16 } }}>
+								<RutaVisitas visitas={d.visitas} seleccionada={seleccionada} onElegir={elegirDesdeMapa} clave={clave} resaltadas={resaltadas} />
+							</Box>
+							<Box component="section" aria-labelledby="titulo-linea" sx={{ minWidth: 0 }}>
+								<Typography id="titulo-linea" variant="h2" component="h2" sx={{ color: colores.tinta, mb: 1.5 }}>
+									Línea de tiempo{filtro === 'todas' ? '' : ` · ${definicion.texto.toLowerCase()} (${visitasFiltradas.length})`}
+								</Typography>
+								<LineaTiempo
+									visitas={visitasFiltradas}
+									reglas={d.reglas}
+									seleccionada={seleccionada}
+									onElegir={setSeleccionada}
+									onVerFoto={(visita, indice) => setVisor({ visita, indice })}
+								/>
+							</Box>
 						</Box>
-					</Box>
+					</>
 				)}
 			</>
 		)
@@ -197,12 +321,12 @@ const DetalleGestor = () => {
 				{d.hora_simulada ? ` · hora simulada ${hora(d.generado_en)}` : ''}
 			</Box>
 		</Box>
-	) : 'Ruta de visitas, línea de tiempo, fotos y señales del día.'
+	) : 'Ruta de visitas, línea de tiempo, fotos y lo que hay que revisar del día.'
 
 	return (
 		<TemaSero>
 			<Box sx={{ px: { xs: 2, md: 4 }, py: { xs: 3, md: 4 }, maxWidth: 1320, mx: 'auto', bgcolor: colores.blanco, minHeight: '100%' }}>
-				<EncabezadoPagina eyebrow="Operación · beta · Detalle del gestor" titulo={d?.gestor.nombre ?? 'Detalle del gestor'} descripcion={descripcion} acciones={volver} />
+				<EncabezadoPagina eyebrow="Operación · beta · Detalle del gestor" titulo={d?.gestor.nombre ?? 'Detalle del gestor'} descripcion={descripcion} acciones={acciones} />
 				{contenido}
 			</Box>
 			<VisorFotos
@@ -213,6 +337,15 @@ const DetalleGestor = () => {
 				onCambiar={(i) => setVisor((v) => ({ ...v, indice: i }))}
 				onCerrar={() => setVisor(null)}
 			/>
+			{contexto && (
+				<DialogoPendientes
+					abierto={pendientesAbierto}
+					contexto={contexto}
+					idUsuario={idUsuario}
+					nombre={d?.gestor.nombre}
+					onCerrar={() => setPendientesAbierto(false)}
+				/>
+			)}
 		</TemaSero>
 	)
 }

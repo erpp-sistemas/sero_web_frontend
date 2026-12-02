@@ -133,7 +133,17 @@ const TablaGestores = ({ gestores, filtro, onFiltro, verTodos, onVerTodos, onAbr
 									)}
 									<TableCell sx={celdaNumero}>{numero(g.visitas)}</TableCell>
 									<TableCell sx={{ ...celdaNumero, color: g.incompletas > 0 ? '#9A5B00' : colores.tinta }}>
-										{numero(g.incompletas)}
+										{g.incompletas > 0 ? (
+											<ButtonBase
+												onClick={() => onAbrirGestor(g, 'incompletas')}
+												aria-label={`Ver las ${g.incompletas} visitas incompletas de ${g.nombre}`}
+												sx={{ font: 'inherit', color: 'inherit', textDecoration: 'underline', borderRadius: '4px' }}
+											>
+												{numero(g.incompletas)}
+											</ButtonBase>
+										) : (
+											numero(g.incompletas)
+										)}
 										{g.incompletas_altas && (
 											<Tooltip title={`${g.pct_incompletas}% de sus visitas están incompletas`}>
 												<Box component="span" sx={{ color: '#9A5B00' }}> ({Math.round(g.pct_incompletas)}%)</Box>
