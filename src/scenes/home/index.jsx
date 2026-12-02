@@ -2,7 +2,6 @@ import { Box, useTheme, Typography } from "@mui/material"
 import ReactPlayer from 'react-player'
 import Slider from '../../components/Slider'
 import ToolsResume from '../../components/ToolsResume'
-import Hero from '../../components/Hero'
 import Video from '../../assets/video/sero_space.mp4'
 import { tokens } from "../../theme"
 import { styles } from '../../styles'
@@ -76,14 +75,6 @@ const Index = () => {
 					
 				</Box>
 
-				<Box sx={{
-					width:{
-						xs:'95%',
-						md:'60%',
-					}
-				}}>
-					<Hero />
-				</Box>
 
 			</Box>
 

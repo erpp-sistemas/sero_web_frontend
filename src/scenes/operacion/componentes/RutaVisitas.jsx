@@ -1,6 +1,6 @@
 // S05-H5.2: "Ruta de visitas" del día: puntos numerados en el orden en que se registraron las visitas, unidos por una
 // línea punteada. NO es un recorrido GPS: la app no registra por dónde caminó el gestor; solo une la ubicación de cada
-// gestión. Color por resultado (completa / incompleta / foto pendiente) y número en cada punto (no solo color).
+// gestión. Color por resultado (completa / incompleta / fotos por sincronizar) y número en cada punto (no solo color).
 import { useEffect, useRef, useState } from 'react'
 import PropTypes from 'prop-types'
 import { Box, Typography } from '@mui/material'
@@ -12,7 +12,7 @@ import { colores } from '../../../tema/seroTheme'
 import { DETALLE_WEBGL, crearMapa, quitarMapa } from '../../../utils/mapaSeguro'
 import { AvisoMapa } from '../../../components/mapa/LimiteMapa'
 
-const COLOR_VISITA = { completa: '#1E7A47', incompleta: '#9A5B00', pendiente: '#58687F' }
+const COLOR_VISITA = { completa: '#1E7A47', incompleta: '#9A5B00', por_sincronizar: '#9AA8BD' }
 
 // resaltadas: Set con los números del filtro elegido (null = todas); las demás se atenúan.
 const datosMapa = (visitas, seleccionada, resaltadas) => {
@@ -172,7 +172,7 @@ const RutaVisitas = ({ visitas, seleccionada, onElegir, clave, resaltadas = null
 				<Box ref={contenedor} role="region" aria-label="Mapa de la ruta de visitas del día" sx={{ height: 420, border: `1px solid ${colores.linea}`, borderRadius: '4px', overflow: 'hidden' }} />
 			)}
 			<Box sx={{ display: 'flex', flexWrap: 'wrap', gap: 2, mt: 1, fontSize: 12, color: colores.texto2 }}>
-				{[['completa', 'Completa'], ['incompleta', 'Incompleta'], ['pendiente', 'Foto pendiente']].map(([k, t]) => (
+				{[['completa', 'Completa'], ['incompleta', 'Incompleta'], ['por_sincronizar', 'Fotos por sincronizar']].map(([k, t]) => (
 					<Box key={k} component="span" sx={{ display: 'inline-flex', alignItems: 'center', gap: 0.75 }}>
 						<Box component="span" aria-hidden sx={{ width: 14, height: 14, borderRadius: '50%', bgcolor: COLOR_VISITA[k], color: '#fff', fontSize: 8, display: 'inline-flex', alignItems: 'center', justifyContent: 'center' }}>1</Box>
 						{t}

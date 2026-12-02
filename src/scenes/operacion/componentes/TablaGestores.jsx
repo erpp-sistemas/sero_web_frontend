@@ -62,13 +62,14 @@ const TablaGestores = ({ gestores, filtro, onFiltro, verTodos, onVerTodos, onAbr
 							{alCierre && <TableCell>Horas entre ellas</TableCell>}
 							<TableCell sx={celdaNumero}>Visitas</TableCell>
 							<TableCell sx={celdaNumero}>Incompletas</TableCell>
+							<TableCell>Fotos</TableCell>
 							{!alCierre && <TableCell sx={celdaNumero}>Batería</TableCell>}
 						</TableRow>
 					</TableHead>
 					<TableBody>
 						{visibles.length === 0 && (
 							<TableRow>
-								<TableCell colSpan={alCierre ? 8 : 7} sx={{ color: colores.texto2, textAlign: 'center', py: 3 }}>
+								<TableCell colSpan={alCierre ? 9 : 8} sx={{ color: colores.texto2, textAlign: 'center', py: 3 }}>
 									{alCierre ? 'Nadie en este filtro.' : 'Nadie en este filtro ahora.'}
 								</TableCell>
 							</TableRow>
@@ -149,10 +150,22 @@ const TablaGestores = ({ gestores, filtro, onFiltro, verTodos, onVerTodos, onAbr
 												<Box component="span" sx={{ color: '#9A5B00' }}> ({Math.round(g.pct_incompletas)}%)</Box>
 											</Tooltip>
 										)}
-										{g.pendientes > 0 && (
-											<Tooltip title="Visitas recientes con foto pendiente de subir">
-												<Box component="span" sx={{ color: colores.texto3 }}> +{g.pendientes}</Box>
+									</TableCell>
+									{/* S05-H5.4: si ya subió las fotos del día (las suben en lote al terminar) */}
+									<TableCell sx={{ whiteSpace: 'nowrap', fontSize: 13 }}>
+										{g.por_sincronizar > 0 ? (
+											<Tooltip title={g.ultima_llegada_fotos ? `Subió fotos a las ${hora(g.ultima_llegada_fotos)}; las visitas posteriores siguen sin fotos` : 'Todavía no sube fotos de este día'}>
+												<Box component="span" sx={{ color: colores.texto3 }}>Por sincronizar: {numero(g.por_sincronizar)}</Box>
 											</Tooltip>
+										) : g.ultima_llegada_fotos ? (
+											<Box component="span" sx={{ color: '#1E7A47' }}>Sincronizó {hora(g.ultima_llegada_fotos)}</Box>
+										) : (
+											<Box component="span" sx={{ color: colores.texto3 }}>—</Box>
+										)}
+										{g.sin_sincronizar_anterior > 0 && (
+											<Box component="span" sx={{ display: 'block', color: '#9A5B00', fontSize: 12 }}>
+												Día anterior: {numero(g.sin_sincronizar_anterior)} sin fotos
+											</Box>
 										)}
 									</TableCell>
 									{!alCierre && (

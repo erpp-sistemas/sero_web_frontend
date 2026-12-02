@@ -14,7 +14,7 @@ const mono = { fontFamily: "'JetBrains Mono', ui-monospace, monospace", fontSize
 
 const ChipResultado = ({ visita }) => {
 	if (visita.estado === 'completa') return <ChipEstado tipo="exito">{visita.completa_web ? 'Completa (con foto de la web)' : 'Completa'}</ChipEstado>
-	if (visita.estado === 'pendiente') return <ChipEstado tipo="neutro">Foto pendiente</ChipEstado>
+	if (visita.estado === 'por_sincronizar') return <ChipEstado tipo="neutro">Fotos por sincronizar</ChipEstado>
 	return <ChipEstado tipo="advertencia">Incompleta</ChipEstado>
 }
 ChipResultado.propTypes = { visita: PropTypes.object.isRequired }
@@ -65,7 +65,7 @@ const LineaTiempo = ({ visitas, reglas, seleccionada, onElegir, onVerFoto, puede
 								'&:hover': { bgcolor: activa ? colores.seleccion : colores.banda },
 							}}
 						>
-							<Box aria-hidden sx={{ width: 24, height: 24, borderRadius: '50%', bgcolor: v.estado === 'completa' ? '#1E7A47' : v.estado === 'incompleta' ? '#9A5B00' : '#58687F', color: '#fff', fontSize: 11, display: 'flex', alignItems: 'center', justifyContent: 'center', mt: '1px' }}>
+							<Box aria-hidden sx={{ width: 24, height: 24, borderRadius: '50%', bgcolor: v.estado === 'completa' ? '#1E7A47' : v.estado === 'incompleta' ? '#9A5B00' : '#9AA8BD', color: '#fff', fontSize: 11, display: 'flex', alignItems: 'center', justifyContent: 'center', mt: '1px' }}>
 								{v.numero}
 							</Box>
 							<Typography sx={{ ...mono, color: colores.texto2, pt: '3px' }}>{hora(v.hora)}</Typography>

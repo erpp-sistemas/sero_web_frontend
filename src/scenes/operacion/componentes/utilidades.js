@@ -59,6 +59,8 @@ export const FILTROS = [
 	{ clave: 'sin_evidencia', texto: 'Sin evidencia', aplica: (g) => g.sin_evidencia > 0 },
 	{ clave: 'incompletas_altas', texto: 'Más de 20% incompletas', aplica: (g) => g.incompletas_altas },
 	{ clave: 'bateria_baja', texto: 'Batería baja', aplica: (g) => g.bateria_baja },
+	// S05-H5.4: no ha subido las fotos del día anterior (alerta de la mañana).
+	{ clave: 'sin_sincronizar_anterior', texto: 'Sin sincronizar el día anterior', aplica: (g) => g.sin_sincronizar_anterior > 0 },
 ]
 
 export const filtroPorClave = (clave) => FILTROS.find((f) => f.clave === clave) ?? FILTROS[0]

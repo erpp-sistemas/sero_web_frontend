@@ -18,7 +18,13 @@ export const FILTROS_VISITAS = [
 		clave: 'incompletas',
 		texto: 'Incompletas',
 		aplica: (v) => v.estado === 'incompleta',
-		explica: 'Incompletas: les falta una foto o la ubicación que pide la regla y ya pasaron 30 min desde que se guardaron (antes aparecen como "foto pendiente", porque la foto puede subir después).',
+		explica: 'Incompletas: les falta una foto o la ubicación que pide la regla y el gestor ya subió sus fotos después de esa visita (o el día ya cerró). Sin ubicación siempre es incompleta.',
+	},
+	{
+		clave: 'por_sincronizar',
+		texto: 'Fotos por sincronizar',
+		aplica: (v) => v.estado === 'por_sincronizar',
+		explica: 'Fotos por sincronizar: el gestor todavía no sube las fotos de estas visitas. Normalmente las sube todas juntas al terminar el día, con el wifi de la oficina; al día siguiente se evalúan como completas o incompletas.',
 	},
 	{
 		clave: 'sin_fachada',

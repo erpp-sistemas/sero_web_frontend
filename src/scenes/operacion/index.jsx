@@ -220,8 +220,10 @@ const Operacion = () => {
 				{ header: 'Completas', key: 'completas', width: 11 },
 				{ header: 'Incompletas', key: 'incompletas', width: 12 },
 				{ header: '% incompletas', key: 'pct_incompletas', width: 14 },
-				{ header: 'Foto pendiente', key: 'pendientes', width: 14 },
-				{ header: 'Localizados sin evidencia', key: 'sin_evidencia', width: 24 },
+				{ header: 'Fotos por sincronizar', key: 'por_sincronizar', width: 20 },
+				{ header: 'Última llegada de fotos', key: 'llegada', width: 22 },
+				{ header: 'Sin evidencia', key: 'sin_evidencia', width: 14 },
+				{ header: 'Sin fotos del día anterior', key: 'sin_sincronizar_anterior', width: 24 },
 				{ header: 'Batería (%)', key: 'bateria', width: 12 },
 				{ header: 'Asignado al proceso', key: 'asignado', width: 20 },
 			]
@@ -232,6 +234,7 @@ const Operacion = () => {
 				salida: hora(f.salida),
 				primera: hora(f.primera_visita),
 				ultima: hora(f.ultima_visita),
+				llegada: hora(f.ultima_llegada_fotos),
 				entre: f.minutos_entre_visitas === null ? '' : duracion(f.minutos_entre_visitas),
 				asignado: f.asignado ? 'Sí' : 'No',
 			}))
@@ -349,7 +352,7 @@ const Operacion = () => {
 					titulo={alCierre ? 'Resumen del día' : undefined}
 					vacio={alCierre ? 'Todos trabajaron y nadie pasó del 20% de visitas incompletas' : undefined}
 				/>
-				<Indicadores indicadores={d.indicadores} pagos={pagos} pagosError={pagosError} alCierre={alCierre} />
+				<Indicadores indicadores={d.indicadores} pagos={pagos} pagosError={pagosError} alCierre={alCierre} reglaLote={d.reglas?.minutos_lote} />
 				<Box ref={tablaRef} sx={{ scrollMarginTop: 16, mb: 5 }}>
 					<TablaGestores
 						gestores={d.gestores}

@@ -27,7 +27,7 @@ const Variacion = ({ pct }) => {
 }
 Variacion.propTypes = { pct: PropTypes.number }
 
-const Indicadores = ({ indicadores: i, pagos, pagosError, alCierre = false }) => (
+const Indicadores = ({ indicadores: i, pagos, pagosError, alCierre = false, reglaLote = 20 }) => (
 	<Box
 		component="section"
 		aria-label="Indicadores de hoy"
@@ -79,18 +79,40 @@ const Indicadores = ({ indicadores: i, pagos, pagosError, alCierre = false }) =>
 				)
 			}
 		/>
-		<Cifra
-			valor={i.pct_completas === null ? '—' : `${new Intl.NumberFormat('es-MX', { maximumFractionDigits: 1 }).format(i.pct_completas)}%`}
-			etiqueta="Visitas completas"
-			detalle={
-				<Tooltip title="Predio localizado: fachada, evidencia y ubicación. Otro estatus: evidencia y ubicación (no se pide fachada porque no se encontró el predio). Las visitas de menos de 30 min sin foto se cuentan como pendientes.">
-					<span>
-						{numero(i.incompletas)} {i.incompletas === 1 ? 'incompleta' : 'incompletas'}
-						{i.pendientes > 0 ? ` · ${numero(i.pendientes)} con foto pendiente` : ''}
-					</span>
-				</Tooltip>
-			}
-		/>
+		{i.evaluando_dia ? (
+			// S05-H5.4: durante el día las fotos llegan en lote al final (wifi de la oficina); se mide cuántas visitas ya
+			// tienen sus fotos sincronizadas y, de esas, cuántas están completas.
+			<Cifra
+				valor={
+					<>
+						{numero(i.sincronizadas)}
+						<Box component="span" sx={{ color: colores.texto3 }}> / {numero(i.visitas)}</Box>
+					</>
+				}
+				etiqueta="Fotos sincronizadas"
+				detalle={
+					<Tooltip title={`Una visita queda "por sincronizar" mientras su gestor no suba fotos después de ella (lote terminado hace más de ${reglaLote} min). Mañana se evalúa todo. Regla: predio localizado con fachada, evidencia y ubicación; otro estatus con evidencia y ubicación.`}>
+						<span>
+							{i.sincronizadas > 0
+								? `${numero(i.completas)} completas · ${numero(i.incompletas)} ${i.incompletas === 1 ? 'incompleta' : 'incompletas'}`
+								: 'Las fotos suelen llegar en la tarde'}
+						</span>
+					</Tooltip>
+				}
+			/>
+		) : (
+			<Cifra
+				valor={i.pct_completas === null ? '—' : `${new Intl.NumberFormat('es-MX', { maximumFractionDigits: 1 }).format(i.pct_completas)}%`}
+				etiqueta="Visitas completas"
+				detalle={
+					<Tooltip title="Predio localizado: fachada, evidencia y ubicación. Otro estatus: evidencia y ubicación (no se pide fachada porque no se encontró el predio). Se evalúa al día siguiente, con todas las fotos que llegaron.">
+						<span>
+							{numero(i.incompletas)} {i.incompletas === 1 ? 'incompleta' : 'incompletas'}
+						</span>
+					</Tooltip>
+				}
+			/>
+		)}
 		{pagos ? (
 			<Cifra
 				valor={montoTablero(pagos.monto)}
@@ -116,6 +138,7 @@ Indicadores.propTypes = {
 	pagos: PropTypes.object,
 	pagosError: PropTypes.bool,
 	alCierre: PropTypes.bool,
+	reglaLote: PropTypes.number,
 }
 
 export default Indicadores

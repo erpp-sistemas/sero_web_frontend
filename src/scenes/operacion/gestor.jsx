@@ -165,7 +165,7 @@ const DetalleGestor = () => {
 				hora: hora(v.hora),
 				cuenta: v.cuenta,
 				estatus: v.estatus_predio ?? '',
-				resultado: v.estado === 'completa' ? 'Completa' : v.estado === 'pendiente' ? 'Foto pendiente' : 'Incompleta',
+				resultado: v.estado === 'completa' ? 'Completa' : v.estado === 'por_sincronizar' ? 'Fotos por sincronizar' : 'Incompleta',
 				falta: v.faltan.join('; '),
 				domicilio: v.metros_domicilio ?? '',
 				revisar: v.para_revisar.join('; '),
@@ -246,7 +246,12 @@ const DetalleGestor = () => {
 								<Enlace onClick={() => setFiltro('completas')} etiqueta="Ver las visitas completas">{numero(r.completas)} completas</Enlace>
 								{' · '}
 								<Enlace onClick={() => setFiltro('incompletas')} etiqueta="Ver las visitas incompletas">{numero(r.incompletas)} incompletas</Enlace>
-								{r.pendientes ? ` · ${numero(r.pendientes)} con foto pendiente` : ''}
+								{r.por_sincronizar ? (
+									<>
+										{' · '}
+										<Enlace onClick={() => setFiltro('por_sincronizar')} etiqueta="Ver las visitas con fotos por sincronizar">{numero(r.por_sincronizar)} por sincronizar</Enlace>
+									</>
+								) : ''}
 								{r.completas_web ? ` · ${numero(r.completas_web)} con foto de la web` : ''}
 							</>
 						}
@@ -348,6 +353,11 @@ const DetalleGestor = () => {
 			<Box component="span" sx={{ color: colores.texto3 }}>
 				Entrada {d.gestor.entrada ? hora(d.gestor.entrada) : 'sin registro'}{d.gestor.salida ? ` · Salida ${hora(d.gestor.salida)}` : ''}
 				{d.hora_simulada ? ` · hora simulada ${hora(d.generado_en)}` : ''}
+				{d.sincronizacion?.evaluando && (
+					d.sincronizacion.ultima_llegada
+						? ` · Sincronizó fotos a las ${hora(d.sincronizacion.ultima_llegada)}`
+						: ` · Todavía no sincroniza las fotos ${d.en_curso ? 'de hoy' : 'de ese día'}`
+				)}
 			</Box>
 		</Box>
 	) : 'Ruta de visitas, línea de tiempo, fotos y lo que hay que revisar del día.'
