@@ -4,12 +4,13 @@
 import { useEffect, useRef, useState } from 'react'
 import PropTypes from 'prop-types'
 import { Box, Typography } from '@mui/material'
-import MapOutlinedIcon from '@mui/icons-material/MapOutlined'
 import InfoOutlinedIcon from '@mui/icons-material/InfoOutlined'
 import mapboxgl from 'mapbox-gl'
 import 'mapbox-gl/dist/mapbox-gl.css'
 import { MAPBOX_TOKEN } from '../../../config/mapbox'
 import { colores } from '../../../tema/seroTheme'
+import { DETALLE_WEBGL, crearMapa, quitarMapa } from '../../../utils/mapaSeguro'
+import { AvisoMapa } from '../../../components/mapa/LimiteMapa'
 
 const COLOR_VISITA = { completa: '#1E7A47', incompleta: '#9A5B00', pendiente: '#58687F' }
 
@@ -41,7 +42,9 @@ const RutaVisitas = ({ visitas, seleccionada, onElegir, clave, resaltadas = null
 	const visitasRef = useRef(visitas)
 	const onElegirRef = useRef(onElegir)
 	const encuadre = useRef(null)
-	const [falla, setFalla] = useState(!MAPBOX_TOKEN)
+	// falla: null | 'token' (sin llave o rechazada) | 'webgl' (el navegador no pudo iniciarlo) | 'perdido' (perdió el contexto)
+	const [falla, setFalla] = useState(MAPBOX_TOKEN ? null : 'token')
+	const [intento, setIntento] = useState(0)
 	visitasRef.current = visitas
 	// Filtro y selección vigentes al terminar de cargar el mapa (si la página abre ya filtrada).
 	const resaltadasRef = useRef(resaltadas)
@@ -60,60 +63,70 @@ const RutaVisitas = ({ visitas, seleccionada, onElegir, clave, resaltadas = null
 
 	useEffect(() => {
 		if (!MAPBOX_TOKEN || !contenedor.current) return undefined
-		let m
-		try {
-			mapboxgl.accessToken = MAPBOX_TOKEN
-			m = new mapboxgl.Map({ container: contenedor.current, style: 'mapbox://styles/mapbox/light-v11', center: [-101.19, 19.7], zoom: 12 })
-		} catch {
-			setFalla(true)
-			return undefined
-		}
+		mapboxgl.accessToken = MAPBOX_TOKEN
+		const m = crearMapa({ container: contenedor.current, style: 'mapbox://styles/mapbox/light-v11', center: [-101.19, 19.7], zoom: 12 }, { onFalla: setFalla })
+		if (!m) return undefined
 		mapa.current = m
-		m.addControl(new mapboxgl.NavigationControl({ showCompass: false }), 'top-right')
-		m.on('error', (e) => {
-			if (e?.error?.status === 401 || e?.error?.status === 403) setFalla(true)
-		})
-		m.on('load', () => {
-			const d = datosMapa(visitasRef.current, seleccionadaRef.current, resaltadasRef.current)
-			m.addSource('ruta-linea', { type: 'geojson', data: d.linea })
-			m.addSource('ruta-puntos', { type: 'geojson', data: d.puntos })
-			m.addLayer({ id: 'ruta-linea', type: 'line', source: 'ruta-linea', paint: { 'line-color': colores.marino, 'line-width': 1.5, 'line-opacity': 0.6, 'line-dasharray': [2, 2] } })
-			m.addLayer({
-				id: 'ruta-puntos',
-				type: 'circle',
-				source: 'ruta-puntos',
-				paint: {
-					'circle-color': ['get', 'color'],
-					'circle-opacity': ['case', ['==', ['get', 'atenuada'], 1], 0.2, 1],
-					'circle-stroke-opacity': ['case', ['==', ['get', 'atenuada'], 1], 0.3, 1],
-					'circle-radius': ['case', ['==', ['get', 'elegida'], 1], 12, 9],
-					'circle-stroke-color': ['case', ['==', ['get', 'elegida'], 1], colores.verde, '#FFFFFF'],
-					'circle-stroke-width': ['case', ['==', ['get', 'elegida'], 1], 3, 1.5],
-				},
+		// Si algo falla al prepararlo, se quita aquí (React no corre la limpieza de un efecto que falló).
+		try {
+			m.addControl(new mapboxgl.NavigationControl({ showCompass: false }), 'top-right')
+			m.on('error', (e) => {
+				if (e?.error?.status === 401 || e?.error?.status === 403) setFalla('token')
 			})
-			m.addLayer({
-				id: 'ruta-numeros',
-				type: 'symbol',
-				source: 'ruta-puntos',
-				layout: { 'text-field': ['to-string', ['get', 'numero']], 'text-size': 10, 'text-allow-overlap': true, 'text-font': ['DIN Pro Medium', 'Arial Unicode MS Regular'] },
-				paint: { 'text-color': '#FFFFFF', 'text-opacity': ['case', ['==', ['get', 'atenuada'], 1], 0.35, 1] },
+			m.on('load', () => {
+				const d = datosMapa(visitasRef.current, seleccionadaRef.current, resaltadasRef.current)
+				m.addSource('ruta-linea', { type: 'geojson', data: d.linea })
+				m.addSource('ruta-puntos', { type: 'geojson', data: d.puntos })
+				m.addLayer({ id: 'ruta-linea', type: 'line', source: 'ruta-linea', paint: { 'line-color': colores.marino, 'line-width': 1.5, 'line-opacity': 0.6, 'line-dasharray': [2, 2] } })
+				m.addLayer({
+					id: 'ruta-puntos',
+					type: 'circle',
+					source: 'ruta-puntos',
+					paint: {
+						'circle-color': ['get', 'color'],
+						'circle-opacity': ['case', ['==', ['get', 'atenuada'], 1], 0.2, 1],
+						'circle-stroke-opacity': ['case', ['==', ['get', 'atenuada'], 1], 0.3, 1],
+						'circle-radius': ['case', ['==', ['get', 'elegida'], 1], 12, 9],
+						'circle-stroke-color': ['case', ['==', ['get', 'elegida'], 1], colores.verde, '#FFFFFF'],
+						'circle-stroke-width': ['case', ['==', ['get', 'elegida'], 1], 3, 1.5],
+					},
+				})
+				m.addLayer({
+					id: 'ruta-numeros',
+					type: 'symbol',
+					source: 'ruta-puntos',
+					layout: { 'text-field': ['to-string', ['get', 'numero']], 'text-size': 10, 'text-allow-overlap': true, 'text-font': ['DIN Pro Medium', 'Arial Unicode MS Regular'] },
+					paint: { 'text-color': '#FFFFFF', 'text-opacity': ['case', ['==', ['get', 'atenuada'], 1], 0.35, 1] },
+				})
+				m.on('click', 'ruta-puntos', (e) => {
+					const n = e.features?.[0]?.properties?.numero
+					if (n) onElegirRef.current(Number(n))
+				})
+				m.on('mouseenter', 'ruta-puntos', () => { m.getCanvas().style.cursor = 'pointer' })
+				m.on('mouseleave', 'ruta-puntos', () => { m.getCanvas().style.cursor = '' })
+				listo.current = true
+				encuadrar(m, visitasRef.current)
+				encuadre.current = clave
 			})
-			m.on('click', 'ruta-puntos', (e) => {
-				const n = e.features?.[0]?.properties?.numero
-				if (n) onElegirRef.current(Number(n))
-			})
-			m.on('mouseenter', 'ruta-puntos', () => { m.getCanvas().style.cursor = 'pointer' })
-			m.on('mouseleave', 'ruta-puntos', () => { m.getCanvas().style.cursor = '' })
-			listo.current = true
-			encuadrar(m, visitasRef.current)
-			encuadre.current = clave
-		})
+		} catch (error) {
+			quitarMapa(m)
+			mapa.current = null
+			throw error
+		}
 		return () => {
 			listo.current = false
-			m.remove()
+			quitarMapa(m)
 			mapa.current = null
 		}
-	}, []) // eslint-disable-line react-hooks/exhaustive-deps
+	}, [intento]) // eslint-disable-line react-hooks/exhaustive-deps
+
+	// Si falla, el mapa se quita de inmediato (libera su contexto WebGL); "Reintentar" lo vuelve a crear.
+	useEffect(() => {
+		if (!falla || !mapa.current) return
+		listo.current = false
+		quitarMapa(mapa.current)
+		mapa.current = null
+	}, [falla])
 
 	useEffect(() => {
 		const m = mapa.current
@@ -146,11 +159,15 @@ const RutaVisitas = ({ visitas, seleccionada, onElegir, clave, resaltadas = null
 					Une las visitas en el orden en que se registraron. <strong style={{ fontWeight: 500 }}>No es un recorrido GPS</strong>: la app no registra por dónde caminó el gestor, solo dónde guardó cada visita.
 				</Typography>
 			</Box>
-			{falla ? (
-				<Box sx={{ height: 420, border: `1px solid ${colores.linea}`, borderRadius: '4px', display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', bgcolor: colores.banda }}>
-					<MapOutlinedIcon sx={{ fontSize: 32, color: colores.deshabilitado }} />
-					<Typography sx={{ color: colores.texto2, mt: 1 }}>Mapa no disponible</Typography>
-				</Box>
+			{falla === 'token' ? (
+				<AvisoMapa alto={420} titulo="Mapa no disponible" />
+			) : falla ? (
+				<AvisoMapa
+					alto={420}
+					titulo={falla === 'perdido' ? 'El mapa dejó de responder' : 'No se pudo cargar el mapa en este navegador'}
+					detalle={DETALLE_WEBGL}
+					onReintentar={() => { setFalla(null); setIntento((i) => i + 1) }}
+				/>
 			) : (
 				<Box ref={contenedor} role="region" aria-label="Mapa de la ruta de visitas del día" sx={{ height: 420, border: `1px solid ${colores.linea}`, borderRadius: '4px', overflow: 'hidden' }} />
 			)}

@@ -24,6 +24,7 @@ import { mensajeDeError } from '../../api/usuariosAdmin'
 import { operacionDetalleGestorRequest, operacionExportarDetalleRequest } from '../../api/operacion'
 import { EncabezadoPagina, EstadoPantalla } from '../usuarios/componentes/comunes'
 import RutaVisitas from './componentes/RutaVisitas'
+import LimiteMapa from '../../components/mapa/LimiteMapa'
 import LineaTiempo from './componentes/LineaTiempo'
 import VisorFotos from './componentes/VisorFotos'
 import DialogoPendientes from './componentes/DialogoPendientes'
@@ -315,7 +316,9 @@ const DetalleGestor = () => {
 						)}
 						<Box sx={{ display: 'grid', gridTemplateColumns: { xs: '1fr', lg: 'minmax(0, 1fr) minmax(0, 1fr)' }, gap: 4, alignItems: 'start', mt: definicion.explica ? 0 : 2 }}>
 							<Box sx={{ position: { lg: 'sticky' }, top: { lg: 16 } }}>
-								<RutaVisitas visitas={d.visitas} seleccionada={seleccionada} onElegir={elegirDesdeMapa} clave={clave} resaltadas={resaltadas} />
+								<LimiteMapa alto={480}>
+									<RutaVisitas visitas={d.visitas} seleccionada={seleccionada} onElegir={elegirDesdeMapa} clave={clave} resaltadas={resaltadas} />
+								</LimiteMapa>
 							</Box>
 							<Box component="section" aria-labelledby="titulo-linea" sx={{ minWidth: 0 }}>
 								<Typography id="titulo-linea" variant="h2" component="h2" sx={{ color: colores.tinta, mb: 1.5 }}>

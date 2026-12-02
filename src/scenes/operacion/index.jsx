@@ -25,6 +25,7 @@ import RequiereAtencion from './componentes/RequiereAtencion'
 import Indicadores from './componentes/Indicadores'
 import TablaGestores from './componentes/TablaGestores'
 import MapaHoy from './componentes/MapaHoy'
+import LimiteMapa from '../../components/mapa/LimiteMapa'
 import VisitasAcumuladas from './componentes/VisitasAcumuladas'
 import { duracion, fechaLarga, filtroPorClave, fraseAcumulado, hora, textoEstado } from './componentes/utilidades'
 
@@ -366,11 +367,13 @@ const Operacion = () => {
 					/>
 				</Box>
 				<Box sx={{ display: 'grid', gridTemplateColumns: { xs: '1fr', lg: 'minmax(0, 1fr) minmax(0, 1fr)' }, gap: 4 }}>
-					<MapaHoy
-						puntos={puntos}
-						claveEncuadre={`${clave}-${d.fecha}`}
-						subtitulo={alCierre ? 'Cada punto es dónde registró su última visita del día.' : undefined}
-					/>
+					<LimiteMapa alto={420}>
+						<MapaHoy
+							puntos={puntos}
+							claveEncuadre={`${clave}-${d.fecha}`}
+							subtitulo={alCierre ? 'Cada punto es dónde registró su última visita del día.' : undefined}
+						/>
+					</LimiteMapa>
 					<VisitasAcumuladas
 						datos={d.acumulado}
 						diasPromedio={d.indicadores.dias_promedio}

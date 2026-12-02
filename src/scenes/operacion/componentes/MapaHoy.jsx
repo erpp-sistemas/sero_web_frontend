@@ -6,11 +6,12 @@
 import { useEffect, useRef, useState } from 'react'
 import PropTypes from 'prop-types'
 import { Box, Typography } from '@mui/material'
-import MapOutlinedIcon from '@mui/icons-material/MapOutlined'
 import mapboxgl from 'mapbox-gl'
 import 'mapbox-gl/dist/mapbox-gl.css'
 import { MAPBOX_TOKEN } from '../../../config/mapbox'
 import { colores } from '../../../tema/seroTheme'
+import { DETALLE_WEBGL, crearMapa, quitarMapa } from '../../../utils/mapaSeguro'
+import { AvisoMapa } from '../../../components/mapa/LimiteMapa'
 import { estiloPor, hora, textoEstado } from './utilidades'
 
 const FUENTE = 'ultimas-visitas'
@@ -61,71 +62,83 @@ const MapaHoy = ({ puntos, claveEncuadre, subtitulo = 'Cada punto es dónde regi
 	const listo = useRef(false)
 	const ultimoEncuadre = useRef(null)
 	const puntosRef = useRef(puntos)
-	const [falla, setFalla] = useState(!MAPBOX_TOKEN)
+	// falla: null | 'token' (sin llave o rechazada) | 'webgl' (el navegador no pudo iniciarlo) | 'perdido' (perdió el contexto)
+	const [falla, setFalla] = useState(MAPBOX_TOKEN ? null : 'token')
+	const [intento, setIntento] = useState(0)
 	puntosRef.current = puntos
 
 	useEffect(() => {
 		if (!MAPBOX_TOKEN || !contenedor.current) return undefined
-		let m
-		try {
-			mapboxgl.accessToken = MAPBOX_TOKEN
-			m = new mapboxgl.Map({
-				container: contenedor.current,
-				style: 'mapbox://styles/mapbox/light-v11',
-				center: [-101.19, 19.70],
-				zoom: 11,
-				attributionControl: true,
-			})
-		} catch {
-			setFalla(true)
-			return undefined
-		}
+		mapboxgl.accessToken = MAPBOX_TOKEN
+		const m = crearMapa({
+			container: contenedor.current,
+			style: 'mapbox://styles/mapbox/light-v11',
+			center: [-101.19, 19.70],
+			zoom: 11,
+			attributionControl: true,
+		}, { onFalla: setFalla })
+		if (!m) return undefined
 		mapa.current = m
-		m.addControl(new mapboxgl.NavigationControl({ showCompass: false }), 'top-right')
-		m.on('error', (e) => {
-			if (e?.error?.status === 401 || e?.error?.status === 403) setFalla(true)
-		})
-		m.on('load', () => {
-			m.addSource(FUENTE, { type: 'geojson', data: geojson(puntosRef.current) })
-			m.addLayer({
-				id: FUENTE,
-				type: 'circle',
-				source: FUENTE,
-				layout: { 'circle-sort-key': ['get', 'radio'] }, // los grandes (sin actividad) encima
-				paint: {
-					'circle-color': ['get', 'relleno'],
-					'circle-opacity': ['get', 'opacidad'],
-					'circle-radius': ['case', ['==', ['get', 'resaltado'], 1], ['+', ['get', 'radio'], 2], ['get', 'radio']],
-					'circle-stroke-color': ['get', 'borde'],
-					'circle-stroke-width': ['case', ['==', ['get', 'resaltado'], 1], ['+', ['get', 'grosor'], 1.5], ['get', 'grosor']],
-				},
+		// Si algo falla al prepararlo, se quita aquí (React no corre la limpieza de un efecto que falló).
+		try {
+			m.addControl(new mapboxgl.NavigationControl({ showCompass: false }), 'top-right')
+			m.on('error', (e) => {
+				if (e?.error?.status === 401 || e?.error?.status === 403) setFalla('token')
 			})
-			m.on('click', FUENTE, (e) => {
-				const p = e.features?.[0]?.properties
-				if (!p) return
-				const nodo = document.createElement('div')
-				nodo.style.font = "13px 'Inter Tight', sans-serif"
-				nodo.style.color = colores.tinta
-				const nombre = document.createElement('strong')
-				nombre.style.fontWeight = '500'
-				nombre.textContent = p.nombre
-				const detalle = document.createElement('div')
-				detalle.style.color = colores.texto2
-				detalle.textContent = `Última visita (${p.ultima}) · ${p.textoEstado}`
-				nodo.append(nombre, detalle)
-				new mapboxgl.Popup({ closeButton: false, offset: 10 }).setLngLat(e.lngLat).setDOMContent(nodo).addTo(m)
+			m.on('load', () => {
+				m.addSource(FUENTE, { type: 'geojson', data: geojson(puntosRef.current) })
+				m.addLayer({
+					id: FUENTE,
+					type: 'circle',
+					source: FUENTE,
+					layout: { 'circle-sort-key': ['get', 'radio'] }, // los grandes (sin actividad) encima
+					paint: {
+						'circle-color': ['get', 'relleno'],
+						'circle-opacity': ['get', 'opacidad'],
+						'circle-radius': ['case', ['==', ['get', 'resaltado'], 1], ['+', ['get', 'radio'], 2], ['get', 'radio']],
+						'circle-stroke-color': ['get', 'borde'],
+						'circle-stroke-width': ['case', ['==', ['get', 'resaltado'], 1], ['+', ['get', 'grosor'], 1.5], ['get', 'grosor']],
+					},
+				})
+				m.on('click', FUENTE, (e) => {
+					const p = e.features?.[0]?.properties
+					if (!p) return
+					const nodo = document.createElement('div')
+					nodo.style.font = "13px 'Inter Tight', sans-serif"
+					nodo.style.color = colores.tinta
+					const nombre = document.createElement('strong')
+					nombre.style.fontWeight = '500'
+					nombre.textContent = p.nombre
+					const detalle = document.createElement('div')
+					detalle.style.color = colores.texto2
+					detalle.textContent = `Última visita (${p.ultima}) · ${p.textoEstado}`
+					nodo.append(nombre, detalle)
+					new mapboxgl.Popup({ closeButton: false, offset: 10 }).setLngLat(e.lngLat).setDOMContent(nodo).addTo(m)
+				})
+				m.on('mouseenter', FUENTE, () => { m.getCanvas().style.cursor = 'pointer' })
+				m.on('mouseleave', FUENTE, () => { m.getCanvas().style.cursor = '' })
+				listo.current = true
+				encuadrar(m, puntosRef.current)
 			})
-			m.on('mouseenter', FUENTE, () => { m.getCanvas().style.cursor = 'pointer' })
-			m.on('mouseleave', FUENTE, () => { m.getCanvas().style.cursor = '' })
-			listo.current = true
-			encuadrar(m, puntosRef.current)
-		})
+		} catch (error) {
+			quitarMapa(m)
+			mapa.current = null
+			throw error
+		}
 		return () => {
 			listo.current = false
-			m.remove()
+			quitarMapa(m)
 			mapa.current = null
 		}
-	}, [])
+	}, [intento])
+
+	// Si falla, el mapa se quita de inmediato (libera su contexto WebGL); "Reintentar" lo vuelve a crear.
+	useEffect(() => {
+		if (!falla || !mapa.current) return
+		listo.current = false
+		quitarMapa(mapa.current)
+		mapa.current = null
+	}, [falla])
 
 	// Datos nuevos: se reemplaza la fuente; el encuadre solo cambia con el proceso.
 	useEffect(() => {
@@ -146,11 +159,15 @@ const MapaHoy = ({ puntos, claveEncuadre, subtitulo = 'Cada punto es dónde regi
 			<Typography sx={{ fontSize: 13, color: colores.texto3, mb: 1.5 }}>
 				{subtitulo}
 			</Typography>
-			{falla ? (
-				<Box sx={{ height: 360, border: `1px solid ${colores.linea}`, borderRadius: '4px', display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', bgcolor: colores.banda }}>
-					<MapOutlinedIcon sx={{ fontSize: 32, color: colores.deshabilitado }} />
-					<Typography sx={{ color: colores.texto2, mt: 1 }}>Mapa no disponible</Typography>
-				</Box>
+			{falla === 'token' ? (
+				<AvisoMapa alto={360} titulo="Mapa no disponible" />
+			) : falla ? (
+				<AvisoMapa
+					alto={360}
+					titulo={falla === 'perdido' ? 'El mapa dejó de responder' : 'No se pudo cargar el mapa en este navegador'}
+					detalle={DETALLE_WEBGL}
+					onReintentar={() => { setFalla(null); setIntento((i) => i + 1) }}
+				/>
 			) : (
 				<Box ref={contenedor} role="region" aria-label="Mapa de la última visita de cada gestor" sx={{ height: 360, border: `1px solid ${colores.linea}`, borderRadius: '4px', overflow: 'hidden' }} />
 			)}

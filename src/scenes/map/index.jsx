@@ -20,6 +20,7 @@ import Tools from '../../components/map/Tools'
 
 // LIBRERIES MAP
 import { Map } from "mapbox-gl"
+import { quitarMapa } from '../../utils/mapaSeguro'
 import MapboxDraw from "@mapbox/mapbox-gl-draw"
 import * as turf from '@turf/turf'
 
@@ -64,6 +65,13 @@ const Mapa = () => {
     const polygonsStorage = useRef(null);
     const mapRef = useRef(null);
     const functionDelete = useRef(null)
+    const mapaCreado = useRef(null)
+
+    // Al salir de la pantalla se quita el mapa (libera su contexto WebGL); antes nunca se quitaba.
+    useEffect(() => () => {
+        quitarMapa(mapaCreado.current)
+        mapaCreado.current = null
+    }, [])
 
 
     useEffect(() => {
@@ -124,6 +132,8 @@ const Mapa = () => {
             center: [plaza.longitud, plaza.latitud],
             zoom: 12
         });
+        quitarMapa(mapaCreado.current)
+        mapaCreado.current = map
 
         dispatch(setMapa(map));
         const draw = new MapboxDraw({

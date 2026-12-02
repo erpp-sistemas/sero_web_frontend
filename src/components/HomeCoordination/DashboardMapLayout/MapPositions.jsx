@@ -8,6 +8,7 @@ import Typography from "@mui/material/Typography";
 import { useTheme } from "@mui/material";
 import { tokens } from "../../../theme";
 import { MAPBOX_TOKEN } from '../../../config/mapbox'
+import { quitarMapa } from '../../../utils/mapaSeguro'
 
 const mapContainerStyle = {
   width: "100%",
@@ -123,6 +124,13 @@ const MapPositions = ({ data, selectedGestor }) => {
       zoom: 12,
     });
   }, [theme, positionsToShow.length]);
+
+  // Al salir de la pantalla se quita el mapa (libera su contexto WebGL). Antes nunca se quitaba: cada visita al Inicio
+  // del coordinador dejaba un contexto abierto hasta que el navegador bloqueaba WebGL.
+  useEffect(() => () => {
+    quitarMapa(map.current);
+    map.current = null;
+  }, []);
 
   // Cambiar estilo al cambiar tema
   useEffect(() => {
