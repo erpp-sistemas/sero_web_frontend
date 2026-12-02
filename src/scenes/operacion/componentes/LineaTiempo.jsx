@@ -1,18 +1,19 @@
 // S05-H5.2: línea de tiempo de las visitas del día: hora, cuenta, estatus, ¿completa? (y qué falta), distancia aproximada
 // desde la visita anterior, huecos de más de 45 min, señales de calidad y fotos. Las señales son para revisar: no
-// cambian si una visita cuenta para pagos válidos.
+// cambian si una visita cuenta para pagos válidos. S05-H5.3: fotos con su origen y cambios de fotos (FotosVisita).
 import { useEffect, useRef } from 'react'
 import PropTypes from 'prop-types'
-import { Box, ButtonBase, Tooltip, Typography } from '@mui/material'
+import { Box, Typography } from '@mui/material'
 import ScheduleIcon from '@mui/icons-material/Schedule'
 import { colores } from '../../../tema/seroTheme'
 import { ChipEstado } from '../../usuarios/componentes/comunes'
-import { distanciaTexto, duracion, etiquetaFoto, hora, tiempoCorto } from './utilidades'
+import FotosVisita from './FotosVisita'
+import { distanciaTexto, duracion, hora, tiempoCorto } from './utilidades'
 
 const mono = { fontFamily: "'JetBrains Mono', ui-monospace, monospace", fontSize: 12 }
 
 const ChipResultado = ({ visita }) => {
-	if (visita.estado === 'completa') return <ChipEstado tipo="exito">Completa</ChipEstado>
+	if (visita.estado === 'completa') return <ChipEstado tipo="exito">{visita.completa_web ? 'Completa (con foto de la web)' : 'Completa'}</ChipEstado>
 	if (visita.estado === 'pendiente') return <ChipEstado tipo="neutro">Foto pendiente</ChipEstado>
 	return <ChipEstado tipo="advertencia">Incompleta</ChipEstado>
 }
@@ -26,7 +27,7 @@ const Hueco = ({ minutos }) => (
 )
 Hueco.propTypes = { minutos: PropTypes.number.isRequired }
 
-const LineaTiempo = ({ visitas, reglas, seleccionada, onElegir, onVerFoto }) => {
+const LineaTiempo = ({ visitas, reglas, seleccionada, onElegir, onVerFoto, puedeFotos, onAjustar, onResolver }) => {
 	const filas = useRef(new Map())
 
 	// Al elegir un punto en el mapa, la fila se muestra.
@@ -89,24 +90,7 @@ const LineaTiempo = ({ visitas, reglas, seleccionada, onElegir, onVerFoto }) => 
 										Para revisar: {s}
 									</Typography>
 								))}
-								{v.fotos.length > 0 && (
-									<Box sx={{ display: 'flex', gap: 1, mt: 1, flexWrap: 'wrap' }}>
-										{v.fotos.map((f, i) => (
-											<Tooltip key={f.id} title={`${etiquetaFoto(f.tipo)} · ${hora(f.hora)}`}>
-												<ButtonBase
-													onClick={(e) => { e.stopPropagation(); onVerFoto(v, i) }}
-													aria-label={`Ver ${etiquetaFoto(f.tipo).toLowerCase()} de la cuenta ${v.cuenta}`}
-													sx={{ display: 'flex', flexDirection: 'column', alignItems: 'stretch', width: 72, borderRadius: '4px', overflow: 'hidden', border: `1px solid ${colores.linea}`, bgcolor: colores.blanco }}
-												>
-													<Box component="img" src={f.url} alt="" loading="lazy" sx={{ width: '100%', height: 54, objectFit: 'cover', bgcolor: colores.banda }} />
-													<Box component="span" sx={{ fontSize: 11, lineHeight: 1.6, color: colores.tinta, textAlign: 'center', borderTop: `1px solid ${colores.linea}` }}>
-														{etiquetaFoto(f.tipo)}
-													</Box>
-												</ButtonBase>
-											</Tooltip>
-										))}
-									</Box>
-								)}
+								<FotosVisita visita={v} puede={puedeFotos} onVerFoto={onVerFoto} onAjustar={onAjustar} onResolver={onResolver} />
 								{v.domicilio && (
 									<Typography sx={{ fontSize: 12, color: colores.texto3, mt: 0.5 }}>
 										Domicilio: {v.domicilio}{v.metros_domicilio !== null && !v.lejos_domicilio ? ` (${distanciaTexto(v.metros_domicilio)})` : ''}
@@ -130,6 +114,9 @@ LineaTiempo.propTypes = {
 	seleccionada: PropTypes.number,
 	onElegir: PropTypes.func.isRequired,
 	onVerFoto: PropTypes.func.isRequired,
+	puedeFotos: PropTypes.object,
+	onAjustar: PropTypes.func.isRequired,
+	onResolver: PropTypes.func.isRequired,
 }
 
 export default LineaTiempo

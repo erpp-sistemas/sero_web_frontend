@@ -1,5 +1,5 @@
 // S05-H5.2: visor de fotos de una visita (DESIGN.md › Visor de fotos): imagen, metadatos en mono (cuenta, hora, tipo) y
-// anterior/siguiente. Las URL vienen firmadas del backend; si vencen, src/utils/renovarFotosVencidas las renueva.
+// anterior/siguiente. S05-H5.3: dice de dónde viene la foto (campo, subida desde la web o agregada desde Operación). Las URL vienen firmadas del backend; si vencen, src/utils/renovarFotosVencidas las renueva.
 import PropTypes from 'prop-types'
 import { Box, Dialog, IconButton, Typography } from '@mui/material'
 import CloseIcon from '@mui/icons-material/Close'
@@ -7,6 +7,7 @@ import ChevronLeftIcon from '@mui/icons-material/ChevronLeft'
 import ChevronRightIcon from '@mui/icons-material/ChevronRight'
 import { colores } from '../../../tema/seroTheme'
 import { etiquetaFoto, hora } from './utilidades'
+import { origenFoto } from './ajustesFotos'
 
 const mono = { fontFamily: "'JetBrains Mono', ui-monospace, monospace", fontSize: 12 }
 
@@ -34,6 +35,9 @@ const VisorFotos = ({ abierto, fotos, indice, cuenta, onCambiar, onCerrar }) => 
 						<Typography sx={{ fontSize: 14, fontWeight: 500, color: colores.tinta }}>{etiquetaFoto(foto.tipo)}</Typography>
 						<Typography sx={{ ...mono, color: colores.texto2 }}>{cuenta}</Typography>
 						<Typography sx={{ ...mono, color: colores.texto2 }}>{hora(foto.hora)}</Typography>
+						{foto.origen !== undefined && (
+							<Typography sx={{ fontSize: 12, color: foto.subida_web ? colores.marino : colores.texto3, fontWeight: foto.subida_web ? 500 : 400 }}>{origenFoto(foto)}</Typography>
+						)}
 						<Typography sx={{ fontSize: 12, color: colores.texto3, ml: 'auto' }}>
 							{indice + 1} de {fotos.length}
 						</Typography>

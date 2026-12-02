@@ -429,23 +429,6 @@ const FotoEditorDialog = ({
     }
   };
 
-  // Validar que la hora no duplique una existente
-  const validarHoraUnica = (fechaCapturaStr, horaStr, fechasExistentes) => {
-    const fechaHoraSeleccionada = new Date(`${fechaCapturaStr}T${horaStr}`);
-
-    for (const fechaExistente of fechasExistentes) {
-      const fechaExistenteDate = new Date(fechaExistente);
-      if (
-        Math.abs(
-          fechaExistenteDate.getTime() - fechaHoraSeleccionada.getTime(),
-        ) < 1000
-      ) {
-        return false;
-      }
-    }
-    return true;
-  };
-
   const handleFileChange = (e) => {
     const file = e.target.files[0];
     if (!file) return;
@@ -458,10 +441,10 @@ const FotoEditorDialog = ({
       return;
     }
 
-    if (file.size > 10 * 1024 * 1024) {
+    if (file.size > 8 * 1024 * 1024) {
       setErrors((prev) => ({
         ...prev,
-        imagen: "La imagen no debe exceder los 10MB",
+        imagen: "La imagen no debe exceder los 8 MB",
       }));
       return;
     }
@@ -509,19 +492,7 @@ const FotoEditorDialog = ({
       newErrors.horaCaptura = "La hora es requerida";
     }
 
-    // Validar hora única (solo en agregar)
-    if (modo === "agregar" && existingFechasCaptura.length > 0) {
-      const esUnica = validarHoraUnica(
-        formData.fechaCaptura,
-        formData.horaCaptura,
-        existingFechasCaptura,
-      );
-      if (!esUnica) {
-        newErrors.horaCaptura =
-          "Ya existe una foto con esta hora. Por favor, selecciona una hora diferente.";
-      }
-    }
-
+    // S05-H5.3: la hora la pone el servidor (con la gestión de ese día); ya no se valida aquí.
     if (Object.keys(newErrors).length > 0) {
       setErrors(newErrors);
       return;
@@ -731,7 +702,7 @@ const FotoEditorDialog = ({
                       variant="caption"
                       sx={{ color: themeColors.grey[600] }}
                     >
-                      JPG, PNG, GIF hasta 10MB
+                      JPG, PNG o WEBP hasta 8 MB
                     </Typography>
                   </>
                 )}
@@ -936,7 +907,7 @@ const FotoEditorDialog = ({
                 />
               </Box>
 
-              {/* Hora - editable */}
+              {/* Hora - la pone el servidor al guardar (S05-H5.3) */}
               <Box sx={{ flex: 1 }}>
                 <Typography
                   variant="caption"
@@ -962,11 +933,11 @@ const FotoEditorDialog = ({
                       setErrors((prev) => ({ ...prev, horaCaptura: null }));
                     }
                   }}
-                  disabled={enviando}
+                  disabled={true}
                   fullWidth
                   size="small"
                   error={!!errors.horaCaptura}
-                  helperText={errors.horaCaptura}
+                  helperText={errors.horaCaptura || (modo === "agregar" ? "Se asigna al guardar (después de la gestión)" : "No cambia")}
                   InputLabelProps={{
                     shrink: true,
                   }}
@@ -2377,20 +2348,15 @@ const GestorDetallesDialog = ({
         nombreFoto: datos.nombreFoto,
       });
 
-      // Preparar datos para enviar al backend
+      // Preparar datos para enviar al backend. S05-H5.3: quién sube y la hora los decide el servidor (token y gestión
+      // de esa cuenta ese día); aquí solo va qué gestión, el tipo y la imagen.
       const fotoData = {
         place_id: placeId,
         cuenta: gestionSeleccionada?.cuenta,
-        idAspUser: usuario?.id,
-        nombreFoto: datos.nombreFoto,
-        fechaCaptura: fechaCapturaEnvio,
+        fecha_gestion: String(gestionSeleccionada?.fecha || fechaCapturaEnvio || "").slice(0, 10),
         tipo: datos.tipo, // Ya viene capitalizado del modal
         imagenBase64: datos.imagenBase64 || null,
-        urlImagenExistente: datos.urlImagenExistente,
         id_servicio: servicioId || 2,
-        medio_carga: false,
-        tipo_carga: false,
-        id_usuario_session: userIdSession,
       };
 
       // En edición, asegurar que enviamos el idRegistroFoto
@@ -2425,15 +2391,16 @@ const GestorDetallesDialog = ({
         const fotoGuardada = {
           idRegistroFoto: idRegistroFoto, // Asegurar que este ID es correcto
           cuenta: gestionSeleccionada?.cuenta,
-          idAspUser: usuario?.id,
-          nombreFoto: datos.nombreFoto,
-          fechaCaptura: fechaCapturaEnvio,
+          idAspUser: response.data.idAspUser,
+          nombreFoto: response.data.nombreFoto,
+          fechaCaptura: response.data.fechaCaptura,
           tipo: datos.tipo,
           urlImagen: urlImagen,
           fechaSincronizacion: new Date().toISOString(),
           id_servicio: servicioId || 2,
-          medio_carga: false,
-          tipo_carga: false,
+          medio_carga: Boolean(response.data.subida_web),
+          tipo_carga: Boolean(response.data.subida_web),
+          subida_web: Boolean(response.data.subida_web),
           verificada: false,
           id_usuario_session: userIdSession,
         };

@@ -1,7 +1,8 @@
 // S05-H5.2: Operación (beta) › detalle del gestor (/operacion/gestor/:id_usuario?fecha=AAAA-MM-DD&filtro=…).
 // Ruta de visitas (no es recorrido GPS), línea de tiempo, fotos, avance de asignaciones y "Para revisar".
 // Plan: docs/sprints/S05-H5.2-detalle-gestor-plan.md (y ajustes del 2026-12-01: regla de visita completa corregida,
-// filtros con explicación, tarjetas que filtran, mapa y lista conectados, pendientes y exportar).
+// filtros con explicación, tarjetas que filtran, mapa y lista conectados, pendientes y exportar). S05-H5.3: pedir cambios
+// de fotos (agregar, reemplazar, cambiar tipo, ocultar) y aprobarlos: docs/sprints/S05-H5.3-fotos-desde-detalle-plan.md.
 // Usa el selector de contexto de la barra superior; datos de GET /operacion/gestor/:id/dia (token + operacion.read).
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import PropTypes from 'prop-types'
@@ -9,6 +10,7 @@ import { useNavigate, useParams, useSearchParams } from 'react-router-dom'
 import { Alert, Box, Button, ButtonBase, Skeleton, Typography } from '@mui/material'
 import ArrowBackIcon from '@mui/icons-material/ArrowBack'
 import FileDownloadOutlinedIcon from '@mui/icons-material/FileDownloadOutlined'
+import PhotoLibraryOutlinedIcon from '@mui/icons-material/PhotoLibraryOutlined'
 import ErrorOutlineIcon from '@mui/icons-material/ErrorOutline'
 import LockOutlinedIcon from '@mui/icons-material/LockOutlined'
 import PlaceOutlinedIcon from '@mui/icons-material/PlaceOutlined'
@@ -25,6 +27,9 @@ import RutaVisitas from './componentes/RutaVisitas'
 import LineaTiempo from './componentes/LineaTiempo'
 import VisorFotos from './componentes/VisorFotos'
 import DialogoPendientes from './componentes/DialogoPendientes'
+import DialogoAjusteFoto from './componentes/DialogoAjusteFoto'
+import DialogoResolverAjuste from './componentes/DialogoResolverAjuste'
+import DialogoPorAprobar from './componentes/DialogoPorAprobar'
 import { FILTROS_VISITAS, filtroVisitas } from './componentes/filtrosVisitas'
 import { distanciaTexto, duracion, fechaLarga, hora, numero } from './componentes/utilidades'
 
@@ -78,7 +83,11 @@ const DetalleGestor = () => {
 	const [datos, setDatos] = useState(null) // { clave, data }
 	const [error, setError] = useState(null)
 	const [seleccionada, setSeleccionada] = useState(null)
-	const [visor, setVisor] = useState(null) // { visita, indice }
+	const [visor, setVisor] = useState(null) // { visita, indice, fotos }
+	const [ajuste, setAjuste] = useState(null) // pedido de cambio de foto (S05-H5.3)
+	const [resolver, setResolver] = useState(null) // { ajuste, aprobar, cuenta }
+	const [porAprobar, setPorAprobar] = useState(false)
+	const [hecho, setHecho] = useState('')
 	const [pendientesAbierto, setPendientesAbierto] = useState(false)
 	const [exportando, setExportando] = useState(false)
 	const [aviso, setAviso] = useState('')
@@ -175,11 +184,23 @@ const DetalleGestor = () => {
 		}
 	}
 
+	const trasCambio = (texto) => {
+		setAjuste(null)
+		setResolver(null)
+		setHecho(texto)
+		cargar()
+	}
+
 	const acciones = (
 		<>
 			<Button variant="outlined" startIcon={<ArrowBackIcon />} onClick={() => navigate('/operacion')}>
 				Hoy en campo
 			</Button>
+			{d?.puede_fotos?.aprobar && d.resumen.ajustes_pendientes > 0 && (
+				<Button variant="outlined" startIcon={<PhotoLibraryOutlinedIcon />} onClick={() => setPorAprobar(true)}>
+					Fotos por aprobar ({d.resumen.ajustes_pendientes})
+				</Button>
+			)}
 			{puedeVer && puede('operacion', 'export') && d && d.visitas.length > 0 && (
 				<Button variant="outlined" startIcon={<FileDownloadOutlinedIcon />} onClick={exportar} disabled={exportando}>
 					{exportando ? 'Exportando…' : filtro === 'todas' ? 'Exportar' : 'Exportar lo filtrado'}
@@ -212,6 +233,7 @@ const DetalleGestor = () => {
 		contenido = (
 			<>
 				{aviso && <Alert severity="warning" onClose={() => setAviso('')} sx={{ mb: 3 }}>{aviso}</Alert>}
+				{hecho && <Alert severity="success" onClose={() => setHecho('')} sx={{ mb: 3 }}>{hecho}</Alert>}
 				<Box component="section" aria-label="Resumen del día" sx={{ display: 'grid', gridTemplateColumns: { xs: '1fr 1fr', md: 'repeat(4, minmax(0, 1fr))' }, gap: 3, pb: 4, mb: 4, borderBottom: `1px solid ${colores.linea}` }}>
 					<Cifra
 						valor={numero(r.visitas)}
@@ -224,6 +246,7 @@ const DetalleGestor = () => {
 								{' · '}
 								<Enlace onClick={() => setFiltro('incompletas')} etiqueta="Ver las visitas incompletas">{numero(r.incompletas)} incompletas</Enlace>
 								{r.pendientes ? ` · ${numero(r.pendientes)} con foto pendiente` : ''}
+								{r.completas_web ? ` · ${numero(r.completas_web)} con foto de la web` : ''}
 							</>
 						}
 					/>
@@ -303,7 +326,10 @@ const DetalleGestor = () => {
 									reglas={d.reglas}
 									seleccionada={seleccionada}
 									onElegir={setSeleccionada}
-									onVerFoto={(visita, indice) => setVisor({ visita, indice })}
+									onVerFoto={(visita, indice, fotos) => setVisor({ visita, indice, fotos: fotos ?? visita.fotos })}
+									puedeFotos={d.puede_fotos}
+									onAjustar={setAjuste}
+									onResolver={(a, aprobar, visita) => setResolver({ ajuste: a, aprobar, cuenta: visita.cuenta })}
 								/>
 							</Box>
 						</Box>
@@ -331,12 +357,25 @@ const DetalleGestor = () => {
 			</Box>
 			<VisorFotos
 				abierto={Boolean(visor)}
-				fotos={visor?.visita.fotos ?? []}
+				fotos={visor?.fotos ?? []}
 				indice={visor?.indice ?? 0}
 				cuenta={visor?.visita.cuenta}
 				onCambiar={(i) => setVisor((v) => ({ ...v, indice: i }))}
 				onCerrar={() => setVisor(null)}
 			/>
+			{contexto && d && (
+				<>
+					<DialogoAjusteFoto pedido={ajuste} contexto={contexto} idUsuario={idUsuario} fecha={d.fecha} onCerrar={() => setAjuste(null)} onHecho={trasCambio} />
+					<DialogoResolverAjuste pedido={resolver} contexto={contexto} onCerrar={() => setResolver(null)} onHecho={trasCambio} />
+					<DialogoPorAprobar
+						abierto={porAprobar}
+						contexto={contexto}
+						filtro={{ idGestor: idUsuario, fecha: d.fecha }}
+						onCerrar={() => setPorAprobar(false)}
+						onCambio={cargar}
+					/>
+				</>
+			)}
 			{contexto && (
 				<DialogoPendientes
 					abierto={pendientesAbierto}

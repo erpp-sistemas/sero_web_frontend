@@ -17,7 +17,9 @@ import { colores } from '../../tema/seroTheme'
 import useMisPermisos from '../../hooks/useMisPermisos'
 import useContexto from '../../hooks/useContexto'
 import { mensajeDeError } from '../../api/usuariosAdmin'
-import { operacionExportarRequest, operacionHoyRequest, operacionPagosMesRequest } from '../../api/operacion'
+import { operacionAjustesPendientesRequest, operacionExportarRequest, operacionHoyRequest, operacionPagosMesRequest } from '../../api/operacion'
+import PhotoLibraryOutlinedIcon from '@mui/icons-material/PhotoLibraryOutlined'
+import DialogoPorAprobar from './componentes/DialogoPorAprobar'
 import { EncabezadoPagina, EstadoPantalla } from '../usuarios/componentes/comunes'
 import RequiereAtencion from './componentes/RequiereAtencion'
 import Indicadores from './componentes/Indicadores'
@@ -92,6 +94,22 @@ const Operacion = () => {
 
 	const puedeVer = puede('operacion', 'read')
 	const haceCuanto = useHaceCuanto(datos?.recibido)
+
+	// S05-H5.3: cambios de fotos pendientes de aprobar en este proceso (solo para quien puede aprobar).
+	const puedeAprobarFotos = puede('operacion_fotos', 'approve')
+	const [porAprobar, setPorAprobar] = useState({ abierto: false, total: 0 })
+	const contarPorAprobar = useCallback(async () => {
+		if (!contexto || !puedeAprobarFotos) return setPorAprobar((x) => ({ ...x, total: 0 }))
+		try {
+			const { data } = await operacionAjustesPendientesRequest(contexto)
+			setPorAprobar((x) => ({ ...x, total: data.total }))
+		} catch {
+			setPorAprobar((x) => ({ ...x, total: 0 }))
+		}
+	}, [contexto, puedeAprobarFotos])
+	useEffect(() => {
+		contarPorAprobar()
+	}, [contarPorAprobar])
 
 	const cargar = useCallback(async ({ silenciosa = false } = {}) => {
 		// Un refresco automático no se encima con otra petición del mismo proceso. Una carga por cambio de proceso nunca
@@ -258,6 +276,11 @@ const Operacion = () => {
 					</span>
 				</Tooltip>
 			</Box>
+			{puedeAprobarFotos && porAprobar.total > 0 && (
+				<Button variant="outlined" startIcon={<PhotoLibraryOutlinedIcon />} onClick={() => setPorAprobar((x) => ({ ...x, abierto: true }))}>
+					Fotos por aprobar ({porAprobar.total})
+				</Button>
+			)}
 			{puede('operacion', 'export') && (
 				<Button variant="outlined" startIcon={<FileDownloadOutlinedIcon />} onClick={exportar} disabled={!d || exportando}>
 					{exportando ? 'Exportando…' : 'Exportar'}
@@ -372,6 +395,14 @@ const Operacion = () => {
 				<EncabezadoPagina eyebrow="Operación · beta" titulo="Hoy en campo" descripcion={descripcion} acciones={puedeVer ? acciones : null} />
 				{contenido}
 			</Box>
+			{contexto && puedeAprobarFotos && (
+				<DialogoPorAprobar
+					abierto={porAprobar.abierto}
+					contexto={contexto}
+					onCerrar={() => { setPorAprobar((x) => ({ ...x, abierto: false })); contarPorAprobar() }}
+					onCambio={() => { contarPorAprobar(); cargar({ silenciosa: true }) }}
+				/>
+			)}
 		</TemaSero>
 	)
 }

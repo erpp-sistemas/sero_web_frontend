@@ -34,7 +34,7 @@ import { tokens } from "../../../theme";
 import FiltrosFotos from "./FiltrosFotos";
 import { obtenerEstadoFotos } from "./estadoFotos";
 import TablaGestiones from "./TablaGestiones";
-import { parseFotos, esTipoFoto, fechaNuevaFoto, nombreFoto } from "../Shared/fotoRules";
+import { parseFotos, esTipoFoto } from "../Shared/fotoRules";
 import FotoEditorDialog from "../Shared/FotoEditorDialog";
 import ConfirmDeleteDialog from "../Shared/ConfirmDeleteDialog";
 import FotoAmpliadaDialog from "../Shared/FotoAmpliadaDialog";
@@ -280,23 +280,15 @@ const GestionFotosDialog = ({
       if (!placeId || !servicioId || !userIdSession) {
         throw new Error("Falta la plaza, servicio o usuario de sesión");
       }
-      const fechaCapturaEnvio = modoEditor === "editar"
-        ? fotoEditando.fechaCaptura
-        : fechaNuevaFoto(registroSeleccionado.fecha_de_gestion, fotosEditor);
-
+      // S05-H5.3: quién sube y la hora de la foto los decide el servidor (con la gestión de esa cuenta ese día);
+      // aquí solo se dice qué gestión (cuenta + día) o qué foto, el tipo y la imagen.
       const fotoData = {
         place_id: placeId,
         cuenta: registroSeleccionado.cuenta,
-        idAspUser: modoEditor === "editar" ? fotoEditando.idAspUser : userIdSession,
-        nombreFoto: modoEditor === "editar" ? nombreFoto(fotoEditando) : `${registroSeleccionado.cuenta}${fechaCapturaEnvio}.000Z`,
-        fechaCaptura: fechaCapturaEnvio,
+        fecha_gestion: String(registroSeleccionado.fecha_de_gestion || "").slice(0, 10),
         tipo: datos.tipo,
         imagenBase64: datos.imagenBase64 || null,
-        urlImagenExistente: datos.urlImagenExistente,
         id_servicio: servicioId,
-        medio_carga: false,
-        tipo_carga: false,
-        id_usuario_session: userIdSession,
       };
 
       if (!["FACHADA", "EVIDENCIA"].includes(datos.tipo)) throw new Error("Selecciona un tipo de fotografía válido");
@@ -304,9 +296,7 @@ const GestionFotosDialog = ({
       if (modoEditor === "editar") {
         if (fotoEditando?.idRegistroFoto == null) throw new Error("Falta el identificador de la foto a editar");
         fotoData.idRegistroFoto = fotoEditando.idRegistroFoto;
-        if (fotoEditando.idTarea != null) fotoData.idTarea = fotoEditando.idTarea;
       }
-      if (!fotoData.nombreFoto) throw new Error("No se pudo identificar el archivo original de la fotografía");
 
       let response;
       if (modoEditor === "agregar") {
@@ -330,11 +320,12 @@ const GestionFotosDialog = ({
           ...(modoEditor === "editar" ? fotoEditando : {}),
           idRegistroFoto,
           cuenta: registroSeleccionado.cuenta,
-          idAspUser: fotoData.idAspUser,
-          nombreFoto: fotoData.nombreFoto,
-          fechaCaptura: fechaCapturaEnvio,
+          idAspUser: response.data.idAspUser,
+          nombreFoto: response.data.nombreFoto,
+          fechaCaptura: response.data.fechaCaptura,
           tipo: datos.tipo,
           urlImagen,
+          subida_web: Boolean(response.data.subida_web),
         };
         onUpdatePago({
           cuenta: registroSeleccionado.cuenta,

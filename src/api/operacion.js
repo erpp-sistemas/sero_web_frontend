@@ -25,3 +25,12 @@ export const operacionPendientesGestorRequest = (ctx, idUsuario) =>
 export const operacionPagosMesRequest = (ctx) => axios.get('/operacion/pagos-mes', { params: params(ctx), timeout: 180000 })
 
 export const operacionExportarRequest = (ctx) => axios.get('/operacion/hoy/exportar', { params: params(ctx) })
+
+// S05-H5.3: ajustes de fotos desde el detalle del gestor (cada uno queda pendiente hasta que otra persona lo apruebe).
+// cuerpo: { id_usuario, fecha, cuenta, accion, origen?, id_foto?, tipo?, imagenBase64?, motivo }
+export const operacionAjusteFotoRequest = (ctx, cuerpo) => axios.post('/operacion/fotos/ajustes', cuerpo, { params: params(ctx) })
+export const operacionAjustesPendientesRequest = (ctx) => axios.get('/operacion/fotos/ajustes', { params: params(ctx) })
+export const operacionAprobarAjusteRequest = (ctx, id, motivo) =>
+	axios.post(`/operacion/fotos/ajustes/${encodeURIComponent(id)}/aprobar`, { motivo }, { params: params(ctx) })
+export const operacionRechazarAjusteRequest = (ctx, id, motivo) =>
+	axios.post(`/operacion/fotos/ajustes/${encodeURIComponent(id)}/rechazar`, { motivo }, { params: params(ctx) })

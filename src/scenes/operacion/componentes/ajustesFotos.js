@@ -1,0 +1,44 @@
+// S05-H5.3: textos de los ajustes de fotos hechos desde Operación (agregar, reemplazar, cambiar tipo, ocultar, mostrar).
+import { etiquetaFoto, hora } from './utilidades'
+
+const minuscula = (tipo) => etiquetaFoto(tipo).toLowerCase()
+
+// "Agregar foto de fachada", "Cambiar evidencia a fachada"…
+export const textoAjuste = (a) => {
+	switch (a.accion) {
+		case 'agregar': return `Agregar foto de ${minuscula(a.tipo_despues)}`
+		case 'reemplazar': return `Reemplazar foto de ${minuscula(a.tipo_antes)} por otra de ${minuscula(a.tipo_despues)}`
+		case 'cambiar_tipo': return `Cambiar ${minuscula(a.tipo_antes)} a ${minuscula(a.tipo_despues)}`
+		case 'ocultar': return `Ocultar foto de ${minuscula(a.tipo_antes)}`
+		case 'mostrar': return `Volver a mostrar foto de ${minuscula(a.tipo_antes)}`
+		default: return a.accion
+	}
+}
+
+export const ESTADO_AJUSTE = {
+	pendiente: { tipo: 'advertencia', texto: 'Pendiente de aprobar' },
+	aprobada: { tipo: 'exito', texto: 'Aprobado' },
+	rechazada: { tipo: 'error', texto: 'Rechazado' },
+}
+
+const fechaHora = (texto) => (texto ? `${String(texto).slice(8, 10)}/${String(texto).slice(5, 7)} ${hora(texto)}` : '')
+
+// De dónde viene una foto, en palabras (para el visor y las miniaturas). Nunca se presenta una foto de la web como de campo.
+export const origenFoto = (f) => {
+	if (f.origen === 'ajuste') {
+		return `Agregada desde Operación${f.subida_por ? ` por ${f.subida_por}` : ''}${f.aprobada_por ? ` · aprobada por ${f.aprobada_por}` : ''}${f.aprobada_en ? ` el ${fechaHora(f.aprobada_en)}` : ''}`
+	}
+	if (f.subida_web) return `Subida desde la web${f.subida_por ? ` por ${f.subida_por}` : ''} (no es de la app)`
+	return 'Foto de campo (app)'
+}
+
+export const ACCIONES_AJUSTE = {
+	agregar: { titulo: 'Agregar la foto que falta', pideTipo: true, pideImagen: true },
+	reemplazar: { titulo: 'Reemplazar foto', pideTipo: true, pideImagen: true },
+	cambiar_tipo: { titulo: 'Cambiar el tipo de foto', pideTipo: true, pideImagen: false },
+	ocultar: { titulo: 'Ocultar foto', pideTipo: false, pideImagen: false },
+	mostrar: { titulo: 'Volver a mostrar foto', pideTipo: false, pideImagen: false },
+}
+
+export const MAX_BYTES = 8 * 1024 * 1024
+export const TIPOS_ACEPTADOS = ['image/jpeg', 'image/png', 'image/webp']
