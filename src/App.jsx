@@ -34,6 +34,9 @@ import RolesPermisos from './scenes/roles-permisos' // S02-H2.6
 import PlazasServicios from './scenes/plazas-servicios' // S02-H2.5
 import Operacion from './scenes/operacion' // S05-H5.1
 import DetalleGestorOperacion from './scenes/operacion/gestor' // S05-H5.2
+import DescargasOperacion from './scenes/operacion/descargas' // S05-H5.5
+import DesempenoOperacion from './scenes/operacion/desempeno' // S05-H5.6
+import DesempenoGestorOperacion from './scenes/operacion/desempenoGestor' // S05-H5.6
 import WorkAttendance from './scenes/work-attendance'
 import AccountHistory from "./scenes/account-history"
 import ValidPayment from './scenes/valid-payment'
@@ -194,6 +197,9 @@ function App() {
                         {/* S05-H5.1: Operación (beta) › Hoy en campo */}
                         <Route path="/operacion" element={<Operacion />} />
                         <Route path="/operacion/gestor/:id_usuario" element={<DetalleGestorOperacion />} />
+                        <Route path="/operacion/descargas" element={<DescargasOperacion />} />
+                        <Route path="/operacion/desempeno" element={<DesempenoOperacion />} />
+                        <Route path="/operacion/desempeno/gestor/:id_usuario" element={<DesempenoGestorOperacion />} />
                         <Route path="/task" element={<Navigate to="/plazas-servicios" replace />} />
                         <Route path="/service" element={<Navigate to="/plazas-servicios" replace />} />
                         <Route path="/process" element={<Navigate to="/plazas-servicios" replace />} />

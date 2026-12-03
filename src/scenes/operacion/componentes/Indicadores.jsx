@@ -4,17 +4,18 @@ import { Box, Skeleton, Tooltip, Typography } from '@mui/material'
 import { colores } from '../../../tema/seroTheme'
 import { montoTablero, numero } from './utilidades'
 
-const Cifra = ({ valor, etiqueta, detalle, children }) => (
+const Cifra = ({ valor, etiqueta, detalle, extra, children }) => (
 	<Box sx={{ minWidth: 0, py: { xs: 1, md: 0 } }}>
 		<Typography sx={{ fontSize: { xs: 32, md: 40 }, fontWeight: 300, lineHeight: 1.03, letterSpacing: '-0.02em', color: colores.tinta, fontFeatureSettings: '"tnum"' }}>
 			{valor}
 		</Typography>
 		<Typography sx={{ color: colores.texto2, mt: 1 }}>{etiqueta}</Typography>
 		{detalle && <Typography sx={{ fontSize: 13, color: colores.texto3, mt: 0.25 }}>{detalle}</Typography>}
+		{extra && <Typography sx={{ fontSize: 13, color: colores.texto3, mt: 0.25 }}>{extra}</Typography>}
 		{children}
 	</Box>
 )
-Cifra.propTypes = { valor: PropTypes.node, etiqueta: PropTypes.node, detalle: PropTypes.node, children: PropTypes.node }
+Cifra.propTypes = { valor: PropTypes.node, etiqueta: PropTypes.node, detalle: PropTypes.node, extra: PropTypes.node, children: PropTypes.node }
 
 const Variacion = ({ pct }) => {
 	if (pct === null || pct === undefined) return null
@@ -67,6 +68,7 @@ const Indicadores = ({ indicadores: i, pagos, pagosError, alCierre = false, regl
 		<Cifra
 			valor={numero(i.visitas)}
 			etiqueta={alCierre ? 'Visitas del día' : 'Visitas de hoy'}
+			extra={i.localizados === undefined ? null : `${numero(i.localizados)} ${i.localizados === 1 ? 'predio localizado' : 'predios localizados'} · ${numero(i.no_localizados)} no ${i.no_localizados === 1 ? 'localizado' : 'localizados'}`}
 			detalle={
 				(alCierre ? i.promedio_dia : i.promedio_a_esta_hora) === null ? (
 					'Sin días hábiles para comparar'

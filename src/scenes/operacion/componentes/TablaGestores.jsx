@@ -5,7 +5,7 @@ import { Box, ButtonBase, Table, TableBody, TableCell, TableContainer, TableHead
 import BatteryAlertIcon from '@mui/icons-material/BatteryAlert'
 import { colores } from '../../../tema/seroTheme'
 import { ChipEstado } from '../../usuarios/componentes/comunes'
-import { ESTADOS_GESTOR, FILTROS, duracion, haceMinutos, hora, numero, textoEstado } from './utilidades'
+import { ESTADOS_GESTOR, FILTROS, ORDENES, duracion, haceMinutos, hora, numero, ordenarGestores, textoEstado, tiempoCorto } from './utilidades'
 
 const FILAS_INICIALES = 10
 
@@ -33,9 +33,9 @@ Pill.propTypes = { activo: PropTypes.bool, texto: PropTypes.string, conteo: Prop
 
 const celdaNumero = { textAlign: 'right', fontFeatureSettings: '"tnum"' }
 
-const TablaGestores = ({ gestores, filtro, onFiltro, verTodos, onVerTodos, onAbrirGestor, seleccionado, alCierre = false }) => {
+const TablaGestores = ({ gestores, filtro, onFiltro, verTodos, onVerTodos, onAbrirGestor, seleccionado, alCierre = false, orden = 'atencion', onOrden }) => {
 	const definicion = FILTROS.find((f) => f.clave === filtro) ?? FILTROS[0]
-	const filtrados = gestores.filter(definicion.aplica)
+	const filtrados = ordenarGestores(gestores, orden).filter(definicion.aplica)
 	const visibles = verTodos ? filtrados : filtrados.slice(0, FILAS_INICIALES)
 	// Solo se muestran las pills con algo (más "Todos" y la elegida).
 	const pills = FILTROS.map((f) => ({ ...f, conteo: gestores.filter(f.aplica).length })).filter((f) => f.clave === 'todos' || f.conteo > 0 || f.clave === filtro)
@@ -45,10 +45,20 @@ const TablaGestores = ({ gestores, filtro, onFiltro, verTodos, onVerTodos, onAbr
 			<Typography id="titulo-gestores" variant="h2" component="h2" sx={{ color: colores.tinta, mb: 1.5 }}>
 				Gestores
 			</Typography>
-			<Box role="group" aria-label="Filtrar por estado" sx={{ display: 'flex', flexWrap: 'wrap', gap: 1, mb: 1.5 }}>
-				{pills.map((f) => (
-					<Pill key={f.clave} activo={f.clave === filtro} texto={f.texto} conteo={f.conteo} onClick={() => onFiltro(f.clave)} />
-				))}
+			<Box sx={{ display: 'flex', flexWrap: 'wrap', alignItems: 'flex-start', justifyContent: 'space-between', gap: 1.5, mb: 1.5 }}>
+				<Box role="group" aria-label="Filtrar por estado" sx={{ display: 'flex', flexWrap: 'wrap', gap: 1 }}>
+					{pills.map((f) => (
+						<Pill key={f.clave} activo={f.clave === filtro} texto={f.texto} conteo={f.conteo} onClick={() => onFiltro(f.clave)} />
+					))}
+				</Box>
+				{onOrden && (
+					<Box role="group" aria-label="Ordenar" sx={{ display: 'flex', gap: 1, alignItems: 'center' }}>
+						<Typography component="span" sx={{ fontSize: 12, color: colores.texto3, textTransform: 'uppercase', letterSpacing: '0.04em' }}>Orden</Typography>
+						{ORDENES.map((o) => (
+							<Pill key={o.clave} activo={o.clave === orden} texto={o.texto} onClick={() => onOrden(o.clave)} />
+						))}
+					</Box>
+				)}
 			</Box>
 			<TableContainer sx={{ border: `1px solid ${colores.linea}`, borderRadius: '4px', overflowX: 'auto' }}>
 				<Table size="small" stickyHeader aria-label="Gestores de hoy" sx={{ minWidth: 720, '& td, & th': { height: 32, py: '6px', px: '12px', fontSize: 13 } }}>
@@ -62,6 +72,11 @@ const TablaGestores = ({ gestores, filtro, onFiltro, verTodos, onVerTodos, onAbr
 							{alCierre && <TableCell>Horas entre ellas</TableCell>}
 							<TableCell sx={celdaNumero}>Visitas</TableCell>
 							<TableCell sx={celdaNumero}>Incompletas</TableCell>
+							<TableCell>
+								<Tooltip title="Tiempo entre una visita y la siguiente: promedio · máximo del día">
+									<span>Entre visitas</span>
+								</Tooltip>
+							</TableCell>
 							<TableCell>Fotos</TableCell>
 							{!alCierre && <TableCell sx={celdaNumero}>Batería</TableCell>}
 						</TableRow>
@@ -69,7 +84,7 @@ const TablaGestores = ({ gestores, filtro, onFiltro, verTodos, onVerTodos, onAbr
 					<TableBody>
 						{visibles.length === 0 && (
 							<TableRow>
-								<TableCell colSpan={alCierre ? 9 : 8} sx={{ color: colores.texto2, textAlign: 'center', py: 3 }}>
+								<TableCell colSpan={alCierre ? 10 : 9} sx={{ color: colores.texto2, textAlign: 'center', py: 3 }}>
 									{alCierre ? 'Nadie en este filtro.' : 'Nadie en este filtro ahora.'}
 								</TableCell>
 							</TableRow>
@@ -151,6 +166,19 @@ const TablaGestores = ({ gestores, filtro, onFiltro, verTodos, onVerTodos, onAbr
 											</Tooltip>
 										)}
 									</TableCell>
+									{/* S05-H5.6: tiempo entre gestiones (promedio · máximo); más de 45 min se marca */}
+									<TableCell sx={{ whiteSpace: 'nowrap', fontFeatureSettings: '"tnum"' }}>
+										{g.prom_entre_seg === null || g.prom_entre_seg === undefined ? (
+											<Box component="span" sx={{ color: colores.texto3 }}>—</Box>
+										) : (
+											<>
+												{tiempoCorto(g.prom_entre_seg)}
+												<Box component="span" sx={{ color: g.hueco_largo ? '#9A5B00' : colores.texto3 }}>
+													{' · '}máx. {tiempoCorto(g.max_entre_seg)}{g.hueco_largo ? ' (más de 45 min)' : ''}
+												</Box>
+											</>
+										)}
+									</TableCell>
 									{/* S05-H5.4: si ya subió las fotos del día (las suben en lote al terminar) */}
 									<TableCell sx={{ whiteSpace: 'nowrap', fontSize: 13 }}>
 										{g.por_sincronizar > 0 ? (
@@ -206,6 +234,8 @@ TablaGestores.propTypes = {
 	onAbrirGestor: PropTypes.func.isRequired,
 	seleccionado: PropTypes.number,
 	alCierre: PropTypes.bool,
+	orden: PropTypes.string,
+	onOrden: PropTypes.func,
 }
 
 export default TablaGestores

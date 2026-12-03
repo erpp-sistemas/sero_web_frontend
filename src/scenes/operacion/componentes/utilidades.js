@@ -61,7 +61,28 @@ export const FILTROS = [
 	{ clave: 'bateria_baja', texto: 'Batería baja', aplica: (g) => g.bateria_baja },
 	// S05-H5.4: no ha subido las fotos del día anterior (alerta de la mañana).
 	{ clave: 'sin_sincronizar_anterior', texto: 'Sin sincronizar el día anterior', aplica: (g) => g.sin_sincronizar_anterior > 0 },
+	// S05-H5.6: más de 45 min sin registrar entre dos visitas.
+	{ clave: 'huecos', texto: 'Más de 45 min entre visitas', aplica: (g) => g.hueco_largo },
 ]
+
+// S05-H5.6: orden de la tabla. "Atención" = como lo manda el backend (lo que requiere atención primero).
+// Mejores: más visitas completas (o por sincronizar) y menos incompletas. Peores: menos visitas (de quienes estaban
+// asignados o trabajaron) y más incompletas.
+export const ORDENES = [
+	{ clave: 'atencion', texto: 'Atención primero' },
+	{ clave: 'mejores', texto: 'Mejores del día' },
+	{ clave: 'peores', texto: 'Peores del día' },
+]
+export const ordenarGestores = (gestores, orden) => {
+	if (orden === 'mejores') {
+		return [...gestores].sort((a, b) => (b.completas + b.por_sincronizar) - (a.completas + a.por_sincronizar) || a.incompletas - b.incompletas || b.visitas - a.visitas)
+	}
+	if (orden === 'peores') {
+		return [...gestores].filter((g) => g.asignado || g.visitas > 0)
+			.sort((a, b) => a.visitas - b.visitas || b.incompletas - a.incompletas || (b.max_entre_seg ?? 0) - (a.max_entre_seg ?? 0))
+	}
+	return gestores
+}
 
 export const filtroPorClave = (clave) => FILTROS.find((f) => f.clave === clave) ?? FILTROS[0]
 

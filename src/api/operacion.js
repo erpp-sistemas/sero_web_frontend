@@ -34,3 +34,16 @@ export const operacionAprobarAjusteRequest = (ctx, id, motivo) =>
 	axios.post(`/operacion/fotos/ajustes/${encodeURIComponent(id)}/aprobar`, { motivo }, { params: params(ctx) })
 export const operacionRechazarAjusteRequest = (ctx, id, motivo) =>
 	axios.post(`/operacion/fotos/ajustes/${encodeURIComponent(id)}/rechazar`, { motivo }, { params: params(ctx) })
+
+// S05-H5.5: descargar gestiones (se preparan en segundo plano; con operacion.export).
+export const operacionPedirDescargaRequest = (ctx, cuerpo) => axios.post('/operacion/descargas', cuerpo, { params: params(ctx) })
+export const operacionDescargasRequest = () => axios.get('/operacion/descargas')
+export const operacionArchivoDescargaRequest = (id) =>
+	axios.get(`/operacion/descargas/${encodeURIComponent(id)}/archivo`, { responseType: 'blob', timeout: 300000 })
+
+// S05-H5.6: Desempeño por periodo (operacion.read). Los pagos válidos usan el SP oficial y tardan: aparte.
+export const operacionDesempenoRequest = (ctx, desde, hasta) => axios.get('/operacion/desempeno', { params: { ...params(ctx), desde, hasta } })
+export const operacionDesempenoGestorRequest = (ctx, idUsuario, desde, hasta) =>
+	axios.get(`/operacion/desempeno/gestor/${encodeURIComponent(idUsuario)}`, { params: { ...params(ctx), desde, hasta } })
+export const operacionPagosPeriodoRequest = (ctx, desde, hasta) =>
+	axios.get('/operacion/desempeno/pagos', { params: { ...params(ctx), desde, hasta }, timeout: 300000 })

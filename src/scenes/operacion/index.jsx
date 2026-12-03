@@ -6,7 +6,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { useSelector } from 'react-redux'
 import { useNavigate } from 'react-router-dom'
-import { Alert, Box, Button, Skeleton, Tooltip } from '@mui/material'
+import { Alert, Box, Button, Skeleton } from '@mui/material'
 import FileDownloadOutlinedIcon from '@mui/icons-material/FileDownloadOutlined'
 import ErrorOutlineIcon from '@mui/icons-material/ErrorOutline'
 import LockOutlinedIcon from '@mui/icons-material/LockOutlined'
@@ -27,7 +27,7 @@ import TablaGestores from './componentes/TablaGestores'
 import MapaHoy from './componentes/MapaHoy'
 import LimiteMapa from '../../components/mapa/LimiteMapa'
 import VisitasAcumuladas from './componentes/VisitasAcumuladas'
-import { duracion, fechaLarga, filtroPorClave, fraseAcumulado, hora, textoEstado } from './componentes/utilidades'
+import { duracion, fechaLarga, filtroPorClave, fraseAcumulado, hora, textoEstado, tiempoCorto } from './componentes/utilidades'
 
 const CADA_MS = 2 * 60 * 1000
 
@@ -84,6 +84,8 @@ const Operacion = () => {
 	const [verTodos, setVerTodosEstado] = useState(() => leerSesion('verTodos', false))
 	const setFiltro = (v) => { setFiltroEstado(v); guardarSesion('filtro', v) }
 	const setVerTodos = (v) => { setVerTodosEstado(v); guardarSesion('verTodos', v) }
+	const [orden, setOrdenEstado] = useState(() => leerSesion('orden', 'atencion'))
+	const setOrden = (v) => { setOrdenEstado(v); guardarSesion('orden', v) }
 	const navigate = useNavigate()
 	const claveAnterior = useRef(leerSesion('clave', null))
 	const [exportando, setExportando] = useState(false)
@@ -219,6 +221,9 @@ const Operacion = () => {
 				{ header: 'Visitas', key: 'visitas', width: 10 },
 				{ header: 'Completas', key: 'completas', width: 11 },
 				{ header: 'Incompletas', key: 'incompletas', width: 12 },
+				{ header: 'Predios localizados', key: 'localizados', width: 18 },
+				{ header: 'Promedio entre visitas', key: 'prom_entre', width: 20 },
+				{ header: 'Máximo entre visitas', key: 'max_entre', width: 20 },
 				{ header: '% incompletas', key: 'pct_incompletas', width: 14 },
 				{ header: 'Fotos por sincronizar', key: 'por_sincronizar', width: 20 },
 				{ header: 'Última llegada de fotos', key: 'llegada', width: 22 },
@@ -236,6 +241,8 @@ const Operacion = () => {
 				ultima: hora(f.ultima_visita),
 				llegada: hora(f.ultima_llegada_fotos),
 				entre: f.minutos_entre_visitas === null ? '' : duracion(f.minutos_entre_visitas),
+				prom_entre: tiempoCorto(f.prom_entre_seg),
+				max_entre: tiempoCorto(f.max_entre_seg),
 				asignado: f.asignado ? 'Sí' : 'No',
 			}))
 			hoja.getRow(1).font = { bold: true }
@@ -272,17 +279,18 @@ const Operacion = () => {
 				<Button aria-pressed="true" sx={{ height: 38, borderRadius: 0, bgcolor: colores.seleccion, color: colores.tinta, fontWeight: 500, '&:hover': { bgcolor: colores.seleccion } }}>
 					Hoy
 				</Button>
-				<Tooltip title="Próximamente">
-					<span>
-						<Button disabled sx={{ height: 38, borderRadius: 0, borderLeft: `1px solid ${colores.borde}`, fontWeight: 400 }}>
-							Desempeño
-						</Button>
-					</span>
-				</Tooltip>
+				<Button onClick={() => navigate('/operacion/desempeno')} sx={{ height: 38, borderRadius: 0, borderLeft: `1px solid ${colores.borde}`, fontWeight: 400, color: colores.marino }}>
+					Desempeño
+				</Button>
 			</Box>
 			{puedeAprobarFotos && porAprobar.total > 0 && (
 				<Button variant="outlined" startIcon={<PhotoLibraryOutlinedIcon />} onClick={() => setPorAprobar((x) => ({ ...x, abierto: true }))}>
 					Fotos por aprobar ({porAprobar.total})
+				</Button>
+			)}
+			{puede('operacion', 'export') && (
+				<Button variant="outlined" onClick={() => navigate('/operacion/descargas')}>
+					Descargar gestiones
 				</Button>
 			)}
 			{puede('operacion', 'export') && (
@@ -367,6 +375,8 @@ const Operacion = () => {
 							navigate(`/operacion/gestor/${g.id_usuario}?${p.toString()}`)
 						}}
 						alCierre={alCierre}
+						orden={orden}
+						onOrden={setOrden}
 					/>
 				</Box>
 				<Box sx={{ display: 'grid', gridTemplateColumns: { xs: '1fr', lg: 'minmax(0, 1fr) minmax(0, 1fr)' }, gap: 4 }}>
