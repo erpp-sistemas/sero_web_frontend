@@ -65,6 +65,7 @@ const Descargas = () => {
 	const [enviando, setEnviando] = useState(false)
 	const [aviso, setAviso] = useState(null) // { tipo, texto }
 	const [lista, setLista] = useState(null)
+	const [espacio, setEspacio] = useState(null) // S05-H5.7: espacio de la carpeta de descargas del servidor
 	const [errorLista, setErrorLista] = useState('')
 	const [bajando, setBajando] = useState(null)
 
@@ -72,6 +73,7 @@ const Descargas = () => {
 		try {
 			const { data } = await operacionDescargasRequest()
 			setLista(data.descargas)
+			setEspacio(data.espacio ?? null)
 			setErrorLista('')
 		} catch (e) {
 			setErrorLista(mensajeDeError(e, 'No se pudieron cargar tus descargas.'))
@@ -183,6 +185,13 @@ const Descargas = () => {
 						</Typography>
 					</Box>
 					{aviso && <Alert severity={aviso.tipo} onClose={() => setAviso(null)} sx={{ mt: 2 }}>{aviso.texto}</Alert>}
+					{espacio && espacio.estado !== 'ok' && (
+						<Alert severity={espacio.estado === 'lleno' ? 'error' : 'warning'} sx={{ mt: 2 }}>
+							{espacio.estado === 'lleno'
+								? `El servidor no tiene espacio para preparar más descargas ahora (${espacio.usado_mb} de ${espacio.limite_mb} MB en uso). Intenta más tarde: los archivos se borran solos a las ${espacio.horas_conservar} h.`
+								: `El espacio para descargas está casi lleno (${espacio.pct} %: ${espacio.usado_mb} de ${espacio.limite_mb} MB). Si una descarga grande no cabe, pide un periodo más corto.`}
+						</Alert>
+					)}
 				</Box>
 
 				<Typography variant="h2" component="h2" sx={{ color: colores.tinta, mb: 1.5 }}>Tus descargas</Typography>
@@ -231,7 +240,7 @@ const Descargas = () => {
 														<Button variant="outlined" size="small" startIcon={<FileDownloadOutlinedIcon />} onClick={() => bajar(d)} disabled={bajando === d.id} sx={{ height: 32 }}>
 															{bajando === d.id ? 'Bajando…' : 'Descargar'}
 														</Button>
-														<Box sx={{ fontSize: 12, color: colores.texto3, mt: 0.5 }}>Disponible hasta el {fechaCorta(d.vence)}</Box>
+														<Box sx={{ fontSize: 12, color: colores.texto3, mt: 0.5 }}>Disponible hasta el {fechaCorta(d.vence)} a las {d.vence.slice(11, 16)}</Box>
 													</>
 												)}
 											</TableCell>

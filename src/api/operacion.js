@@ -47,3 +47,19 @@ export const operacionDesempenoGestorRequest = (ctx, idUsuario, desde, hasta) =>
 	axios.get(`/operacion/desempeno/gestor/${encodeURIComponent(idUsuario)}`, { params: { ...params(ctx), desde, hasta } })
 export const operacionPagosPeriodoRequest = (ctx, desde, hasta) =>
 	axios.get('/operacion/desempeno/pagos', { params: { ...params(ctx), desde, hasta }, timeout: 300000 })
+
+// S05-H5.7: carga masiva de fotos (operacion_fotos.create; aprobar: operacion_fotos.approve).
+export const operacionRevisarCargaRequest = (ctx, archivos) => axios.post('/operacion/fotos/cargas/revisar', { archivos }, { params: params(ctx), timeout: 120000 })
+export const operacionCrearCargaRequest = (ctx, cuerpo) => axios.post('/operacion/fotos/cargas', cuerpo, { params: params(ctx), timeout: 120000 })
+export const operacionSubirFotoCargaRequest = (ctx, idCarga, n, blob) =>
+	axios.put(`/operacion/fotos/cargas/${encodeURIComponent(idCarga)}/archivos/${encodeURIComponent(n)}`, blob, {
+		params: params(ctx),
+		headers: { 'Content-Type': blob.type || 'application/octet-stream' },
+		timeout: 180000,
+	})
+export const operacionMisCargasRequest = (ctx) => axios.get('/operacion/fotos/cargas', { params: params(ctx) })
+export const operacionCancelarCargaRequest = (ctx, idCarga) => axios.post(`/operacion/fotos/cargas/${encodeURIComponent(idCarga)}/cancelar`, {}, { params: params(ctx) })
+export const operacionCargasPorAprobarRequest = (ctx) => axios.get('/operacion/fotos/cargas/por-aprobar', { params: params(ctx) })
+export const operacionFotosCargaRequest = (ctx, idCarga) => axios.get(`/operacion/fotos/cargas/${encodeURIComponent(idCarga)}/fotos`, { params: params(ctx) })
+export const operacionResolverCargaRequest = (ctx, idCarga, aprobar, motivo) =>
+	axios.post(`/operacion/fotos/cargas/${encodeURIComponent(idCarga)}/resolver`, { aprobar, motivo }, { params: params(ctx), timeout: 300000 })

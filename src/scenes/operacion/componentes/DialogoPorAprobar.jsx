@@ -9,6 +9,7 @@ import { colores } from '../../../tema/seroTheme'
 import { mensajeDeError } from '../../../api/usuariosAdmin'
 import { operacionAjustesPendientesRequest } from '../../../api/operacion'
 import DialogoResolverAjuste from './DialogoResolverAjuste'
+import CargasPorAprobar from './CargasPorAprobar'
 import { textoAjuste } from './ajustesFotos'
 import { etiquetaFoto, hora, numero } from './utilidades'
 
@@ -30,6 +31,7 @@ const DialogoPorAprobar = ({ abierto, contexto, filtro, onCerrar, onCambio }) =>
 	const [error, setError] = useState('')
 	const [aviso, setAviso] = useState('')
 	const [resolver, setResolver] = useState(null)
+	const [recargarCargas, setRecargarCargas] = useState(0) // S05-H5.7
 
 	const cargar = useCallback(async () => {
 		setError('')
@@ -56,7 +58,7 @@ const DialogoPorAprobar = ({ abierto, contexto, filtro, onCerrar, onCambio }) =>
 				<DialogTitle id="titulo-por-aprobar" sx={{ pr: 6 }}>
 					<Typography component="span" sx={{ fontSize: 18, fontWeight: 500, color: colores.tinta, display: 'block' }}>Fotos por aprobar</Typography>
 					<Typography component="span" sx={{ fontSize: 13, color: colores.texto2, display: 'block' }}>
-						Cambios de fotos pedidos desde Operación{filtro ? ' para este gestor y día' : ''}{datos ? ` · ${numero(lista.length)}` : ''}. Solo cuentan en Operación cuando se aprueban.
+						Cambios de fotos pedidos desde Operación{filtro ? ` para este gestor y día${datos ? ` · ${numero(lista.length)}` : ''}` : ''}. Solo cuentan en Operación cuando se aprueban.
 					</Typography>
 					<IconButton onClick={onCerrar} aria-label="Cerrar" sx={{ position: 'absolute', top: 12, right: 12 }}>
 						<CloseIcon />
@@ -66,7 +68,13 @@ const DialogoPorAprobar = ({ abierto, contexto, filtro, onCerrar, onCambio }) =>
 					{aviso && <Alert severity="success" onClose={() => setAviso('')} sx={{ mb: 2 }}>{aviso}</Alert>}
 					{error && <Alert severity="error" action={<Button onClick={cargar}>Reintentar</Button>}>{error}</Alert>}
 					{!error && !datos && Array.from({ length: 3 }).map((_, i) => <Skeleton key={i} height={96} />)}
-					{datos && lista.length === 0 && <Typography sx={{ color: colores.texto2, py: 2 }}>No hay cambios de fotos por aprobar.</Typography>}
+					{abierto && !filtro && contexto && (
+						<CargasPorAprobar contexto={contexto} recargar={recargarCargas} onResolverFoto={setResolver} onCambio={onCambio} onAviso={setAviso} />
+					)}
+					{datos && lista.length > 0 && !filtro && (
+						<Typography sx={{ fontSize: 12, textTransform: 'uppercase', letterSpacing: '0.04em', color: colores.texto3, mb: 1 }}>Cambios sueltos · {numero(lista.length)}</Typography>
+					)}
+					{datos && lista.length === 0 && <Typography sx={{ color: colores.texto2, py: 2 }}>No hay cambios sueltos de fotos por aprobar.</Typography>}
 					{lista.map((a) => (
 						<Box key={a.id} sx={{ display: 'flex', gap: 2, py: 2, borderTop: `1px solid ${colores.linea}`, flexWrap: { xs: 'wrap', sm: 'nowrap' } }}>
 							<Box sx={{ display: 'flex', gap: 1 }}>
@@ -105,7 +113,7 @@ const DialogoPorAprobar = ({ abierto, contexto, filtro, onCerrar, onCambio }) =>
 				pedido={resolver}
 				contexto={contexto}
 				onCerrar={() => setResolver(null)}
-				onHecho={(texto) => { setResolver(null); setAviso(texto); cargar(); onCambio?.() }}
+				onHecho={(texto) => { setResolver(null); setAviso(texto); cargar(); setRecargarCargas((x) => x + 1); onCambio?.() }}
 			/>
 		</>
 	)

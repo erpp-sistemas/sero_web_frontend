@@ -17,7 +17,7 @@ import { colores } from '../../tema/seroTheme'
 import useMisPermisos from '../../hooks/useMisPermisos'
 import useContexto from '../../hooks/useContexto'
 import { mensajeDeError } from '../../api/usuariosAdmin'
-import { operacionAjustesPendientesRequest, operacionExportarRequest, operacionHoyRequest, operacionPagosMesRequest } from '../../api/operacion'
+import { operacionAjustesPendientesRequest, operacionCargasPorAprobarRequest, operacionExportarRequest, operacionHoyRequest, operacionPagosMesRequest } from '../../api/operacion'
 import PhotoLibraryOutlinedIcon from '@mui/icons-material/PhotoLibraryOutlined'
 import DialogoPorAprobar from './componentes/DialogoPorAprobar'
 import { EncabezadoPagina, EstadoPantalla } from '../usuarios/componentes/comunes'
@@ -103,12 +103,10 @@ const Operacion = () => {
 	const [porAprobar, setPorAprobar] = useState({ abierto: false, total: 0 })
 	const contarPorAprobar = useCallback(async () => {
 		if (!contexto || !puedeAprobarFotos) return setPorAprobar((x) => ({ ...x, total: 0 }))
-		try {
-			const { data } = await operacionAjustesPendientesRequest(contexto)
-			setPorAprobar((x) => ({ ...x, total: data.total }))
-		} catch {
-			setPorAprobar((x) => ({ ...x, total: 0 }))
-		}
+		// Cambios sueltos (H5.3) + fotos de cargas masivas (H5.7).
+		const [sueltos, cargas] = await Promise.allSettled([operacionAjustesPendientesRequest(contexto), operacionCargasPorAprobarRequest(contexto)])
+		const total = (sueltos.status === 'fulfilled' ? sueltos.value.data.total : 0) + (cargas.status === 'fulfilled' ? cargas.value.data.total : 0)
+		setPorAprobar((x) => ({ ...x, total }))
 	}, [contexto, puedeAprobarFotos])
 	useEffect(() => {
 		contarPorAprobar()
@@ -286,6 +284,11 @@ const Operacion = () => {
 			{puedeAprobarFotos && porAprobar.total > 0 && (
 				<Button variant="outlined" startIcon={<PhotoLibraryOutlinedIcon />} onClick={() => setPorAprobar((x) => ({ ...x, abierto: true }))}>
 					Fotos por aprobar ({porAprobar.total})
+				</Button>
+			)}
+			{puede('operacion_fotos', 'create') && (
+				<Button variant="outlined" onClick={() => navigate('/operacion/fotos/carga')}>
+					Cargar fotos
 				</Button>
 			)}
 			{puede('operacion', 'export') && (
