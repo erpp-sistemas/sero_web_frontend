@@ -204,3 +204,21 @@ Guía: ../../sero_web_backend/docs/PRODUCTION_MOBILE_PREPARATION.md.
 Build candidato optimizado de producción aprobado (minificación predeterminada), con las
 tres URLs públicas verificadas en el bundle. Tres pruebas de configuración y ESLint del
 alcance nuevo aprobados. Avisos heredados de tamaño/JSX/lottie conservados, sin despliegue.
+
+
+## Pull divergente de frontend resuelto — 5/12/2026
+
+Usuario solicitó repetir la integración realizada en backend. Rama master tenía cuatro commits
+locales y un remoto (origin/master99b50e6). Árbol inicialmente limpio. Resguardo en
+backup/pre-merge-20261205-ea907ae y merge4c67910 sin rebase/conflictos. App.jsx y BarraSuperior
+conservan ruta/acceso a formularios móviles y agregan control de ubicaciones de Operación.
+Se conserva el tema azul local del editor, avisos, herramientas y .env.production.
+Configuración sólo de este repositorio: pull.rebase=false, sin preferencias globales.
+
+Pruebas de configuración de producción3/3 y fotos de pagos válidos16/16 aprobadas; ESLint
+del editor y configuración de producción aprobado. Build candidato optimizado aprobado (minificación predeterminada), salida aislada en
+/tmp/ser0-production-post-merge-20261205; las tres URLs de producción verificadas en bundle.
+Avisos heredados de tamaño de chunks/JSX/lottie conservados. Sin push, hosting o SQL remoto.
+La funcionalidad de ubicaciones remota necesita backend correspondiente y estructura V011
+de plaza; no la sustituye la migración de cuatro tablas centrales ya aplicada por el usuario.
+La integración Git/pruebas no acreditan validación funcional remota de esos flujos.
