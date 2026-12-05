@@ -17,7 +17,7 @@ import { colores, medidas } from '../../tema/seroTheme'
 // Selector de contexto Plaza › Servicio › Proceso de la barra superior. Solo en las pantallas rehechas que lo usan:
 // las viejas tienen su propio selector y mostrarían valores distintos (regla en docs/DESIGN.md › Barra superior).
 // Al rehacer una pantalla, se le quita su selector y se agrega aquí su ruta.
-const RUTAS_CON_SELECTOR_CONTEXTO = ['/operacion', '/operacion/gestor/', '/operacion/descargas', '/operacion/desempeno', '/operacion/desempeno/gestor/', '/operacion/fotos/carga'] // S05-H5.1, H5.2 (por prefijo), H5.5, H5.6 y H5.7
+const RUTAS_CON_SELECTOR_CONTEXTO = ['/operacion', '/operacion/gestor/', '/operacion/descargas', '/operacion/desempeno', '/operacion/desempeno/gestor/', '/operacion/fotos/carga', '/operacion/ubicaciones/control'] // S05-H5.1, H5.2 (por prefijo), H5.5, H5.6, H5.7 y H5.9
 const usaSelector = (ruta) => RUTAS_CON_SELECTOR_CONTEXTO.some((r) => (r.endsWith('/') ? ruta.startsWith(r) : ruta === r))
 
 const BarraSuperior = ({ pantallas, esMovil, onAbrirMenu }) => {

@@ -1,0 +1,99 @@
+// S05-H5.9: mapa pequeño para corregir la ubicación de una visita. Muestra la ubicación original (círculo gris con
+// número "O"), el domicilio de la cuenta (cuadro marino "D") y el punto nuevo (verde con borde tinta). Si `alHacerClic`
+// existe, un clic en el mapa marca el punto nuevo. Forma y letra además del color (DESIGN.md: nunca solo color).
+import { useEffect, useRef, useState } from 'react'
+import PropTypes from 'prop-types'
+import { Box } from '@mui/material'
+import mapboxgl from 'mapbox-gl'
+import 'mapbox-gl/dist/mapbox-gl.css'
+import { MAPBOX_TOKEN } from '../../../config/mapbox'
+import { colores } from '../../../tema/seroTheme'
+import { DETALLE_WEBGL, crearMapa, quitarMapa } from '../../../utils/mapaSeguro'
+import { AvisoMapa } from '../../../components/mapa/LimiteMapa'
+
+const marca = (texto, { fondo, borde, color, forma }) => {
+	const el = document.createElement('div')
+	el.textContent = texto
+	Object.assign(el.style, {
+		width: '22px', height: '22px', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: '11px', fontWeight: '500',
+		background: fondo, border: `2px solid ${borde}`, color, borderRadius: forma === 'cuadro' ? '3px' : '50%', fontFamily: 'Inter Tight, sans-serif',
+	})
+	return el
+}
+
+const MapaPunto = ({ original, domicilio, nuevo, alHacerClic, alto = 300 }) => {
+	const contenedor = useRef(null)
+	const mapa = useRef(null)
+	const marcas = useRef([])
+	const clic = useRef(alHacerClic)
+	clic.current = alHacerClic
+	const [falla, setFalla] = useState(MAPBOX_TOKEN ? null : 'token')
+	const [intento, setIntento] = useState(0)
+	const [listo, setListo] = useState(false)
+
+	useEffect(() => {
+		if (!MAPBOX_TOKEN || !contenedor.current) return undefined
+		mapboxgl.accessToken = MAPBOX_TOKEN
+		const centro = nuevo ?? original ?? domicilio ?? { lat: 19.7, lon: -101.19 }
+		const m = crearMapa({ container: contenedor.current, style: 'mapbox://styles/mapbox/light-v11', center: [centro.lon, centro.lat], zoom: 16 }, { onFalla: setFalla })
+		if (!m) return undefined
+		mapa.current = m
+		m.addControl(new mapboxgl.NavigationControl({ showCompass: false }), 'top-right')
+		m.on('click', (e) => clic.current?.({ lat: Math.round(e.lngLat.lat * 1e7) / 1e7, lon: Math.round(e.lngLat.lng * 1e7) / 1e7 }))
+		m.on('load', () => setListo(true))
+		return () => {
+			setListo(false)
+			marcas.current.forEach((x) => x.remove())
+			marcas.current = []
+			quitarMapa(m)
+			mapa.current = null
+		}
+	}, [intento]) // eslint-disable-line react-hooks/exhaustive-deps
+
+	useEffect(() => {
+		if (!falla || !mapa.current) return
+		quitarMapa(mapa.current)
+		mapa.current = null
+	}, [falla])
+
+	// Marcas y encuadre.
+	useEffect(() => {
+		const m = mapa.current
+		if (!m || !listo) return
+		marcas.current.forEach((x) => x.remove())
+		marcas.current = []
+		const puntos = []
+		const poner = (p, el) => {
+			if (!p) return
+			marcas.current.push(new mapboxgl.Marker({ element: el }).setLngLat([p.lon, p.lat]).addTo(m))
+			puntos.push([p.lon, p.lat])
+		}
+		poner(domicilio, marca('D', { fondo: colores.seleccion, borde: colores.marino, color: colores.marino, forma: 'cuadro' }))
+		poner(original, marca('O', { fondo: '#FFFFFF', borde: '#9AA8BD', color: colores.texto2, forma: 'circulo' }))
+		poner(nuevo, marca('N', { fondo: colores.verde, borde: colores.tinta, color: colores.tinta, forma: 'circulo' }))
+		if (m.getCanvas()) m.getCanvas().style.cursor = clic.current ? 'crosshair' : ''
+		if (puntos.length > 1) {
+			const limites = new mapboxgl.LngLatBounds()
+			puntos.forEach((p) => limites.extend(p))
+			m.fitBounds(limites, { padding: 50, maxZoom: 18, duration: 0 })
+		} else if (puntos.length === 1) {
+			m.jumpTo({ center: puntos[0], zoom: Math.max(m.getZoom(), 16) })
+		}
+	}, [listo, original, domicilio, nuevo])
+
+	if (falla) {
+		return (
+			<AvisoMapa
+				alto={alto}
+				detalle={falla === 'token' ? 'El mapa no tiene llave de Mapbox configurada.' : DETALLE_WEBGL}
+				onReintentar={falla === 'token' ? undefined : () => { setFalla(null); setIntento((x) => x + 1) }}
+			/>
+		)
+	}
+	return <Box ref={contenedor} role="application" aria-label="Mapa para marcar la ubicación" sx={{ width: '100%', height: alto, borderRadius: '4px', border: `1px solid ${colores.linea}`, overflow: 'hidden' }} />
+}
+
+const puntoProp = PropTypes.shape({ lat: PropTypes.number, lon: PropTypes.number })
+MapaPunto.propTypes = { original: puntoProp, domicilio: puntoProp, nuevo: puntoProp, alHacerClic: PropTypes.func, alto: PropTypes.number }
+
+export default MapaPunto

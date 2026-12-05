@@ -17,7 +17,8 @@ import { colores } from '../../tema/seroTheme'
 import useMisPermisos from '../../hooks/useMisPermisos'
 import useContexto from '../../hooks/useContexto'
 import { mensajeDeError } from '../../api/usuariosAdmin'
-import { operacionAjustesPendientesRequest, operacionCargasPorAprobarRequest, operacionExportarRequest, operacionHoyRequest, operacionPagosMesRequest } from '../../api/operacion'
+import { operacionAjustesPendientesRequest, operacionCargasPorAprobarRequest, operacionExportarRequest, operacionHoyRequest, operacionPagosMesRequest, operacionUbicacionesPendientesRequest } from '../../api/operacion'
+import UbicacionesPorAprobar from './componentes/UbicacionesPorAprobar'
 import PhotoLibraryOutlinedIcon from '@mui/icons-material/PhotoLibraryOutlined'
 import DialogoPorAprobar from './componentes/DialogoPorAprobar'
 import { EncabezadoPagina, EstadoPantalla } from '../usuarios/componentes/comunes'
@@ -111,6 +112,23 @@ const Operacion = () => {
 	useEffect(() => {
 		contarPorAprobar()
 	}, [contarPorAprobar])
+
+	// S05-H5.9: correcciones de ubicación pendientes de aprobar (solo para quien puede aprobar).
+	const puedeAprobarUbicacion = puede('operacion_ubicacion', 'approve')
+	const [ubicaciones, setUbicaciones] = useState({ abierto: false, total: 0 })
+	const contarUbicaciones = useCallback(async () => {
+		if (!contexto || !puedeAprobarUbicacion) return setUbicaciones((x) => ({ ...x, total: 0 }))
+		try {
+			const { data } = await operacionUbicacionesPendientesRequest(contexto)
+			setUbicaciones((x) => ({ ...x, total: data.total }))
+		} catch {
+			setUbicaciones((x) => ({ ...x, total: 0 }))
+		}
+		return undefined
+	}, [contexto, puedeAprobarUbicacion])
+	useEffect(() => {
+		contarUbicaciones()
+	}, [contarUbicaciones])
 
 	const cargar = useCallback(async ({ silenciosa = false } = {}) => {
 		// Un refresco automático no se encima con otra petición del mismo proceso. Una carga por cambio de proceso nunca
@@ -286,6 +304,11 @@ const Operacion = () => {
 					Fotos por aprobar ({porAprobar.total})
 				</Button>
 			)}
+			{puedeAprobarUbicacion && ubicaciones.total > 0 && (
+				<Button variant="outlined" onClick={() => setUbicaciones((x) => ({ ...x, abierto: true }))}>
+					Ubicaciones por aprobar ({ubicaciones.total})
+				</Button>
+			)}
 			{puede('operacion_fotos', 'create') && (
 				<Button variant="outlined" onClick={() => navigate('/operacion/fotos/carga')}>
 					Cargar fotos
@@ -414,6 +437,14 @@ const Operacion = () => {
 				<EncabezadoPagina eyebrow="Operación · beta" titulo="Hoy en campo" descripcion={descripcion} acciones={puedeVer ? acciones : null} />
 				{contenido}
 			</Box>
+			{contexto && puedeAprobarUbicacion && (
+				<UbicacionesPorAprobar
+					abierto={ubicaciones.abierto}
+					contexto={contexto}
+					onCerrar={() => { setUbicaciones((x) => ({ ...x, abierto: false })); contarUbicaciones() }}
+					onCambio={() => { contarUbicaciones(); cargar({ silenciosa: true }) }}
+				/>
+			)}
 			{contexto && puedeAprobarFotos && (
 				<DialogoPorAprobar
 					abierto={porAprobar.abierto}

@@ -24,6 +24,14 @@ const datosMapa = (visitas, seleccionada, resaltadas) => {
 				? [{ type: 'Feature', geometry: { type: 'LineString', coordinates: conUbicacion.map((v) => [v.longitud, v.latitud]) }, properties: {} }]
 				: [],
 		},
+		// S05-H5.9: ubicación original de las visitas con ubicación corregida (círculo hueco gris unido a la corregida).
+		originales: {
+			type: 'FeatureCollection',
+			features: conUbicacion.filter((v) => v.ubicacion_corregida && v.ubicacion_original).flatMap((v) => [
+				{ type: 'Feature', geometry: { type: 'Point', coordinates: [v.ubicacion_original.longitud, v.ubicacion_original.latitud] }, properties: { numero: v.numero } },
+				{ type: 'Feature', geometry: { type: 'LineString', coordinates: [[v.ubicacion_original.longitud, v.ubicacion_original.latitud], [v.longitud, v.latitud]] }, properties: { numero: v.numero } },
+			]),
+		},
 		puntos: {
 			type: 'FeatureCollection',
 			features: conUbicacion.map((v) => ({
@@ -77,6 +85,9 @@ const RutaVisitas = ({ visitas, seleccionada, onElegir, clave, resaltadas = null
 				const d = datosMapa(visitasRef.current, seleccionadaRef.current, resaltadasRef.current)
 				m.addSource('ruta-linea', { type: 'geojson', data: d.linea })
 				m.addSource('ruta-puntos', { type: 'geojson', data: d.puntos })
+				m.addSource('ruta-originales', { type: 'geojson', data: d.originales })
+				m.addLayer({ id: 'ruta-originales-linea', type: 'line', source: 'ruta-originales', filter: ['==', ['geometry-type'], 'LineString'], paint: { 'line-color': '#9AA8BD', 'line-width': 1.5, 'line-dasharray': [1, 1] } })
+				m.addLayer({ id: 'ruta-originales-punto', type: 'circle', source: 'ruta-originales', filter: ['==', ['geometry-type'], 'Point'], paint: { 'circle-radius': 6, 'circle-color': '#FFFFFF', 'circle-stroke-color': '#9AA8BD', 'circle-stroke-width': 2 } })
 				m.addLayer({ id: 'ruta-linea', type: 'line', source: 'ruta-linea', paint: { 'line-color': colores.marino, 'line-width': 1.5, 'line-opacity': 0.6, 'line-dasharray': [2, 2] } })
 				m.addLayer({
 					id: 'ruta-puntos',
@@ -134,6 +145,7 @@ const RutaVisitas = ({ visitas, seleccionada, onElegir, clave, resaltadas = null
 		const d = datosMapa(visitas, seleccionada, resaltadas)
 		m.getSource('ruta-linea')?.setData(d.linea)
 		m.getSource('ruta-puntos')?.setData(d.puntos)
+		m.getSource('ruta-originales')?.setData(d.originales)
 		if (encuadre.current !== clave) {
 			encuadre.current = clave
 			encuadrar(m, visitas)

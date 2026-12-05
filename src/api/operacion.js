@@ -63,3 +63,12 @@ export const operacionCargasPorAprobarRequest = (ctx) => axios.get('/operacion/f
 export const operacionFotosCargaRequest = (ctx, idCarga) => axios.get(`/operacion/fotos/cargas/${encodeURIComponent(idCarga)}/fotos`, { params: params(ctx) })
 export const operacionResolverCargaRequest = (ctx, idCarga, aprobar, motivo) =>
 	axios.post(`/operacion/fotos/cargas/${encodeURIComponent(idCarga)}/resolver`, { aprobar, motivo }, { params: params(ctx), timeout: 300000 })
+
+// S05-H5.9: ubicación de las gestiones (operacion_ubicacion.*).
+export const operacionDatosUbicacionRequest = (ctx, idGestion) => axios.get(`/operacion/ubicaciones/visita/${encodeURIComponent(idGestion)}`, { params: params(ctx) })
+// cuerpo: { id_gestion, accion: 'corregir'|'restaurar', fuente: 'domicilio'|'mapa', latitud, longitud, motivo, descripcion, comentario }
+export const operacionCorregirUbicacionRequest = (ctx, cuerpo) => axios.post('/operacion/ubicaciones', cuerpo, { params: params(ctx) })
+export const operacionUbicacionesPendientesRequest = (ctx) => axios.get('/operacion/ubicaciones', { params: params(ctx) })
+export const operacionAprobarUbicacionRequest = (ctx, id, motivo) => axios.post(`/operacion/ubicaciones/${encodeURIComponent(id)}/aprobar`, { motivo }, { params: params(ctx) })
+export const operacionRechazarUbicacionRequest = (ctx, id, motivo) => axios.post(`/operacion/ubicaciones/${encodeURIComponent(id)}/rechazar`, { motivo }, { params: params(ctx) })
+export const operacionReporteUbicacionRequest = (ctx, desde, hasta) => axios.get('/operacion/ubicaciones/control', { params: { ...params(ctx), desde, hasta } })

@@ -68,7 +68,7 @@ const Indicadores = ({ indicadores: i, pagos, pagosError, alCierre = false, regl
 		<Cifra
 			valor={numero(i.visitas)}
 			etiqueta={alCierre ? 'Visitas del día' : 'Visitas de hoy'}
-			extra={i.localizados === undefined ? null : `${numero(i.localizados)} ${i.localizados === 1 ? 'predio localizado' : 'predios localizados'} · ${numero(i.no_localizados)} no ${i.no_localizados === 1 ? 'localizado' : 'localizados'}`}
+			extra={i.localizados === undefined ? null : `${numero(i.localizados)} ${i.localizados === 1 ? 'predio localizado' : 'predios localizados'} · ${numero(i.no_localizados)} no ${i.no_localizados === 1 ? 'localizado' : 'localizados'}${i.ubicaciones_corregidas ? ` · ${numero(i.ubicaciones_corregidas)} con ubicación corregida` : ''}`}
 			detalle={
 				(alCierre ? i.promedio_dia : i.promedio_a_esta_hora) === null ? (
 					'Sin días hábiles para comparar'

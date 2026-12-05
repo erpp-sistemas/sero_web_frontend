@@ -3,11 +3,12 @@
 // cambian si una visita cuenta para pagos válidos. S05-H5.3: fotos con su origen y cambios de fotos (FotosVisita).
 import { useEffect, useRef } from 'react'
 import PropTypes from 'prop-types'
-import { Box, Typography } from '@mui/material'
+import { Box, Button, Typography } from '@mui/material'
 import ScheduleIcon from '@mui/icons-material/Schedule'
 import { colores } from '../../../tema/seroTheme'
 import { ChipEstado } from '../../usuarios/componentes/comunes'
 import FotosVisita from './FotosVisita'
+import { textoCorreccion } from './UbicacionesPorAprobar'
 import { distanciaTexto, duracion, hora, tiempoCorto } from './utilidades'
 
 const mono = { fontFamily: "'JetBrains Mono', ui-monospace, monospace", fontSize: 12 }
@@ -19,6 +20,54 @@ const ChipResultado = ({ visita }) => {
 }
 ChipResultado.propTypes = { visita: PropTypes.object.isRequired }
 
+// S05-H5.9: ubicación de la visita: corregida (aprobada) con su original, corrección pendiente y acciones.
+const UbicacionVisita = ({ visita: v, puede, onPedir, onResolver }) => {
+	const vigente = v.correccion_vigente
+	const pendiente = v.correccion_pendiente
+	const parar = (fn) => (e) => { e.stopPropagation(); fn() }
+	const coord = (p) => (p ? `${p.latitud.toFixed(6)}, ${p.longitud.toFixed(6)}` : 'sin ubicación')
+	if (!v.ubicacion_corregida && !pendiente && !puede?.corregir) return null
+	return (
+		<Box sx={{ mt: 0.75, display: 'flex', flexDirection: 'column', gap: 0.5 }}>
+			{v.ubicacion_corregida && (
+				<Box>
+					<Box sx={{ display: 'flex', gap: 1, alignItems: 'center', flexWrap: 'wrap' }}>
+						<ChipEstado tipo="info">Ubicación corregida</ChipEstado>
+						{vigente && <Typography sx={{ fontSize: 12, color: colores.texto2 }}>{textoCorreccion(vigente)}{vigente.resuelto_por ? ` · aprobó ${vigente.resuelto_por}` : ''}</Typography>}
+					</Box>
+					<Typography sx={{ fontSize: 12, color: colores.texto3, mt: 0.25 }}>
+						Original de la app: <Box component="span" sx={mono}>{coord(v.ubicacion_original)}</Box>
+						{v.metros_original_domicilio !== null && v.metros_original_domicilio !== undefined ? ` (a ${distanciaTexto(v.metros_original_domicilio).replace('≈ ', '')} del domicilio)` : ''}. En el mapa: círculo gris unido a la visita.
+					</Typography>
+				</Box>
+			)}
+			{pendiente && (
+				<Box sx={{ display: 'flex', gap: 1, alignItems: 'center', flexWrap: 'wrap' }}>
+					<ChipEstado tipo="advertencia">{pendiente.accion === 'restaurar' ? 'Pendiente: volver a la original' : 'Corrección de ubicación pendiente'}</ChipEstado>
+					<Typography sx={{ fontSize: 12, color: colores.texto2 }}>{pendiente.accion === 'corregir' ? textoCorreccion(pendiente) : ''}{pendiente.hecho_por ? ` · pidió ${pendiente.hecho_por}` : ''}</Typography>
+					{pendiente.puede_resolver && (
+						<>
+							<Button size="small" variant="outlined" sx={{ height: 26, fontSize: 12 }} onClick={parar(() => onResolver(pendiente, true))}>Aprobar</Button>
+							<Button size="small" variant="outlined" sx={{ height: 26, fontSize: 12, color: '#B42318', borderColor: '#F3C5C1' }} onClick={parar(() => onResolver(pendiente, false))}>Rechazar</Button>
+						</>
+					)}
+				</Box>
+			)}
+			{puede?.corregir && !pendiente && (
+				<Box sx={{ display: 'flex', gap: 1 }}>
+					<Button size="small" sx={{ height: 26, fontSize: 12, color: colores.marino, px: 1 }} onClick={parar(() => onPedir(v, 'corregir'))}>
+						{v.sin_ubicacion ? 'Agregar ubicación' : 'Corregir ubicación'}
+					</Button>
+					{v.ubicacion_corregida && (
+						<Button size="small" sx={{ height: 26, fontSize: 12, color: colores.marino, px: 1 }} onClick={parar(() => onPedir(v, 'restaurar'))}>Volver a la original</Button>
+					)}
+				</Box>
+			)}
+		</Box>
+	)
+}
+UbicacionVisita.propTypes = { visita: PropTypes.object.isRequired, puede: PropTypes.object, onPedir: PropTypes.func, onResolver: PropTypes.func }
+
 const Hueco = ({ minutos }) => (
 	<Box role="separator" sx={{ display: 'flex', alignItems: 'center', gap: 1, py: 1, px: 1.5, my: 0.5, bgcolor: '#FFF4DE', borderRadius: '4px' }}>
 		<ScheduleIcon sx={{ fontSize: 16, color: '#9A5B00' }} aria-hidden />
@@ -27,7 +76,7 @@ const Hueco = ({ minutos }) => (
 )
 Hueco.propTypes = { minutos: PropTypes.number.isRequired }
 
-const LineaTiempo = ({ visitas, reglas, seleccionada, onElegir, onVerFoto, puedeFotos, onAjustar, onResolver }) => {
+const LineaTiempo = ({ visitas, reglas, seleccionada, onElegir, onVerFoto, puedeFotos, onAjustar, onResolver, puedeUbicacion, onUbicacion, onResolverUbicacion }) => {
 	const filas = useRef(new Map())
 
 	// Al elegir un punto en el mapa, la fila se muestra.
@@ -96,13 +145,14 @@ const LineaTiempo = ({ visitas, reglas, seleccionada, onElegir, onVerFoto, puede
 										Domicilio: {v.domicilio}{v.metros_domicilio !== null && !v.lejos_domicilio ? ` (${distanciaTexto(v.metros_domicilio)})` : ''}
 									</Typography>
 								)}
+								<UbicacionVisita visita={v} puede={puedeUbicacion} onPedir={onUbicacion} onResolver={onResolverUbicacion} />
 							</Box>
 						</Box>
 					</Box>
 				)
 			})}
 			<Typography component="li" sx={{ fontSize: 12, color: colores.texto3, pt: 1.5, borderTop: `1px solid ${colores.linea}` }}>
-				Distancias en línea recta entre las ubicaciones guardadas. "Para revisar": más de {reglas.lejos_metros} m del domicilio, o menos de {reglas.rapida_segundos / 60} min y más de {reglas.rapida_metros} m desde la anterior, o más de {reglas.hueco_minutos} min sin visitas antes. No cambian los pagos válidos.
+				Distancias en línea recta entre las ubicaciones guardadas (la corregida y aprobada, si la hay). "Para revisar": más de {reglas.lejos_metros} m del domicilio, o menos de {reglas.rapida_segundos / 60} min y más de {reglas.rapida_metros} m desde la anterior, o más de {reglas.hueco_minutos} min sin visitas antes. No cambian los pagos válidos.
 			</Typography>
 		</Box>
 	)
@@ -117,6 +167,9 @@ LineaTiempo.propTypes = {
 	puedeFotos: PropTypes.object,
 	onAjustar: PropTypes.func.isRequired,
 	onResolver: PropTypes.func.isRequired,
+	puedeUbicacion: PropTypes.object,
+	onUbicacion: PropTypes.func,
+	onResolverUbicacion: PropTypes.func,
 }
 
 export default LineaTiempo
