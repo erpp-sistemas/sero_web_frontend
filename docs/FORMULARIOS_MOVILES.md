@@ -145,3 +145,47 @@ declara aprobado el lint general. Formato backend correcto y sin nueva compilaci
 No proveedor habilitado: el usuario no tiene instancia y pidió pruebas sin envíos reales.
 La siguiente prueba conjunta requiere API completa actualizada, VITE_API_URL local y sesión
 con permiso asignado expresamente; el servidor dev:mobile-context no ofrece este editor.
+
+
+## Herramientas opcionales — 4/12/2026
+
+El editor incorpora un acordeón con cinco controles independientes: domicilio, verificación,
+cambio de tarea sólo proceso6, sello y firma. Habilitarlos no los vuelve obligatorios. Se conservan
+otras capacidades/acciones. Backend rechaza cambio de tarea fuera de Ejecución fiscal. Ningún
+formulario real fue guardado/publicado durante el cambio. ESLint del archivo y build sin
+minificación aprobados, con avisos heredados; no acredita build optimizado de producción.
+Detalle contractual en ../../sero_web_backend/docs/MOBILE_VISIT_TOOLS.md.
+
+
+## Confirmación visible de guardado/publicación — 4/12/2026
+
+A petición del usuario, publicar correctamente abre un diálogo centrado con nombre de formulario,
+versión confirmada por servidor y botón Entendido. Indica Inicio → Actualizar cuentas en Android
+y conservación de la versión anterior para gestiones abiertas. Guardar borrador muestra aviso
+flotante inferior durante8 segundos, cerrable, aclarando que aún no está publicado. Se mantiene
+el aviso superior y el estado junto a los botones de guardado. Los avisos previos se limpian al
+editar/cambiar de proceso/iniciar guardado; el éxito sólo aparece tras respuesta exitosa.
+Sin cambios de captura, validación o contrato, publicaciones reales ni datos SQL. ESLint del
+archivo y transformación JSX con esbuild aprobados; sin prueba visual autenticada ni build
+completo nuevo (el build sin minificación anterior corresponde al incremento de herramientas).
+
+
+## Azul Ser0 y catálogo activo — 4/12/2026
+
+Usuario solicita eliminar textos/botones verdes del módulo y mostrar sólo procesos activos.
+Tema local derivado de seroTheme: primary y success usan la paleta azul del logo (#254061),
+incluidos botones, textos, selección, iconos y avisos/dialogos de éxito. Borde de tarjetas de
+avisos también azul. El tema compartido y las demás pantallas permanecen sin cambios.
+El catálogo backend admin/mobile-forms filtra dbo.proceso por activo=1; sus rutas de apertura
+y guardado ya validan pertenencia a ese catálogo. Sin escrituras SQL, publicaciones ni cambios
+a los formularios existentes. ESLint y transformación JSX aprobados; sin nueva prueba visual
+autenticada ni build completo.
+
+
+## Cierre aceptado y commits solicitados — 4/12/2026
+
+El usuario confirmó «listo está perfecto» después de mover las herramientas al final de captura
+y alinear domicilio verificado/sello, y solicitó los commits. Se registra aceptación funcional
+general de los ajustes; no acredita por separado pruebas Kotlin/Gradle, finalización/envío
+integral, reconexión ni todas las combinaciones de captura. Evidencia técnica y pendientes
+conservados en la documentación. Sin push, despliegue, publicaciones o mensajes nuevos.

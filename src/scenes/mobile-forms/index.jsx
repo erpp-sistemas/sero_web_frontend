@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import PropTypes from "prop-types";
+import { createTheme, ThemeProvider } from "@mui/material/styles";
 import {
   Alert,
   Accordion,
@@ -21,6 +22,7 @@ import {
   MenuItem,
   Paper,
   Skeleton,
+  Snackbar,
   Stack,
   TextField,
   Typography,
@@ -32,12 +34,13 @@ import ArrowDownwardRounded from "@mui/icons-material/ArrowDownwardRounded";
 import DeleteOutlineRounded from "@mui/icons-material/DeleteOutlineRounded";
 import SaveOutlined from "@mui/icons-material/SaveOutlined";
 import PublishRounded from "@mui/icons-material/PublishRounded";
+import CheckCircleRounded from "@mui/icons-material/CheckCircleRounded";
 import DescriptionOutlined from "@mui/icons-material/DescriptionOutlined";
 import FormatListBulletedRounded from "@mui/icons-material/FormatListBulletedRounded";
 import PhotoCameraOutlined from "@mui/icons-material/PhotoCameraOutlined";
 import WhatsApp from "@mui/icons-material/WhatsApp";
 import "./mobileForms.css";
-import TemaSero from "../../tema/TemaSero";
+import { seroTheme } from "../../tema/seroTheme";
 import AvisoCambiosSinGuardar from "../usuarios/componentes/AvisoCambiosSinGuardar";
 import useMisPermisos from "../../hooks/useMisPermisos";
 import {
@@ -47,6 +50,13 @@ import {
 } from "../../api/mobileForms";
 
 const requiredPermission = "formularios.publish.global";
+// El azul del logo se aplica sólo al editor, incluidos los diálogos y avisos.
+const mobileFormsTheme = createTheme(seroTheme, {
+  palette: {
+    primary: { ...seroTheme.palette.secondary },
+    success: { ...seroTheme.palette.secondary },
+  },
+});
 const fieldTypes = [
   "text",
   "number",
@@ -615,6 +625,8 @@ export default function MobileForms() {
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState("");
   const [notice, setNotice] = useState("");
+  const [savedNoticeOpen, setSavedNoticeOpen] = useState(false);
+  const [publishedResult, setPublishedResult] = useState(null);
   const [dirty, setDirty] = useState(false);
   const [publish, setPublish] = useState(false);
   const generation = useRef(0);
@@ -648,6 +660,7 @@ export default function MobileForms() {
     setDefinition(next);
     setDirty(true);
     setNotice("");
+    setSavedNoticeOpen(false);
   }
   async function load(id) {
     if (
@@ -663,6 +676,7 @@ export default function MobileForms() {
     setDefinition(null);
     setError("");
     setNotice("");
+    setSavedNoticeOpen(false);
     setDirty(false);
     try {
       const { data } = await getMobileForm(id);
@@ -682,6 +696,8 @@ export default function MobileForms() {
   async function save(shouldPublish) {
     setSaving(true);
     setError("");
+    setNotice("");
+    setSavedNoticeOpen(false);
     setPublish(false);
     try {
       const { data } = await saveMobileForm(
@@ -694,9 +710,14 @@ export default function MobileForms() {
       setDirty(false);
       setNotice(
         shouldPublish
-          ? "Versión publicada. Las nuevas descargas usarán esta definición."
-          : "Borrador guardado.",
+          ? `Formulario publicado correctamente · Versión ${data.version}.`
+          : "Borrador guardado correctamente. Los cambios aún no están publicados.",
       );
+      if (shouldPublish) {
+        setPublishedResult({ name: definition.name, version: data.version });
+      } else {
+        setSavedNoticeOpen(true);
+      }
     } catch (e) {
       setError(
         e.response?.data?.message ||
@@ -761,7 +782,7 @@ export default function MobileForms() {
     change({ ...definition, actions: [...definition.actions, next] });
   }
   return (
-    <TemaSero>
+    <ThemeProvider theme={mobileFormsTheme}>
       <Box className="mobile-forms-page">
         <Stack spacing={3}>
           <AvisoCambiosSinGuardar activo={dirty} />
@@ -878,6 +899,41 @@ export default function MobileForms() {
                           change({ ...definition, name: e.target.value })
                         }
                       />
+                      <Accordion defaultExpanded>
+                        <AccordionSummary expandIcon={<ExpandMoreRounded />}>
+                          <Typography component="h2" variant="h6">Herramientas del formulario</Typography>
+                        </AccordionSummary>
+                        <AccordionDetails>
+                          <Stack spacing={1}>
+                            <Typography variant="body2" color="text.secondary">
+                              Activa sólo las opciones necesarias para este proceso. Habilitarlas no las hace obligatorias.
+                              Las nuevas descargas recibirán los cambios después de publicar; los borradores existentes conservan su versión.
+                            </Typography>
+                            {[
+                              ["addressUpdate", "Registrar actualización de domicilio"],
+                              ["addressVerification", "Marcar domicilio verificado"],
+                              ["taskChange", "Cambiar tarea (sólo Ejecución Fiscal)"],
+                              ["seal", "Registrar colocación de sello"],
+                              ["signature", "Firma de consentimiento dibujada"],
+                            ].map(([key, label]) => (
+                              <FormControlLabel key={key} label={label} control={
+                                <Checkbox checked={Boolean(definition.capabilities[key])}
+                                  disabled={saving || (key === "taskChange" && definition.processId !== 6 && !definition.capabilities.taskChange)}
+                                  onChange={(event) => change({ ...definition, capabilities: {
+                                    ...definition.capabilities, [key]: event.target.checked,
+                                  } })} />
+                              } />
+                            ))}
+                            <Alert severity="info">
+                              Las correcciones de domicilio se registran por separado. Verificar el domicilio conserva la ubicación
+                              de la gestión y su precisión; no cambia la dirección ni las coordenadas originales de la cuenta.
+                            </Alert>
+                            {definition.processId !== 6 && definition.capabilities.taskChange && (
+                              <Alert severity="warning">Desactiva el cambio de tarea: sólo está disponible para Ejecución Fiscal.</Alert>
+                            )}
+                          </Stack>
+                        </AccordionDetails>
+                      </Accordion>
                       <Tabs
                         value={section}
                         onChange={(_event, next) => setSection(next)}
@@ -1194,7 +1250,7 @@ export default function MobileForms() {
                               ? "Guardando…"
                               : dirty
                                 ? "Tienes cambios sin guardar"
-                                : "Todo listo para continuar"}
+                                : notice || "Todo listo para continuar"}
                           </Typography>
                           <Typography variant="caption">
                             Los borradores abiertos en Android conservan su
@@ -1263,8 +1319,63 @@ export default function MobileForms() {
               </Button>
             </DialogActions>
           </Dialog>
+          <Dialog
+            open={publishedResult !== null}
+            onClose={() => setPublishedResult(null)}
+            fullWidth
+            maxWidth="sm"
+            aria-labelledby="mobile-form-published-title"
+          >
+            <DialogTitle id="mobile-form-published-title">
+              <Stack direction="row" spacing={1} alignItems="center">
+                <CheckCircleRounded color="success" fontSize="large" />
+                <span>Formulario publicado correctamente</span>
+              </Stack>
+            </DialogTitle>
+            <DialogContent>
+              <Stack spacing={2}>
+                <Typography variant="h6">{publishedResult?.name}</Typography>
+                <Alert severity="success" variant="outlined">
+                  Los cambios se guardaron y la versión {publishedResult?.version}
+                  {" "}ya está publicada.
+                </Alert>
+                <Typography>
+                  En la app móvil, ve a Inicio → Actualizar cuentas para descargar los cambios.
+                  Las gestiones que ya estaban abiertas conservan su versión anterior.
+                </Typography>
+              </Stack>
+            </DialogContent>
+            <DialogActions>
+              <Button
+                autoFocus
+                variant="contained"
+                onClick={() => setPublishedResult(null)}
+              >
+                Entendido
+              </Button>
+            </DialogActions>
+          </Dialog>
+          <Snackbar
+            open={savedNoticeOpen}
+            autoHideDuration={8000}
+            anchorOrigin={{ vertical: "bottom", horizontal: "center" }}
+            onClose={(_, reason) => {
+              if (reason !== "clickaway") {
+                setSavedNoticeOpen(false);
+              }
+            }}
+          >
+            <Alert
+              severity="success"
+              variant="filled"
+              onClose={() => setSavedNoticeOpen(false)}
+              sx={{ width: "100%" }}
+            >
+              {notice}
+            </Alert>
+          </Snackbar>
         </Stack>
       </Box>
-    </TemaSero>
+    </ThemeProvider>
   );
 }
