@@ -247,6 +247,11 @@ const Desempeno = () => {
 					Desempeño
 				</Button>
 			</Box>
+			{puede('operacion_ubicacion', 'read') && (
+				<Button variant="outlined" onClick={() => navigate(`/operacion/ubicaciones/control?desde=${desde}&hasta=${hasta}`)}>
+					Control de ubicaciones
+				</Button>
+			)}
 			{puede('operacion', 'export') && (
 				<Button variant="outlined" startIcon={<FileDownloadOutlinedIcon />} onClick={exportar} disabled={!d || exportando}>
 					{exportando ? 'Exportando…' : 'Exportar'}
