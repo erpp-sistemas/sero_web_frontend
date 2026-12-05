@@ -1,5 +1,5 @@
 import { FormControl, InputLabel, MenuItem, Select } from "@mui/material"
-import axios from "axios"
+import axios from "../../../../../../api/axios"
 import React from "react"
 import PropTypes from 'prop-types'
 
@@ -69,7 +69,7 @@ function SelectBox({ hasFetchData, title, array, field, setImageDataNew, setVali
 
 				try {
 					const response = await axios.get(
-					"http://localhost:3000/api/GetTaskCatalog"
+					"/GetTaskCatalog"
 					)
 					setTaskCatalog(response.data)
 				} catch (error) {

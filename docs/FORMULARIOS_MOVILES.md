@@ -189,3 +189,18 @@ y alinear domicilio verificado/sello, y solicitó los commits. Se registra acept
 general de los ajustes; no acredita por separado pruebas Kotlin/Gradle, finalización/envío
 integral, reconexión ni todas las combinaciones de captura. Evidencia técnica y pendientes
 conservados en la documentación. Sin push, despliegue, publicaciones o mensajes nuevos.
+
+
+## Preparación de URLs de producción — 4/12/2026
+
+Usuario autorizó preparación de producción y commits. Se versiona .env.production con API
+https://seroapi.store/sero-web/api, WS wss://seroapi.store/sero-web/ws y REST externo previsto
+en plantilla. Guardia del build rechaza destinos locales/sin TLS/credenciales. Se sustituyen
+localhost incrustados de permisos/búsqueda/historial/fotos por rutas del cliente Axios común.
+Desarrollo conserva su .env.local. SQL remoto pendiente de consultas de sólo lectura que
+ejecutará el usuario; sin push, publicación, despliegue o cambios de configuración remota.
+Guía: ../../sero_web_backend/docs/PRODUCTION_MOBILE_PREPARATION.md.
+
+Build candidato optimizado de producción aprobado (minificación predeterminada), con las
+tres URLs públicas verificadas en el bundle. Tres pruebas de configuración y ESLint del
+alcance nuevo aprobados. Avisos heredados de tamaño/JSX/lottie conservados, sin despliegue.

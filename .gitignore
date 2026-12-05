@@ -26,3 +26,6 @@ dist-ssr
 *.sw?
 .firebase
 src/config/credentials.js
+
+# Sólo URLs públicas, sin credenciales; asegura el destino del build de producción.
+!.env.production

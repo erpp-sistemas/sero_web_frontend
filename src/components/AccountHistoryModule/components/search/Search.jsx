@@ -5,7 +5,7 @@ import SearchIcon from "@mui/icons-material/Search"
 import PictureAsPdfIcon from "@mui/icons-material/PictureAsPdf"
 import ManageSearchIcon from "@mui/icons-material/ManageSearch"
 import { useStoreZustand } from "../../../../zustan_store/useStoreZustand"
-import axios from "axios";
+import axios from "../../../../api/axios";
 import { PDFDownloadLink } from "@react-pdf/renderer"
 import Pdf from "../pdf"
 import useCombinedSlices from "../../../../hooks/useCombinedSlices"
@@ -34,7 +34,7 @@ function Search({ handleOpenDialog, handelOpenBackDrop, handelCloseBackDrop, own
 		setAlertInfo(null)
 		const startTime = Date.now()
 		handelOpenBackDrop()
-		const apiUrl = `http://localhost:3000/api/AccountHistoryByCount/${plazaNumber}/${searchValue}/`
+		const apiUrl = `/AccountHistoryByCount/${plazaNumber}/${searchValue}/`
 
 		const fetchData = async () => {
 

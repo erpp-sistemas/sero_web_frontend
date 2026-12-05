@@ -5,7 +5,7 @@ import SearchIcon from "@mui/icons-material/Search";
 import "./styles/FormularioBuscarContribuyente.css";
 import GenericSelect from "./generic/GenericSelect";
 import useStore from "./store/useStore.";
-import axios from "axios";
+import axios from "../../../api/axios";
 import PlaceIcon from '@mui/icons-material/Place';
 
 const FormularioBuscarContribuyente = ({
@@ -20,7 +20,7 @@ const FormularioBuscarContribuyente = ({
   // const [cuenta, setCuenta] = useState("");
   // const [plaza, setPlaza] = useState();
   // const [servicio, setServicio] = useState('')
-  const apiUrl = `http://localhost:3000/api/AccountHistoryByCount/${searchValue}/`
+  const apiUrl = `/AccountHistoryByCount/${searchValue}/`
   const handleSearch = () => {
     // Aquí puedes realizar la acción de búsqueda con el valor de "cuenta"
     // Por ahora, solo mostraremos el valor en la consola

@@ -9,7 +9,7 @@ import { DateTimePicker, LocalizationProvider } from "@mui/x-date-pickers"
 import { AdapterDayjs } from "@mui/x-date-pickers/AdapterDayjs"
 import { FaCloudUploadAlt } from "react-icons/fa"
 import dayjs from "dayjs"
-import axios from "axios"
+import axios from "../../../../../api/axios"
 import { store } from "../../../../../redux/store"
 import { ImCancelCircle } from "react-icons/im"
 import { FaRegCircleCheck } from "react-icons/fa6"
@@ -138,7 +138,7 @@ function PhotographsSections() {
 		setSelectedFile(null)
 		try {
 			const getResponse = await axios.get(
-			`http://localhost:3000/api/AccountHistoryByCount/${plazaNumber}/${informationContributor[0].account}/`
+			`/AccountHistoryByCount/${plazaNumber}/${informationContributor[0].account}/`
 			)
 
 			if (getResponse.status === 200) {
@@ -180,7 +180,7 @@ function PhotographsSections() {
 
 		try {
 			const response = await axios.get(
-				"http://localhost:3000/api/GetUsersByPlaceId"
+				"/GetUsersByPlaceId"
 			)
 			setUsers(response.data)
 			} catch (error) {

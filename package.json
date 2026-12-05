@@ -7,7 +7,8 @@
     "dev": "vite",
     "build": "vite build",
     "lint": "eslint src --ext js,jsx --report-unused-disable-directives --max-warnings 0",
-    "preview": "vite preview"
+    "preview": "vite preview",
+    "test:production-config": "node --test tests/production-config.test.mjs"
   },
   "dependencies": {
     "@aws-sdk/client-s3": "^3.514.0",

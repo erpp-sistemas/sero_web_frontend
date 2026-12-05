@@ -5,7 +5,7 @@ import PersonIcon from "@mui/icons-material/Person"
 import { FaRegCircleCheck } from "react-icons/fa6"
 import { TbZoomCancel } from "react-icons/tb"
 import { DataGrid } from "@mui/x-data-grid"
-import axios from "axios"
+import axios from "../../../../api/axios"
 import { useStoreZustand } from "../../../../zustan_store/useStoreZustand"
 import CloseIcon from '@mui/icons-material/Close'
 import useCombinedSlices from "../../../../hooks/useCombinedSlices"
@@ -81,7 +81,7 @@ function DialogSearch({ handleCloseDialog, setAccountNumber }) {
 			}
 		}
 
-		const apiUrl = `http://localhost:3000/api/AccountHistoryByParameters/${plazaNumber}/${formDataFromInputs.account}/${formDataFromInputs.owner_name}/${formDataFromInputs.street}/${formDataFromInputs.cologne}`
+		const apiUrl = `/AccountHistoryByParameters/${plazaNumber}/${formDataFromInputs.account}/${formDataFromInputs.owner_name}/${formDataFromInputs.street}/${formDataFromInputs.cologne}`
 		
 		try {
 			const response = await axios.get(apiUrl)
@@ -354,7 +354,7 @@ function DialogSearch({ handleCloseDialog, setAccountNumber }) {
 								setLoading(true);
 								const plaza_id = plazaNumber;
 								const account_id = params.row.account;
-								const apiUrl = `http://localhost:3000/api/AccountHistoryByCount/${plaza_id}/${account_id}/`;
+								const apiUrl = `/AccountHistoryByCount/${plaza_id}/${account_id}/`;
 				
 								const fetchData = async () => {
 
