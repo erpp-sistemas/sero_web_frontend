@@ -1,5 +1,112 @@
 # Formularios móviles y WhatsApp
 
+## Estado consolidado para continuar — 4 de diciembre de 2026
+
+Este resumen prevalece sobre los apartados históricos siguientes.
+
+- SQL local `ser0-sql2025:1434`, base `sero_central`, actualizado selectivamente a V018,
+  incluida V010. Restauración temporal y ensayo previos, respaldos recuperables en
+  `resguardos-locales/20261204` desde la raíz del proyecto. Asistencias y otros registros
+  operativos ajenos no se importaron; datos locales, formularios, gestiones y fotos conservados.
+- Menús visibles confirmados por usuario. Publicación concedida individualmente al usuario18,
+  sin ampliar roles. Atención Ciudadana (proceso17, form11) publicado, versión2;24 campos y2
+  fotos conservados. No repetir scripts históricos de integración/concesión sobre la activa.
+- Editor web adaptable revisado por usuario. Android refresca estados y bloquea confirmaciones
+  repetidas del mismo aviso. Envío manual real y estado Leído confirmados por usuario y eventos
+  correlacionados en SQL. Esto no acredita por separado doble toque, offline/reconexión ni
+  autorización al finalizar: esas comprobaciones siguen pendientes.
+- GREEN-API vinculado; proveedor habilitado exclusivamente para prueba con plaza8 y el único
+  destinatario acordado mediante `allowedRecipients`. Credenciales y configuración privadas
+  fuera de Git. Cambiar de plan no elimina esa restricción del backend: ampliarla requiere
+  acuerdo explícito. No iniciar nuevos envíos por continuar este contexto.
+- Webhook usa conexión HTTPS TEMPORAL al filtro local3002, que reenvía sólo la ruta autenticada
+  a3001. No asumir que el túnel sobreviva a un reinicio. Antes de cerrarlo restaurar los cuatro
+  ajustes anteriores del proveedor y verificar restauración; procedimiento y resguardos en la
+  continuidad central. En este cierre no se cambió su configuración ni se detuvo la sesión.
+- Próxima etapa: preparar despliegue del backend actualizado y SQL remoto con respaldo/ensayo;
+  después configurar y verificar webhook HTTPS permanente y URL Android correspondiente.
+  `https://seroapi.store/sero-web/` aún devolvía404 para rutas móviles en la revisión previa;
+  no hubo despliegue remoto. Compilación/Sync/Run Android siguen a cargo del usuario.
+- Validación disponible:84 pruebas backend, integración SQL limitada con rollback,5 pruebas
+  SQLite WhatsApp, revisión XML, ESLint del editor y build web sin minificación. Build web
+  optimizado tuvo límite de memoria; no atribuirle validación de producción. No se ejecutó
+  Gradle por el agente. Consultar el cierre de validaciones web para el lint global.
+
+Detalle principal: `sero_web_backend/docs/CONTINUIDAD_BACKUP_WHATSAPP.md` desde la raíz.
+Las notas de abajo son historia del proceso y pueden describir estados ya superados.
+
+## Cierre de validaciones web — 4 de diciembre de 2026
+
+`npm run lint` global ejecutado antes del commit: falla con4196 incidencias (4046 errores y150
+advertencias) en el código existente. No se aplicó arreglo masivo. ESLint del archivo modificado
+`src/scenes/mobile-forms/index.jsx --max-warnings 0` pasa; `git diff --check` pasa.
+Build sin minificación previamente completado con3072MiB de heap, salida fuera del repo en
+`/tmp/sero-frontend-redesign-final-build`. El build optimizado previo agotó memoria. Estos
+límites quedan registrados; no equivalen a un build optimizado aprobado para producción.
+
+## Rediseño adaptable y borrador de Atención Ciudadana — 4 de diciembre de 2026
+
+Usuario confirmó login y menús y eligió Atención Ciudadana (proceso17, form11) para la prueba.
+Su cuenta tiene concesión individual de publicación; el recurso V010 ya está asociado.
+
+Se mejoró sólo la presentación del editor MUI en src/scenes/mobile-forms/index.jsx y
+mobileForms.css, sin dependencias nuevas ni cambios en el armazón global:
+
+- Se corrige el mínimo intrínseco de fieldset y se acotan contenedores/selectores, sin ocultar
+  contenido con overflow horizontal. Cuadrículas de dos columnas pasan a una en móvil.
+- Tres secciones: Campos, Fotografías y WhatsApp. Sus paneles permanecen montados al alternar,
+  conservando las ediciones y el JSON avanzado aún no aplicado.
+- Campos plegables numerados, con obligatoriedad, clave y controles accesibles de posición.
+  El primero abre inicialmente. Se mantienen todos los controles y condiciones existentes.
+- Encabezado/contexto de proceso, estados vacíos, tarjetas de fotos/avisos y ayuda para elegir
+  un campo Teléfono como destinatario. Barra de guardado visible con acciones separadas.
+- Confirmación de publicación y protección de cambios sin guardar conservadas.
+
+Se avisaron los cambios concretos antes de preparar el borrador de Atención Ciudadana.
+Guardado mediante ActionStore.save con revisión optimista0→1 y publish=false. Conserva24
+campos, sus IDs/orden/obligatoriedad, capacidades y dos tipos de foto. Cambios específicos:
+numero_whatsapp pasa de number a tel; se quita sólo la condición inalcanzable «No tiene» de
+contacto, porque esa respuesta no existe entre sus opciones (WhatsApp/Email) y el validador
+rechazaba el formulario. No se añaden/quitan respuestas. Se añade un aviso manual, anclado al
+mismo teléfono, país52 y sin dependencias extra, con texto:
+
+«Mensaje de prueba de Atención Ciudadana. Confirma con el gestor la información de tu atención.»
+
+Estado verificado: draft_version1, revision publicadaNULL,0 versiones publicadas y0 avisos SQL.
+El catálogo heredado no se modificó. Los borradores Android existentes conservan su copia;
+no se ejecutó Gradle ni se cambiaron fotos. GREEN-API continúa false. Antes de publicar se
+revisa este borrador con el usuario; publicar afectaría nuevas descargas/nuevos borradores.
+
+Verificación: ESLint del editor y Prettier aprobados; build completo sin minificación y heap3GB
+aprobado (persisten avisos anteriores de claves duplicadas/dependencias del legado). No se
+atribuye build optimizado ni despliegue. Comparación AST confirma intactas las seis funciones
+newField/messageVariables/change/load/save/addAction. Navegador con el componente real,
+definición del catálogo y API en memoria: cinco anchos360/390/768/1024/1366 sin desbordamiento
+del documento o del panel; edición, cambio de sección, fotos, condiciones, guardado y diálogo
+de publicación revisados. Esta vista de comprobación no usó una sesión real ni escribió SQL.
+El borrador real se guardó aparte con el almacén del backend y se leyó de vuelta validado.
+
+Resguardos privados en erpp-ser0/resguardos-locales/20261204:
+atencion-ciudadana-before-draft.json, atencion-ciudadana-proposed-draft.json y
+atencion-ciudadana-draft-result.json. No guardar secretos ni registros de ciudadanos allí.
+
+Estado al cierre del3/12/2026: usuario confirmó login después de corregir SQL del backend a
+127.0.0.1:1434. Backend recibió la actualización remota y ya tiene /me/menu; la restauración
+local aún no tiene estructura/funciones V010, por eso menús siguen pendientes. No implementar
+fallback a menús públicos ni conceder permisos para compensarlo. El siguiente chat recibirá
+la ruta del backup actualizado y debe leer
+[CONTINUIDAD_BACKUP_WHATSAPP.md](../../sero_web_backend/docs/CONTINUIDAD_BACKUP_WHATSAPP.md).
+Después: comprobar menús/permisos, publicación de prueba y recorrido Android. Usuario ya
+tiene cuenta/número GREEN-API, vinculación sin verificar; envíos reales aún deshabilitados.
+Este estado supera las notas históricas de arranque y «sin instancia» siguientes.
+
+Arranque local corregido el3/12/2026: se creó .env.local ignorado, con API
+http://localhost:3001/sero-web/api y WebSocket ws://localhost:3001/ws; Vite tomó la URL nueva.
+Se detuvo la API móvil reducida del agente que ocupaba3001 y no tenía login web. El puerto
+quedó libre para npm run dev del backend completo a cargo del usuario. No se cambiaron JWT,
+contraseñas ni SQL; login real queda por comprobar con la sesión del usuario. Ver el apartado
+de traspaso del servidor en el contrato del backend antes de combinar web/móvil (SQL1433/1434).
+
 Módulo nuevo `/formularios-moviles`, con enlace por permiso en la barra superior. Requiere
 sesión web y `formularios.publish.global`; la autoridad también se valida en backend. El
 permiso fue registrado únicamente en SQL local sin asignarlo a roles. Consultar

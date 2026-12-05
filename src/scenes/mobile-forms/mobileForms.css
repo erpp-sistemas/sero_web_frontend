@@ -1,0 +1,329 @@
+.mobile-forms-page {
+  width: 100%;
+  max-width: 1180px;
+  min-width: 0;
+  box-sizing: border-box;
+  margin: 0 auto;
+  padding: 32px;
+  color: #0f2340;
+}
+
+.mobile-forms-page *,
+.mobile-forms-page *::before,
+.mobile-forms-page *::after {
+  box-sizing: border-box;
+}
+
+.mobile-forms-heading {
+  display: flex;
+  align-items: flex-start;
+  gap: 16px;
+}
+
+.mobile-forms-heading-icon {
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+  width: 48px;
+  height: 48px;
+  border: 1px solid #dce7f1;
+  border-radius: 12px;
+  background: #f0f5fa;
+  color: #254061;
+}
+
+.mobile-forms-page .mobile-forms-title {
+  margin: 4px 0 10px;
+  font-size: clamp(24px, 2.6vw, 32px);
+  font-weight: 500;
+  letter-spacing: -0.03em;
+  line-height: 1.2;
+}
+
+.mobile-forms-page .mobile-process-panel {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  align-items: center;
+  gap: 24px;
+  padding: 24px;
+  border-radius: 10px;
+  background: #f8fafd;
+}
+
+/* fieldset has an intrinsic min-content width unless it is explicitly released. */
+.mobile-forms-page .mobile-forms-fieldset {
+  width: 100%;
+  min-width: 0;
+  max-width: 100%;
+  margin: 24px 0 0;
+  padding: 0;
+  border: 0;
+}
+
+.mobile-forms-page .MuiStack-root,
+.mobile-forms-page .MuiPaper-root,
+.mobile-forms-page .MuiFormControl-root,
+.mobile-forms-page .MuiInputBase-root,
+.mobile-forms-page [role="tabpanel"] {
+  min-width: 0;
+  max-width: 100%;
+}
+
+.mobile-forms-page [role="tabpanel"][hidden] {
+  display: none;
+}
+
+.mobile-forms-page .MuiSelect-select {
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+
+.mobile-forms-page .MuiFormHelperText-root,
+.mobile-forms-page .MuiAlert-message {
+  overflow-wrap: anywhere;
+}
+
+.mobile-forms-page .MuiButton-root {
+  min-height: 40px;
+  height: auto;
+  white-space: normal;
+  line-height: 1.3;
+  padding-block: 10px;
+}
+
+.mobile-form-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 20px;
+}
+
+.mobile-form-grid > * {
+  min-width: 0;
+  width: 100%;
+}
+
+.mobile-forms-page .mobile-editor-tabs {
+  border: 1px solid #e5edf5;
+  border-radius: 8px;
+  background: #f8fafd;
+}
+
+.mobile-forms-page .mobile-editor-tabs .MuiTab-root {
+  min-width: 0;
+  min-height: 60px;
+  text-transform: none;
+  padding: 14px 10px;
+  font-size: 14px;
+}
+
+.mobile-forms-page .mobile-editor-tabs .Mui-selected {
+  background: #eaf0f8;
+}
+
+.mobile-section-heading {
+  padding: 12px 0 4px;
+}
+
+.mobile-section-heading h2 {
+  margin-bottom: 4px;
+  font-size: 19px;
+  font-weight: 500;
+}
+
+.mobile-forms-page .mobile-field-card {
+  border: 1px solid #dce5ef;
+  border-radius: 8px;
+  box-shadow: none;
+  overflow: visible;
+}
+
+.mobile-field-card::before {
+  display: none;
+}
+
+.mobile-forms-page .mobile-field-card.Mui-expanded {
+  border-color: #a9bdd3;
+  box-shadow: 0 3px 14px rgb(15 35 64 / 5%);
+}
+
+.mobile-field-card .MuiAccordionSummary-root {
+  min-height: 76px;
+  padding: 0 20px;
+}
+
+.mobile-field-card .MuiAccordionSummary-content {
+  min-width: 0;
+  margin: 16px 0;
+}
+
+.mobile-field-card .MuiAccordionDetails-root {
+  border-top: 1px solid #e5edf5;
+  padding: 20px;
+}
+
+.mobile-field-summary {
+  display: flex;
+  align-items: center;
+  width: 100%;
+  min-width: 0;
+  gap: 14px;
+  padding-right: 12px;
+}
+
+.mobile-field-number {
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+  width: 34px;
+  height: 34px;
+  border-radius: 8px;
+  background: #f0f5fa;
+  color: #50617a;
+  font-size: 12px;
+  font-variant-numeric: tabular-nums;
+}
+
+.mobile-forms-page .mobile-field-title {
+  font-size: 15px;
+  font-weight: 500;
+  overflow-wrap: anywhere;
+}
+
+.mobile-forms-page .mobile-required-chip {
+  flex-shrink: 0;
+  height: 24px;
+  color: #50617a;
+  background: #f0f5fa;
+}
+
+.mobile-field-toolbar {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+
+.mobile-forms-page .mobile-action-card {
+  padding: 24px;
+  border-radius: 10px;
+  border-top: 3px solid #1e7a47;
+}
+
+.mobile-forms-page .mobile-photo-row {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 16px;
+  padding: 20px;
+  border-radius: 8px;
+}
+
+.mobile-photo-row > .MuiFormControl-root {
+  flex: 1 1 240px;
+}
+
+.mobile-forms-page .mobile-forms-empty {
+  display: grid;
+  justify-items: center;
+  gap: 12px;
+  padding: 56px 24px;
+  border-radius: 10px;
+  text-align: center;
+}
+
+.mobile-whatsapp-empty {
+  display: flex;
+  gap: 14px;
+  padding: 20px;
+  border: 1px dashed #c9d6e8;
+  border-radius: 8px;
+  background: #f8fafd;
+}
+
+.mobile-forms-page .mobile-save-bar {
+  position: sticky;
+  bottom: 0;
+  z-index: 2;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 16px;
+  padding: 20px;
+  border-radius: 10px;
+  background: #fff;
+  box-shadow: 0 -4px 20px rgb(15 35 64 / 6%);
+}
+
+.mobile-save-status {
+  min-width: 0;
+  flex: 1 1 220px;
+}
+
+.mobile-save-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+
+@media (max-width: 800px) {
+  .mobile-forms-page {
+    padding: 24px 16px;
+  }
+
+  .mobile-forms-page .mobile-process-panel {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 20px;
+    padding: 20px;
+  }
+}
+
+@media (max-width: 600px) {
+  .mobile-form-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .mobile-forms-heading-icon {
+    display: none;
+  }
+
+  .mobile-forms-page .mobile-editor-tabs .MuiTab-root {
+    flex-direction: column;
+    gap: 5px;
+    font-size: 12px;
+  }
+
+  .mobile-editor-tabs .MuiTab-iconWrapper {
+    margin: 0;
+  }
+
+  .mobile-field-card .MuiAccordionSummary-root {
+    padding-inline: 12px;
+  }
+
+  .mobile-field-card .MuiAccordionDetails-root,
+  .mobile-forms-page .mobile-action-card {
+    padding: 16px;
+  }
+
+  .mobile-field-summary {
+    gap: 10px;
+  }
+
+  .mobile-field-summary {
+    flex-wrap: wrap;
+  }
+
+  .mobile-forms-page .mobile-required-chip {
+    margin-left: 44px;
+  }
+
+  .mobile-save-actions {
+    width: 100%;
+  }
+
+  .mobile-save-actions > .MuiButton-root {
+    flex: 1 1 140px;
+  }
+}

@@ -2,6 +2,13 @@ import { useEffect, useRef, useState } from "react";
 import PropTypes from "prop-types";
 import {
   Alert,
+  Accordion,
+  AccordionSummary,
+  AccordionDetails,
+  Tabs,
+  Tab,
+  IconButton,
+  Tooltip,
   Box,
   Button,
   Checkbox,
@@ -10,7 +17,6 @@ import {
   DialogActions,
   DialogContent,
   DialogTitle,
-  Divider,
   FormControlLabel,
   MenuItem,
   Paper,
@@ -19,6 +25,18 @@ import {
   TextField,
   Typography,
 } from "@mui/material";
+import AddRounded from "@mui/icons-material/AddRounded";
+import ExpandMoreRounded from "@mui/icons-material/ExpandMoreRounded";
+import ArrowUpwardRounded from "@mui/icons-material/ArrowUpwardRounded";
+import ArrowDownwardRounded from "@mui/icons-material/ArrowDownwardRounded";
+import DeleteOutlineRounded from "@mui/icons-material/DeleteOutlineRounded";
+import SaveOutlined from "@mui/icons-material/SaveOutlined";
+import PublishRounded from "@mui/icons-material/PublishRounded";
+import DescriptionOutlined from "@mui/icons-material/DescriptionOutlined";
+import FormatListBulletedRounded from "@mui/icons-material/FormatListBulletedRounded";
+import PhotoCameraOutlined from "@mui/icons-material/PhotoCameraOutlined";
+import WhatsApp from "@mui/icons-material/WhatsApp";
+import "./mobileForms.css";
 import TemaSero from "../../tema/TemaSero";
 import AvisoCambiosSinGuardar from "../usuarios/componentes/AvisoCambiosSinGuardar";
 import useMisPermisos from "../../hooks/useMisPermisos";
@@ -59,7 +77,7 @@ const newField = (fields) => ({
   order: fields.length,
 });
 
-function FieldEditor({ field, onChange, onRemove, onMove, fields }) {
+function FieldEditor({ field, onChange, onRemove, onMove, fields, index }) {
   const [advanced, setAdvanced] = useState(false);
   const [rules, setRules] = useState(
     JSON.stringify(
@@ -70,223 +88,294 @@ function FieldEditor({ field, onChange, onRemove, onMove, fields }) {
   );
   const [ruleError, setRuleError] = useState(false);
   return (
-    <Paper variant="outlined" sx={{ p: 2 }}>
-      <Stack spacing={2}>
-        <Stack direction="row" spacing={1} flexWrap="wrap">
-          <Typography sx={{ flex: 1 }} variant="subtitle1">
-            {field.label}
-          </Typography>
-          <Button
-            onClick={() => onMove(-1)}
-            aria-label={`Subir ${field.label}`}
-          >
-            Subir
-          </Button>
-          <Button onClick={() => onMove(1)} aria-label={`Bajar ${field.label}`}>
-            Bajar
-          </Button>
-          <Button color="error" onClick={onRemove}>
-            Quitar campo
-          </Button>
-        </Stack>
-        <Stack direction={{ xs: "column", md: "row" }} spacing={2}>
-          <TextField
-            label="Etiqueta"
-            value={field.label}
-            onChange={(e) => onChange({ ...field, label: e.target.value })}
-            fullWidth
-          />
-          <TextField
-            label="Clave del campo"
-            value={field.name}
-            onChange={(e) => onChange({ ...field, name: e.target.value })}
-            helperText="Las acciones y condiciones usan esta clave. Al renombrar, revisa sus referencias."
-            fullWidth
-          />
-          <TextField
-            select
-            label="Control"
-            value={field.control}
-            onChange={(e) => onChange({ ...field, control: e.target.value })}
-            fullWidth
-          >
-            <MenuItem value="input">Entrada</MenuItem>
-            <MenuItem value="select">Lista de opciones</MenuItem>
-            <MenuItem value="text-area">Texto largo</MenuItem>
-          </TextField>
-          <TextField
-            select
-            label="Tipo de dato"
-            value={field.inputType}
-            onChange={(e) => onChange({ ...field, inputType: e.target.value })}
-            fullWidth
-          >
-            {fieldTypes.map((t) => (
-              <MenuItem key={t} value={t}>
-                {
-                  {
-                    text: "Texto",
-                    number: "Número",
-                    email: "Correo",
-                    tel: "Teléfono",
-                    date: "Fecha",
-                    time: "Hora",
-                    "datetime-local": "Fecha y hora",
-                  }[t]
-                }
-              </MenuItem>
-            ))}
-          </TextField>
-        </Stack>
-        <FormControlLabel
-          control={
-            <Checkbox
-              checked={field.required}
-              onChange={(e) =>
-                onChange({ ...field, required: e.target.checked })
-              }
-            />
-          }
-          label="Obligatorio"
-        />
-        {field.control === "select" && (
-          <>
-            <TextField
-              label="Opciones, una por línea"
-              multiline
-              minRows={2}
-              value={field.options.join("\n")}
-              onChange={(e) =>
-                onChange({ ...field, options: e.target.value.split("\n") })
-              }
-            />
-            <FormControlLabel
-              label="Permitir varias opciones"
-              control={
-                <Checkbox
-                  checked={field.multiple}
-                  onChange={(e) =>
-                    onChange({ ...field, multiple: e.target.checked })
-                  }
-                />
-              }
-            />
-          </>
-        )}
-        <TextField
-          select
-          label="Mostrar este campo"
-          value={field.parentIds.length === 1 ? field.parentIds[0] : "advanced"}
-          onChange={(e) => {
-            onChange({ ...field, parentIds: [Number(e.target.value)] });
-            setRules(
-              JSON.stringify(
-                {
-                  parentIds: [Number(e.target.value)],
-                  conditions: field.conditions,
-                },
-                null,
-                2,
-              ),
-            );
-          }}
-        >
-          <MenuItem value={0}>Siempre</MenuItem>
-          {fields
-            .filter((f) => f.id !== field.id && f.control === "select")
-            .map((f) => (
-              <MenuItem key={f.id} value={f.id}>
-                Según respuesta de: {f.label} (ID {f.id})
-              </MenuItem>
-            ))}
-          {field.parentIds.length !== 1 && (
-            <MenuItem value="advanced" disabled>
-              Varias dependencias configuradas
-            </MenuItem>
-          )}
-        </TextField>
-        <Typography variant="body2" color="text.secondary">
-          Para un campo dependiente, indica en el campo padre qué respuestas lo
-          muestran.
-        </Typography>
-        {field.control === "select" &&
-          field.options.filter(Boolean).map((value) => (
-            <TextField
-              key={value}
-              select
-              label={`Si se responde «${value}», mostrar`}
-              SelectProps={{ multiple: true }}
-              value={field.conditions[value] || []}
-              onChange={(e) =>
-                onChange({
-                  ...field,
-                  conditions: { ...field.conditions, [value]: e.target.value },
-                })
-              }
+    <Accordion
+      defaultExpanded={index === 0}
+      disableGutters
+      className="mobile-field-card"
+    >
+      <AccordionSummary
+        expandIcon={<ExpandMoreRounded />}
+        aria-controls={`field-${field.id}-content`}
+        id={`field-${field.id}-heading`}
+      >
+        <Box className="mobile-field-summary">
+          <Box className="mobile-field-number">
+            {String(index + 1).padStart(2, "0")}
+          </Box>
+          <Box sx={{ minWidth: 0, flex: 1 }}>
+            <Typography className="mobile-field-title">
+              {field.label || "Campo sin etiqueta"}
+            </Typography>
+            <Typography
+              variant="caption"
+              component="div"
+              sx={{ overflowWrap: "anywhere" }}
             >
-              {fields
-                .filter((f) => f.parentIds.includes(field.id))
-                .map((f) => (
-                  <MenuItem key={f.id} value={f.name}>
-                    {f.label}
-                  </MenuItem>
-                ))}
-            </TextField>
-          ))}
-        <Button
-          onClick={() => {
-            setRules(
-              JSON.stringify(
-                { parentIds: field.parentIds, conditions: field.conditions },
-                null,
-                2,
-              ),
-            );
-            setAdvanced(!advanced);
-          }}
-        >
-          Reglas avanzadas
-        </Button>
-        {advanced && (
-          <Stack spacing={1}>
-            <TextField
-              label="Dependencias y condiciones (JSON)"
-              multiline
-              minRows={4}
-              value={rules}
-              error={ruleError}
-              onChange={(e) => setRules(e.target.value)}
+              {field.control === "select"
+                ? "Lista de opciones"
+                : field.control === "text-area"
+                  ? "Texto largo"
+                  : "Entrada de datos"}{" "}
+              · {field.name}
+            </Typography>
+          </Box>
+          {field.required && (
+            <Chip
+              size="small"
+              label="Obligatorio"
+              className="mobile-required-chip"
             />
-            <Button
-              onClick={() => {
-                try {
-                  const parsed = JSON.parse(rules);
-                  if (
-                    !Array.isArray(parsed.parentIds) ||
-                    !parsed.conditions ||
-                    typeof parsed.conditions !== "object"
-                  )
-                    throw Error();
+          )}
+        </Box>
+      </AccordionSummary>
+      <AccordionDetails>
+        <Stack spacing={2.5}>
+          <Box className="mobile-field-toolbar">
+            <Typography variant="body2" color="text.secondary">
+              Configuración del campo
+            </Typography>
+            <Stack direction="row" spacing={0.5}>
+              <Tooltip title="Subir campo">
+                <span>
+                  <IconButton
+                    size="small"
+                    disabled={index === 0}
+                    onClick={() => onMove(-1)}
+                    aria-label={`Subir ${field.label}`}
+                  >
+                    <ArrowUpwardRounded fontSize="small" />
+                  </IconButton>
+                </span>
+              </Tooltip>
+              <Tooltip title="Bajar campo">
+                <span>
+                  <IconButton
+                    size="small"
+                    disabled={index === fields.length - 1}
+                    onClick={() => onMove(1)}
+                    aria-label={`Bajar ${field.label}`}
+                  >
+                    <ArrowDownwardRounded fontSize="small" />
+                  </IconButton>
+                </span>
+              </Tooltip>
+              <Button
+                size="small"
+                color="error"
+                startIcon={<DeleteOutlineRounded />}
+                onClick={onRemove}
+              >
+                Quitar campo
+              </Button>
+            </Stack>
+          </Box>
+          <Box className="mobile-form-grid">
+            <TextField
+              label="Etiqueta"
+              value={field.label}
+              onChange={(e) => onChange({ ...field, label: e.target.value })}
+              fullWidth
+            />
+            <TextField
+              label="Clave del campo"
+              value={field.name}
+              onChange={(e) => onChange({ ...field, name: e.target.value })}
+              helperText="Las acciones y condiciones usan esta clave. Al renombrar, revisa sus referencias."
+              fullWidth
+            />
+            <TextField
+              select
+              label="Control"
+              value={field.control}
+              onChange={(e) => onChange({ ...field, control: e.target.value })}
+              fullWidth
+            >
+              <MenuItem value="input">Entrada</MenuItem>
+              <MenuItem value="select">Lista de opciones</MenuItem>
+              <MenuItem value="text-area">Texto largo</MenuItem>
+            </TextField>
+            <TextField
+              select
+              label="Tipo de dato"
+              value={field.inputType}
+              onChange={(e) =>
+                onChange({ ...field, inputType: e.target.value })
+              }
+              fullWidth
+            >
+              {fieldTypes.map((t) => (
+                <MenuItem key={t} value={t}>
+                  {
+                    {
+                      text: "Texto",
+                      number: "Número",
+                      email: "Correo",
+                      tel: "Teléfono",
+                      date: "Fecha",
+                      time: "Hora",
+                      "datetime-local": "Fecha y hora",
+                    }[t]
+                  }
+                </MenuItem>
+              ))}
+            </TextField>
+          </Box>
+          <FormControlLabel
+            control={
+              <Checkbox
+                checked={field.required}
+                onChange={(e) =>
+                  onChange({ ...field, required: e.target.checked })
+                }
+              />
+            }
+            label="Obligatorio"
+          />
+          {field.control === "select" && (
+            <>
+              <TextField
+                label="Opciones, una por línea"
+                multiline
+                minRows={2}
+                value={field.options.join("\n")}
+                onChange={(e) =>
+                  onChange({ ...field, options: e.target.value.split("\n") })
+                }
+              />
+              <FormControlLabel
+                label="Permitir varias opciones"
+                control={
+                  <Checkbox
+                    checked={field.multiple}
+                    onChange={(e) =>
+                      onChange({ ...field, multiple: e.target.checked })
+                    }
+                  />
+                }
+              />
+            </>
+          )}
+          <TextField
+            select
+            label="Mostrar este campo"
+            value={
+              field.parentIds.length === 1 ? field.parentIds[0] : "advanced"
+            }
+            onChange={(e) => {
+              onChange({ ...field, parentIds: [Number(e.target.value)] });
+              setRules(
+                JSON.stringify(
+                  {
+                    parentIds: [Number(e.target.value)],
+                    conditions: field.conditions,
+                  },
+                  null,
+                  2,
+                ),
+              );
+            }}
+          >
+            <MenuItem value={0}>Siempre</MenuItem>
+            {fields
+              .filter((f) => f.id !== field.id && f.control === "select")
+              .map((f) => (
+                <MenuItem key={f.id} value={f.id}>
+                  Según respuesta de: {f.label} (ID {f.id})
+                </MenuItem>
+              ))}
+            {field.parentIds.length !== 1 && (
+              <MenuItem value="advanced" disabled>
+                Varias dependencias configuradas
+              </MenuItem>
+            )}
+          </TextField>
+          <Typography variant="body2" color="text.secondary">
+            Para un campo dependiente, indica en el campo padre qué respuestas
+            lo muestran.
+          </Typography>
+          {field.control === "select" &&
+            field.options.filter(Boolean).map((value) => (
+              <TextField
+                key={value}
+                select
+                label={`Si se responde «${value}», mostrar`}
+                SelectProps={{ multiple: true }}
+                value={field.conditions[value] || []}
+                onChange={(e) =>
                   onChange({
                     ...field,
-                    parentIds: parsed.parentIds,
-                    conditions: parsed.conditions,
-                  });
-                  setRuleError(false);
-                } catch {
-                  setRuleError(true);
+                    conditions: {
+                      ...field.conditions,
+                      [value]: e.target.value,
+                    },
+                  })
                 }
-              }}
-            >
-              Aplicar reglas avanzadas
-            </Button>
-          </Stack>
-        )}
-      </Stack>
-    </Paper>
+              >
+                {fields
+                  .filter((f) => f.parentIds.includes(field.id))
+                  .map((f) => (
+                    <MenuItem key={f.id} value={f.name}>
+                      {f.label}
+                    </MenuItem>
+                  ))}
+              </TextField>
+            ))}
+          <Button
+            onClick={() => {
+              setRules(
+                JSON.stringify(
+                  { parentIds: field.parentIds, conditions: field.conditions },
+                  null,
+                  2,
+                ),
+              );
+              setAdvanced(!advanced);
+            }}
+          >
+            Reglas avanzadas
+          </Button>
+          {advanced && (
+            <Stack spacing={1}>
+              <TextField
+                label="Dependencias y condiciones (JSON)"
+                multiline
+                minRows={4}
+                value={rules}
+                error={ruleError}
+                onChange={(e) => setRules(e.target.value)}
+              />
+              <Button
+                onClick={() => {
+                  try {
+                    const parsed = JSON.parse(rules);
+                    if (
+                      !Array.isArray(parsed.parentIds) ||
+                      !parsed.conditions ||
+                      typeof parsed.conditions !== "object"
+                    )
+                      throw Error();
+                    onChange({
+                      ...field,
+                      parentIds: parsed.parentIds,
+                      conditions: parsed.conditions,
+                    });
+                    setRuleError(false);
+                  } catch {
+                    setRuleError(true);
+                  }
+                }}
+              >
+                Aplicar reglas avanzadas
+              </Button>
+            </Stack>
+          )}
+        </Stack>
+      </AccordionDetails>
+    </Accordion>
   );
 }
 FieldEditor.propTypes = {
+  index: PropTypes.number.isRequired,
   field: PropTypes.object.isRequired,
   onChange: PropTypes.func.isRequired,
   onRemove: PropTypes.func.isRequired,
@@ -296,14 +385,28 @@ FieldEditor.propTypes = {
 
 function ActionEditor({ action, form, onChange, onRemove }) {
   return (
-    <Paper variant="outlined" sx={{ p: 2 }}>
+    <Paper variant="outlined" className="mobile-action-card">
       <Stack spacing={2}>
-        <Stack direction="row" justifyContent="space-between">
-          <Typography variant="h6">{action.label}</Typography>
-          <Button color="error" onClick={onRemove}>
+        <Box className="mobile-field-toolbar">
+          <Box sx={{ minWidth: 0 }}>
+            <Typography variant="overline" color="success.main">
+              AVISO DE WHATSAPP
+            </Typography>
+            <Typography
+              variant="h6"
+              sx={{ fontSize: 18, fontWeight: 500, overflowWrap: "anywhere" }}
+            >
+              {action.label || "Nuevo aviso"}
+            </Typography>
+          </Box>
+          <Button
+            color="error"
+            startIcon={<DeleteOutlineRounded />}
+            onClick={onRemove}
+          >
             Quitar acción
           </Button>
-        </Stack>
+        </Box>
         <TextField
           label="Clave de la acción"
           value={action.id}
@@ -314,7 +417,7 @@ function ActionEditor({ action, form, onChange, onRemove }) {
           value={action.label}
           onChange={(e) => onChange({ ...action, label: e.target.value })}
         />
-        <Stack direction={{ xs: "column", md: "row" }} spacing={2}>
+        <Box className="mobile-form-grid">
           <TextField
             select
             fullWidth
@@ -332,6 +435,13 @@ function ActionEditor({ action, form, onChange, onRemove }) {
             select
             fullWidth
             label="Teléfono destinatario"
+            helperText={
+              form.fields.some(
+                (f) => f.control === "input" && f.inputType === "tel",
+              )
+                ? "Se usará el número capturado en este campo."
+                : "Configura primero un campo de tipo Teléfono en la sección Campos."
+            }
             value={action.recipient}
             onChange={(e) => onChange({ ...action, recipient: e.target.value })}
           >
@@ -350,7 +460,7 @@ function ActionEditor({ action, form, onChange, onRemove }) {
               onChange({ ...action, countryCode: e.target.value })
             }
           />
-        </Stack>
+        </Box>
         <TextField
           select
           label="Cuándo enviar"
@@ -497,6 +607,7 @@ ActionEditor.propTypes = {
 export default function MobileForms() {
   const access = useMisPermisos();
   const [processes, setProcesses] = useState([]);
+  const [section, setSection] = useState(0);
   const [processId, setProcessId] = useState("");
   const [definition, setDefinition] = useState(null);
   const [version, setVersion] = useState(0);
@@ -651,14 +762,26 @@ export default function MobileForms() {
   }
   return (
     <TemaSero>
-      <Box sx={{ p: { xs: 2, md: 3 }, maxWidth: 1100, mx: "auto" }}>
+      <Box className="mobile-forms-page">
         <Stack spacing={3}>
           <AvisoCambiosSinGuardar activo={dirty} />
-          <Typography variant="h4">Formularios de la app móvil</Typography>
-          <Typography color="text.secondary">
-            Define la captura y los avisos de WhatsApp por proceso. Publicar
-            conserva las versiones que ya usan los borradores.
-          </Typography>
+          <Box className="mobile-forms-heading">
+            <Box className="mobile-forms-heading-icon">
+              <DescriptionOutlined />
+            </Box>
+            <Box sx={{ minWidth: 0 }}>
+              <Typography variant="overline">
+                CONFIGURACIÓN · APP MÓVIL
+              </Typography>
+              <Typography component="h1" className="mobile-forms-title">
+                Formularios móviles
+              </Typography>
+              <Typography color="text.secondary">
+                Organiza la captura, las fotografías y los avisos de cada
+                proceso.
+              </Typography>
+            </Box>
+          </Box>
           {access.cargando ? (
             <Skeleton height={80} />
           ) : access.error ? (
@@ -676,21 +799,47 @@ export default function MobileForms() {
             <>
               {error && <Alert severity="error">{error}</Alert>}
               {notice && <Alert severity="success">{notice}</Alert>}
-              <TextField
-                select
-                label="Proceso"
-                value={processId}
-                disabled={saving}
-                onChange={(e) => load(e.target.value)}
-              >
-                {processes.map((p) => (
-                  <MenuItem key={p.id} value={p.id}>
-                    {p.name}
-                  </MenuItem>
-                ))}
-              </TextField>
+              <Paper variant="outlined" className="mobile-process-panel">
+                <Box sx={{ minWidth: 0 }}>
+                  <Typography variant="subtitle1" sx={{ fontWeight: 500 }}>
+                    Elige el proceso que vas a configurar
+                  </Typography>
+                  <Typography variant="body2" color="text.secondary">
+                    Guarda un borrador para seguir trabajando. Publica cuando
+                    esté listo.
+                  </Typography>
+                </Box>
+                <TextField
+                  select
+                  fullWidth
+                  label="Proceso"
+                  value={processId}
+                  disabled={saving}
+                  onChange={(e) => load(e.target.value)}
+                >
+                  {processes.map((p) => (
+                    <MenuItem key={p.id} value={p.id}>
+                      {p.name}
+                    </MenuItem>
+                  ))}
+                </TextField>
+              </Paper>
               {!processes.length && !loading && (
                 <Alert severity="info">No hay procesos disponibles.</Alert>
+              )}
+              {!definition && !loading && processes.length > 0 && (
+                <Paper variant="outlined" className="mobile-forms-empty">
+                  <DescriptionOutlined
+                    sx={{ fontSize: 38, color: "secondary.main" }}
+                  />
+                  <Typography variant="h6">
+                    Cada proceso, su formulario
+                  </Typography>
+                  <Typography color="text.secondary">
+                    Selecciona un proceso para revisar sus campos y preparar los
+                    avisos.
+                  </Typography>
+                </Paper>
               )}
               {loading ? (
                 <Stack spacing={1}>
@@ -702,11 +851,18 @@ export default function MobileForms() {
                   <Box
                     component="fieldset"
                     disabled={saving}
-                    sx={{ border: 0, p: 0, m: 0 }}
+                    className="mobile-forms-fieldset"
                   >
                     <Stack spacing={2}>
-                      <Stack direction="row" spacing={1}>
+                      <Stack
+                        direction="row"
+                        useFlexGap
+                        spacing={1}
+                        flexWrap="wrap"
+                      >
                         <Chip
+                          color={dirty ? "warning" : "default"}
+                          variant="outlined"
                           label={
                             dirty
                               ? "Cambios sin guardar"
@@ -722,195 +878,346 @@ export default function MobileForms() {
                           change({ ...definition, name: e.target.value })
                         }
                       />
-                      <Typography variant="h5">Campos de captura</Typography>
-                      {definition.fields.map((field, index) => (
-                        <FieldEditor
-                          key={field.id}
-                          field={field}
-                          fields={definition.fields}
-                          onChange={(next) =>
-                            change({
-                              ...definition,
-                              fields: definition.fields.map((f, i) =>
-                                i === index ? next : f,
-                              ),
-                            })
-                          }
-                          onRemove={() =>
-                            change({
-                              ...definition,
-                              fields: definition.fields.filter(
-                                (_, i) => i !== index,
-                              ),
-                            })
-                          }
-                          onMove={(offset) => {
-                            const target = index + offset;
-                            if (
-                              target < 0 ||
-                              target >= definition.fields.length
-                            )
-                              return;
-                            const fields = [...definition.fields];
-                            [fields[index], fields[target]] = [
-                              fields[target],
-                              fields[index],
-                            ];
-                            change({
-                              ...definition,
-                              fields: fields.map((f, i) => ({
-                                ...f,
-                                order: i,
-                              })),
-                            });
-                          }}
-                        />
-                      ))}
-                      <Button
-                        onClick={() =>
-                          change({
-                            ...definition,
-                            fields: [
-                              ...definition.fields,
-                              newField(definition.fields),
-                            ],
-                          })
-                        }
+                      <Tabs
+                        value={section}
+                        onChange={(_event, next) => setSection(next)}
+                        variant="fullWidth"
+                        textColor="secondary"
+                        indicatorColor="secondary"
+                        className="mobile-editor-tabs"
+                        aria-label="Secciones del formulario"
                       >
-                        Añadir campo
-                      </Button>
-                      <Divider />
-                      <Typography variant="h5">
-                        Fotografías requeridas
-                      </Typography>
-                      {definition.photos.map((photo, index) => (
-                        <Stack direction="row" spacing={1} key={index}>
-                          <TextField
-                            fullWidth
-                            label="Tipo de foto"
-                            value={photo.name}
-                            onChange={(e) =>
+                        <Tab
+                          id="mobile-tab-0"
+                          aria-controls="mobile-panel-0"
+                          icon={<FormatListBulletedRounded />}
+                          iconPosition="start"
+                          label={`Campos (${definition.fields.length})`}
+                        />
+                        <Tab
+                          id="mobile-tab-1"
+                          aria-controls="mobile-panel-1"
+                          icon={<PhotoCameraOutlined />}
+                          iconPosition="start"
+                          label={`Fotografías (${definition.photos.length})`}
+                        />
+                        <Tab
+                          id="mobile-tab-2"
+                          aria-controls="mobile-panel-2"
+                          icon={<WhatsApp />}
+                          iconPosition="start"
+                          label={`WhatsApp (${definition.actions.length})`}
+                        />
+                      </Tabs>
+                      <Box
+                        role="tabpanel"
+                        id="mobile-panel-0"
+                        aria-labelledby="mobile-tab-0"
+                        hidden={section !== 0}
+                      >
+                        <Stack spacing={2}>
+                          <Box className="mobile-section-heading">
+                            <Typography component="h2" variant="h6">
+                              Campos de captura
+                            </Typography>
+                            <Typography variant="body2" color="text.secondary">
+                              Abre un campo para editarlo. Usa las flechas para
+                              cambiar su posición.
+                            </Typography>
+                          </Box>
+                          {!definition.fields.length && (
+                            <Alert severity="info">
+                              Este formulario aún no tiene campos. Añade el
+                              primero para comenzar.
+                            </Alert>
+                          )}
+                          {definition.fields.map((field, index) => (
+                            <FieldEditor
+                              key={field.id}
+                              index={index}
+                              field={field}
+                              fields={definition.fields}
+                              onChange={(next) =>
+                                change({
+                                  ...definition,
+                                  fields: definition.fields.map((f, i) =>
+                                    i === index ? next : f,
+                                  ),
+                                })
+                              }
+                              onRemove={() =>
+                                change({
+                                  ...definition,
+                                  fields: definition.fields.filter(
+                                    (_, i) => i !== index,
+                                  ),
+                                })
+                              }
+                              onMove={(offset) => {
+                                const target = index + offset;
+                                if (
+                                  target < 0 ||
+                                  target >= definition.fields.length
+                                )
+                                  return;
+                                const fields = [...definition.fields];
+                                [fields[index], fields[target]] = [
+                                  fields[target],
+                                  fields[index],
+                                ];
+                                change({
+                                  ...definition,
+                                  fields: fields.map((f, i) => ({
+                                    ...f,
+                                    order: i,
+                                  })),
+                                });
+                              }}
+                            />
+                          ))}
+                          <Button
+                            variant="outlined"
+                            startIcon={<AddRounded />}
+                            sx={{ alignSelf: "flex-start" }}
+                            onClick={() =>
                               change({
                                 ...definition,
-                                photos: definition.photos.map((p, i) =>
-                                  i === index
-                                    ? { ...p, name: e.target.value }
-                                    : p,
-                                ),
+                                fields: [
+                                  ...definition.fields,
+                                  newField(definition.fields),
+                                ],
                               })
                             }
-                          />
-                          <FormControlLabel
-                            label="Obligatoria"
-                            control={
-                              <Checkbox
-                                checked={photo.required}
+                          >
+                            Añadir campo
+                          </Button>
+                        </Stack>
+                      </Box>
+                      <Box
+                        role="tabpanel"
+                        id="mobile-panel-1"
+                        aria-labelledby="mobile-tab-1"
+                        hidden={section !== 1}
+                      >
+                        <Stack spacing={2}>
+                          <Box className="mobile-section-heading">
+                            <Typography component="h2" variant="h6">
+                              Fotografías requeridas
+                            </Typography>
+                            <Typography variant="body2" color="text.secondary">
+                              Define los tipos de evidencia y cuáles son
+                              obligatorios durante la captura.
+                            </Typography>
+                          </Box>
+                          {!definition.photos.length && (
+                            <Alert severity="info">
+                              No hay tipos de fotografía configurados.
+                            </Alert>
+                          )}
+
+                          {definition.photos.map((photo, index) => (
+                            <Paper
+                              variant="outlined"
+                              className="mobile-photo-row"
+                              key={index}
+                            >
+                              <TextField
+                                fullWidth
+                                label="Tipo de foto"
+                                value={photo.name}
                                 onChange={(e) =>
                                   change({
                                     ...definition,
                                     photos: definition.photos.map((p, i) =>
                                       i === index
-                                        ? { ...p, required: e.target.checked }
+                                        ? { ...p, name: e.target.value }
                                         : p,
                                     ),
                                   })
                                 }
                               />
-                            }
-                          />
+                              <FormControlLabel
+                                label="Obligatoria"
+                                control={
+                                  <Checkbox
+                                    checked={photo.required}
+                                    onChange={(e) =>
+                                      change({
+                                        ...definition,
+                                        photos: definition.photos.map((p, i) =>
+                                          i === index
+                                            ? {
+                                                ...p,
+                                                required: e.target.checked,
+                                              }
+                                            : p,
+                                        ),
+                                      })
+                                    }
+                                  />
+                                }
+                              />
+                              <Button
+                                onClick={() =>
+                                  change({
+                                    ...definition,
+                                    photos: definition.photos.filter(
+                                      (_, i) => i !== index,
+                                    ),
+                                  })
+                                }
+                              >
+                                Quitar
+                              </Button>
+                            </Paper>
+                          ))}
                           <Button
+                            variant="outlined"
+                            startIcon={<AddRounded />}
+                            sx={{ alignSelf: "flex-start" }}
                             onClick={() =>
                               change({
                                 ...definition,
-                                photos: definition.photos.filter(
-                                  (_, i) => i !== index,
-                                ),
+                                photos: [
+                                  ...definition.photos,
+                                  { name: "", required: false },
+                                ],
                               })
                             }
                           >
-                            Quitar
+                            Añadir tipo de foto
                           </Button>
                         </Stack>
-                      ))}
-                      <Button
-                        onClick={() =>
-                          change({
-                            ...definition,
-                            photos: [
-                              ...definition.photos,
-                              { name: "", required: false },
-                            ],
-                          })
-                        }
+                      </Box>
+                      <Box
+                        role="tabpanel"
+                        id="mobile-panel-2"
+                        aria-labelledby="mobile-tab-2"
+                        hidden={section !== 2}
                       >
-                        Añadir tipo de foto
-                      </Button>
-                      <Divider />
-                      <Typography variant="h5">Acciones de WhatsApp</Typography>
-                      <Alert severity="info">
-                        Las credenciales y el número remitente se administran en
-                        el servidor por plaza. Un aviso no impide finalizar la
-                        gestión ni acredita entrega de un reporte al municipio.
-                      </Alert>
-                      {definition.actions.map((action, index) => (
-                        <ActionEditor
-                          key={index}
-                          action={action}
-                          form={definition}
-                          onChange={(next) =>
-                            change({
-                              ...definition,
-                              actions: definition.actions.map((a, i) =>
-                                i === index ? next : a,
-                              ),
-                            })
-                          }
-                          onRemove={() =>
-                            change({
-                              ...definition,
-                              actions: definition.actions.filter(
-                                (_, i) => i !== index,
-                              ),
-                            })
-                          }
-                        />
-                      ))}
-                      <Stack direction="row" spacing={1} flexWrap="wrap">
-                        <Button onClick={() => addAction()}>
-                          Añadir aviso
-                        </Button>
-                        <Button
-                          disabled={
-                            !definition.fields.some(
-                              (f) => f.name === "dia_cita",
-                            )
-                          }
-                          onClick={() => addAction("appointment")}
-                        >
-                          Usar ejemplo de cita
-                        </Button>
-                        <Button
-                          disabled={
-                            !definition.fields.some(
-                              (f) => f.name === "tramite_municipal",
-                            )
-                          }
-                          onClick={() => addAction("procedures")}
-                        >
-                          Usar ejemplo de trámites
-                        </Button>
-                      </Stack>
-                      <Stack direction="row" spacing={2}>
-                        <Button variant="outlined" onClick={() => save(false)}>
-                          Guardar borrador
-                        </Button>
-                        <Button
-                          variant="contained"
-                          onClick={() => setPublish(true)}
-                        >
-                          Revisar y publicar
-                        </Button>
-                      </Stack>
+                        <Stack spacing={2}>
+                          <Box className="mobile-section-heading">
+                            <Typography component="h2" variant="h6">
+                              Avisos de WhatsApp
+                            </Typography>
+                            <Typography variant="body2" color="text.secondary">
+                              Configura el destinatario, el texto y el momento
+                              en que el gestor autoriza cada aviso.
+                            </Typography>
+                          </Box>
+                          <Alert severity="info">
+                            Cada aviso requiere la autorización del gestor.
+                            Crear o publicar una acción no envía mensajes por sí
+                            solo ni acredita la entrega de un reporte al
+                            municipio.
+                          </Alert>
+                          {!definition.actions.length && (
+                            <Box className="mobile-whatsapp-empty">
+                              <WhatsApp color="success" />
+                              <Box>
+                                <Typography sx={{ fontWeight: 500 }}>
+                                  Aún no hay avisos
+                                </Typography>
+                                <Typography
+                                  variant="body2"
+                                  color="text.secondary"
+                                >
+                                  Añade uno desde cero o comienza con un
+                                  ejemplo.
+                                </Typography>
+                              </Box>
+                            </Box>
+                          )}
+                          {definition.actions.map((action, index) => (
+                            <ActionEditor
+                              key={index}
+                              action={action}
+                              form={definition}
+                              onChange={(next) =>
+                                change({
+                                  ...definition,
+                                  actions: definition.actions.map((a, i) =>
+                                    i === index ? next : a,
+                                  ),
+                                })
+                              }
+                              onRemove={() =>
+                                change({
+                                  ...definition,
+                                  actions: definition.actions.filter(
+                                    (_, i) => i !== index,
+                                  ),
+                                })
+                              }
+                            />
+                          ))}
+                          <Stack
+                            direction="row"
+                            spacing={1}
+                            useFlexGap
+                            flexWrap="wrap"
+                          >
+                            <Button
+                              variant="outlined"
+                              startIcon={<AddRounded />}
+                              onClick={() => addAction()}
+                            >
+                              Añadir aviso
+                            </Button>
+                            <Button
+                              disabled={
+                                !definition.fields.some(
+                                  (f) => f.name === "dia_cita",
+                                )
+                              }
+                              onClick={() => addAction("appointment")}
+                            >
+                              Usar ejemplo de cita
+                            </Button>
+                            <Button
+                              disabled={
+                                !definition.fields.some(
+                                  (f) => f.name === "tramite_municipal",
+                                )
+                              }
+                              onClick={() => addAction("procedures")}
+                            >
+                              Usar ejemplo de trámites
+                            </Button>
+                          </Stack>
+                        </Stack>
+                      </Box>
+                      <Paper variant="outlined" className="mobile-save-bar">
+                        <Box className="mobile-save-status">
+                          <Typography sx={{ fontWeight: 500 }}>
+                            {saving
+                              ? "Guardando…"
+                              : dirty
+                                ? "Tienes cambios sin guardar"
+                                : "Todo listo para continuar"}
+                          </Typography>
+                          <Typography variant="caption">
+                            Los borradores abiertos en Android conservan su
+                            versión.
+                          </Typography>
+                        </Box>
+                        <Box className="mobile-save-actions">
+                          <Button
+                            startIcon={<SaveOutlined />}
+                            variant="outlined"
+                            onClick={() => save(false)}
+                          >
+                            Guardar borrador
+                          </Button>
+                          <Button
+                            variant="contained"
+                            startIcon={<PublishRounded />}
+                            onClick={() => setPublish(true)}
+                          >
+                            Revisar y publicar
+                          </Button>
+                        </Box>
+                      </Paper>
                     </Stack>
                   </Box>
                 )
@@ -940,7 +1247,9 @@ export default function MobileForms() {
                 {definition?.actions.map((a) => (
                   <Paper key={a.id} variant="outlined" sx={{ p: 2 }}>
                     <Typography variant="subtitle1">{a.label}</Typography>
-                    <Typography sx={{ whiteSpace: "pre-wrap" }}>
+                    <Typography
+                      sx={{ whiteSpace: "pre-wrap", overflowWrap: "anywhere" }}
+                    >
                       {a.message}
                     </Typography>
                   </Paper>
