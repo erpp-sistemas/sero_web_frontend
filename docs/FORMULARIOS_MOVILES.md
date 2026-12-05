@@ -222,3 +222,22 @@ Avisos heredados de tamaño de chunks/JSX/lottie conservados. Sin push, hosting 
 La funcionalidad de ubicaciones remota necesita backend correspondiente y estructura V011
 de plaza; no la sustituye la migración de cuatro tablas centrales ya aplicada por el usuario.
 La integración Git/pruebas no acreditan validación funcional remota de esos flujos.
+
+## Firebase publicaba un dist anterior — 5/12/2026
+
+Usuario reporta backend desplegado y peticiones web a localhost tras build/deploy. Inspección
+local: dist/index.html seguía fechado el 4/12 a las 20:32; bundle index-3c632875.js contenía
+http://localhost:3001/sero-web/api y ws://localhost:3001/ws. Los builds candidatos anteriores
+se habían generado en /tmp, no en dist. No se verificó remotamente qué archivo sirve Firebase
+ni se dispone del log del build que ejecutó el usuario.
+
+Firebase Hosting ahora ejecuta npm run build -- --mode production en predeploy: regenera dist
+y aborta el despliegue si falla el build o la validación existente de URLs. npm run build
+reserva hasta 4096 MiB de heap para Vite, como en los builds candidatos aprobados. Desarrollo
+conserva su configuración local. Desde este repositorio basta firebase deploy --only hosting;
+no hace falta compilar por separado.
+
+Build optimizado real en dist aprobado (1m33s), bundle index-9df71055.js con las tres URLs
+públicas verificadas y sin destinos locales de API/WS anteriores. Pruebas de configuración
+3/3 y git diff --check aprobados. Avisos heredados de JSX/lottie/tamaño conservados. Pendiente
+que el usuario publique Hosting y confirme las peticiones remotas; el agente no desplegó.
