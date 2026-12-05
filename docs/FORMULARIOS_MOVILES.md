@@ -1,5 +1,7 @@
 # Formularios móviles y WhatsApp
 
+> Entrada vigente (5/12/2026): [CONTEXTO_ACTUAL.md](CONTEXTO_ACTUAL.md). Guía técnica e historial del editor. Para cierre de sesión y pendientes actuales consultar el resumen; no leer toda la bitácora por defecto.
+
 ## Estado consolidado para continuar — 4 de diciembre de 2026
 
 Este resumen prevalece sobre los apartados históricos siguientes.
