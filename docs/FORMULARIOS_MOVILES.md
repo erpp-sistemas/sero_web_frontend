@@ -1,5 +1,15 @@
 # Formularios móviles y WhatsApp
 
+## Confirmación del cierre remoto — 7/12/2026
+
+El usuario confirmó el punto de cierre remoto web presentado en el chat: publicación con URLs
+públicas y acceso de Antonio al editor de formularios. Supera las reservas anteriores sobre esos
+dos puntos. Es confirmación funcional del usuario, sin nueva inspección remota del agente.
+El usuario pospuso el módulo de corrección de ubicación de gestiones y el reporte de cuentas
+con domicilio verificado para priorizar el desarrollo de la app móvil. V011 de plaza queda
+pendiente de comprobación/aplicación al retomar esos trabajos; corresponde al módulo de
+ubicaciones. WhatsApp producción continúa pendiente por decisión del usuario.
+
 > Entrada vigente (5/12/2026): [CONTEXTO_ACTUAL.md](CONTEXTO_ACTUAL.md). Guía técnica e historial del editor. Para cierre de sesión y pendientes actuales consultar el resumen; no leer toda la bitácora por defecto.
 
 ## Estado consolidado para continuar — 4 de diciembre de 2026

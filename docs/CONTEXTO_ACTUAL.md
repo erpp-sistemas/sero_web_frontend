@@ -1,6 +1,15 @@
 # Frontend: estado vigente e índice
 
-Actualizado: 5/12/2026. Leer AGENTS.md del repositorio y después sólo el tema necesario.
+Actualizado: 7/12/2026. Leer AGENTS.md del repositorio y después sólo el tema necesario.
+
+## Prioridad y pendientes pospuestos — 7/12/2026
+
+Usuario prioriza el desarrollo de la app móvil. Quedan pospuestos el módulo de corrección de
+ubicación de gestiones y el reporte de cuentas con domicilio verificado. La comprobación/
+aplicación de V011 de plaza, requerida por el módulo de ubicaciones, se retoma con esos trabajos.
+No queda como siguiente tarea inmediata. WhatsApp producción continúa pospuesto.
+Mapa implementado en el cliente Android, sin código web nuevo; su estado y activación se
+consultan en [MAPA Android](../../ser0_android/docs/MAPA.md).
 
 ## Configuración y publicación
 
@@ -17,7 +26,8 @@ Actualizado: 5/12/2026. Leer AGENTS.md del repositorio y después sólo el tema 
   Si falla el build/guardia, Firebase no continúa la publicación.
 - Dist real regenerado: index-9df71055.js con URLs públicas verificadas, build optimizado1m33s,
   tres pruebas de configuración aprobadas y sin URLs anteriores de API/WS local. No se desplegó
-  por el agente ni se verificó funcionalidad remota tras esa publicación.
+  por el agente. Usuario confirmó el 7/12/2026 el cierre remoto con URLs públicas y acceso de
+  Antonio al editor; detalle en [FORMULARIOS_MOVILES.md](FORMULARIOS_MOVILES.md).
 
 ## Formularios móviles
 
@@ -25,7 +35,8 @@ Actualizado: 5/12/2026. Leer AGENTS.md del repositorio y después sólo el tema 
   Tema azul Ser0 sin verdes en el módulo, procesos activos y confirmación visible de éxito.
 - Acceso exige formularios.publish.global en UI y API; Superadmin no tiene bypass automático.
   Usuario indicó haber aplicado la concesión SQL a Superadmin1; no compartió resultado individual
-  de Antonio. No dar por comprobado su acceso ni volver a conceder permisos por continuidad.
+  de Antonio en aquel cierre; el 7/12/2026 confirmó su acceso al editor. No volver a conceder
+  permisos por continuidad.
 - Cinco herramientas opcionales implementadas en editor/backend/Android. Las definiciones reales
   de producción no se copiaron de local. Publicar/modificar formularios requiere ámbito autorizado.
 - WhatsApp servidor producción configurado para plaza10; Android sigue local y prueba real
