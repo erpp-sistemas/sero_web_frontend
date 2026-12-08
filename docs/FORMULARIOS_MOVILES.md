@@ -119,7 +119,8 @@ quedó libre para npm run dev del backend completo a cargo del usuario. No se ca
 contraseñas ni SQL; login real queda por comprobar con la sesión del usuario. Ver el apartado
 de traspaso del servidor en el contrato del backend antes de combinar web/móvil (SQL1433/1434).
 
-Módulo nuevo `/formularios-moviles`, con enlace por permiso en la barra superior. Requiere
+Módulo nuevo `/formularios-moviles`, con acceso por permiso dentro del menú MANAGER
+(reubicado desde la barra superior por solicitud del usuario el7/12/2026). Requiere
 sesión web y `formularios.publish.global`; la autoridad también se valida en backend. El
 permiso fue registrado únicamente en SQL local sin asignarlo a roles. Consultar
 [contrato y puesta en marcha](../../sero_web_backend/docs/FORM_ACTIONS_WHATSAPP.md).

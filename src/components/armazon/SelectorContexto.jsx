@@ -9,6 +9,7 @@ import ChevronRightIcon from '@mui/icons-material/ChevronRight'
 import PropTypes from 'prop-types'
 import { setContexto } from '../../features/contexto/contextoSlice'
 import useContexto from '../../hooks/useContexto'
+import useMisPermisos from '../../hooks/useMisPermisos'
 import { colores } from '../../tema/seroTheme'
 
 const Columna = ({ titulo, opciones, idSeleccionado, campoId, campoNombre, onElegir, vacio }) => (
@@ -53,19 +54,23 @@ Columna.propTypes = {
 	vacio: PropTypes.string.isRequired,
 }
 
-const SelectorContexto = () => {
+const SelectorContexto = ({ soloPlaza = false }) => {
 	const dispatch = useDispatch()
 	const asignado = useSelector((state) => state.user.place_service_process)
 	const { plaza, servicio, proceso } = useContexto()
+	const { alcance, cargando, error } = useMisPermisos()
 	const [ancla, setAncla] = useState(null)
 
-	const plazas = Array.isArray(asignado) ? asignado : []
+	const todasLasPlazas = Array.isArray(asignado) ? asignado : []
+	const plazas = soloPlaza ? todasLasPlazas.filter((p) => alcance.some((a) => Number(a.id_plaza) === Number(p.id_plaza))) : todasLasPlazas
+	const plazaVisible = plazas.find((p) => Number(p.id_plaza) === Number(plaza?.id_plaza))
 	const servicios = plaza?.servicios || []
 	const procesos = servicio?.procesos || []
 
 	const elegirPlaza = (p) => {
 		const s = p.servicios?.[0]
 		dispatch(setContexto({ id_plaza: p.id_plaza, id_servicio: s?.id_servicio ?? null, id_proceso: s?.procesos?.[0]?.id_proceso ?? null }))
+		if (soloPlaza) setAncla(null)
 	}
 	const elegirServicio = (s) => {
 		dispatch(setContexto({ id_plaza: plaza?.id_plaza, id_servicio: s.id_servicio, id_proceso: s.procesos?.[0]?.id_proceso ?? null }))
@@ -76,15 +81,17 @@ const SelectorContexto = () => {
 	}
 
 	const sinAsignacion = plazas.length === 0
-	const partes = sinAsignacion ? ['Sin plazas asignadas'] : [plaza?.nombre_plaza, servicio?.nombre_servicio, proceso?.nombre_proceso].filter(Boolean)
+	const partes = soloPlaza
+		? [cargando ? 'Cargando plazas…' : error ? 'No se pudieron cargar las plazas' : sinAsignacion ? 'Sin plazas asignadas' : plazaVisible?.nombre_plaza || 'Selecciona una plaza']
+		: sinAsignacion ? ['Sin plazas asignadas'] : [plaza?.nombre_plaza, servicio?.nombre_servicio, proceso?.nombre_proceso].filter(Boolean)
 
 	return (
 		<>
 			<ButtonBase
 				onClick={(e) => setAncla(e.currentTarget)}
-				disabled={sinAsignacion}
+				disabled={sinAsignacion || (soloPlaza && (cargando || error))}
 				aria-haspopup="dialog"
-				aria-label="Cambiar plaza, servicio y proceso"
+				aria-label={soloPlaza ? 'Cambiar plaza de seguimiento' : 'Cambiar plaza, servicio y proceso'}
 				title={partes.join(' › ')}
 				sx={{
 					height: 36,
@@ -126,13 +133,15 @@ const SelectorContexto = () => {
 				slotProps={{ paper: { sx: { mt: 0.5, border: `1px solid ${colores.linea}`, boxShadow: '0 8px 24px rgba(15,35,64,0.12)', maxWidth: 'calc(100vw - 32px)' } } }}
 			>
 				<Box sx={{ display: 'flex', flexDirection: { xs: 'column', sm: 'row' } }}>
-					<Columna titulo="Plaza" opciones={plazas} idSeleccionado={plaza?.id_plaza} campoId="id_plaza" campoNombre="nombre_plaza" onElegir={elegirPlaza} vacio="Sin plazas" />
-					<Columna titulo="Servicio" opciones={servicios} idSeleccionado={servicio?.id_servicio} campoId="id_servicio" campoNombre="nombre_servicio" onElegir={elegirServicio} vacio="Sin servicios" />
-					<Columna titulo="Proceso" opciones={procesos} idSeleccionado={proceso?.id_proceso} campoId="id_proceso" campoNombre="nombre_proceso" onElegir={elegirProceso} vacio="Sin procesos" />
+					<Columna titulo="Plaza" opciones={plazas} idSeleccionado={plazaVisible?.id_plaza} campoId="id_plaza" campoNombre="nombre_plaza" onElegir={elegirPlaza} vacio="Sin plazas" />
+					{!soloPlaza && <Columna titulo="Servicio" opciones={servicios} idSeleccionado={servicio?.id_servicio} campoId="id_servicio" campoNombre="nombre_servicio" onElegir={elegirServicio} vacio="Sin servicios" />}
+					{!soloPlaza && <Columna titulo="Proceso" opciones={procesos} idSeleccionado={proceso?.id_proceso} campoId="id_proceso" campoNombre="nombre_proceso" onElegir={elegirProceso} vacio="Sin procesos" />}
 				</Box>
 			</Popover>
 		</>
 	)
 }
+
+SelectorContexto.propTypes = { soloPlaza: PropTypes.bool }
 
 export default SelectorContexto

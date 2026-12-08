@@ -4,6 +4,25 @@ Actualizado: 7/12/2026. Leer AGENTS.md del repositorio y después sólo el tema 
 
 ## Prioridad y pendientes pospuestos — 7/12/2026
 
+Nuevo módulo independiente Seguimiento de gestores en /seguimiento, con permiso seguimiento.read,
+mapa/lista por plaza y todos sus servicios, consultas autenticadas cada10 s, estados de antigüedad
+y recorrido/historial. No modifica el mapa existente de últimas visitas. Tres pruebas nuevas,
+lint del alcance nuevo y build producción candidato aprobados. Usuario confirmó funcionamiento
+general y ajustes de interfaz; solicita commits de cierre. Sin despliegue ni matriz física completa. Backend local preparado y recargado por solicitud posterior: tablas,
+bandera y permiso para Coordinador4 habilitados. Autorización posterior: permiso también
+para Superadmin1; no existe Administrador separado. Ambos requieren plaza asignada. Supervisión
+fuera del tracking por ahora. Sin despliegue/activación de producción.
+Diagnóstico local de Antonio: seguimiento.read efectivo; plaza1 fuera de sus asignaciones.
+Para la prueba seleccionar plaza2,3,8 o10. Corregido selector ausente: /seguimiento muestra
+sólo Plaza, filtrada por alcance; por solicitud posterior ahora va antes de Buscar gestor
+en la fila de filtros. No consulta una plaza guardada fuera del alcance. Detalle en
+la guía del módulo.
+Usuario configuró token público y confirmó mapa visible. Primera recepción móvil pendiente:
+37 reportes guardados; corregida lista de rutas Android que rechazaba tracking/events antes
+de HTTP. Usuario confirmó resolución tras actualizar. Matriz física completa pendiente. Formularios
+móviles ahora se accede desde MANAGER, con su permiso, en vez de la barra superior.
+Avisos de mapa/vacío aclarados. Ver [SEGUIMIENTO.md](SEGUIMIENTO.md).
+
 Usuario prioriza el desarrollo de la app móvil. Quedan pospuestos el módulo de corrección de
 ubicación de gestiones y el reporte de cuentas con domicilio verificado. La comprobación/
 aplicación de V011 de plaza, requerida por el módulo de ubicaciones, se retoma con esos trabajos.
@@ -46,6 +65,7 @@ consultan en [MAPA Android](../../ser0_android/docs/MAPA.md).
 
 | Tema | Documento o código de entrada |
 | --- | --- |
+| Seguimiento de gestores (nuevo módulo) | [SEGUIMIENTO.md](SEGUIMIENTO.md) |
 | Editor/URLs/validaciones y evidencia | [FORMULARIOS_MOVILES.md](FORMULARIOS_MOVILES.md) |
 | Convenciones UI/API | [CLAUDE.md](../CLAUDE.md), src/api/axios.js, src/App.jsx |
 | Configuración producción | ../.env.production, ../vite.config.js, ../scripts/production-config.mjs |
