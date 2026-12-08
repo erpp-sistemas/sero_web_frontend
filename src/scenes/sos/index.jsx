@@ -103,7 +103,8 @@ export default function Sos() {
               <Typography>{ubicacionSos(a, now)} · {a.assignedTo ? `Atiende: ${a.assignedName || a.assignedTo}` : 'Sin responsable de atención'}</Typography>
               <Typography variant="body2">Folio: {a.alertId}</Typography>
               <Typography sx={{ mt: 1 }}>{razonesSos[a.notificationReason]}</Typography>
-              {a.recipients.length > 0 && <Typography variant="body2">Avisos a gestores: {a.recipients.map((r) => `${r.name || 'Gestor'} (${r.distance} m): ${avisosSos[r.state] || r.state}`).join(' · ')}</Typography>}
+              {a.recipients.map((r) => <Typography key={r.userId} variant="body2">{r.name || 'Gestor'} ({r.distance} m): {avisosSos[r.state] || 'Estado sin confirmar'}{r.updatedAt ? ` · Actualizado: ${horaSeguimiento(r.updatedAt)}` : ''}</Typography>)}
+              {a.recipients.length > 0 && <Typography variant="body2">Entrega y lectura dependen de la confirmación de WhatsApp. No confirman atención del SOS.</Typography>}
               {a.recipients.some((r) => r.state === 'queued') && <Typography variant="body2">Pendiente no acredita envío. La mensajería requiere habilitación del servidor.</Typography>}
               {a.state === 'closed' && <Typography sx={{ mt: 1 }}>Cierre: {a.resolution === 'false_alarm' ? 'Falsa alarma' : 'Atendida'} · {a.comment}</Typography>}
               <Stack direction="row" spacing={1} sx={{ mt: 2 }}>

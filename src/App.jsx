@@ -16,6 +16,7 @@ import Contacts from "./scenes/contacts"
 import Bar from "./scenes/bar"
 import Form from "./scenes/form"
 import MobileForms from "./scenes/mobile-forms"
+import MobileCatalogs from "./scenes/mobile-catalogs"
 import Line from "./scenes/line"
 import Pie from "./scenes/pie"
 import FAQ from "./scenes/faq"
@@ -181,6 +182,7 @@ function App() {
                         <Route path="/invoices" element={<Invoices />} />
                         <Route path="/form" element={<Form />} />
                         <Route path="/formularios-moviles" element={<MobileForms />} />
+                        <Route path="/catalogos-formularios" element={<MobileCatalogs />} />
                         <Route path="/bar" element={<Bar />} />
                         <Route path="/pie" element={<Pie />} />
                         <Route path="/line" element={<Line />} />

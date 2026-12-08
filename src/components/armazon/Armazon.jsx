@@ -37,13 +37,15 @@ const Armazon = ({ children }) => {
   const formularios = tiene('formularios.publish.global')
   const gruposVisibles = useMemo(() => {
     const visibles = grupos.map((g) => ({ ...g, items: g.items.filter((item) =>
-      !['/formularios-moviles', 'formularios-moviles'].includes(item.ruta)) }))
+      !['/formularios-moviles', 'formularios-moviles', '/catalogos-formularios', 'catalogos-formularios'].includes(item.ruta)) }))
     if (formularios) {
       const manager = visibles.find((g) => g.nombre.trim().toLowerCase() === 'manager')
       const item = { id: 'formularios-moviles', nombre: 'Formularios móviles', icono: 'DynamicForm',
         ruta: '/formularios-moviles', grupo: manager?.nombre || 'MANAGER' }
-      if (manager) manager.items.push(item)
-      else visibles.push({ id: 'manager-formularios', nombre: 'MANAGER', icono: 'ManageAccounts', items: [item] })
+      const catalogs = { id: 'catalogos-formularios', nombre: 'Catálogos de formularios', icono: 'ListAlt',
+        ruta: '/catalogos-formularios', grupo: manager?.nombre || 'MANAGER' }
+      if (manager) manager.items.push(item, catalogs)
+      else visibles.push({ id: 'manager-formularios', nombre: 'MANAGER', icono: 'ManageAccounts', items: [item, catalogs] })
     }
     if (seguimiento) visibles.push({
       id: 'seguimiento', nombre: 'Seguimiento', icono: 'MyLocation', items: [

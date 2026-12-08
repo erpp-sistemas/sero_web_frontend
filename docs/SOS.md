@@ -45,6 +45,19 @@ conservar un índice de pendientes para una futura versión estable. La aceptaci
 web permanece registrada; falta validación específica móvil/multiusuario y mensajes reales.
 Índice compartido: [pendientes y criterios de cierre](../../sero_web_backend/docs/PENDIENTES_VERSION_ESTABLE.md).
 
+## Entrega y lectura para beta — 7/12/2026
+
+Por solicitud del usuario quedan preparados estados Enviado (entrega no confirmada), Entregado
+(lectura no confirmada) y Leído, además de aceptación/error/incertidumbre previos. Cada gestor
+tiene su renglón y hora de última actualización; falta de evento no presume entrega o lectura.
+Se aclara que leer el mensaje no confirma atención del SOS. Sin teléfonos ni IDs del proveedor.
+Backend correlaciona eventos autenticados y conserva entrega/lectura ante eventos atrasados;
+detalle técnico y verificación SQL en [MOBILE_SOS.md](../../sero_web_backend/docs/MOBILE_SOS.md).
+Tres pruebas SOS y ESLint del alcance aprobados. Confirmaciones reales se posponen hasta beta
+entre dos personas; WhatsApp sigue desactivado. Sin despliegue ni pruebas en teléfonos.
+Build de producción candidato aprobado en2m6s en `/tmp/ser0-sos-delivery-web-build`;
+advertencias heredadas de JSX/Lottie/Browserslist/chunks, sin cambios al legado.
+
 Comprobación previa a commits: lint global sigue en4197 incidencias heredadas
 (4046 errores,151 avisos); ESLint del módulo/API/Armazon nuevo aprobado sin incidencias.
 Enlaces y git diff --check verificados. No se repitió build por cambios sólo documentales

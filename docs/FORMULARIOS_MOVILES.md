@@ -1,5 +1,34 @@
 # Formularios móviles y WhatsApp
 
+## Sí muestra Contacto y un catálogo — 8/12/2026
+
+En preguntas Lista de opciones, Agregar selector de catálogo permite elegir una respuesta y
+un catálogo activo: crea otro campo y conserva los destinos existentes. El selector múltiple
+«Si se responde …, mostrar» también permite vincular campos y catálogos ya creados, sin ciclos.
+Mantener la pregunta como Sí/No. Traslado local autorizado agregó Trámites municipales294 y
+Reportes ciudadanos22 de Tlalnepantla/plaza8, conservando Prueba y los originales. No se
+guardó/publicó Atención ciudadana.15 pruebas web, regresión backend y prueba visual aislada
+aprobadas. [Contrato, uso y evidencia](../../ser0_android/docs/CATALOGOS_CONFIGURABLES.md).
+
+## Rediseño de catálogos y respuesta del editor — 8/12/2026
+
+Configuración/Columnas/Elementos separados, captura de elementos mediante diálogo y nombres
+de plazas autorizadas. Confirmaciones distintas al crear/actualizar. Sin copia de catálogos
+anteriores ni Configurar selectores en la UI; nuevos formularios usan motor3. Optimización de
+clonación y renderizado de campos cerrados, manteniendo reglas/captura al reabrir.12 pruebas
+web y ESLint del alcance aprobados; prueba visual aislada con40 campos, creación/captura y
+confirmación aprobada. Build candidato optimizado aprobado, sin desplegar. Uso, evidencia y
+compatibilidad en [guía compartida](../../ser0_android/docs/CATALOGOS_CONFIGURABLES.md).
+
+## Catálogos genéricos y Cancelar — 7/12/2026
+
+Nuevo módulo MANAGER → Catálogos de formularios: columnas y elementos configurables,
+activación y alcance. El editor vincula selectores a un catálogo activo con condiciones y
+cardinalidad. Conserva compatibilidad con trámites/reportes anteriores y Cancelar. SQL nuevo
+aplicado sólo localmente con autorización; sin formularios reales publicados ni despliegue.
+Uso, contrato motor3/v8, pruebas y límites en
+[CATALOGOS_CONFIGURABLES.md](../../ser0_android/docs/CATALOGOS_CONFIGURABLES.md).
+
 ## Confirmación del cierre remoto — 7/12/2026
 
 El usuario confirmó el punto de cierre remoto web presentado en el chat: publicación con URLs

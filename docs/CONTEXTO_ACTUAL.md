@@ -1,12 +1,40 @@
 # Frontend: estado vigente e índice
 
-Actualizado: 7/12/2026. Leer AGENTS.md del repositorio y después sólo el tema necesario.
+Actualizado: 8/12/2026. Leer AGENTS.md del repositorio y después sólo el tema necesario.
 
 ## Prioridad y pendientes pospuestos — 7/12/2026
+
+Usuario confirmó el8/12 que probó la web de catálogos/dependientes y está perfecta. Aceptación
+funcional web; prueba Android por actualización de cuentas todavía pendiente del usuario.
+
+Último ajuste del8/12: catálogos locales anteriores recuperados con autorización expresa:
+294 trámites y22 reportes de Tlalnepantla/plaza8, ahora catálogos genéricos2 y3; Prueba1 y
+fuentes intactas. Preguntas Sí/No permiten agregar un selector dependiente y mantener Contacto
+u otros campos en la misma respuesta.189 pruebas backend/15 web y SQL sintético aprobados;
+prueba visual aislada aprobada. Atención ciudadana no se guardó/publicó automáticamente.
+Detalle y alcance en la guía compartida de catálogos enlazada abajo.
+
+Catálogos genéricos en web/backend/Android, motor3/protocolov8. Ajuste del8/12: módulo por
+pasos Configuración/Columnas/Elementos, captura en diálogo, plazas con nombres autorizados y
+confirmación de creación/actualización. Sin copia de fuentes municipales ni Configurar
+selectores en la UI; formularios nuevos usan fuentes web. Compatibilidad anterior conservada.
+Editor optimizado: evita clonar toda la definición por pulsación y montar controles cerrados.
+186 pruebas backend/12 web, SQL sintético, ESLint del alcance y build candidato aprobados.
+Prueba visual con fixtures de creación/captura y40 campos aprobada; no validación autenticada.
+SQL aditivo del7/12 aplicado sólo localmente con autorización; ajuste del8/12 sin migración,
+importación o roles humanos.7 Kotlin nuevos preparados sin ejecutar,61 SQLite del incremento
+anterior aprobados. Sin Gradle, publicación real ni despliegue. Sync/Run y matriz física del
+usuario pendientes. [Uso, límites y evidencia](../../ser0_android/docs/CATALOGOS_CONFIGURABLES.md).
 
 Pendientes compartidos para preparar la versión estable: [índice y criterios de cierre](../../sero_web_backend/docs/PENDIENTES_VERSION_ESTABLE.md).
 Mantener allí implementaciones/habilitaciones pendientes, validaciones y módulos pospuestos;
 este resumen enlaza el detalle, sin duplicar el índice.
+
+Incremento SOS posterior: estados Enviado/Entregado/Leído por gestor y hora de actualización
+preparados con correlación backend. Tres pruebas SOS y lint del alcance aprobados. WhatsApp
+sigue desactivado; usuario pospone confirmaciones reales hasta beta entre dos personas.
+Build candidato aprobado. Detalle en [SOS.md](SOS.md#entrega-y-lectura-para-beta--7122026).
+Sin despliegue.
 
 SOS implementado y preparado sólo localmente. Usuario confirmó funcionamiento general,
 al menos en web, tras la corrección de tipos de SosStore. Nueva → En atención → Cerrada,

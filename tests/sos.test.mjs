@@ -15,3 +15,12 @@ test('provider acceptance is not presented as delivered and late alerts do not p
   assert.match(avisosSos.uncertain, /no se reenvía/)
   assert.match(razonesSos.delayed, /demora/)
 })
+test('SOS distinguishes sending, delivery and reading from emergency attention', () => {
+  assert.match(avisosSos.sent, /entrega no confirmada/)
+  assert.match(avisosSos.delivered, /lectura no confirmada/)
+  assert.equal(avisosSos.read, 'Leído')
+  assert.equal(avisosSos.failed, 'Envío fallido')
+  for (const state of ['accepted', 'sent', 'delivered', 'read']) {
+    assert.doesNotMatch(avisosSos[state], /atendid/i)
+  }
+})
