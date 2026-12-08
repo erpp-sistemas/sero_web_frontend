@@ -27,6 +27,9 @@ export const editarUsuarioRequest = (id, datos) => axios.put(`/admin/usuarios/${
 
 export const cambiarEstadoUsuarioRequest = (id, activo) => axios.patch(`/admin/usuarios/${id}/estado`, { activo })
 
+// La foto de una persona que ya existe se guarda sola, al subirla (docs/decisiones/usuarios-foto-y-asignaciones-inexistentes.md).
+export const cambiarFotoUsuarioRequest = (id, foto) => axios.put(`/admin/usuarios/${id}/foto`, { foto })
+
 export const cambiarAccesoAppRequest = (id, activo, contrasena) =>
 	axios.patch(`/admin/usuarios/${id}/acceso-app`, contrasena ? { activo, contrasena } : { activo })
 

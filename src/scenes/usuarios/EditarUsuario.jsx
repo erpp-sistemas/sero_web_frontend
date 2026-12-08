@@ -43,6 +43,7 @@ import {
 	SINCRONIZA_APP,
 	cambiarAccesoAppRequest,
 	cambiarEstadoUsuarioRequest,
+	cambiarFotoUsuarioRequest,
 	crearUsuarioRequest,
 	editarUsuarioRequest,
 	listarUsuariosRequest,
@@ -54,6 +55,7 @@ import {
 import { Campo, ChipEstado, EncabezadoPagina, EstadoPantalla } from './componentes/comunes'
 import { claveAlcance, estiloInput, focoVisible, nombreCompleto } from './componentes/utilidades'
 import ArbolAlcance from './componentes/ArbolAlcance'
+import AsignacionesInexistentes from './componentes/AsignacionesInexistentes'
 import AvisoCambiosSinGuardar from './componentes/AvisoCambiosSinGuardar'
 import ExcepcionesPermisos from './componentes/ExcepcionesPermisos'
 
@@ -488,8 +490,17 @@ const EditarUsuario = () => {
 		setSubiendoFoto(true)
 		try {
 			const key = await subirArchivo(archivo, 'usuarios')
-			poner('foto')(key)
-			setFotoPrevia(URL.createObjectURL(archivo))
+			if (esNuevo) {
+				// Persona nueva: la foto se guarda con "Crear".
+				poner('foto')(key)
+				setFotoPrevia(URL.createObjectURL(archivo))
+			} else {
+				// Persona que ya existe: se guarda sola, sin pasar por "Guardar cambios" (no deja cambios pendientes).
+				const { data } = await cambiarFotoUsuarioRequest(idUsuario, key)
+				setOriginal((o) => (o ? { ...o, foto: data.foto } : o))
+				setFotoPrevia(URL.createObjectURL(archivo))
+				setAviso({ tipo: 'success', texto: 'Foto actualizada.' })
+			}
 		} catch (error) {
 			setAviso({ tipo: 'error', texto: `No se pudo subir la foto: ${mensajeDeError(error, error.message)}` })
 		} finally {
@@ -800,6 +811,12 @@ const EditarUsuario = () => {
 											{errores.alcance}
 										</Typography>
 									)}
+									<AsignacionesInexistentes
+										lista={original?.alcance_inexistente ?? []}
+										seleccion={alcance}
+										deshabilitado={soloLectura}
+										onCambiar={setAlcance}
+									/>
 									<ArbolAlcance
 										arbol={catalogos?.arbol ?? []}
 										seleccion={alcance}
