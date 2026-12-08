@@ -13,7 +13,7 @@ import { DateTimePicker, LocalizationProvider } from "@mui/x-date-pickers"
 import { AdapterDayjs } from "@mui/x-date-pickers/AdapterDayjs"
 import { useStoreZustand } from "../../../../../../zustan_store/useStoreZustand"
 import dayjs from "dayjs"
-import axios from "axios"
+import axios from "../../../../../../api/axios"
 import { ImCancelCircle } from "react-icons/im"
 import { FaRegCircleCheck } from "react-icons/fa6"
 import { IoLaptop } from "react-icons/io5"
@@ -51,7 +51,7 @@ function ImageCard({ photoObject }) {
 
 			try {
 				const response = await axios.get(
-				"http://localhost:3000/api/GetUsersByPlaceId"
+				"/GetUsersByPlaceId"
 				)
 				setUsers(response.data)
 			} catch (error) {

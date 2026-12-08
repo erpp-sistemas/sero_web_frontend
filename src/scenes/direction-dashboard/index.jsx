@@ -6,7 +6,7 @@ import { directionDashboardRequest } from '../../api/direction.js';
 import { DataGrid } from '@mui/x-data-grid'
 import { Box, Grid, useTheme } from '@mui/material'
 import { tokens } from "../../theme"
-import PaymentsDebtMonthPlace from '../../components/DirectionDashboard/paymentsDebtMonthPlace.jsx'
+import PaymentsDebtMonthPlace from '../../components/DirectionDashboard/PaymentsDebtMonthPlace.jsx'
 import LoadingModal from '../../components/LoadingModal.jsx'
 
 

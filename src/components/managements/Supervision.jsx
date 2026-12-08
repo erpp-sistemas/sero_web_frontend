@@ -1,5 +1,5 @@
 import React, { useState  } from "react";
-import StatsCards from '../../components/managements/Supervision/statsCards.jsx'
+import StatsCards from '../../components/managements/Supervision/StatsCards.jsx'
 import SupervisionsPerUser from './Supervision/SupervisionsPerUser.jsx'
 import SupervisionsPerManager from './Supervision/SupervisionsPerManager.jsx'
 import DailyActivitySummary from './Supervision/DailyActivitySummary.jsx'
