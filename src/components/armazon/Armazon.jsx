@@ -31,8 +31,9 @@ const Armazon = ({ children }) => {
 	const esMovil = useMediaQuery(seroTheme.breakpoints.down('md'))
 
 	const { grupos, cargando, error } = useMenusUsuario(usuario.user_id)
-  const { puede, tiene } = useMisPermisos()
+  const { puede, tiene, idRol } = useMisPermisos()
   const seguimiento = puede('seguimiento', 'read')
+  const sos = tiene('sos.read') && [1, 4].includes(idRol)
   const formularios = tiene('formularios.publish.global')
   const gruposVisibles = useMemo(() => {
     const visibles = grupos.map((g) => ({ ...g, items: g.items.filter((item) =>
@@ -49,8 +50,11 @@ const Armazon = ({ children }) => {
         { id: 'seguimiento-gestores', nombre: 'Seguimiento de gestores', icono: 'MyLocation', ruta: '/seguimiento', grupo: 'Seguimiento' },
       ],
     })
+    if (sos) visibles.push({ id: 'sos', nombre: 'SOS', icono: 'Warning', items: [
+      { id: 'alertas-sos', nombre: 'Alertas SOS', icono: 'Warning', ruta: '/sos', grupo: 'SOS' },
+    ] })
     return visibles.filter((g) => g.items.length > 0)
-  }, [grupos, seguimiento, formularios])
+  }, [grupos, seguimiento, formularios, sos])
   const pantallasVisibles = useMemo(() => gruposVisibles.flatMap((g) => g.items), [gruposVisibles])
 	const [cerrado, setCerrado] = useState(leerCerrado)
 	const [abiertoMovil, setAbiertoMovil] = useState(false)

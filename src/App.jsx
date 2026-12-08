@@ -35,6 +35,7 @@ import RolesPermisos from './scenes/roles-permisos' // S02-H2.6
 import PlazasServicios from './scenes/plazas-servicios' // S02-H2.5
 import Operacion from './scenes/operacion' // S05-H5.1
 import Seguimiento from './scenes/seguimiento'
+import Sos from './scenes/sos'
 import DetalleGestorOperacion from './scenes/operacion/gestor' // S05-H5.2
 import DescargasOperacion from './scenes/operacion/descargas' // S05-H5.5
 import DesempenoOperacion from './scenes/operacion/desempeno' // S05-H5.6
@@ -202,6 +203,7 @@ function App() {
                         {/* S05-H5.1: Operación (beta) › Hoy en campo */}
                         <Route path="/operacion" element={<Operacion />} />
                         <Route path="/seguimiento" element={<Seguimiento />} />
+                        <Route path="/sos" element={<Sos />} />
                         <Route path="/operacion/gestor/:id_usuario" element={<DetalleGestorOperacion />} />
                         <Route path="/operacion/descargas" element={<DescargasOperacion />} />
                         <Route path="/operacion/desempeno" element={<DesempenoOperacion />} />

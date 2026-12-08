@@ -4,6 +4,18 @@ Actualizado: 7/12/2026. Leer AGENTS.md del repositorio y después sólo el tema 
 
 ## Prioridad y pendientes pospuestos — 7/12/2026
 
+Pendientes compartidos para preparar la versión estable: [índice y criterios de cierre](../../sero_web_backend/docs/PENDIENTES_VERSION_ESTABLE.md).
+Mantener allí implementaciones/habilitaciones pendientes, validaciones y módulos pospuestos;
+este resumen enlaza el detalle, sin duplicar el índice.
+
+SOS implementado y preparado sólo localmente. Usuario confirmó funcionamiento general,
+al menos en web, tras la corrección de tipos de SosStore. Nueva → En atención → Cerrada,
+cola independiente, sinGPS no bloquea. Acceso Coordinador/Superadmin con permisos/plaza.
+WhatsApp implementado y simulado, pero desactivado en la preparación local autorizada;
+sin otros gestores con la app no se validó cercanía ni mensajes reales. No activar por
+continuidad.149 pruebas backend/61 SQLite y build web aprobados; sin matriz física completa,
+Gradle del agente ni despliegue. Detalle en [SOS.md](SOS.md).
+
 Nuevo módulo independiente Seguimiento de gestores en /seguimiento, con permiso seguimiento.read,
 mapa/lista por plaza y todos sus servicios, consultas autenticadas cada10 s, estados de antigüedad
 y recorrido/historial. No modifica el mapa existente de últimas visitas. Tres pruebas nuevas,
@@ -65,6 +77,8 @@ consultan en [MAPA Android](../../ser0_android/docs/MAPA.md).
 
 | Tema | Documento o código de entrada |
 | --- | --- |
+| Pendientes para versión estable | [Índice compartido](../../sero_web_backend/docs/PENDIENTES_VERSION_ESTABLE.md) |
+| SOS | [SOS.md](SOS.md) |
 | Seguimiento de gestores (nuevo módulo) | [SEGUIMIENTO.md](SEGUIMIENTO.md) |
 | Editor/URLs/validaciones y evidencia | [FORMULARIOS_MOVILES.md](FORMULARIOS_MOVILES.md) |
 | Convenciones UI/API | [CLAUDE.md](../CLAUDE.md), src/api/axios.js, src/App.jsx |

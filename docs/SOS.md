@@ -1,0 +1,51 @@
+# Alertas SOS web
+
+Actualizado: 7/12/2026. Ruta /sos y grupo SOS del menú/buscador, con permiso sos.read y rol
+Coordinador/Superadmin. Plaza se elige junto a Actualizar, filtrada por alcance explícito;
+abarca todos sus servicios. Consulta autenticada cada5s, sin WebSocket público.
+El backend comprueba rol/permiso/plaza también al consultar o actuar.
+
+Tarjetas Nueva/En atención/Cerrada, gestor, servicio, folio, responsable, hora generada y
+recibida. Muestra demora>5min y ubicación capturada, antigüedad/precisión/simulación. Seleccionar
+Ver ubicación muestra mapa y marcador; noGPS o fallo de cartografía no impiden atender la alerta.
+Mapa sin token, rechazo401/403 y fallo WebGL tienen avisos distintos y liberan recursos.
+
+Tomar atención requiere sos.update; sólo se permite desde Nueva. Cerrar requiere estar En
+atención y ser su responsable o Superadmin. Resultado Atendida/Falsa alarma y comentario
+mínimo5/máximo1000. Versiones evitan que dos personas se apropien de la misma alerta. El cliente
+conserva actionId/cuerpo al reintentar tras incertidumbre; no simula éxito ni estado optimista.
+
+Se muestran destinatarios seleccionados y estados del outbox. Pendiente no acredita envío;
+Aceptado por WhatsApp no acredita entrega ni lectura. Sin candidatos/origen confiable o recepción
+con demora se indica el motivo. WhatsApp SOS está desactivado por decisión expresa del usuario;
+no habilitar por continuidad ni tocar configuración del proveedor. Hasta200 alertas con aviso
+de truncado: abiertas y cerradas en24h. Retención de datos no depende del filtro visual.
+
+Carga, vacío, error y sin permiso separados. Cambio de plaza/salida cancela consultas/acciones
+pendientes y descarta respuestas anteriores.401/403 vacían datos visibles. No muestra teléfonos,
+secretos o mensajes privados. Configuración pública Mapbox existente se conserva fuera de Git.
+
+ESLint del módulo/API/Armazon aprobado. Dos pruebas SOS nuevas junto a tres de seguimiento
+aprobadas: ubicación ausente/antigua/simulada y diferencia entre aceptación y entrega. Build
+candidato final aprobado en1m42s, salida /tmp/ser0-sos-web-final-build, sin despliegue.
+Avisos heredados de JSX/Lottie/Browserslist/tamaño de chunks. Lint global conserva incidencias heredadas documentadas.
+Backend local preparado y funcionamiento general web confirmado por el usuario; falta
+evidencia específica de los escenarios físicos/multiusuario de la matriz.
+Contrato, scripts y evidencia en [MOBILE_SOS.md](../../sero_web_backend/docs/MOBILE_SOS.md).
+
+Validación reportada por el usuario — 7/12/2026: revisó SOS y confirmó que funcionó bien,
+al menos en la web. Se registra aceptación general de ese flujo, sin atribuir pruebas
+exhaustivas móviles/offline. No hay otros usuarios con la app para la prueba de cercanía
+y mensajes. WhatsApp SOS está implementado y probado con proveedor simulado, pero ambas
+configuraciones privadas locales conservan SER0_SOS_WHATSAPP_ENABLED=false. Sin mensajes
+reales, recepción/entrega/lectura ni prueba multiusuario acreditadas; no habilitar por continuidad.
+
+Cierre solicitado por el usuario — 7/12/2026: guardar código/contextos con commits y
+conservar un índice de pendientes para una futura versión estable. La aceptación general
+web permanece registrada; falta validación específica móvil/multiusuario y mensajes reales.
+Índice compartido: [pendientes y criterios de cierre](../../sero_web_backend/docs/PENDIENTES_VERSION_ESTABLE.md).
+
+Comprobación previa a commits: lint global sigue en4197 incidencias heredadas
+(4046 errores,151 avisos); ESLint del módulo/API/Armazon nuevo aprobado sin incidencias.
+Enlaces y git diff --check verificados. No se repitió build por cambios sólo documentales
+posteriores al candidato aprobado ni se desplegó.

@@ -113,3 +113,5 @@ incluye DebtRecord y SubmenuAccessLog preexistentes de App.jsx. Ninguna incidenc
 módulo nuevo de seguimiento ni los componentes de armazón modificados. No se corrigió
 legado ajeno. Configuración local/token público permanecen fuera del commit. No hay push
 ni despliegue del agente. Persisten pruebas físicas completas y operación de producción.
+
+SOS se implementa en esta etapa por solicitud posterior; estado vigente y límites en [SOS.md](SOS.md).
