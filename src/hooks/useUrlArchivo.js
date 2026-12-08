@@ -3,10 +3,11 @@ import { obtenerUrlArchivo } from "../api/uploads"
 
 // Lo que viene de la base puede ser:
 //  - una URL (vieja, o ya firmada por el backend) → se usa tal cual;
-//  - una key de /uploads/presign (carpeta/AAAA/MM/<uuid>.<ext>) → se pide una URL temporal al backend;
+//  - una key de /uploads/presign (carpeta/AAAA/MM/<uuid>.<ext>, o user-images/<uuid>.<ext> para fotos de
+//    usuario) → se pide una URL temporal al backend;
 //  - vacío o algo desconocido → sin imagen.
 const PATRON_KEY =
-	/^(usuarios|plazas|servicios|procesos|cuentas)\/\d{4}\/\d{2}\/[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}\.(jpg|png|pdf)$/
+	/^(?:(?:plazas|servicios|procesos|cuentas)\/\d{4}\/\d{2}|user-images)\/[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}\.(jpg|png|pdf)$/
 
 export const esUrl = (valor) => typeof valor === "string" && /^(https?:|data:|blob:)/i.test(valor)
 export const esKey = (valor) => typeof valor === "string" && PATRON_KEY.test(valor)
