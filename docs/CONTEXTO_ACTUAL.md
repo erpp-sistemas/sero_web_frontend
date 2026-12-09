@@ -1,6 +1,24 @@
 # Frontend: estado vigente e índice
 
-Actualizado: 8/12/2026. Leer AGENTS.md del repositorio y después sólo el tema necesario.
+Actualizado: 9/12/2026. Leer AGENTS.md del repositorio y después sólo el tema necesario.
+
+## Continuidad vigente — 9/12/2026
+
+Usuario confirmó después la revisión y aceptación funcional de Servicios Públicos web local.
+Los escenarios específicos sin evidencia siguen en VAL-12; ver la guía del módulo.
+
+Usuario confirmó Servicios Públicos, formularios/catálogos, Soporte y Dashboard correctos en su
+última verificación. Aceptación funcional del recorrido local; no matriz exhaustiva ni producción.
+Este reporte actualiza los pendientes generales de Sync/Run/aceptación indicados abajo;
+los escenarios específicos sin evidencia permanecen en el [índice compartido](../../sero_web_backend/docs/PENDIENTES_VERSION_ESTABLE.md).
+
+Siguiente módulo solicitado: Servicios Públicos web. Bandeja paginada, filtros, detalle,
+foto/ubicación manuales, atención/historial y disponibilidad de categorías implementados en fuente.
+Usuario eligió Coordinador4/Superadmin1 con plaza/servicio asignados y autorizó preparación sólo
+local: aplicada en plaza8, cuatro tablas y dos permisos del módulo; cinco incidencias previas
+conservadas. Backend236 pruebas, SQL temporal,3 pruebas web, lint del módulo y build candidato
+aprobados; recorrido visual con fixtures aprobado. Rutas locales sin sesión401. Sin despliegue
+ni prueba web autenticada/S3 real del agente. [Contrato y límites](SERVICIOS_PUBLICOS.md).
 
 ## Prioridad y pendientes pospuestos — 7/12/2026
 

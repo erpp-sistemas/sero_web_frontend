@@ -46,3 +46,8 @@ usuario. Backend231 pruebas y SQL sintético; Android4 Kotlin preparados, sin ej
 Modelo central, estados, permisos, evidencia S3 separada, límites, scripts y habilitación:
 [Soporte compartido](../../sero_web_backend/docs/SOPORTE.md). Pendientes EST-15/VAL-11 en el
 [índice compartido](../../sero_web_backend/docs/PENDIENTES_VERSION_ESTABLE.md).
+
+## Verificación del usuario — 9/12/2026
+
+Usuario confirmó Soporte correcto en su última verificación. Aceptación general y escenarios
+específicos restantes en el [índice estable compartido](../../sero_web_backend/docs/PENDIENTES_VERSION_ESTABLE.md#aceptación-reportada-por-el-usuario--9122026).

@@ -34,6 +34,7 @@ const Armazon = ({ children }) => {
   const { puede, tiene, idRol } = useMisPermisos()
   const seguimiento = puede('seguimiento', 'read')
   const sos = tiene('sos.read') && [1, 4].includes(idRol)
+  const publicServices = tiene('servicios_publicos.read') && [1, 4].includes(idRol)
   const formularios = tiene('formularios.publish.global')
   const gruposVisibles = useMemo(() => {
     const visibles = grupos.map((g) => ({ ...g, items: g.items.filter((item) =>
@@ -52,6 +53,9 @@ const Armazon = ({ children }) => {
         { id: 'seguimiento-gestores', nombre: 'Seguimiento de gestores', icono: 'MyLocation', ruta: '/seguimiento', grupo: 'Seguimiento' },
       ],
     })
+    if (publicServices) visibles.push({ id: 'servicios-publicos', nombre: 'Servicios Públicos', icono: 'Public', items: [
+      { id: 'incidencias-publicas', nombre: 'Incidencias y catálogo', icono: 'Public', ruta: '/servicios-publicos', grupo: 'Servicios Públicos' },
+    ] })
     if (sos) visibles.push({ id: 'sos', nombre: 'SOS', icono: 'Warning', items: [
       { id: 'alertas-sos', nombre: 'Alertas SOS', icono: 'Warning', ruta: '/sos', grupo: 'SOS' },
     ] })
@@ -59,7 +63,7 @@ const Armazon = ({ children }) => {
       { id: 'centro-soporte', nombre: 'Centro de soporte', icono: 'HelpOutline', ruta: '/soporte', grupo: 'Soporte' },
     ] })
     return visibles.filter((g) => g.items.length > 0)
-  }, [grupos, seguimiento, formularios, sos])
+  }, [grupos, seguimiento, formularios, sos, publicServices])
   const pantallasVisibles = useMemo(() => gruposVisibles.flatMap((g) => g.items), [gruposVisibles])
 	const [cerrado, setCerrado] = useState(leerCerrado)
 	const [abiertoMovil, setAbiertoMovil] = useState(false)

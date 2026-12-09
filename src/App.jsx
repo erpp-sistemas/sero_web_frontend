@@ -1,3 +1,4 @@
+import PublicServices from './scenes/public-services'
 import Support from './scenes/support'
 import { useState, useEffect } from "react"
 import { Routes, Route, Navigate, useNavigate, useLocation } from "react-router-dom"
@@ -208,6 +209,7 @@ function App() {
                         <Route path="/seguimiento" element={<Seguimiento />} />
                         <Route path="/sos" element={<Sos />} />
                         <Route path="/soporte" element={<Support />} />
+                        <Route path="/servicios-publicos" element={<PublicServices />} />
                         <Route path="/operacion/gestor/:id_usuario" element={<DetalleGestorOperacion />} />
                         <Route path="/operacion/descargas" element={<DescargasOperacion />} />
                         <Route path="/operacion/desempeno" element={<DesempenoOperacion />} />
