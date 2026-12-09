@@ -56,7 +56,9 @@ const Descargas = () => {
 		() => (plaza && servicio && proceso ? { idPlaza: plaza.id_plaza, idServicio: servicio.id_servicio, idProceso: proceso.id_proceso } : null),
 		[plaza, servicio, proceso],
 	)
-	const puedeExportar = puede('operacion', 'export')
+	// S05-H5.14-d: el padrón con coordenadas (plantilla de posiciones) también con predio_posicion.export; gestiones, solo operacion.export.
+	const puedeGestiones = puede('operacion', 'export')
+	const puedeExportar = puedeGestiones || puede('predio_posicion', 'export')
 	const atajos = useMemo(periodos, [])
 	const [desde, setDesde] = useState(atajos[0].desde)
 	const [hasta, setHasta] = useState(atajos[0].hasta)
@@ -151,12 +153,13 @@ const Descargas = () => {
 	let contenido
 	if (cargandoPermisos) contenido = <Skeleton variant="rectangular" height={240} sx={{ borderRadius: '4px' }} />
 	else if (errorPermisos) contenido = <EstadoPantalla icono={ErrorOutlineIcon} titulo="No se pudieron revisar tus permisos" descripcion="Vuelve a cargar la página." />
-	else if (!puedeExportar) contenido = <EstadoPantalla icono={LockOutlinedIcon} titulo="No tienes permiso para descargar" descripcion="Pide a un administrador el permiso “Operación › Hoy en campo: exportar”." />
+	else if (!puedeExportar) contenido = <EstadoPantalla icono={LockOutlinedIcon} titulo="No tienes permiso para descargar" descripcion="Pide a un administrador el permiso “Operación › Hoy en campo: exportar” o “Posiciones de predios: exportar”." />
 	else if (!contexto) contenido = <EstadoPantalla icono={PlaceOutlinedIcon} titulo="Elige plaza, servicio y proceso" descripcion="Usa el selector de la barra superior." />
 	else {
 		const enCurso = hayEnCurso
 		contenido = (
 			<>
+				{puedeGestiones && (
 				<Box component="section" aria-labelledby="titulo-pedir" sx={{ border: `1px solid ${colores.linea}`, borderRadius: '4px', p: 3, mb: 5 }}>
 					<Typography id="titulo-pedir" sx={{ fontSize: 16, fontWeight: 500, color: colores.tinta, mb: 0.5 }}>
 						Gestiones de {proceso.nombre_proceso} · {servicio.nombre_servicio} · {plaza.nombre_plaza}
@@ -210,13 +213,14 @@ const Descargas = () => {
 						</Alert>
 					)}
 				</Box>
+				)}
 
 				<Box component="section" aria-labelledby="titulo-padron" sx={{ border: `1px solid ${colores.linea}`, borderRadius: '4px', p: 3, mb: 5 }}>
 					<Typography id="titulo-padron" sx={{ fontSize: 16, fontWeight: 500, color: colores.tinta, mb: 0.5 }}>
 						Padrón con coordenadas · {servicio.nombre_servicio} · {plaza.nombre_plaza}
 					</Typography>
 					<Typography sx={{ fontSize: 13, color: colores.texto2, mb: 2.5, maxWidth: 760 }}>
-						Una fila por cuenta del padrón con la ubicación del predio a hoy: la de la visita completa más reciente, la corrección o la carga masiva si las hay y, si no, la del padrón. Incluye el origen, si está verificada y su fecha.
+						Una fila por cuenta del padrón con su posición oficial (la de domicilio_contribuyente, la que ve la app) y, de ayuda, la sugerencia de visitas con sus metros. Sirve tal cual como plantilla de la carga masiva de Posiciones de predios: edita latitud, longitud, motivo y comentario.
 					</Typography>
 					<Box sx={{ display: 'flex', gap: 2, alignItems: 'flex-end', flexWrap: 'wrap' }}>
 						<Campo id="descarga-padron-formato" etiqueta="Formato">

@@ -12,8 +12,6 @@ import HistorialCambios from './HistorialCambios'
 import { distanciaTexto, duracion, hora, textoCorreccion, tiempoCorto } from './utilidades'
 
 const mono = { fontFamily: "'JetBrains Mono', ui-monospace, monospace", fontSize: 12 }
-// S05-H5.12: de dónde sale la ubicación oficial del predio.
-const ORIGEN_PREDIO = { gps_visita: 'GPS de otra visita', correccion: 'corrección', carga_masiva: 'carga masiva' }
 
 const ChipResultado = ({ visita }) => {
 	if (visita.estado === 'completa') return <ChipEstado tipo="exito">{visita.completa_web ? 'Completa (con foto de la web)' : 'Completa'}</ChipEstado>
@@ -133,7 +131,6 @@ const LineaTiempo = ({ visitas, reglas, seleccionada, onElegir, onVerFoto, puede
 								{v.domicilio && (
 									<Typography sx={{ fontSize: 12, color: colores.texto3, mt: 0.5 }}>
 										Domicilio: {v.domicilio}{v.metros_domicilio !== null && !v.lejos_domicilio ? ` (${distanciaTexto(v.metros_domicilio)})` : ''}
-										{v.domicilio_origen && v.domicilio_origen !== 'padron' ? ` · distancia medida a la ubicación del predio (${ORIGEN_PREDIO[v.domicilio_origen] ?? v.domicilio_origen}${v.domicilio_verificada ? ', verificada' : ''})` : ''}
 									</Typography>
 								)}
 								<UbicacionVisita visita={v} puede={puedeUbicacion} onPedir={onUbicacion} />

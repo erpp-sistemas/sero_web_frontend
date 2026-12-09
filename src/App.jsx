@@ -41,6 +41,7 @@ import DesempenoGestorOperacion from './scenes/operacion/desempenoGestor' // S05
 import CargaFotosOperacion from './scenes/operacion/cargaFotos' // S05-H5.7
 import UbicacionesControlOperacion from './scenes/operacion/ubicacionesControl' // S05-H5.9
 import CambiosOperacion from './scenes/operacion/cambios' // S05-H5.13
+import PosicionesPredios from './scenes/operacion/posiciones' // S05-H5.14
 import WorkAttendance from './scenes/work-attendance'
 import AccountHistory from "./scenes/account-history"
 import ValidPayment from './scenes/valid-payment'
@@ -208,6 +209,7 @@ function App() {
                         <Route path="/operacion/fotos/carga" element={<CargaFotosOperacion />} />
                         <Route path="/operacion/ubicaciones/control" element={<UbicacionesControlOperacion />} />
                         <Route path="/operacion/cambios" element={<CambiosOperacion />} />
+                        <Route path="/operacion/posiciones" element={<PosicionesPredios />} />
                         <Route path="/task" element={<Navigate to="/plazas-servicios" replace />} />
                         <Route path="/service" element={<Navigate to="/plazas-servicios" replace />} />
                         <Route path="/process" element={<Navigate to="/plazas-servicios" replace />} />
