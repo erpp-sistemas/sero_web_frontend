@@ -1,3 +1,4 @@
+import Support from './scenes/support'
 import { useState, useEffect } from "react"
 import { Routes, Route, Navigate, useNavigate, useLocation } from "react-router-dom"
 import { CssBaseline, ThemeProvider } from "@mui/material"
@@ -206,6 +207,7 @@ function App() {
                         <Route path="/operacion" element={<Operacion />} />
                         <Route path="/seguimiento" element={<Seguimiento />} />
                         <Route path="/sos" element={<Sos />} />
+                        <Route path="/soporte" element={<Support />} />
                         <Route path="/operacion/gestor/:id_usuario" element={<DetalleGestorOperacion />} />
                         <Route path="/operacion/descargas" element={<DescargasOperacion />} />
                         <Route path="/operacion/desempeno" element={<DesempenoOperacion />} />

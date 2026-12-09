@@ -55,6 +55,9 @@ const Armazon = ({ children }) => {
     if (sos) visibles.push({ id: 'sos', nombre: 'SOS', icono: 'Warning', items: [
       { id: 'alertas-sos', nombre: 'Alertas SOS', icono: 'Warning', ruta: '/sos', grupo: 'SOS' },
     ] })
+    visibles.push({ id: 'soporte', nombre: 'Soporte', icono: 'HelpOutline', items: [
+      { id: 'centro-soporte', nombre: 'Centro de soporte', icono: 'HelpOutline', ruta: '/soporte', grupo: 'Soporte' },
+    ] })
     return visibles.filter((g) => g.items.length > 0)
   }, [grupos, seguimiento, formularios, sos])
   const pantallasVisibles = useMemo(() => gruposVisibles.flatMap((g) => g.items), [gruposVisibles])

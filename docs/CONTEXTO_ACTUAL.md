@@ -4,6 +4,15 @@ Actualizado: 8/12/2026. Leer AGENTS.md del repositorio y después sólo el tema 
 
 ## Prioridad y pendientes pospuestos — 7/12/2026
 
+Soporte compartido implementado en /soporte y menú para personal administrativo: FAQ, nuevo
+ticket, Mis tickets y conversación. Bandeja/administración FAQ exigen soporte.update.global.
+3 pruebas web, ESLint del alcance, build candidato y recorrido con fixtures aprobados.
+Preparación local de backend autorizada/aplicada; atención sólo Superadmin1 y API existente
+recargada. Pendiente recorrido autenticado del usuario; sin despliegue.
+Ajuste en fuente: la lista se recarga tras acciones confirmadas en la conversación, conservando
+filtros/página, para mostrar el estatus sin actualización manual. ESLint,3 pruebas de modelo
+y build candidato aprobados; comprobación autenticada pendiente. [Uso y evidencia](SOPORTE.md).
+
 Usuario confirmó el8/12 que probó la web de catálogos/dependientes y está perfecta. Aceptación
 funcional web; prueba Android por actualización de cuentas todavía pendiente del usuario.
 
@@ -106,6 +115,7 @@ consultan en [MAPA Android](../../ser0_android/docs/MAPA.md).
 | Tema | Documento o código de entrada |
 | --- | --- |
 | Pendientes para versión estable | [Índice compartido](../../sero_web_backend/docs/PENDIENTES_VERSION_ESTABLE.md) |
+| Soporte y tickets web/móvil | [SOPORTE.md](SOPORTE.md) |
 | SOS | [SOS.md](SOS.md) |
 | Seguimiento de gestores (nuevo módulo) | [SEGUIMIENTO.md](SEGUIMIENTO.md) |
 | Editor/URLs/validaciones y evidencia | [FORMULARIOS_MOVILES.md](FORMULARIOS_MOVILES.md) |
