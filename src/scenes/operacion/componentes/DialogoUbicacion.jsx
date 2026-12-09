@@ -91,7 +91,7 @@ const DialogoUbicacion = ({ pedido, contexto, onCerrar, onHecho }) => {
 					{restaurar ? 'Volver a la ubicación original' : 'Corregir la ubicación de la visita'}
 				</Typography>
 				<Typography component="span" sx={{ fontSize: 13, color: colores.texto2, display: 'block', mt: 0.5 }}>
-					Cuenta <Box component="span" sx={mono}>{pedido.visita.cuenta}</Box> · visita de las {hora(pedido.visita.hora)}. La ubicación que mandó la app no se borra: la corrección se guarda aparte y cuenta cuando otra persona la aprueba.
+					Cuenta <Box component="span" sx={mono}>{pedido.visita.cuenta}</Box> · visita de las {hora(pedido.visita.hora)}. La ubicación que mandó la app no se borra: la corrección se guarda aparte, cuenta al guardarla y se puede deshacer.
 				</Typography>
 			</DialogTitle>
 			<DialogContent dividers sx={{ display: 'flex', flexDirection: 'column', gap: 2 }}>
@@ -118,12 +118,13 @@ const DialogoUbicacion = ({ pedido, contexto, onCerrar, onHecho }) => {
 							<MapaPunto
 								original={datos.original}
 								domicilio={domicilio}
+								predio={datos.predio}
 								nuevo={restaurar ? null : punto}
 								alHacerClic={!restaurar && fuente === 'mapa' ? setNuevo : undefined}
 							/>
 						</LimiteMapa>
 						<Typography sx={{ fontSize: 12, color: colores.texto3 }}>
-							O = ubicación original de la app{datos.vigente ? ' · la visita hoy usa una corrección' : ''} · D = domicilio de la cuenta{!restaurar ? ' · N = nueva' : ''}
+							O = ubicación original de la app{datos.vigente ? ' · la visita hoy usa una corrección' : ''} · D = domicilio del padrón{datos.predio ? ` · P = ubicación del predio (${datos.predio.origen_texto.toLowerCase()}${datos.predio.verificada ? ', verificada' : ''})` : ''}{!restaurar ? ' · N = nueva' : ''}
 							{!restaurar && fuente === 'mapa' ? '. Haz clic donde está el predio.' : '.'}
 						</Typography>
 						{errores.punto && <Typography sx={{ fontSize: 12, color: '#B42318' }}>{errores.punto}</Typography>}

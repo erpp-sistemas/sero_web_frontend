@@ -21,7 +21,7 @@ const marca = (texto, { fondo, borde, color, forma }) => {
 	return el
 }
 
-const MapaPunto = ({ original, domicilio, nuevo, alHacerClic, alto = 300 }) => {
+const MapaPunto = ({ original, domicilio, predio, nuevo, alHacerClic, alto = 300 }) => {
 	const contenedor = useRef(null)
 	const mapa = useRef(null)
 	const marcas = useRef([])
@@ -69,6 +69,8 @@ const MapaPunto = ({ original, domicilio, nuevo, alHacerClic, alto = 300 }) => {
 			puntos.push([p.lon, p.lat])
 		}
 		poner(domicilio, marca('D', { fondo: colores.seleccion, borde: colores.marino, color: colores.marino, forma: 'cuadro' }))
+		// S05-H5.12: ubicación oficial del predio ("P").
+		poner(predio, marca('P', { fondo: colores.blanco, borde: colores.marino, color: colores.marino, forma: 'cuadro' }))
 		poner(original, marca('O', { fondo: '#FFFFFF', borde: '#9AA8BD', color: colores.texto2, forma: 'circulo' }))
 		poner(nuevo, marca('N', { fondo: colores.verde, borde: colores.tinta, color: colores.tinta, forma: 'circulo' }))
 		if (m.getCanvas()) m.getCanvas().style.cursor = clic.current ? 'crosshair' : ''
@@ -79,7 +81,7 @@ const MapaPunto = ({ original, domicilio, nuevo, alHacerClic, alto = 300 }) => {
 		} else if (puntos.length === 1) {
 			m.jumpTo({ center: puntos[0], zoom: Math.max(m.getZoom(), 16) })
 		}
-	}, [listo, original, domicilio, nuevo])
+	}, [listo, original, domicilio, predio, nuevo])
 
 	if (falla) {
 		return (
@@ -94,6 +96,6 @@ const MapaPunto = ({ original, domicilio, nuevo, alHacerClic, alto = 300 }) => {
 }
 
 const puntoProp = PropTypes.shape({ lat: PropTypes.number, lon: PropTypes.number })
-MapaPunto.propTypes = { original: puntoProp, domicilio: puntoProp, nuevo: puntoProp, alHacerClic: PropTypes.func, alto: PropTypes.number }
+MapaPunto.propTypes = { original: puntoProp, domicilio: puntoProp, predio: puntoProp, nuevo: puntoProp, alHacerClic: PropTypes.func, alto: PropTypes.number }
 
 export default MapaPunto

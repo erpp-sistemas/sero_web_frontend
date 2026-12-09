@@ -61,6 +61,8 @@ const Descargas = () => {
 	const [desde, setDesde] = useState(atajos[0].desde)
 	const [hasta, setHasta] = useState(atajos[0].hasta)
 	const [formato, setFormato] = useState('xlsx')
+	const [formatoPadron, setFormatoPadron] = useState('xlsx') // S05-H5.12-d
+	const [enviandoPadron, setEnviandoPadron] = useState(false)
 	const [errores, setErrores] = useState({})
 	const [enviando, setEnviando] = useState(false)
 	const [aviso, setAviso] = useState(null) // { tipo, texto }
@@ -112,6 +114,21 @@ const Descargas = () => {
 		}
 	}
 
+	// S05-H5.12-d: padrón con coordenadas (sin periodo; la fecha de corte es hoy).
+	const pedirPadron = async () => {
+		setEnviandoPadron(true)
+		setAviso(null)
+		try {
+			await operacionPedirDescargaRequest(contexto, { tipo: 'padron', formato: formatoPadron })
+			setAviso({ tipo: 'success', texto: 'Se está preparando el padrón. Aparece abajo y puedes seguir trabajando; te avisa aquí cuando esté listo.' })
+			cargar()
+		} catch (e) {
+			setAviso({ tipo: 'error', texto: mensajeDeError(e, 'No se pudo pedir la descarga.') })
+		} finally {
+			setEnviandoPadron(false)
+		}
+	}
+
 	const bajar = async (d) => {
 		setBajando(d.id)
 		try {
@@ -119,7 +136,7 @@ const Descargas = () => {
 			const url = URL.createObjectURL(data)
 			const a = document.createElement('a')
 			a.href = url
-			a.download = `gestiones-${d.desde}-a-${d.hasta}.${d.formato}`
+			a.download = d.tipo === 'padron' ? `padron-con-coordenadas-${d.desde}.${d.formato}` : `gestiones-${d.desde}-a-${d.hasta}.${d.formato}`
 			a.click()
 			URL.revokeObjectURL(url)
 			cargar()
@@ -194,6 +211,26 @@ const Descargas = () => {
 					)}
 				</Box>
 
+				<Box component="section" aria-labelledby="titulo-padron" sx={{ border: `1px solid ${colores.linea}`, borderRadius: '4px', p: 3, mb: 5 }}>
+					<Typography id="titulo-padron" sx={{ fontSize: 16, fontWeight: 500, color: colores.tinta, mb: 0.5 }}>
+						Padrón con coordenadas · {servicio.nombre_servicio} · {plaza.nombre_plaza}
+					</Typography>
+					<Typography sx={{ fontSize: 13, color: colores.texto2, mb: 2.5, maxWidth: 760 }}>
+						Una fila por cuenta del padrón con la ubicación del predio a hoy: la de la visita completa más reciente, la corrección o la carga masiva si las hay y, si no, la del padrón. Incluye el origen, si está verificada y su fecha.
+					</Typography>
+					<Box sx={{ display: 'flex', gap: 2, alignItems: 'flex-end', flexWrap: 'wrap' }}>
+						<Campo id="descarga-padron-formato" etiqueta="Formato">
+							<RadioGroup row id="descarga-padron-formato" value={formatoPadron} onChange={(e) => setFormatoPadron(e.target.value)}>
+								<FormControlLabel value="xlsx" control={<Radio size="small" />} label="Excel (.xlsx)" />
+								<FormControlLabel value="csv" control={<Radio size="small" />} label="CSV" />
+							</RadioGroup>
+						</Campo>
+						<Button variant="outlined" onClick={pedirPadron} disabled={enviandoPadron || enCurso} sx={{ mb: 0.5 }}>
+							{enviandoPadron ? 'Pidiendo…' : 'Preparar padrón'}
+						</Button>
+					</Box>
+				</Box>
+
 				<Typography variant="h2" component="h2" sx={{ color: colores.tinta, mb: 1.5 }}>Tus descargas</Typography>
 				{errorLista && <Alert severity="error" action={<Button onClick={cargar}>Reintentar</Button>} sx={{ mb: 2 }}>{errorLista}</Alert>}
 				{!lista && !errorLista && Array.from({ length: 3 }).map((_, i) => <Skeleton key={i} height={40} />)}
@@ -222,10 +259,10 @@ const Descargas = () => {
 										<TableRow key={d.id}>
 											<TableCell sx={{ whiteSpace: 'nowrap', fontFeatureSettings: '"tnum"' }}>{fechaHora(d.creada_en)}</TableCell>
 											<TableCell>
-												{d.proceso ?? d.id_proceso}
+												{d.tipo === 'padron' ? 'Padrón con coordenadas' : d.proceso ?? d.id_proceso}
 												<Box component="span" sx={{ display: 'block', fontSize: 12, color: colores.texto3 }}>{d.plaza} · {d.servicio}</Box>
 											</TableCell>
-											<TableCell sx={{ whiteSpace: 'nowrap', fontFeatureSettings: '"tnum"' }}>{fechaCorta(d.desde)} – {fechaCorta(d.hasta)}</TableCell>
+											<TableCell sx={{ whiteSpace: 'nowrap', fontFeatureSettings: '"tnum"' }}>{d.tipo === 'padron' ? `Corte al ${fechaCorta(d.desde)}` : `${fechaCorta(d.desde)} – ${fechaCorta(d.hasta)}`}</TableCell>
 											<TableCell>{d.formato === 'csv' ? 'CSV' : 'Excel'}</TableCell>
 											<TableCell sx={{ minWidth: 160 }}>
 												<ChipEstado tipo={e.tipo}>{e.texto}{d.estado === 'preparando' ? ` · ${d.avance_pct}%` : ''}</ChipEstado>
@@ -261,7 +298,7 @@ const Descargas = () => {
 				<EncabezadoPagina
 					eyebrow="Operación · beta"
 					titulo="Descargar gestiones"
-					descripcion="Todas las gestiones de un periodo, con cada campo del formulario y el estado de sus fotos."
+					descripcion="Todas las gestiones de un periodo, con cada campo del formulario y el estado de sus fotos, o el padrón con la ubicación de cada predio."
 					acciones={<Button variant="outlined" startIcon={<ArrowBackIcon />} onClick={() => navigate('/operacion')}>Hoy en campo</Button>}
 				/>
 				{contenido}
