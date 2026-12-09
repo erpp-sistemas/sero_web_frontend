@@ -15,6 +15,8 @@ import {
   DialogActions,
   DialogContent,
   DialogTitle,
+  Divider,
+  InputAdornment,
   MenuItem,
   Skeleton,
   Stack,
@@ -25,7 +27,16 @@ import {
 } from "@mui/material";
 import ExpandMoreIcon from "@mui/icons-material/ExpandMore";
 import SupportAgentIcon from "@mui/icons-material/SupportAgent";
-import TemaSero from "../../tema/TemaSero";
+import SearchIcon from "@mui/icons-material/Search";
+import AddIcon from "@mui/icons-material/Add";
+import ForumOutlinedIcon from "@mui/icons-material/ForumOutlined";
+import HelpOutlineIcon from "@mui/icons-material/HelpOutline";
+import InboxOutlinedIcon from "@mui/icons-material/InboxOutlined";
+import EditNoteIcon from "@mui/icons-material/EditNote";
+import RefreshIcon from "@mui/icons-material/Refresh";
+import ArrowForwardIcon from "@mui/icons-material/ArrowForward";
+import AttachFileIcon from "@mui/icons-material/AttachFile";
+import TemaSeroAzul from "../../tema/TemaSeroAzul";
 import useMisPermisos from "../../hooks/useMisPermisos";
 import {
   supportCatalog,
@@ -79,8 +90,15 @@ const imageFile = (file) =>
 export default function Support() {
   const access = useMisPermisos();
   return (
-    <TemaSero>
-      <Box sx={{ p: { xs: 2, md: 3 }, maxWidth: 1200, mx: "auto" }}>
+    <TemaSeroAzul>
+      <Box
+        sx={{
+          p: { xs: 2, md: 3 },
+          maxWidth: 1360,
+          mx: "auto",
+          color: "text.primary",
+        }}
+      >
         {access.cargando ? (
           <Skeleton height={240} />
         ) : access.error ? (
@@ -97,7 +115,7 @@ export default function Support() {
           />
         )}
       </Box>
-    </TemaSero>
+    </TemaSeroAzul>
   );
 }
 
@@ -379,51 +397,126 @@ function SupportContent({ userId, manager }) {
       if (mounted.current) setBusy(false);
     }
   };
+  const changeTab = (value) => {
+    if (busy) return;
+    setTab(value);
+    setBefore(0);
+    selectedTicket.current = null;
+    setDetail(null);
+    setError("");
+  };
+  const matchingArticles =
+    catalog?.articles.filter((a) => faqMatches(a, search)) ?? [];
   return (
     <>
       <Card
-        sx={{
-          mb: 3,
-          background: "linear-gradient(110deg, #123C69, #236A9C)",
-          color: "white",
-          borderRadius: 3,
-        }}
+        variant="outlined"
+        sx={{ mb: 3, borderRadius: 2, overflow: "hidden" }}
       >
-        <CardContent>
-          <Stack direction="row" spacing={2} alignItems="center">
-            <SupportAgentIcon sx={{ fontSize: 38 }} />
-            <Box>
-              <Typography variant="h1" color="inherit">
-                Estamos para ayudarte
-              </Typography>
-              <Typography>
-                Resuelve tus dudas o cuéntanos qué problema tienes con Ser0.
-              </Typography>
-            </Box>
+        <CardContent
+          sx={{ p: { xs: 2, md: 3 }, "&:last-child": { pb: { xs: 2, md: 3 } } }}
+        >
+          <Stack
+            direction={{ xs: "column", md: "row" }}
+            spacing={3}
+            justifyContent="space-between"
+            alignItems={{ md: "center" }}
+          >
+            <Stack direction="row" spacing={2} alignItems="center">
+              <Box
+                sx={{
+                  p: 1.5,
+                  bgcolor: "primary.light",
+                  borderRadius: 2,
+                  display: "flex",
+                  color: "primary.main",
+                }}
+              >
+                <SupportAgentIcon sx={{ fontSize: 32 }} />
+              </Box>
+              <Box>
+                <Typography variant="overline" color="primary.main">
+                  Ayuda Ser0
+                </Typography>
+                <Typography variant="h1" sx={{ mt: 0.5, mb: 1 }}>
+                  Centro de soporte
+                </Typography>
+                <Typography color="text.secondary">
+                  Encuentra una respuesta o da seguimiento a tu solicitud.
+                </Typography>
+              </Box>
+            </Stack>
+            <Button
+              variant="contained"
+              startIcon={<AddIcon />}
+              disabled={busy}
+              onClick={() => changeTab("new")}
+              sx={{
+                alignSelf: { xs: "flex-start", md: "center" },
+                whiteSpace: "nowrap",
+              }}
+            >
+              Nuevo ticket
+            </Button>
           </Stack>
         </CardContent>
+        <Box
+          sx={{
+            px: { xs: 1, md: 2 },
+            borderTop: "1px solid",
+            borderColor: "divider",
+            bgcolor: "#F8FAFD",
+          }}
+        >
+          <Tabs
+            value={tab}
+            variant="scrollable"
+            scrollButtons="auto"
+            allowScrollButtonsMobile
+            aria-label="Secciones del centro de soporte"
+            onChange={(_, value) => changeTab(value)}
+            sx={{
+              minHeight: 62,
+              "& .MuiTab-root": { minHeight: 62, px: 2, textTransform: "none" },
+            }}
+          >
+            <Tab
+              value="faq"
+              icon={<HelpOutlineIcon sx={{ fontSize: 19 }} />}
+              iconPosition="start"
+              label="Preguntas frecuentes"
+            />
+            <Tab
+              value="new"
+              icon={<AddIcon sx={{ fontSize: 19 }} />}
+              iconPosition="start"
+              label="Nuevo ticket"
+            />
+            <Tab
+              value="mine"
+              icon={<ForumOutlinedIcon sx={{ fontSize: 19 }} />}
+              iconPosition="start"
+              label="Mis tickets"
+            />
+            {manager && (
+              <Tab
+                value="queue"
+                icon={<InboxOutlinedIcon sx={{ fontSize: 19 }} />}
+                iconPosition="start"
+                label="Bandeja de atención"
+              />
+            )}
+            {manager && (
+              <Tab
+                value="articles"
+                icon={<EditNoteIcon sx={{ fontSize: 19 }} />}
+                iconPosition="start"
+                label="Administrar preguntas"
+              />
+            )}
+          </Tabs>
+        </Box>
       </Card>
-      <Tabs
-        value={tab}
-        variant="scrollable"
-        scrollButtons="auto"
-        onChange={(_, value) => {
-          if (!busy) {
-            setTab(value);
-            setBefore(0);
-            selectedTicket.current = null;
-            setDetail(null);
-            setError("");
-          }
-        }}
-        sx={{ mb: 3 }}
-      >
-        <Tab value="faq" label="Preguntas frecuentes" />
-        <Tab value="new" label="Levantar ticket" />
-        <Tab value="mine" label="Mis tickets" />
-        {manager && <Tab value="queue" label="Bandeja de atención" />}
-        {manager && <Tab value="articles" label="Administrar preguntas" />}
-      </Tabs>
       {error && (
         <Alert severity="error" sx={{ mb: 2 }}>
           {error}
@@ -451,185 +544,406 @@ function SupportContent({ userId, manager }) {
         </Alert>
       )}
       {tab === "faq" && (
-        <>
-          {cached && catalog && (
-            <Alert severity="info" sx={{ mb: 2 }}>
-              Copia guardada. Última consulta: {when(catalog.fetchedAt)}.
-            </Alert>
-          )}
-          {!catalog && !error ? (
-            <Skeleton height={220} />
-          ) : (
-            <>
-              <Stack
-                direction={{ xs: "column", sm: "row" }}
-                spacing={2}
-                sx={{ mb: 2 }}
-              >
-                <TextField
-                  fullWidth
-                  label="Busca una duda o tema"
-                  value={search}
-                  onChange={(e) => setSearch(e.target.value)}
-                />
-                <Button onClick={() => setRevision((n) => n + 1)}>
-                  Actualizar
-                </Button>
-              </Stack>
-              {catalog?.articles
-                .filter((a) => faqMatches(a, search))
-                .map((a) => (
-                  <Accordion key={a.id}>
-                    <AccordionSummary expandIcon={<ExpandMoreIcon />}>
-                      <Box>
-                        <Typography fontWeight={600}>{a.title}</Typography>
-                        <Typography variant="caption" color="text.secondary">
-                          {a.topic}
-                        </Typography>
-                      </Box>
-                    </AccordionSummary>
-                    <AccordionDetails>
-                      <Typography sx={{ whiteSpace: "pre-wrap" }}>
-                        {a.body}
-                      </Typography>
-                    </AccordionDetails>
-                  </Accordion>
-                ))}
-              {catalog &&
-                !catalog.articles.some((a) => faqMatches(a, search)) && (
-                  <Alert severity="info">
-                    No encontramos una pregunta con ese texto. Puedes levantar
-                    un ticket.
-                  </Alert>
-                )}
-            </>
-          )}
-        </>
-      )}
-      {tab === "new" && (
-        <Card>
-          <CardContent>
-            <Stack spacing={2}>
-              <Typography variant="h2">Cuéntanos qué ocurrió</Typography>
-              <Typography color="text.secondary">
-                Comparte los pasos y el mensaje mostrado. Evita contraseñas y
-                datos personales innecesarios.
-              </Typography>
-              {createOp && (
-                <Alert severity="warning">
-                  Solicitud guardada sin confirmación. Reintenta para recuperar
-                  el mismo folio; sus datos permanecen bloqueados.
-                </Alert>
-              )}
-              <TextField
-                select
-                label="Categoría"
-                value={draft.categoryId}
-                disabled={busy || !!createOp}
-                onChange={(e) =>
-                  persistDraft({ ...draft, categoryId: e.target.value })
-                }
-              >
-                {(catalog?.categories ?? []).map((c) => (
-                  <MenuItem key={c.id} value={c.id}>
-                    {c.name}
-                  </MenuItem>
-                ))}
-              </TextField>
-              <TextField
-                label="Asunto"
-                value={draft.subject}
-                inputProps={{ maxLength: 160 }}
-                disabled={busy || !!createOp}
-                onChange={(e) =>
-                  persistDraft({ ...draft, subject: e.target.value })
-                }
-              />
-              <TextField
-                multiline
-                minRows={4}
-                label="Descripción del problema"
-                value={draft.description}
-                inputProps={{ maxLength: 4000 }}
-                disabled={busy || !!createOp}
-                onChange={(e) =>
-                  persistDraft({ ...draft, description: e.target.value })
-                }
-              />
-              <Button
-                component="label"
-                variant="outlined"
-                disabled={busy || !!createOp}
-              >
-                Adjuntar imagen opcional (JPG/PNG, hasta 2 MB)
-                <input
-                  hidden
-                  type="file"
-                  accept="image/jpeg,image/png"
-                  onChange={async (e) => {
-                    const file = e.target.files?.[0];
-                    e.target.value = "";
-                    try {
-                      persistDraft({
-                        ...draft,
-                        evidence: await imageFile(file),
-                      });
-                    } catch {
-                      setError(
-                        "Selecciona una imagen JPG o PNG de hasta 2 MB.",
-                      );
-                    }
-                  }}
-                />
-              </Button>
-              {draft.evidence && (
-                <>
-                  <Box
-                    component="img"
-                    alt="Evidencia seleccionada"
-                    src={`data:${draft.evidence.mime};base64,${draft.evidence.base64}`}
-                    sx={{
-                      maxWidth: "100%",
-                      maxHeight: 220,
-                      objectFit: "contain",
+        <Box
+          sx={{
+            display: "grid",
+            gridTemplateColumns: {
+              xs: "minmax(0, 1fr)",
+              lg: "minmax(0, 1fr) 280px",
+            },
+            gap: 3,
+            alignItems: "start",
+          }}
+        >
+          <Box sx={{ minWidth: 0 }}>
+            <Typography variant="h2" sx={{ mb: 1 }}>
+              ¿En qué podemos ayudarte?
+            </Typography>
+            <Typography color="text.secondary" sx={{ mb: 3 }}>
+              Busca por tema o describe brevemente tu duda.
+            </Typography>
+            {cached && catalog && (
+              <Alert severity="info" sx={{ mb: 2 }}>
+                Copia guardada. Última consulta: {when(catalog.fetchedAt)}.
+              </Alert>
+            )}
+            {!catalog && !error ? (
+              <Skeleton height={220} />
+            ) : (
+              <>
+                <Stack
+                  direction={{ xs: "column", sm: "row" }}
+                  spacing={1.5}
+                  sx={{ mb: 2 }}
+                >
+                  <TextField
+                    fullWidth
+                    label="Buscar en preguntas frecuentes"
+                    placeholder="Por ejemplo: acceso, fotografías o cuentas"
+                    value={search}
+                    onChange={(e) => setSearch(e.target.value)}
+                    InputProps={{
+                      startAdornment: (
+                        <InputAdornment position="start">
+                          <SearchIcon color="primary" />
+                        </InputAdornment>
+                      ),
                     }}
                   />
                   <Button
-                    disabled={busy || !!createOp}
-                    onClick={() => persistDraft({ ...draft, evidence: null })}
+                    variant="outlined"
+                    startIcon={<RefreshIcon />}
+                    onClick={() => setRevision((n) => n + 1)}
+                    sx={{ alignSelf: { sm: "center" } }}
                   >
-                    Quitar imagen
+                    Actualizar
                   </Button>
-                </>
-              )}
-              <Alert severity="info">
-                Se enviará tu usuario, el origen web, la versión{" "}
-                {packageInfo.version} y la identificación del navegador. No se
-                adjuntan respuestas de formularios.
-              </Alert>
+                </Stack>
+                {catalog && (
+                  <Typography
+                    variant="body2"
+                    color="text.secondary"
+                    sx={{ mb: 2 }}
+                  >
+                    {matchingArticles.length}{" "}
+                    {matchingArticles.length === 1
+                      ? "respuesta disponible"
+                      : "respuestas disponibles"}
+                    {search.trim() ? " para tu búsqueda" : ""}
+                  </Typography>
+                )}
+                <Stack spacing={1.5}>
+                  {matchingArticles.map((a) => (
+                    <Accordion
+                      key={a.id}
+                      disableGutters
+                      sx={{
+                        borderRadius: "8px !important",
+                        "&:before": { display: "none" },
+                        "&.Mui-expanded": { m: 0 },
+                        overflow: "hidden",
+                      }}
+                    >
+                      <AccordionSummary
+                        expandIcon={<ExpandMoreIcon color="primary" />}
+                        sx={{
+                          px: { xs: 2, md: 2.5 },
+                          py: 1,
+                          "&.Mui-expanded": { bgcolor: "primary.light" },
+                        }}
+                      >
+                        <Box sx={{ minWidth: 0, pr: 1 }}>
+                          <Typography variant="caption" color="primary.main">
+                            {a.topic}
+                          </Typography>
+                          <Typography
+                            fontWeight={500}
+                            sx={{ mt: 0.5, overflowWrap: "anywhere" }}
+                          >
+                            {a.title}
+                          </Typography>
+                        </Box>
+                      </AccordionSummary>
+                      <AccordionDetails
+                        sx={{
+                          p: { xs: 2, md: 2.5 },
+                          borderTop: "1px solid",
+                          borderColor: "divider",
+                        }}
+                      >
+                        <Typography
+                          sx={{
+                            whiteSpace: "pre-wrap",
+                            overflowWrap: "anywhere",
+                            lineHeight: 1.7,
+                          }}
+                        >
+                          {a.body}
+                        </Typography>
+                      </AccordionDetails>
+                    </Accordion>
+                  ))}
+                </Stack>
+                {catalog && matchingArticles.length === 0 && (
+                  <Card
+                    variant="outlined"
+                    sx={{ p: 3, textAlign: "center", bgcolor: "#F8FAFD" }}
+                  >
+                    <SearchIcon color="primary" sx={{ fontSize: 30, mb: 1 }} />
+                    <Typography variant="h3">
+                      No encontramos una respuesta
+                    </Typography>
+                    <Typography color="text.secondary" sx={{ mt: 1 }}>
+                      Prueba con otra palabra o cuéntanos tu caso en un ticket.
+                    </Typography>
+                    <Button
+                      startIcon={<AddIcon />}
+                      disabled={busy}
+                      onClick={() => changeTab("new")}
+                      sx={{ mt: 2 }}
+                    >
+                      Crear un ticket
+                    </Button>
+                  </Card>
+                )}
+              </>
+            )}
+          </Box>
+          <Card variant="outlined" sx={{ borderRadius: 2, bgcolor: "#F8FAFD" }}>
+            <CardContent sx={{ p: 2.5 }}>
+              <ForumOutlinedIcon color="primary" sx={{ mb: 1 }} />
+              <Typography variant="h3">¿Necesitas más ayuda?</Typography>
+              <Typography color="text.secondary" sx={{ mt: 1, mb: 2 }}>
+                Describe el problema y consulta las respuestas del equipo en el
+                mismo ticket.
+              </Typography>
               <Button
+                fullWidth
                 variant="contained"
-                disabled={
-                  busy ||
-                  (!createOp &&
-                    (!draft.categoryId ||
-                      draft.subject.trim().length < 5 ||
-                      draft.description.trim().length < 10))
-                }
-                onClick={create}
+                startIcon={<AddIcon />}
+                disabled={busy}
+                onClick={() => changeTab("new")}
               >
-                {busy
-                  ? "Registrando ticket…"
-                  : createOp
-                    ? "Reintentar registro"
-                    : "Enviar ticket"}
+                Crear un ticket
               </Button>
-            </Stack>
-          </CardContent>
-        </Card>
+              <Button
+                fullWidth
+                endIcon={<ArrowForwardIcon />}
+                disabled={busy}
+                onClick={() => changeTab("mine")}
+                sx={{ mt: 1 }}
+              >
+                Ver mis tickets
+              </Button>
+              <Divider sx={{ my: 2.5 }} />
+              <Typography variant="body2" fontWeight={500}>
+                Conserva tu folio
+              </Typography>
+              <Typography variant="body2" color="text.secondary" sx={{ mt: 1 }}>
+                Te permite consultar el estado y continuar la conversación sin
+                abrir otra solicitud.
+              </Typography>
+            </CardContent>
+          </Card>
+        </Box>
+      )}
+      {tab === "new" && (
+        <Box
+          sx={{
+            display: "grid",
+            gridTemplateColumns: {
+              xs: "minmax(0, 1fr)",
+              lg: "minmax(0, 1fr) 280px",
+            },
+            gap: 3,
+            alignItems: "start",
+          }}
+        >
+          <Card variant="outlined" sx={{ borderRadius: 2, minWidth: 0 }}>
+            <CardContent sx={{ p: { xs: 2, md: 3 } }}>
+              <Stack spacing={2}>
+                <Typography variant="overline" color="primary.main">
+                  Nueva solicitud
+                </Typography>
+                <Typography variant="h2">Cuéntanos qué ocurrió</Typography>
+                <Typography color="text.secondary">
+                  Comparte los pasos y el mensaje mostrado. Evita contraseñas y
+                  datos personales innecesarios.
+                </Typography>
+                {createOp && (
+                  <Alert severity="warning">
+                    Solicitud guardada sin confirmación. Reintenta para
+                    recuperar el mismo folio; sus datos permanecen bloqueados.
+                  </Alert>
+                )}
+                <TextField
+                  select
+                  label="Categoría"
+                  value={draft.categoryId}
+                  disabled={busy || !!createOp}
+                  onChange={(e) =>
+                    persistDraft({ ...draft, categoryId: e.target.value })
+                  }
+                >
+                  {(catalog?.categories ?? []).map((c) => (
+                    <MenuItem key={c.id} value={c.id}>
+                      {c.name}
+                    </MenuItem>
+                  ))}
+                </TextField>
+                <TextField
+                  label="Asunto"
+                  placeholder="Resume el problema en una frase"
+                  value={draft.subject}
+                  inputProps={{ maxLength: 160 }}
+                  disabled={busy || !!createOp}
+                  onChange={(e) =>
+                    persistDraft({ ...draft, subject: e.target.value })
+                  }
+                />
+                <TextField
+                  multiline
+                  minRows={4}
+                  label="Descripción del problema"
+                  placeholder="¿Qué intentabas hacer? ¿Qué pasó y qué mensaje apareció?"
+                  value={draft.description}
+                  inputProps={{ maxLength: 4000 }}
+                  disabled={busy || !!createOp}
+                  onChange={(e) =>
+                    persistDraft({ ...draft, description: e.target.value })
+                  }
+                />
+                <Button
+                  component="label"
+                  variant="outlined"
+                  startIcon={<AttachFileIcon />}
+                  sx={{
+                    alignSelf: "flex-start",
+                    height: "auto",
+                    minHeight: 44,
+                    py: 1,
+                    textAlign: "left",
+                  }}
+                  disabled={busy || !!createOp}
+                >
+                  Adjuntar imagen opcional (JPG/PNG, hasta 2 MB)
+                  <input
+                    hidden
+                    type="file"
+                    accept="image/jpeg,image/png"
+                    onChange={async (e) => {
+                      const file = e.target.files?.[0];
+                      e.target.value = "";
+                      try {
+                        persistDraft({
+                          ...draft,
+                          evidence: await imageFile(file),
+                        });
+                      } catch {
+                        setError(
+                          "Selecciona una imagen JPG o PNG de hasta 2 MB.",
+                        );
+                      }
+                    }}
+                  />
+                </Button>
+                {draft.evidence && (
+                  <>
+                    <Box
+                      component="img"
+                      alt="Evidencia seleccionada"
+                      src={`data:${draft.evidence.mime};base64,${draft.evidence.base64}`}
+                      sx={{
+                        maxWidth: "100%",
+                        maxHeight: 220,
+                        objectFit: "contain",
+                      }}
+                    />
+                    <Button
+                      disabled={busy || !!createOp}
+                      onClick={() => persistDraft({ ...draft, evidence: null })}
+                    >
+                      Quitar imagen
+                    </Button>
+                  </>
+                )}
+                <Alert severity="info">
+                  Se enviará tu usuario, el origen web, la versión{" "}
+                  {packageInfo.version} y la identificación del navegador. No se
+                  adjuntan respuestas de formularios.
+                </Alert>
+                <Button
+                  variant="contained"
+                  sx={{
+                    alignSelf: { xs: "stretch", sm: "flex-end" },
+                    minWidth: 180,
+                  }}
+                  disabled={
+                    busy ||
+                    (!createOp &&
+                      (!draft.categoryId ||
+                        draft.subject.trim().length < 5 ||
+                        draft.description.trim().length < 10))
+                  }
+                  onClick={create}
+                >
+                  {busy
+                    ? "Registrando ticket…"
+                    : createOp
+                      ? "Reintentar registro"
+                      : "Enviar ticket"}
+                </Button>
+              </Stack>
+            </CardContent>
+          </Card>
+          <Card variant="outlined" sx={{ borderRadius: 2, bgcolor: "#F8FAFD" }}>
+            <CardContent sx={{ p: 2.5 }}>
+              <HelpOutlineIcon color="primary" sx={{ mb: 1 }} />
+              <Typography variant="h3">Para ayudarte mejor</Typography>
+              <Stack spacing={2} sx={{ mt: 2 }}>
+                {[
+                  [
+                    "1. Explica el contexto",
+                    "Indica la pantalla y qué estabas intentando hacer.",
+                  ],
+                  [
+                    "2. Describe lo que ocurrió",
+                    "Incluye los pasos y el mensaje que apareció.",
+                  ],
+                  [
+                    "3. Agrega una imagen",
+                    "Si ayuda a explicar el problema, adjunta una captura JPG o PNG de hasta 2 MB.",
+                  ],
+                ].map(([title, body]) => (
+                  <Box key={title}>
+                    <Typography variant="body2" fontWeight={500}>
+                      {title}
+                    </Typography>
+                    <Typography
+                      variant="body2"
+                      color="text.secondary"
+                      sx={{ mt: 0.5 }}
+                    >
+                      {body}
+                    </Typography>
+                  </Box>
+                ))}
+              </Stack>
+              <Divider sx={{ my: 2.5 }} />
+              <Typography variant="body2" color="text.secondary">
+                Tu borrador se guarda en este navegador. Puedes volver a él
+                antes de enviarlo.
+              </Typography>
+            </CardContent>
+          </Card>
+        </Box>
       )}
       {["mine", "queue"].includes(tab) && (
         <>
+          <Stack
+            direction={{ xs: "column", sm: "row" }}
+            spacing={1}
+            justifyContent="space-between"
+            sx={{ mb: 3 }}
+          >
+            <Box>
+              <Typography variant="h2">
+                {tab === "queue" ? "Bandeja de atención" : "Mis tickets"}
+              </Typography>
+              <Typography color="text.secondary" sx={{ mt: 1 }}>
+                {tab === "queue"
+                  ? "Consulta y atiende las solicitudes de los usuarios de Ser0."
+                  : "Consulta el estado de tus solicitudes y continúa la conversación."}
+              </Typography>
+            </Box>
+            {!loading && (
+              <Chip
+                variant="outlined"
+                label={`${tickets.length} en esta página`}
+                sx={{ alignSelf: "flex-start" }}
+              />
+            )}
+          </Stack>
           <Stack
             direction={{ xs: "column", sm: "row" }}
             spacing={2}
@@ -678,7 +992,15 @@ function SupportContent({ userId, manager }) {
           ) : (
             <Stack spacing={2}>
               {tickets.map((t) => (
-                <Card key={t.id}>
+                <Card
+                  key={t.id}
+                  variant="outlined"
+                  sx={{
+                    borderRadius: 2,
+                    transition: "border-color 150ms",
+                    "&:hover": { borderColor: "primary.main" },
+                  }}
+                >
                   <CardContent>
                     <Stack
                       direction="row"
@@ -694,13 +1016,29 @@ function SupportContent({ userId, manager }) {
                         variant="outlined"
                       />
                     </Stack>
-                    <Typography variant="h3">
-                      {folioLabel(t.folio)} · {t.subject}
+                    <Typography
+                      variant="caption"
+                      color="primary.main"
+                      sx={{ fontVariantNumeric: "tabular-nums" }}
+                    >
+                      {folioLabel(t.folio)}
+                    </Typography>
+                    <Typography
+                      variant="h3"
+                      sx={{ mt: 0.5, mb: 1, overflowWrap: "anywhere" }}
+                    >
+                      {t.subject}
                     </Typography>
                     <Typography color="text.secondary">
                       {t.ownerName} · {t.category} · {when(t.updatedAt)}
                     </Typography>
-                    <Button onClick={() => openDetail(t.id)} disabled={busy}>
+                    <Button
+                      variant="outlined"
+                      endIcon={<ArrowForwardIcon />}
+                      sx={{ mt: 2 }}
+                      onClick={() => openDetail(t.id)}
+                      disabled={busy}
+                    >
                       Ver conversación
                     </Button>
                   </CardContent>
@@ -746,9 +1084,12 @@ function SupportContent({ userId, manager }) {
                 <Card key={a.id}>
                   <CardContent>
                     <Typography variant="h3">{a.title}</Typography>
-                    <Typography>
-                      {a.topic} · {a.audience} ·{" "}
-                      {a.active ? "Activa" : "Inactiva"}
+                    <Typography color="text.secondary" sx={{ mt: 1 }}>
+                      {a.topic} ·{" "}
+                      {{ all: "Todos", mobile: "App móvil", web: "Web" }[
+                        a.audience
+                      ] ?? a.audience}{" "}
+                      · {a.active ? "Activa" : "Inactiva"}
                     </Typography>
                     <Button
                       disabled={busy || !!articleOp}
@@ -814,9 +1155,25 @@ function SupportContent({ userId, manager }) {
                     ? ` · Plaza ${detail.ticket.placeId} / Servicio ${detail.ticket.serviceId}`
                     : ""}
                 </Typography>
-                <Typography variant="body2" color="text.secondary">
-                  Diagnóstico compartido: {detail.ticket.metadata}
-                </Typography>
+                <Accordion
+                  disableGutters
+                  sx={{ "&:before": { display: "none" } }}
+                >
+                  <AccordionSummary expandIcon={<ExpandMoreIcon />}>
+                    <Typography variant="body2" color="text.secondary">
+                      Información de la solicitud
+                    </Typography>
+                  </AccordionSummary>
+                  <AccordionDetails>
+                    <Typography
+                      variant="body2"
+                      color="text.secondary"
+                      sx={{ overflowWrap: "anywhere" }}
+                    >
+                      {detail.ticket.metadata}
+                    </Typography>
+                  </AccordionDetails>
+                </Accordion>
                 <Typography sx={{ whiteSpace: "pre-wrap" }}>
                   {detail.ticket.description}
                 </Typography>
@@ -909,7 +1266,12 @@ function SupportContent({ userId, manager }) {
                   inputProps={{ maxLength: 4000 }}
                   disabled={busy || !!actionOp}
                 />
-                <Stack direction="row" spacing={1} sx={{ flexWrap: "wrap" }}>
+                <Stack
+                  direction="row"
+                  spacing={1}
+                  useFlexGap
+                  sx={{ flexWrap: "wrap" }}
+                >
                   {actionOp?.ticketId === detail.ticket.id ? (
                     <Button
                       variant="contained"

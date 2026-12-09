@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { Alert, Box, Button, Card, CardContent, Chip, Dialog, DialogActions, DialogContent,
   DialogTitle, MenuItem, Skeleton, Stack, TextField, Typography } from '@mui/material'
-import TemaSero from '../../tema/TemaSero'
+import TemaSeroAzul from '../../tema/TemaSeroAzul'
 import SelectorContexto from '../../components/armazon/SelectorContexto'
 import useContexto from '../../hooks/useContexto'
 import useMisPermisos from '../../hooks/useMisPermisos'
@@ -75,7 +75,7 @@ export default function Sos() {
   const alerts = data?.placeId === placeId ? data.alerts : []
   const current = alerts.find((a) => a.alertId === selected)
   const manage = access.tiene('sos.update')
-  return <TemaSero><Box sx={{ p: 3 }}>
+  return <TemaSeroAzul><Box sx={{ p: 3 }}>
     <Typography variant="h1" sx={{ mb: 1, color: '#B42318' }}>Alertas SOS</Typography>
     <Typography color="text.secondary" sx={{ mb: 2 }}>Todas las alertas de la plaza, en cualquier servicio. Consulta automática cada 5 segundos.</Typography>
     {access.cargando ? <Skeleton height={160} /> : access.error ? <Alert severity="error">No se pudieron comprobar tus permisos.</Alert>
@@ -128,5 +128,5 @@ export default function Sos() {
         <Button color="error" disabled={busy || comment.trim().length < 5} onClick={() => execute(operation || { id: dialog.alertId, body: { actionId: crypto.randomUUID(), version: dialog.version, type: 'close', resolution, comment: comment.trim() } })}>{operation ? 'Reintentar cierre' : 'Cerrar alerta'}</Button>
       </DialogActions>
     </Dialog>
-  </Box></TemaSero>
+  </Box></TemaSeroAzul>
 }

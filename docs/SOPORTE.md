@@ -51,3 +51,34 @@ Modelo central, estados, permisos, evidencia S3 separada, límites, scripts y ha
 
 Usuario confirmó Soporte correcto en su última verificación. Aceptación general y escenarios
 específicos restantes en el [índice estable compartido](../../sero_web_backend/docs/PENDIENTES_VERSION_ESTABLE.md#aceptación-reportada-por-el-usuario--9122026).
+
+## Diseño y contraste — 9/12/2026
+
+Usuario pidió mejorar Soporte y sustituir los textos verdes de Soporte/SOS/Servicios Públicos
+por azul Ser0 para fondo claro. Cambio únicamente frontend, sin API/SQL/permisos nuevos.
+
+- Cabecera clara con icono y botón Nuevo ticket; navegación con iconos, pestañas desplazables
+  y selección azul. FAQ con búsqueda, número real de respuestas filtradas, acordeones
+  separados y acceso a crear/consultar tickets en panel lateral.
+- Formulario en columna principal y guía lateral (apilados en pantallas estrechas), espacios
+  revisados, botón de adjunto adaptable, orientación para asunto/descripción y envío destacado.
+- Listas con título/contexto, cantidad de la página cargada, folio diferenciado y conversación
+  accesible mediante botón con borde. Diagnóstico técnico del ticket en sección expandible.
+- TemaSeroAzul deriva del tema existente: primary y success usan la paleta secundaria azul
+  #254061, con texto blanco en botones sólidos. Abarca portales/diálogos. Sólo estos tres
+  módulos lo usan; rojo de emergencia/error y ámbar de advertencia conservan su significado.
+
+Se conservan validaciones, permisos, borradores y solicitudes congeladas con UUID, filtros y
+paginación, conversación y adjuntos manuales. La navegación extra reutiliza el cambio de
+pestaña existente; no se realizan envíos automáticos. No se modificaron textos de catálogo/FAQ
+guardados en SQL ni contenido de tickets reales.
+
+Validación:9 pruebas existentes (3 Soporte,3 SOS,3 Servicios Públicos), ESLint de los cuatro
+archivos de código cambiados y build candidato /tmp/ser0-support-design-build aprobados.
+Persisten avisos heredados JSX/Lottie/Browserslist/chunks; no se afirma lint global aprobado.
+Navegador con API simulada: FAQ/búsqueda, formulario, cambio de pestaña conservando borrador,
+lista/conversación y color azul en acciones de los tres módulos, pestañas y diálogo comprobados.
+Estado Resuelta de Servicios Públicos también usa azul. Sin tickets/incidencias reales de
+prueba ni solicitudes S3. Fixtures y servidor de vista previa retirados; sin despliegue.
+Usuario aceptó el ajuste visual y solicitó el commit el9/12/2026. Esta aceptación no
+acredita escenarios adicionales de la matriz funcional ni despliegue.

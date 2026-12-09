@@ -29,7 +29,7 @@ import {
 } from "@mui/material";
 import PublicIcon from "@mui/icons-material/Public";
 import RefreshIcon from "@mui/icons-material/Refresh";
-import TemaSero from "../../tema/TemaSero";
+import TemaSeroAzul from "../../tema/TemaSeroAzul";
 import useMisPermisos from "../../hooks/useMisPermisos";
 import {
   publicServiceCatalog,
@@ -78,7 +78,7 @@ export default function PublicServices() {
       })),
   );
   return (
-    <TemaSero>
+    <TemaSeroAzul>
       <Box sx={{ p: { xs: 2, md: 3 }, maxWidth: 1500, mx: "auto" }}>
         <Stack direction="row" spacing={1} alignItems="center" sx={{ mb: 1 }}>
           <PublicIcon color="secondary" />
@@ -109,7 +109,7 @@ export default function PublicServices() {
           />
         )}
       </Box>
-    </TemaSero>
+    </TemaSeroAzul>
   );
 }
 function Workspace({ contexts, userId, superadmin, manage }) {

@@ -62,3 +62,9 @@ Comprobación previa a commits: lint global sigue en4197 incidencias heredadas
 (4046 errores,151 avisos); ESLint del módulo/API/Armazon nuevo aprobado sin incidencias.
 Enlaces y git diff --check verificados. No se repitió build por cambios sólo documentales
 posteriores al candidato aprobado ni se desplegó.
+
+## Contraste en tema claro — 9/12/2026
+
+Acciones, pestañas y confirmaciones adoptan azul Ser0 #254061 mediante TemaSeroAzul,
+incluidos diálogos. Se conserva el tema de las otras pantallas y los colores de emergencia/
+advertencia. Validación y alcance compartidos en [diseño de Soporte](SOPORTE.md#diseño-y-contraste--9122026).

@@ -53,3 +53,9 @@ sin habilitación remota del agente. Pendiente VAL-12 del índice compartido.
 El usuario confirmó que revisó el módulo web y quedó bien. Se registra aceptación funcional
 del recorrido local. No se aportó evidencia individual de todos los escenarios de VAL-12,
 ni se acredita despliegue/producción con esta confirmación.
+
+## Contraste en tema claro — 9/12/2026
+
+Acciones, pestañas y confirmaciones adoptan azul Ser0 #254061 mediante TemaSeroAzul,
+incluidos diálogos. Se conserva el tema de las otras pantallas y los colores de emergencia/
+advertencia. Validación y alcance compartidos en [diseño de Soporte](SOPORTE.md#diseño-y-contraste--9122026).

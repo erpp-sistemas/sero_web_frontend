@@ -4,6 +4,13 @@ Actualizado: 9/12/2026. Leer AGENTS.md del repositorio y después sólo el tema 
 
 ## Continuidad vigente — 9/12/2026
 
+Diseño de Soporte renovado: cabecera/navegación con iconos, FAQ con búsqueda y ayudas laterales,
+formulario con guía y lista de tickets con jerarquía de folio/asunto. Soporte, SOS y Servicios
+Públicos usan variante local azul Ser0 (#254061) en acciones, pestañas y confirmaciones,
+incluidos diálogos. Tema general conservado. Nueve pruebas existentes, ESLint del alcance y
+build candidato aprobados; revisión visual con fixtures y colores computados comprobados.
+Usuario aceptó el ajuste visual y solicitó su commit; sin despliegue. [Detalle](SOPORTE.md#diseño-y-contraste--9122026).
+
 Usuario confirmó después la revisión y aceptación funcional de Servicios Públicos web local.
 Los escenarios específicos sin evidencia siguen en VAL-12; ver la guía del módulo.
 
