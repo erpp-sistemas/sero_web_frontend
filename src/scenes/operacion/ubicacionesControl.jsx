@@ -1,6 +1,6 @@
 // S05-H5.9 Operación › Control de ubicaciones (/operacion/ubicaciones/control?desde&hasta). Plan:
 // docs/sprints/S05-H5.9-ubicacion-gestiones-plan.md (2.6). Correcciones de ubicación del periodo por gestor, motivo,
-// quién las pidió, quién las aprobó y fuente, con alertas para detectar abusos. Permiso operacion_ubicacion.read;
+// quién las hizo y fuente, con alertas para detectar abusos (S05-H5.13: aplicadas y deshechas, sin aprobación). Permiso operacion_ubicacion.read;
 // exportar con operacion_ubicacion.export.
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import PropTypes from 'prop-types'
@@ -18,8 +18,7 @@ import useContexto from '../../hooks/useContexto'
 import { mensajeDeError } from '../../api/usuariosAdmin'
 import { operacionReporteUbicacionRequest } from '../../api/operacion'
 import { ChipEstado, EncabezadoPagina, EstadoPantalla } from '../usuarios/componentes/comunes'
-import { textoCorreccion } from './componentes/UbicacionesPorAprobar'
-import { distanciaTexto, numero } from './componentes/utilidades'
+import { distanciaTexto, numero, textoCorreccion } from './componentes/utilidades'
 
 const dos = (n) => String(n).padStart(2, '0')
 const fechaLocal = (d) => `${d.getFullYear()}-${dos(d.getMonth() + 1)}-${dos(d.getDate())}`
@@ -31,7 +30,14 @@ const atajos = () => {
 		{ clave: 'anterior', texto: 'Mes anterior', desde: fechaLocal(new Date(hoy.getFullYear(), hoy.getMonth() - 1, 1)), hasta: fechaLocal(new Date(hoy.getFullYear(), hoy.getMonth(), 0)) },
 	]
 }
-const ESTADO = { pendiente: { tipo: 'info', texto: 'Pendiente' }, aprobada: { tipo: 'exito', texto: 'Aprobada' }, rechazada: { tipo: 'error', texto: 'Rechazada' } }
+// S05-H5.13: las correcciones se aplican al guardar; una deshecha deja de valer (queda en el historial).
+const estadoDe = (c) => {
+	if (c.deshecha) return { tipo: 'neutro', texto: 'Deshecha' }
+	if (c.aplicada) return { tipo: 'exito', texto: 'Aplicada' }
+	if (c.estado === 'pendiente') return { tipo: 'advertencia', texto: 'Sin aplicar (modelo anterior)' }
+	if (c.estado === 'descartada') return { tipo: 'neutro', texto: 'Descartada' }
+	return { tipo: 'error', texto: 'Rechazada' }
+}
 const celdaNumero = { textAlign: 'right', fontFeatureSettings: '"tnum"', whiteSpace: 'nowrap' }
 const compacta = { '& td, & th': { height: 32, py: '6px', px: '12px', fontSize: 13 } }
 const mono = { fontFamily: "'JetBrains Mono', ui-monospace, monospace", fontSize: 12 }
@@ -54,10 +60,9 @@ const TablaGrupo = ({ titulo, filas, conVisitas = false }) => (
 							<TableCell>{titulo.replace('Por ', '').replace(/^./, (c) => c.toUpperCase())}</TableCell>
 							{conVisitas && <TableCell sx={celdaNumero}>Visitas</TableCell>}
 							<TableCell sx={celdaNumero}>Correcciones</TableCell>
-							<TableCell sx={celdaNumero}>Aprobadas</TableCell>
+							<TableCell sx={celdaNumero}>Aplicadas</TableCell>
 							{conVisitas && <TableCell sx={celdaNumero}>% corregidas</TableCell>}
-							<TableCell sx={celdaNumero}>Pendientes</TableCell>
-							<TableCell sx={celdaNumero}>Rechazadas</TableCell>
+							<TableCell sx={celdaNumero}>Deshechas</TableCell>
 							<TableCell sx={celdaNumero}>Con domicilio</TableCell>
 							<TableCell sx={celdaNumero}>De lejos a junto al domicilio</TableCell>
 						</TableRow>
@@ -68,10 +73,9 @@ const TablaGrupo = ({ titulo, filas, conVisitas = false }) => (
 								<TableCell sx={{ fontWeight: 500 }}>{f.nombre}</TableCell>
 								{conVisitas && <TableCell sx={celdaNumero}>{numero(f.visitas)}</TableCell>}
 								<TableCell sx={celdaNumero}>{numero(f.total)}</TableCell>
-								<TableCell sx={celdaNumero}>{numero(f.aprobadas)}</TableCell>
+								<TableCell sx={celdaNumero}>{numero(f.aplicadas)}</TableCell>
 								{conVisitas && <TableCell sx={{ ...celdaNumero, color: f.pct_corregidas > 10 ? '#9A5B00' : colores.tinta }}>{f.pct_corregidas === null ? '—' : `${f.pct_corregidas}%`}</TableCell>}
-								<TableCell sx={celdaNumero}>{numero(f.pendientes)}</TableCell>
-								<TableCell sx={celdaNumero}>{numero(f.rechazadas)}</TableCell>
+								<TableCell sx={celdaNumero}>{numero(f.deshechas)}</TableCell>
 								<TableCell sx={celdaNumero}>{numero(f.domicilio)}</TableCell>
 								<TableCell sx={{ ...celdaNumero, color: f.de_lejos_a_cerca ? '#9A5B00' : colores.tinta }}>{numero(f.de_lejos_a_cerca)}</TableCell>
 							</TableRow>
@@ -133,11 +137,10 @@ const UbicacionesControl = () => {
 				{ header: 'Latitud original', key: 'latitud_original', width: 14 }, { header: 'Longitud original', key: 'longitud_original', width: 14 },
 				{ header: 'Latitud nueva', key: 'latitud', width: 14 }, { header: 'Longitud nueva', key: 'longitud', width: 14 },
 				{ header: 'Metros desde la original', key: 'metros_desde_original', width: 12 }, { header: 'Metros al domicilio', key: 'metros_al_domicilio', width: 12 },
-				{ header: 'Comentario', key: 'comentario', width: 40 }, { header: 'Pidió', key: 'hecho_por', width: 28 }, { header: 'Pedida', key: 'creado_en', width: 20 },
-				{ header: 'Estado', key: 'estado', width: 11 }, { header: 'Resolvió', key: 'resuelto_por', width: 28 }, { header: 'Resuelta', key: 'resuelto_en', width: 20 },
-				{ header: 'Motivo de la resolución', key: 'motivo_resolucion', width: 40 },
+				{ header: 'Comentario', key: 'comentario', width: 40 }, { header: 'Hizo', key: 'hecho_por', width: 28 }, { header: 'Aplicada', key: 'cuando', width: 20 },
+				{ header: 'Estado', key: 'estado_texto', width: 14 },
 			]
-			d.detalle.forEach((f) => hoja.addRow(f))
+			d.detalle.forEach((f) => hoja.addRow({ ...f, cuando: f.aplicado_en ?? f.creado_en, estado_texto: estadoDe(f).texto }))
 			hoja.getRow(1).font = { bold: true }
 			const buffer = await libro.xlsx.writeBuffer()
 			const url = URL.createObjectURL(new Blob([buffer], { type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' }))
@@ -176,15 +179,15 @@ const UbicacionesControl = () => {
 		)
 	} else if (!d) contenido = <Skeleton variant="rectangular" height={240} sx={{ borderRadius: '4px' }} />
 	else if (d.totales.correcciones === 0 && d.totales.restauradas === 0) {
-		contenido = <EstadoPantalla icono={PlaceOutlinedIcon} titulo="Sin correcciones de ubicación en este periodo" descripcion="Cuando alguien corrija la ubicación de una visita, aparecerá aquí con quién la pidió y quién la aprobó." />
+		contenido = <EstadoPantalla icono={PlaceOutlinedIcon} titulo="Sin correcciones de ubicación en este periodo" descripcion="Cuando alguien corrija la ubicación de una visita, aparecerá aquí con quién la hizo." />
 	} else {
 		const t = d.totales
 		contenido = (
 			<>
 				<Box sx={{ display: 'grid', gridTemplateColumns: { xs: '1fr 1fr', md: 'repeat(4, minmax(0, 1fr))' }, gap: 4, mb: 4 }}>
 					{[
-						[numero(t.correcciones), 'Correcciones', `${numero(t.aprobadas)} aprobadas · ${numero(t.pendientes)} pendientes · ${numero(t.rechazadas)} rechazadas`],
-						[numero(t.restauradas), 'Vueltas a la original', 'aprobadas'],
+						[numero(t.correcciones), 'Correcciones', `${numero(t.aplicadas)} aplicadas · ${numero(t.deshechas)} deshechas`],
+						[numero(t.restauradas), 'Vueltas a la original', 'aplicadas'],
 						[t.mediana_metros === null ? '—' : distanciaTexto(t.mediana_metros).replace('≈ ', ''), 'Movimiento típico', 'mediana entre la original y la nueva'],
 						[t.maximo_metros === null ? '—' : distanciaTexto(t.maximo_metros).replace('≈ ', ''), 'Movimiento máximo', ''],
 					].map(([v, e, x]) => (
@@ -205,8 +208,7 @@ const UbicacionesControl = () => {
 					<Box sx={{ gridColumn: { lg: '1 / -1' } }}><TablaGrupo titulo="Por gestor" filas={d.por_gestor} conVisitas /></Box>
 					<TablaGrupo titulo="Por motivo" filas={d.por_motivo} />
 					<TablaGrupo titulo="Por fuente" filas={d.por_fuente} />
-					<TablaGrupo titulo="Por quien la pidió" filas={d.por_quien_pidio} />
-					<TablaGrupo titulo="Por quien la aprobó" filas={d.por_quien_aprobo} />
+					<TablaGrupo titulo="Por quien la hizo" filas={d.por_quien_pidio} />
 				</Box>
 				<Box component="section" aria-labelledby="titulo-detalle">
 					<Typography id="titulo-detalle" variant="h2" component="h2" sx={{ color: colores.tinta, mb: 1.5 }}>Correcciones</Typography>
@@ -215,7 +217,7 @@ const UbicacionesControl = () => {
 							<TableHead>
 								<TableRow>
 									<TableCell>Visita</TableCell><TableCell>Cuenta</TableCell><TableCell>Gestor</TableCell><TableCell>Corrección</TableCell>
-									<TableCell>Pidió</TableCell><TableCell>Estado</TableCell><TableCell>Resolvió</TableCell>
+									<TableCell>Hizo</TableCell><TableCell>Cuándo</TableCell><TableCell>Estado</TableCell>
 								</TableRow>
 							</TableHead>
 							<TableBody>
@@ -226,8 +228,8 @@ const UbicacionesControl = () => {
 										<TableCell>{c.gestor ?? '—'}</TableCell>
 										<TableCell sx={{ minWidth: 280 }}>{textoCorreccion(c)}</TableCell>
 										<TableCell>{c.hecho_por ?? '—'}</TableCell>
-										<TableCell><ChipEstado tipo={ESTADO[c.estado]?.tipo ?? 'neutro'}>{ESTADO[c.estado]?.texto ?? c.estado}</ChipEstado></TableCell>
-										<TableCell>{c.resuelto_por ?? '—'}</TableCell>
+										<TableCell sx={{ whiteSpace: 'nowrap', fontFeatureSettings: '"tnum"' }}>{fechaCompleta(c.aplicado_en ?? c.creado_en)} {(c.aplicado_en ?? c.creado_en ?? '').slice(11, 16)}</TableCell>
+										<TableCell><ChipEstado tipo={estadoDe(c).tipo}>{estadoDe(c).texto}</ChipEstado></TableCell>
 									</TableRow>
 								))}
 							</TableBody>

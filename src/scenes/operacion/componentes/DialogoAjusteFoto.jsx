@@ -1,17 +1,18 @@
-// S05-H5.3: pedir un ajuste de foto de una visita (agregar la que falta, reemplazar, cambiar tipo, ocultar o volver a
-// mostrar). Motivo obligatorio. Queda pendiente hasta que otra persona lo apruebe; no cambia la foto de la app, ni pagos
-// válidos, ni fichas.
+// S05-H5.3: cambiar una foto de una visita (agregar la que falta, reemplazar, cambiar tipo, ocultar o volver a mostrar).
+// S05-H5.13: motivo de catálogo y comentario opcional; se aplica al guardar y se puede deshacer desde el historial de la
+// visita. No cambia la foto de la app, ni pagos válidos, ni fichas.
 import { useEffect, useRef, useState } from 'react'
 import PropTypes from 'prop-types'
-import { Alert, Box, Button, Dialog, DialogActions, DialogContent, DialogTitle, FormControlLabel, IconButton, Radio, RadioGroup, TextField, Typography } from '@mui/material'
+import { Alert, Box, Button, Dialog, DialogActions, DialogContent, DialogTitle, FormControlLabel, IconButton, Radio, RadioGroup, Typography } from '@mui/material'
 import CloseIcon from '@mui/icons-material/Close'
 import AddPhotoAlternateOutlinedIcon from '@mui/icons-material/AddPhotoAlternateOutlined'
 import { colores } from '../../../tema/seroTheme'
 import { mensajeDeError } from '../../../api/usuariosAdmin'
 import { operacionAjusteFotoRequest } from '../../../api/operacion'
 import { Campo } from '../../usuarios/componentes/comunes'
-import { ACCIONES_AJUSTE, MAX_BYTES, TIPOS_ACEPTADOS } from './ajustesFotos'
+import { ACCIONES_AJUSTE, MAX_BYTES, TIPOS_ACEPTADOS, revisarMotivo } from './ajustesFotos'
 import { etiquetaFoto, hora } from './utilidades'
+import MotivoCambio from './MotivoCambio'
 
 const mono = { fontFamily: "'JetBrains Mono', ui-monospace, monospace", fontSize: 12 }
 
@@ -23,12 +24,13 @@ const leerArchivo = (archivo) => new Promise((resolve, reject) => {
 })
 
 // pedido: { accion, visita, foto?, tipoSugerido? }
-const DialogoAjusteFoto = ({ pedido, contexto, idUsuario, fecha, onCerrar, onHecho }) => {
+const DialogoAjusteFoto = ({ pedido, contexto, idUsuario, fecha, motivos, onCerrar, onHecho }) => {
 	const abierto = Boolean(pedido)
 	const def = pedido ? ACCIONES_AJUSTE[pedido.accion] : null
 	const [tipo, setTipo] = useState('')
 	const [imagen, setImagen] = useState(null) // { datos, nombre }
 	const [motivo, setMotivo] = useState('')
+	const [comentario, setComentario] = useState('')
 	const [errores, setErrores] = useState({})
 	const [error, setError] = useState('')
 	const [enviando, setEnviando] = useState(false)
@@ -40,6 +42,7 @@ const DialogoAjusteFoto = ({ pedido, contexto, idUsuario, fecha, onCerrar, onHec
 		setTipo(pedido.accion === 'cambiar_tipo' ? (actual === 'fachada' ? 'evidencia' : 'fachada') : pedido.tipoSugerido ?? actual)
 		setImagen(null)
 		setMotivo('')
+		setComentario('')
 		setErrores({})
 		setError('')
 	}, [pedido])
@@ -61,11 +64,9 @@ const DialogoAjusteFoto = ({ pedido, contexto, idUsuario, fecha, onCerrar, onHec
 	}
 
 	const enviar = async () => {
-		const nuevos = {}
+		const nuevos = revisarMotivo(motivo, comentario)
 		if (def.pideTipo && !tipo) nuevos.tipo = 'Elige fachada o evidencia.'
 		if (def.pideImagen && !imagen) nuevos.imagen = 'Elige la foto.'
-		const m = motivo.trim()
-		if (m.length < 10) nuevos.motivo = 'Escribe el motivo (al menos 10 caracteres).'
 		setErrores(nuevos)
 		if (Object.keys(nuevos).length) return
 		setEnviando(true)
@@ -79,9 +80,10 @@ const DialogoAjusteFoto = ({ pedido, contexto, idUsuario, fecha, onCerrar, onHec
 				...(pedido.foto ? { origen: pedido.foto.origen, id_foto: pedido.foto.id_foto } : {}),
 				...(def.pideTipo ? { tipo } : {}),
 				...(def.pideImagen ? { imagenBase64: imagen.datos } : {}),
-				motivo: m,
+				motivo,
+				...(comentario.trim() ? { comentario: comentario.trim() } : {}),
 			})
-			onHecho('El cambio quedó pendiente de aprobar. Se verá en la visita cuando otra persona lo apruebe.')
+			onHecho('Cambio aplicado. Puedes deshacerlo desde el historial de la visita.')
 		} catch (e) {
 			setError(mensajeDeError(e, 'No se pudo guardar el cambio. Intenta de nuevo.'))
 		} finally {
@@ -129,27 +131,16 @@ const DialogoAjusteFoto = ({ pedido, contexto, idUsuario, fecha, onCerrar, onHec
 						)}
 					</Campo>
 				)}
-				<Campo id="ajuste-motivo" etiqueta="Motivo" error={errores.motivo} ayuda={`${motivo.trim().length}/300 · Queda en la auditoría.`} obligatorio>
-					<TextField
-						id="ajuste-motivo"
-						multiline
-						minRows={2}
-						fullWidth
-						value={motivo}
-						onChange={(e) => setMotivo(e.target.value.slice(0, 300))}
-						placeholder={pedido.accion === 'ocultar' ? 'Ej. La foto es de otra cuenta' : 'Ej. La foto no subió desde la app; el gestor la mandó por WhatsApp'}
-						inputProps={{ 'aria-describedby': errores.motivo ? 'ajuste-motivo-error' : 'ajuste-motivo-ayuda' }}
-					/>
-				</Campo>
+				<MotivoCambio id="ajuste" motivos={motivos} motivo={motivo} comentario={comentario} onMotivo={setMotivo} onComentario={setComentario} errores={errores} />
 				<Typography sx={{ fontSize: 13, color: colores.texto2 }}>
-					Quedará <b style={{ fontWeight: 500 }}>pendiente de aprobar</b> hasta que otra persona lo revise. Se marca como hecho desde la web, con tu nombre y la hora.
+					Se aplica al guardar, con tu nombre y la hora, y se puede deshacer.
 					{pedido.accion === 'ocultar' ? ' Ocultar no borra la foto.' : ''} No cambia lo que guardó la app, ni pagos válidos, ni las fichas.
 				</Typography>
 				{error && <Alert severity="error">{error}</Alert>}
 			</DialogContent>
 			<DialogActions sx={{ px: 3, py: 2 }}>
 				<Button variant="outlined" onClick={onCerrar} disabled={enviando}>Cancelar</Button>
-				<Button variant="contained" onClick={enviar} disabled={enviando}>{enviando ? 'Enviando…' : 'Enviar para aprobar'}</Button>
+				<Button variant="contained" onClick={enviar} disabled={enviando}>{enviando ? 'Guardando…' : 'Guardar cambio'}</Button>
 			</DialogActions>
 		</Dialog>
 	)
@@ -160,6 +151,7 @@ DialogoAjusteFoto.propTypes = {
 	contexto: PropTypes.object,
 	idUsuario: PropTypes.oneOfType([PropTypes.string, PropTypes.number]),
 	fecha: PropTypes.string,
+	motivos: PropTypes.array.isRequired,
 	onCerrar: PropTypes.func.isRequired,
 	onHecho: PropTypes.func.isRequired,
 }

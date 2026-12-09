@@ -127,3 +127,15 @@ export const etiquetaFoto = (tipo) => {
 	if (t.includes('evidencia')) return 'Evidencia'
 	return tipo || 'Foto'
 }
+
+// S05-H5.13: "dd/mm hh:mm" de un texto AAAA-MM-DDThh:mm:ss (hora de México que manda el backend).
+export const cuandoTexto = (t) => (t ? `${t.slice(8, 10)}/${t.slice(5, 7)} ${t.slice(11, 16)}` : '')
+
+// S05-H5.9: una corrección de ubicación en palabras (motivo, fuente y distancia a la original).
+export const textoCorreccion = (c) => {
+	if (c.accion === 'restaurar') return 'Volver a la ubicación original'
+	const partes = [`${c.motivo_texto}${c.descripcion ? `: ${c.descripcion}` : ''}`, c.fuente === 'domicilio' ? 'ubicación del domicilio, no del gestor' : c.fuente_texto]
+	if (c.metros_desde_original !== null && c.metros_desde_original !== undefined) partes.push(`a ${distanciaTexto(c.metros_desde_original).replace('≈ ', '')} de la original`)
+	else partes.push('la visita no tenía ubicación')
+	return partes.join(' · ')
+}

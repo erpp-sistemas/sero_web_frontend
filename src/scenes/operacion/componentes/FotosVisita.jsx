@@ -1,23 +1,21 @@
 // S05-H5.3: fotos de una visita en la línea de tiempo: miniaturas con su tipo y su origen (campo / subida desde la web /
-// agregada desde Operación), menú para pedir un cambio (con permiso), fotos ocultas y los cambios pedidos con su estado.
+// agregada desde Operación), menú para cambiar una foto (con permiso) y fotos ocultas. S05-H5.13: los cambios se aplican
+// al guardar; su historial (y "Deshacer") está en HistorialCambios.
 import { useState } from 'react'
 import PropTypes from 'prop-types'
 import { Box, Button, ButtonBase, IconButton, Menu, MenuItem, Tooltip, Typography } from '@mui/material'
 import MoreVertIcon from '@mui/icons-material/MoreVert'
 import AddPhotoAlternateOutlinedIcon from '@mui/icons-material/AddPhotoAlternateOutlined'
 import { colores } from '../../../tema/seroTheme'
-import { ChipEstado } from '../../usuarios/componentes/comunes'
-import { ESTADO_AJUSTE, origenFoto, textoAjuste } from './ajustesFotos'
+import { origenFoto } from './ajustesFotos'
 import { etiquetaFoto, hora } from './utilidades'
 
 const esFachada = (tipo) => String(tipo ?? '').toLowerCase().includes('fachada')
 
-const FotosVisita = ({ visita, puede, onVerFoto, onAjustar, onResolver }) => {
+const FotosVisita = ({ visita, puede, onVerFoto, onAjustar }) => {
 	const [menu, setMenu] = useState(null) // { ancla, foto }
 	const visibles = visita.fotos.filter((f) => !f.oculta)
 	const ocultas = visita.fotos.filter((f) => f.oculta)
-	const ajustes = visita.ajustes ?? []
-	const pendientePara = (f) => ajustes.some((a) => a.estado === 'pendiente' && a.foto === f.id)
 	const puedeCambiar = puede && (puede.editar || puede.ocultar)
 	const sinFotoQueFalta = visita.sin_fachada || visita.sin_evidencia
 	const parar = (e) => e.stopPropagation()
@@ -80,7 +78,7 @@ const FotosVisita = ({ visita, puede, onVerFoto, onAjustar, onResolver }) => {
 					{ocultas.map((f) => (
 						<Typography key={f.id} sx={{ fontSize: 12, color: colores.texto3 }}>
 							{f.reemplazada ? 'Reemplazada' : 'Oculta'}: {etiquetaFoto(f.tipo).toLowerCase()} de las {hora(f.hora)} ({f.origen === 'ajuste' ? 'agregada desde Operación' : f.subida_web ? 'subida desde la web' : 'de campo'}). No se borró.
-							{puede?.ocultar && !f.reemplazada && !pendientePara(f) && (
+							{puede?.ocultar && !f.reemplazada && (
 								<ButtonBase onClick={() => pedir('mostrar', f)} sx={{ ml: 1, fontSize: 12, color: colores.marino, textDecoration: 'underline', verticalAlign: 'baseline' }}>
 									Volver a mostrar
 								</ButtonBase>
@@ -89,42 +87,16 @@ const FotosVisita = ({ visita, puede, onVerFoto, onAjustar, onResolver }) => {
 					))}
 				</Box>
 			)}
-			{ajustes.length > 0 && (
-				<Box component="ul" aria-label="Cambios de fotos" sx={{ listStyle: 'none', p: 0, m: 0, mt: 1 }}>
-					{ajustes.map((a) => (
-						<Box component="li" key={a.id} sx={{ fontSize: 12, color: colores.texto2, mt: 0.5 }}>
-							<Box sx={{ display: 'flex', flexWrap: 'wrap', gap: 1, alignItems: 'center' }}>
-								<ChipEstado tipo={ESTADO_AJUSTE[a.estado]?.tipo}>{ESTADO_AJUSTE[a.estado]?.texto ?? a.estado}</ChipEstado>
-								<Typography component="span" sx={{ fontSize: 12, color: colores.tinta }}>{textoAjuste(a)}</Typography>
-								<Typography component="span" sx={{ fontSize: 12, color: colores.texto3 }}>
-									· por {a.hecho_por ?? '—'} a las {hora(a.creado_en)}: “{a.motivo}”
-									{a.estado !== 'pendiente' && a.resuelto_por ? ` · ${a.estado === 'aprobada' ? 'aprobó' : 'rechazó'} ${a.resuelto_por}: “${a.motivo_resolucion}”` : ''}
-								</Typography>
-								{a.estado === 'pendiente' && puede?.aprobar && (!a.es_mio || puede.superadmin) && (
-									<>
-										<ButtonBase onClick={() => onResolver(a, true, visita)} sx={{ fontSize: 12, color: colores.marino, textDecoration: 'underline' }}>Aprobar</ButtonBase>
-										<ButtonBase onClick={() => onResolver(a, false, visita)} sx={{ fontSize: 12, color: '#B42318', textDecoration: 'underline' }}>Rechazar</ButtonBase>
-									</>
-								)}
-							</Box>
-						</Box>
-					))}
-				</Box>
-			)}
 			<Menu anchorEl={menu?.ancla} open={Boolean(menu)} onClose={() => setMenu(null)} onClick={parar}>
-				{menu && pendientePara(menu.foto) ? (
-					<MenuItem disabled>Ya tiene un cambio pendiente de aprobar</MenuItem>
-				) : (
-					menu && [
-						puede?.editar && <MenuItem key="reemplazar" onClick={() => pedir('reemplazar', menu.foto)}>Reemplazar por otra foto</MenuItem>,
-						puede?.editar && (
-							<MenuItem key="tipo" onClick={() => pedir('cambiar_tipo', menu.foto)}>
-								Cambiar a {esFachada(menu.foto.tipo) ? 'evidencia' : 'fachada'}
-							</MenuItem>
-						),
-						puede?.ocultar && <MenuItem key="ocultar" onClick={() => pedir('ocultar', menu.foto)}>Ocultar (no se borra)</MenuItem>,
-					].filter(Boolean)
-				)}
+				{menu && [
+					puede?.editar && <MenuItem key="reemplazar" onClick={() => pedir('reemplazar', menu.foto)}>Reemplazar por otra foto</MenuItem>,
+					puede?.editar && (
+						<MenuItem key="tipo" onClick={() => pedir('cambiar_tipo', menu.foto)}>
+							Cambiar a {esFachada(menu.foto.tipo) ? 'evidencia' : 'fachada'}
+						</MenuItem>
+					),
+					puede?.ocultar && <MenuItem key="ocultar" onClick={() => pedir('ocultar', menu.foto)}>Ocultar (no se borra)</MenuItem>,
+				].filter(Boolean)}
 			</Menu>
 		</Box>
 	)
@@ -135,7 +107,6 @@ FotosVisita.propTypes = {
 	puede: PropTypes.object,
 	onVerFoto: PropTypes.func.isRequired,
 	onAjustar: PropTypes.func.isRequired,
-	onResolver: PropTypes.func.isRequired,
 }
 
 export default FotosVisita

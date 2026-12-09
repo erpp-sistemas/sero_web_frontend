@@ -29,6 +29,8 @@ export const operacionExportarRequest = (ctx) => axios.get('/operacion/hoy/expor
 // S05-H5.3: ajustes de fotos desde el detalle del gestor (cada uno queda pendiente hasta que otra persona lo apruebe).
 // cuerpo: { id_usuario, fecha, cuenta, accion, origen?, id_foto?, tipo?, imagenBase64?, motivo }
 export const operacionAjusteFotoRequest = (ctx, cuerpo) => axios.post('/operacion/fotos/ajustes', cuerpo, { params: params(ctx) })
+// Sin uso desde S05-H5.13 (ya no hay aprobación): se borran junto con DialogoPorAprobar, DialogoResolverAjuste,
+// CargasPorAprobar y UbicacionesPorAprobar.
 export const operacionAjustesPendientesRequest = (ctx) => axios.get('/operacion/fotos/ajustes', { params: params(ctx) })
 export const operacionAprobarAjusteRequest = (ctx, id, motivo) =>
 	axios.post(`/operacion/fotos/ajustes/${encodeURIComponent(id)}/aprobar`, { motivo }, { params: params(ctx) })
@@ -72,3 +74,14 @@ export const operacionUbicacionesPendientesRequest = (ctx) => axios.get('/operac
 export const operacionAprobarUbicacionRequest = (ctx, id, motivo) => axios.post(`/operacion/ubicaciones/${encodeURIComponent(id)}/aprobar`, { motivo }, { params: params(ctx) })
 export const operacionRechazarUbicacionRequest = (ctx, id, motivo) => axios.post(`/operacion/ubicaciones/${encodeURIComponent(id)}/rechazar`, { motivo }, { params: params(ctx) })
 export const operacionReporteUbicacionRequest = (ctx, desde, hasta) => axios.get('/operacion/ubicaciones/control', { params: { ...params(ctx), desde, hasta } })
+
+// S05-H5.13-c: deshacer un cambio de foto o de ubicación { motivo, comentario? } (crea otro registro; el original se queda).
+export const operacionDeshacerFotoRequest = (ctx, id, cuerpo) => axios.post(`/operacion/fotos/ajustes/${id}/deshacer`, cuerpo, { params: params(ctx) })
+export const operacionDeshacerUbicacionRequest = (ctx, id, cuerpo) => axios.post(`/operacion/ubicaciones/${id}/deshacer`, cuerpo, { params: params(ctx) })
+export const operacionDeshacerCargaRequest = (ctx, id, cuerpo) => axios.post(`/operacion/fotos/cargas/${id}/deshacer`, cuerpo, { params: params(ctx) })
+
+// S05-H5.13-e: Operación › Cambios recientes. filtros: { desde, hasta, persona?, tipo?, origen?, revisar? }
+export const operacionCambiosRequest = (ctx, { desde, hasta, persona, tipo, origen, revisar }) =>
+	axios.get('/operacion/cambios', {
+		params: { ...params(ctx), desde, hasta, ...(persona ? { persona } : {}), ...(tipo ? { tipo } : {}), ...(origen ? { origen } : {}), ...(revisar ? { revisar: '1' } : {}) },
+	})

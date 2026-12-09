@@ -42,3 +42,11 @@ export const ACCIONES_AJUSTE = {
 
 export const MAX_BYTES = 8 * 1024 * 1024
 export const TIPOS_ACEPTADOS = ['image/jpeg', 'image/png', 'image/webp']
+
+// S05-H5.13: revisa el motivo de catálogo y el comentario (obligatorio con "Otro"); devuelve los errores (vacío si bien).
+export const revisarMotivo = (motivo, comentario) => {
+	const e = {}
+	if (!motivo) e.motivo = 'Elige el motivo.'
+	if (motivo === 'otro' && comentario.trim().length < 10) e.comentario = 'Con “Otro”, escribe el comentario (al menos 10 caracteres).'
+	return e
+}
