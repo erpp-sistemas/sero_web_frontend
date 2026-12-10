@@ -125,7 +125,7 @@ const SelectorCampos = ({ contexto, catalogo, valor, onChange, onRecargarCatalog
 				<TextField select size="small" label="Plantilla" value={plantillaId} onChange={(e) => usarPlantilla(e.target.value)} sx={{ minWidth: 280 }} SelectProps={{ displayEmpty: true }} InputLabelProps={{ shrink: true }}>
 					<MenuItem value="">Sin plantilla</MenuItem>
 					{catalogo.plantillas.map((p) => (
-						<MenuItem key={p.id} value={String(p.id)}>{p.nombre}{p.sistema ? ' · sistema' : p.propia ? (p.compartida ? ' · tuya, compartida' : ' · tuya') : ` · de ${p.autor}`}</MenuItem>
+						<MenuItem key={p.id} value={String(p.id)}>{p.nombre}{p.propia ? (p.compartida ? ' · tuya, compartida' : ' · tuya') : ` · de ${p.autor}`}</MenuItem>
 					))}
 				</TextField>
 				<Button variant="outlined" onClick={() => { setPlantillaId(''); onChange(catalogo.basico) }}>Volver a lo básico</Button>
