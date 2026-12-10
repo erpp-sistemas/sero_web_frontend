@@ -8,7 +8,9 @@ Notificaciones web SOS/Soporte implementadas en fuente: campana, contador/lectur
 usuario, avisos internos y navegador opcional con web abierta. API de sólo lectura filtra
 rol/permiso/plazas; sin tablas, grants ni cambios de WhatsApp. Verificación SQL local con login
 limitado y ruta401;7 pruebas backend/5 web nuevas y recorrido con fixtures aprobados. Sin
-notificaciones del sistema reales ni despliegue; validación autenticada pendiente.
+notificaciones del sistema emitidas por herramientas ni despliegue. Usuario confirmó el9/12
+que probó las notificaciones y funcionan bien; aceptación funcional general. Confirmó conservar
+SOS por plazas asignadas y Soporte global para Superadmin. Matriz específica pendiente.
 [Alcance y límites](NOTIFICACIONES.md).
 
 Diseño de Soporte renovado: cabecera/navegación con iconos, FAQ con búsqueda y ayudas laterales,

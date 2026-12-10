@@ -1,7 +1,8 @@
 # Notificaciones web
 
 Actualizado: 9/12/2026. Campana en la barra superior para novedades de SOS y tickets, con los
-permisos de cada módulo. Implementado en fuente; sin despliegue ni pruebas reales de entrega.
+permisos de cada módulo. Usuario confirmó funcionamiento general el9/12; sin despliegue
+del agente ni evidencia específica de entrega nativa.
 [Contrato, seguridad, límites y evidencia backend](../../sero_web_backend/docs/WEB_NOTIFICATIONS.md).
 
 ## Uso
@@ -55,7 +56,10 @@ Recorrido con fixtures: campana/contador, lectura, ticket nuevo, conversación, 
 retirada de tickets al perder permiso. Sin permiso real al sistema ni notificaciones nativas
 emitidas. SQL local en lectura y401 sin sesión comprobados; sin migración ni concesiones.
 Avisos heredados del build JSX/Lottie/Browserslist/chunks permanecen; no lint global aprobado.
-Falta validación del usuario en su sesión/navegador habitual y aceptación del popup nativo.
+Usuario confirmó el9/12 que verificó las notificaciones y funcionan bien. Aceptación funcional
+general; confirmó mantener SOS por plazas asignadas y Soporte global para Superadmin con
+permiso. Sin cambios de alcance. La confirmación no detalla popup nativo ni la matriz de
+pestañas, suspensión, reconexión y revocación de permisos; ver VAL-13 del índice compartido.
 
 Regresión final:243 pruebas backend y14 pruebas de modelo web aprobadas; ESLint del alcance
 aprobado. Formato backend/format:check y script de inspección local comprobados.
