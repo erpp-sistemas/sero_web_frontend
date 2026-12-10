@@ -16,7 +16,15 @@ export const supportAction = (id, body, signal) =>
     timeout: 60000,
   });
 export const supportEvidence = (id, signal) =>
-  api.get(`/support/tickets/${encodeURIComponent(id)}/evidence`, { signal });
+  api.get(`/support/tickets/${encodeURIComponent(id)}/evidence`, {
+    signal,
+    timeout: 15000,
+  });
+export const supportMessageEvidence = (id, messageId, signal) =>
+  api.get(
+    `/support/tickets/${encodeURIComponent(id)}/messages/${encodeURIComponent(messageId)}/evidence`,
+    { signal, timeout: 15000 },
+  );
 export const supportArticles = (after, signal) =>
   api.get("/support/articles", { params: { after }, signal });
 export const saveSupportArticle = (body, signal) =>

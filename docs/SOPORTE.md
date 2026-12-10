@@ -87,3 +87,29 @@ acredita escenarios adicionales de la matriz funcional ni despliegue.
 
 La barra superior incorpora campana y avisos para usuarios autorizados. Lectura de avisos no
 modifica la atención del caso. Alcance, permisos y validación en [Notificaciones](NOTIFICACIONES.md).
+
+## Fotos por comentario — 9/12/2026
+
+Se admite una foto opcional JPG/PNG de hasta2MiB por comentario, además de la imagen inicial.
+Selector manual, vista previa y Quitar foto; se envía al pulsar Enviar respuesta/Reabrir
+(o atender/resolver en web). El texto sigue siendo obligatorio. Cada comentario ofrece
+Ver imagen del comentario; conserva el acceso privado y los permisos actuales.
+
+Borrador y solicitud pendiente incluyen la imagen por usuario/ticket. Reintento conserva cuerpo
+y UUID, también después de recargar/reabrir; una operación incierta bloquea la edición.
+Web guarda la imagen de borrador con localforage y el envío congelado en localStorage.
+Android conserva comentario/imagen en AtomicFile y permite ver evidencia de otro actor
+que respondió al mismo ticket. Sin envíos por reconexión ni alteración de fotos anteriores.
+
+Implementación y preparación local completadas; el incremento aún requiere prueba física
+cruzada y S3 real. La aceptación anterior del módulo no cubre este cambio.
+Contrato, SQL aplicado y evidencia de pruebas en
+[Soporte compartido](../../sero_web_backend/docs/SOPORTE.md#fotos-por-comentario--9122026).
+
+### Aceptación del incremento — 9/12/2026
+
+Usuario confirmó «listo ya quedó» y solicitó los commits correspondientes tras implementar
+las fotos por comentario en móvil y web. Aceptación funcional general del recorrido local;
+no acredita cada escenario de la matriz, ejecución de Gradle por el agente ni producción.
+Los casos específicos de S3, recreación, conflictos y acuses sin evidencia individual
+siguen sujetos a VAL-11 del índice compartido.

@@ -1,3 +1,4 @@
+import localforage from "localforage";
 import packageInfo from "../../../package.json";
 import PropTypes from "prop-types";
 import { useSearchParams } from "react-router-dom";
@@ -46,6 +47,7 @@ import {
   createSupportTicket,
   supportAction,
   supportEvidence,
+  supportMessageEvidence,
   supportArticles,
   saveSupportArticle,
 } from "../../api/support";
@@ -146,6 +148,7 @@ function SupportContent({ userId, manager, ticketId, ticketVisit }) {
   const [channel, setChannel] = useState("all");
   const [detail, setDetail] = useState(null);
   const [comment, setComment] = useState("");
+  const [replyEvidence, setReplyEvidence] = useState(null);
   const [image, setImage] = useState(null);
   const [editor, setEditor] = useState(null);
   const [error, setError] = useState("");
@@ -242,7 +245,12 @@ function SupportContent({ userId, manager, ticketId, ticketVisit }) {
       try {
         const { data } = await supportDetail(id, after, controller.signal);
         if (!mounted.current || selectedTicket.current !== id) return;
-        if (after === 0) setComment(read(`${key}.reply.${id}`, ""));
+        if (after === 0) {
+          const evidence = await localforage.getItem(`${key}.replyImage.${id}`);
+          if (!mounted.current || selectedTicket.current !== id) return;
+          setComment(read(`${key}.reply.${id}`, ""));
+          setReplyEvidence(evidence);
+        }
         setDetail((previous) =>
           after > 0 && previous?.ticket.id === id
             ? { ...data, messages: [...previous.messages, ...data.messages] }
@@ -333,6 +341,7 @@ function SupportContent({ userId, manager, ticketId, ticketVisit }) {
         version: detail.ticket.version,
         action,
         comment: comment.trim(),
+        ...(replyEvidence ? { evidence: replyEvidence } : {}),
       },
     };
     try {
@@ -353,21 +362,28 @@ function SupportContent({ userId, manager, ticketId, ticketVisit }) {
         controller.signal,
       );
       if (!mounted.current) return;
+      await localforage.removeItem(`${key}.replyImage.${operation.ticketId}`);
       localStorage.removeItem(`${key}.action`);
       localStorage.removeItem(`${key}.reply.${operation.ticketId}`);
       setActionOp(null);
       setComment("");
+      setReplyEvidence(null);
       setNotice("Respuesta registrada.");
       setTicketRevision((n) => n + 1);
       await openDetail(operation.ticketId);
     } catch (e) {
       if (mounted.current && e.code !== "ERR_CANCELED") {
         setError(supportError(e));
-        if ([403, 409, 422].includes(e.response?.status)) {
+        if ([403, 409, 413, 422].includes(e.response?.status)) {
+          await localforage.setItem(
+            `${key}.replyImage.${operation.ticketId}`,
+            operation.body.evidence ?? null,
+          );
           localStorage.removeItem(`${key}.action`);
           setActionOp(null);
           save(`${key}.reply.${operation.ticketId}`, operation.body.comment);
           setComment(operation.body.comment);
+          setReplyEvidence(operation.body.evidence ?? null);
           if (e.response?.status === 409) {
             await openDetail(operation.ticketId);
             setError(supportError(e));
@@ -379,6 +395,46 @@ function SupportContent({ userId, manager, ticketId, ticketVisit }) {
       if (mounted.current) setBusy(false);
     }
   };
+  const attachReply = async (file) => {
+    if (busy || actionOp || !detail) return;
+    const id = detail.ticket.id;
+    setBusy(true);
+    try {
+      const evidence = file ? await imageFile(file) : null;
+      await localforage.setItem(`${key}.replyImage.${id}`, evidence);
+      if (mounted.current && selectedTicket.current === id) {
+        setReplyEvidence(evidence);
+        setError("");
+      }
+    } catch {
+      if (mounted.current)
+        setError(
+          "No se pudo guardar la imagen. Usa JPG/PNG hasta 2 MB y revisa el almacenamiento.",
+        );
+    } finally {
+      if (mounted.current) setBusy(false);
+    }
+  };
+  const showEvidence = async (messageId = null) => {
+    const id = detail.ticket.id;
+    setBusy(true);
+    const controller = new AbortController();
+    pending.current = controller;
+    try {
+      const { data } = await (messageId
+        ? supportMessageEvidence(id, messageId, controller.signal)
+        : supportEvidence(id, controller.signal));
+      if (mounted.current && selectedTicket.current === id) setImage(data.url);
+    } catch (e) {
+      if (mounted.current) setError(supportError(e));
+    } finally {
+      if (mounted.current) setBusy(false);
+    }
+  };
+  const selectedEvidence =
+    actionOp && actionOp.ticketId === detail?.ticket.id
+      ? actionOp.body.evidence
+      : replyEvidence;
   const saveArticle = async () => {
     if (busy || !editor) return;
     const operation = articleOp ?? {
@@ -443,7 +499,11 @@ function SupportContent({ userId, manager, ticketId, ticketVisit }) {
             justifyContent="space-between"
             alignItems={{ md: "center" }}
           >
-            <Stack direction="row" spacing={2} alignItems="center">
+            <Stack
+              direction="row"
+              spacing={2}
+              alignItems="center"
+            >
               <Box
                 sx={{
                   p: 1.5,
@@ -456,10 +516,16 @@ function SupportContent({ userId, manager, ticketId, ticketVisit }) {
                 <SupportAgentIcon sx={{ fontSize: 32 }} />
               </Box>
               <Box>
-                <Typography variant="overline" color="primary.main">
+                <Typography
+                  variant="overline"
+                  color="primary.main"
+                >
                   Ayuda Ser0
                 </Typography>
-                <Typography variant="h1" sx={{ mt: 0.5, mb: 1 }}>
+                <Typography
+                  variant="h1"
+                  sx={{ mt: 0.5, mb: 1 }}
+                >
                   Centro de soporte
                 </Typography>
                 <Typography color="text.secondary">
@@ -539,12 +605,19 @@ function SupportContent({ userId, manager, ticketId, ticketVisit }) {
         </Box>
       </Card>
       {error && (
-        <Alert severity="error" sx={{ mb: 2 }}>
+        <Alert
+          severity="error"
+          sx={{ mb: 2 }}
+        >
           {error}
         </Alert>
       )}
       {notice && (
-        <Alert severity="success" onClose={() => setNotice("")} sx={{ mb: 2 }}>
+        <Alert
+          severity="success"
+          onClose={() => setNotice("")}
+          sx={{ mb: 2 }}
+        >
           {notice}
         </Alert>
       )}
@@ -577,14 +650,23 @@ function SupportContent({ userId, manager, ticketId, ticketVisit }) {
           }}
         >
           <Box sx={{ minWidth: 0 }}>
-            <Typography variant="h2" sx={{ mb: 1 }}>
+            <Typography
+              variant="h2"
+              sx={{ mb: 1 }}
+            >
               ¿En qué podemos ayudarte?
             </Typography>
-            <Typography color="text.secondary" sx={{ mb: 3 }}>
+            <Typography
+              color="text.secondary"
+              sx={{ mb: 3 }}
+            >
               Busca por tema o describe brevemente tu duda.
             </Typography>
             {cached && catalog && (
-              <Alert severity="info" sx={{ mb: 2 }}>
+              <Alert
+                severity="info"
+                sx={{ mb: 2 }}
+              >
                 Copia guardada. Última consulta: {when(catalog.fetchedAt)}.
               </Alert>
             )}
@@ -654,7 +736,10 @@ function SupportContent({ userId, manager, ticketId, ticketVisit }) {
                         }}
                       >
                         <Box sx={{ minWidth: 0, pr: 1 }}>
-                          <Typography variant="caption" color="primary.main">
+                          <Typography
+                            variant="caption"
+                            color="primary.main"
+                          >
                             {a.topic}
                           </Typography>
                           <Typography
@@ -690,11 +775,17 @@ function SupportContent({ userId, manager, ticketId, ticketVisit }) {
                     variant="outlined"
                     sx={{ p: 3, textAlign: "center", bgcolor: "#F8FAFD" }}
                   >
-                    <SearchIcon color="primary" sx={{ fontSize: 30, mb: 1 }} />
+                    <SearchIcon
+                      color="primary"
+                      sx={{ fontSize: 30, mb: 1 }}
+                    />
                     <Typography variant="h3">
                       No encontramos una respuesta
                     </Typography>
-                    <Typography color="text.secondary" sx={{ mt: 1 }}>
+                    <Typography
+                      color="text.secondary"
+                      sx={{ mt: 1 }}
+                    >
                       Prueba con otra palabra o cuéntanos tu caso en un ticket.
                     </Typography>
                     <Button
@@ -710,11 +801,20 @@ function SupportContent({ userId, manager, ticketId, ticketVisit }) {
               </>
             )}
           </Box>
-          <Card variant="outlined" sx={{ borderRadius: 2, bgcolor: "#F8FAFD" }}>
+          <Card
+            variant="outlined"
+            sx={{ borderRadius: 2, bgcolor: "#F8FAFD" }}
+          >
             <CardContent sx={{ p: 2.5 }}>
-              <ForumOutlinedIcon color="primary" sx={{ mb: 1 }} />
+              <ForumOutlinedIcon
+                color="primary"
+                sx={{ mb: 1 }}
+              />
               <Typography variant="h3">¿Necesitas más ayuda?</Typography>
-              <Typography color="text.secondary" sx={{ mt: 1, mb: 2 }}>
+              <Typography
+                color="text.secondary"
+                sx={{ mt: 1, mb: 2 }}
+              >
                 Describe el problema y consulta las respuestas del equipo en el
                 mismo ticket.
               </Typography>
@@ -737,10 +837,17 @@ function SupportContent({ userId, manager, ticketId, ticketVisit }) {
                 Ver mis tickets
               </Button>
               <Divider sx={{ my: 2.5 }} />
-              <Typography variant="body2" fontWeight={500}>
+              <Typography
+                variant="body2"
+                fontWeight={500}
+              >
                 Conserva tu folio
               </Typography>
-              <Typography variant="body2" color="text.secondary" sx={{ mt: 1 }}>
+              <Typography
+                variant="body2"
+                color="text.secondary"
+                sx={{ mt: 1 }}
+              >
                 Te permite consultar el estado y continuar la conversación sin
                 abrir otra solicitud.
               </Typography>
@@ -760,10 +867,16 @@ function SupportContent({ userId, manager, ticketId, ticketVisit }) {
             alignItems: "start",
           }}
         >
-          <Card variant="outlined" sx={{ borderRadius: 2, minWidth: 0 }}>
+          <Card
+            variant="outlined"
+            sx={{ borderRadius: 2, minWidth: 0 }}
+          >
             <CardContent sx={{ p: { xs: 2, md: 3 } }}>
               <Stack spacing={2}>
-                <Typography variant="overline" color="primary.main">
+                <Typography
+                  variant="overline"
+                  color="primary.main"
+                >
                   Nueva solicitud
                 </Typography>
                 <Typography variant="h2">Cuéntanos qué ocurrió</Typography>
@@ -787,7 +900,10 @@ function SupportContent({ userId, manager, ticketId, ticketVisit }) {
                   }
                 >
                   {(catalog?.categories ?? []).map((c) => (
-                    <MenuItem key={c.id} value={c.id}>
+                    <MenuItem
+                      key={c.id}
+                      value={c.id}
+                    >
                       {c.name}
                     </MenuItem>
                   ))}
@@ -897,11 +1013,20 @@ function SupportContent({ userId, manager, ticketId, ticketVisit }) {
               </Stack>
             </CardContent>
           </Card>
-          <Card variant="outlined" sx={{ borderRadius: 2, bgcolor: "#F8FAFD" }}>
+          <Card
+            variant="outlined"
+            sx={{ borderRadius: 2, bgcolor: "#F8FAFD" }}
+          >
             <CardContent sx={{ p: 2.5 }}>
-              <HelpOutlineIcon color="primary" sx={{ mb: 1 }} />
+              <HelpOutlineIcon
+                color="primary"
+                sx={{ mb: 1 }}
+              />
               <Typography variant="h3">Para ayudarte mejor</Typography>
-              <Stack spacing={2} sx={{ mt: 2 }}>
+              <Stack
+                spacing={2}
+                sx={{ mt: 2 }}
+              >
                 {[
                   [
                     "1. Explica el contexto",
@@ -917,7 +1042,10 @@ function SupportContent({ userId, manager, ticketId, ticketVisit }) {
                   ],
                 ].map(([title, body]) => (
                   <Box key={title}>
-                    <Typography variant="body2" fontWeight={500}>
+                    <Typography
+                      variant="body2"
+                      fontWeight={500}
+                    >
                       {title}
                     </Typography>
                     <Typography
@@ -931,7 +1059,10 @@ function SupportContent({ userId, manager, ticketId, ticketVisit }) {
                 ))}
               </Stack>
               <Divider sx={{ my: 2.5 }} />
-              <Typography variant="body2" color="text.secondary">
+              <Typography
+                variant="body2"
+                color="text.secondary"
+              >
                 Tu borrador se guarda en este navegador. Puedes volver a él
                 antes de enviarlo.
               </Typography>
@@ -951,7 +1082,10 @@ function SupportContent({ userId, manager, ticketId, ticketVisit }) {
               <Typography variant="h2">
                 {tab === "queue" ? "Bandeja de atención" : "Mis tickets"}
               </Typography>
-              <Typography color="text.secondary" sx={{ mt: 1 }}>
+              <Typography
+                color="text.secondary"
+                sx={{ mt: 1 }}
+              >
                 {tab === "queue"
                   ? "Consulta y atiende las solicitudes de los usuarios de Ser0."
                   : "Consulta el estado de tus solicitudes y continúa la conversación."}
@@ -982,7 +1116,10 @@ function SupportContent({ userId, manager, ticketId, ticketVisit }) {
             >
               <MenuItem value="all">Todos</MenuItem>
               {Object.entries(ticketStates).map(([id, label]) => (
-                <MenuItem key={id} value={id}>
+                <MenuItem
+                  key={id}
+                  value={id}
+                >
                   {label}
                 </MenuItem>
               ))}
@@ -1072,11 +1209,21 @@ function SupportContent({ userId, manager, ticketId, ticketVisit }) {
               )}
             </Stack>
           )}
-          <Stack direction="row" spacing={2} sx={{ my: 2 }}>
-            <Button disabled={!before || loading} onClick={() => setBefore(0)}>
+          <Stack
+            direction="row"
+            spacing={2}
+            sx={{ my: 2 }}
+          >
+            <Button
+              disabled={!before || loading}
+              onClick={() => setBefore(0)}
+            >
               Primera página
             </Button>
-            <Button disabled={!next || loading} onClick={() => setBefore(next)}>
+            <Button
+              disabled={!next || loading}
+              onClick={() => setBefore(next)}
+            >
               Siguientes
             </Button>
           </Stack>
@@ -1100,12 +1247,18 @@ function SupportContent({ userId, manager, ticketId, ticketVisit }) {
           {loading ? (
             <Skeleton height={180} />
           ) : (
-            <Stack spacing={2} sx={{ mt: 2 }}>
+            <Stack
+              spacing={2}
+              sx={{ mt: 2 }}
+            >
               {articles.map((a) => (
                 <Card key={a.id}>
                   <CardContent>
                     <Typography variant="h3">{a.title}</Typography>
-                    <Typography color="text.secondary" sx={{ mt: 1 }}>
+                    <Typography
+                      color="text.secondary"
+                      sx={{ mt: 1 }}
+                    >
                       {a.topic} ·{" "}
                       {{ all: "Todos", mobile: "App móvil", web: "Web" }[
                         a.audience
@@ -1137,10 +1290,16 @@ function SupportContent({ userId, manager, ticketId, ticketVisit }) {
               )}
             </Stack>
           )}
-          <Button disabled={!before} onClick={() => setBefore(0)}>
+          <Button
+            disabled={!before}
+            onClick={() => setBefore(0)}
+          >
             Primera página
           </Button>
-          <Button disabled={!next} onClick={() => setBefore(next)}>
+          <Button
+            disabled={!next}
+            onClick={() => setBefore(next)}
+          >
             Siguientes
           </Button>
         </>
@@ -1181,7 +1340,10 @@ function SupportContent({ userId, manager, ticketId, ticketVisit }) {
                   sx={{ "&:before": { display: "none" } }}
                 >
                   <AccordionSummary expandIcon={<ExpandMoreIcon />}>
-                    <Typography variant="body2" color="text.secondary">
+                    <Typography
+                      variant="body2"
+                      color="text.secondary"
+                    >
                       Información de la solicitud
                     </Typography>
                   </AccordionSummary>
@@ -1201,20 +1363,7 @@ function SupportContent({ userId, manager, ticketId, ticketVisit }) {
                 {detail.ticket.evidenceKey && (
                   <Button
                     disabled={busy}
-                    onClick={async () => {
-                      try {
-                        const { data } = await supportEvidence(
-                          detail.ticket.id,
-                        );
-                        if (
-                          mounted.current &&
-                          selectedTicket.current === detail.ticket.id
-                        )
-                          setImage(data.url);
-                      } catch (e) {
-                        if (mounted.current) setError(supportError(e));
-                      }
-                    }}
+                    onClick={() => showEvidence()}
                   >
                     Ver imagen adjunta
                   </Button>
@@ -1249,6 +1398,14 @@ function SupportContent({ userId, manager, ticketId, ticketVisit }) {
                     <Typography sx={{ whiteSpace: "pre-wrap" }}>
                       {m.comment}
                     </Typography>
+                    {m.evidenceKey && (
+                      <Button
+                        disabled={busy}
+                        onClick={() => showEvidence(m.requestId)}
+                      >
+                        Ver imagen del comentario
+                      </Button>
+                    )}
                   </Box>
                 ))}
                 {detail.next && (
@@ -1287,6 +1444,48 @@ function SupportContent({ userId, manager, ticketId, ticketVisit }) {
                   inputProps={{ maxLength: 4000 }}
                   disabled={busy || !!actionOp}
                 />
+                <Button
+                  component="label"
+                  disabled={busy || !!actionOp}
+                  startIcon={<AttachFileIcon />}
+                >
+                  Adjuntar foto al comentario
+                  <input
+                    hidden
+                    type="file"
+                    accept="image/jpeg,image/png"
+                    disabled={busy || !!actionOp}
+                    onChange={(event) => {
+                      const file = event.target.files?.[0];
+                      event.target.value = "";
+                      if (file) attachReply(file);
+                    }}
+                  />
+                </Button>
+                <Typography variant="caption">
+                  Una foto opcional JPG/PNG de hasta 2 MB. Se envía junto con el
+                  comentario.
+                </Typography>
+                {selectedEvidence && (
+                  <>
+                    <Box
+                      component="img"
+                      src={`data:${selectedEvidence.mime};base64,${selectedEvidence.base64}`}
+                      alt="Foto seleccionada para el comentario"
+                      sx={{
+                        maxWidth: "100%",
+                        maxHeight: 200,
+                        objectFit: "contain",
+                      }}
+                    />
+                    <Button
+                      disabled={busy || !!actionOp}
+                      onClick={() => attachReply(null)}
+                    >
+                      Quitar foto
+                    </Button>
+                  </>
+                )}
                 <Stack
                   direction="row"
                   spacing={1}
@@ -1427,7 +1626,10 @@ function SupportContent({ userId, manager, ticketId, ticketVisit }) {
                     settings: "Ajustes",
                     "public-services": "Servicios Públicos",
                   }).map(([id, label]) => (
-                    <MenuItem key={id} value={id}>
+                    <MenuItem
+                      key={id}
+                      value={id}
+                    >
                       {label}
                     </MenuItem>
                   ))}

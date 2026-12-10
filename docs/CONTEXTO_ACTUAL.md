@@ -4,6 +4,15 @@ Actualizado: 9/12/2026. Leer AGENTS.md del repositorio y después sólo el tema 
 
 ## Continuidad vigente — 9/12/2026
 
+Usuario confirmó funcionamiento de las fotos por comentario y solicitó commits el9/12.
+Aceptación funcional general local; no matriz exhaustiva ni validación de producción.
+Fotos opcionales por comentario de Soporte implementadas en backend/web/Android. Columna
+local evidence_key aplicada con autorización expresa;3 tickets/11 comentarios conservados.
+24 pruebas backend, SQL temporal, suite web/ESLint y build candidato aprobados; recorrido web
+simulado de fallo/recarga/reintento y apertura comprobado. Dos pruebas Kotlin nuevas y rutas
+ampliadas sin ejecutar; sin Gradle, S3 real ni despliegue. El build terminó pese al cierre de
+Codex reportado por memoria; no se repitió. [Contrato y límites](../../sero_web_backend/docs/SOPORTE.md#fotos-por-comentario--9122026).
+
 Notificaciones web SOS/Soporte implementadas en fuente: campana, contador/lectura local por
 usuario, avisos internos y navegador opcional con web abierta. API de sólo lectura filtra
 rol/permiso/plazas; sin tablas, grants ni cambios de WhatsApp. Verificación SQL local con login
