@@ -4,6 +4,13 @@ Actualizado: 9/12/2026. Leer AGENTS.md del repositorio y después sólo el tema 
 
 ## Continuidad vigente — 9/12/2026
 
+Notificaciones web SOS/Soporte implementadas en fuente: campana, contador/lectura local por
+usuario, avisos internos y navegador opcional con web abierta. API de sólo lectura filtra
+rol/permiso/plazas; sin tablas, grants ni cambios de WhatsApp. Verificación SQL local con login
+limitado y ruta401;7 pruebas backend/5 web nuevas y recorrido con fixtures aprobados. Sin
+notificaciones del sistema reales ni despliegue; validación autenticada pendiente.
+[Alcance y límites](NOTIFICACIONES.md).
+
 Diseño de Soporte renovado: cabecera/navegación con iconos, FAQ con búsqueda y ayudas laterales,
 formulario con guía y lista de tickets con jerarquía de folio/asunto. Soporte, SOS y Servicios
 Públicos usan variante local azul Ser0 (#254061) en acciones, pestañas y confirmaciones,

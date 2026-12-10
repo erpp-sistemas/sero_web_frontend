@@ -68,3 +68,8 @@ posteriores al candidato aprobado ni se desplegó.
 Acciones, pestañas y confirmaciones adoptan azul Ser0 #254061 mediante TemaSeroAzul,
 incluidos diálogos. Se conserva el tema de las otras pantallas y los colores de emergencia/
 advertencia. Validación y alcance compartidos en [diseño de Soporte](SOPORTE.md#diseño-y-contraste--9122026).
+
+## Avisos de novedades — 9/12/2026
+
+La barra superior incorpora campana y avisos para usuarios autorizados. Lectura de avisos no
+modifica la atención del caso. Alcance, permisos y validación en [Notificaciones](NOTIFICACIONES.md).

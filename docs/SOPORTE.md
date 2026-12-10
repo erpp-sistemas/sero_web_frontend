@@ -82,3 +82,8 @@ Estado Resuelta de Servicios Públicos también usa azul. Sin tickets/incidencia
 prueba ni solicitudes S3. Fixtures y servidor de vista previa retirados; sin despliegue.
 Usuario aceptó el ajuste visual y solicitó el commit el9/12/2026. Esta aceptación no
 acredita escenarios adicionales de la matriz funcional ni despliegue.
+
+## Avisos de novedades — 9/12/2026
+
+La barra superior incorpora campana y avisos para usuarios autorizados. Lectura de avisos no
+modifica la atención del caso. Alcance, permisos y validación en [Notificaciones](NOTIFICACIONES.md).

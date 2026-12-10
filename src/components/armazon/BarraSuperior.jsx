@@ -1,6 +1,6 @@
 // S02-H2.1: barra superior del diseño nuevo (docs/DESIGN.md › Barra superior).
 // Izquierda: selector de contexto (o el título del mapa en /map/:place_id). Derecha: buscador, herramientas y avatar.
-// Sin botón de modo oscuro (tema claro único) y sin campana hasta que existan las notificaciones.
+// Tema claro; campana autenticada para SOS y tickets según permisos vigentes.
 import PropTypes from 'prop-types'
 import { useSelector } from 'react-redux'
 import { useLocation } from 'react-router-dom'
@@ -9,6 +9,7 @@ import MenuIcon from '@mui/icons-material/Menu'
 import LayersIcon from '@mui/icons-material/Layers'
 import Apps from '../Topbar/Apps'
 import Profile from '../Topbar/Profile'
+import Notifications from '../notifications/Notifications'
 import SelectorContexto from './SelectorContexto'
 import BuscadorPantallas from './BuscadorPantallas'
 import { colores, medidas } from '../../tema/seroTheme'
@@ -63,6 +64,7 @@ const BarraSuperior = ({ pantallas, esMovil, onAbrirMenu }) => {
 
 			<Box sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
 			<BuscadorPantallas pantallas={pantallas} />
+				<Notifications />
 				<Apps />
 				<Profile />
 			</Box>

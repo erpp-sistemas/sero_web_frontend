@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { Alert, Box, Button, Card, CardContent, Chip, Dialog, DialogActions, DialogContent,
   DialogTitle, MenuItem, Skeleton, Stack, TextField, Typography } from '@mui/material'
+import { useSearchParams } from 'react-router-dom'
 import TemaSeroAzul from '../../tema/TemaSeroAzul'
 import SelectorContexto from '../../components/armazon/SelectorContexto'
 import useContexto from '../../hooks/useContexto'
@@ -12,6 +13,10 @@ import MapaSos from './MapaSos'
 
 export default function Sos() {
   const access = useMisPermisos()
+  const [searchParams] = useSearchParams()
+  const requestedAlert = searchParams.get('alert') ?? ''
+  const requestedVisit = searchParams.get('notice') ?? ''
+  const focusedNotification = useRef('')
   const { plaza } = useContexto()
   const placeId = plaza?.id_plaza
   const allowed = access.tiene('sos.read') && [1, 4].includes(access.idRol)
@@ -73,6 +78,14 @@ export default function Sos() {
     } finally { if (generation.current === current) setBusy(false) }
   }, [busy, allowed, assigned, access, placeId])
   const alerts = data?.placeId === placeId ? data.alerts : []
+  useEffect(() => {
+    const focusKey = `${placeId}:${requestedAlert}:${requestedVisit}`
+    if (focusKey !== focusedNotification.current && data?.placeId === placeId && data.alerts.some((a) => a.alertId === requestedAlert)) {
+      focusedNotification.current = focusKey
+      setSelected(requestedAlert)
+      document.getElementById(`sos-alert-${requestedAlert}`)?.scrollIntoView({ block: 'nearest' })
+    }
+  }, [data, placeId, requestedAlert, requestedVisit])
   const current = alerts.find((a) => a.alertId === selected)
   const manage = access.tiene('sos.update')
   return <TemaSeroAzul><Box sx={{ p: 3 }}>
@@ -93,7 +106,7 @@ export default function Sos() {
             <MapaSos key={`${placeId}-${selected || 'none'}`} alert={current} />
             {current && <Typography sx={{ my: 1 }}>{ubicacionSos(current, now)} · Capturada: {horaSeguimiento(current.acquiredAt)} · Precisión: {current.accuracy == null ? 'Sin registro' : `${Math.round(current.accuracy)} m`}</Typography>}
             {!alerts.length && <Alert severity="info" sx={{ mt: 2 }}>No hay alertas abiertas ni cerradas en las últimas 24 horas para esta plaza.</Alert>}
-            <Stack spacing={2} sx={{ mt: 2 }}>{alerts.map((a) => <Card key={a.alertId} variant="outlined" sx={{ borderColor: a.state === 'new' ? '#B42318' : undefined }}>
+            <Stack spacing={2} sx={{ mt: 2 }}>{alerts.map((a) => <Card key={a.alertId} id={`sos-alert-${a.alertId}`} variant="outlined" sx={{ borderColor: a.state === 'new' ? '#B42318' : selected === a.alertId ? '#254061' : undefined, ...(selected === a.alertId && { boxShadow: '0 0 0 2px #EAF0F8' }) }}>
               <CardContent><Stack direction={{ xs: 'column', md: 'row' }} spacing={2} alignItems={{ md: 'center' }}>
                 <Typography variant="h3">{a.name || 'Gestor'}</Typography><Chip label={estadosSos[a.state]} color={a.state === 'new' ? 'error' : a.state === 'attention' ? 'warning' : 'default'} />
                 <Typography>{a.serviceName}</Typography>

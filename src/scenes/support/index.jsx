@@ -1,6 +1,7 @@
 import packageInfo from "../../../package.json";
 import PropTypes from "prop-types";
-import { useEffect, useRef, useState } from "react";
+import { useSearchParams } from "react-router-dom";
+import { useCallback, useEffect, useRef, useState } from "react";
 import {
   Accordion,
   AccordionDetails,
@@ -89,6 +90,9 @@ const imageFile = (file) =>
 
 export default function Support() {
   const access = useMisPermisos();
+  const [searchParams] = useSearchParams();
+  const ticketId = searchParams.get("ticket") ?? "";
+  const ticketVisit = searchParams.get("notice") ?? "";
   return (
     <TemaSeroAzul>
       <Box
@@ -111,6 +115,8 @@ export default function Support() {
           <SupportContent
             key={access.idUsuario}
             userId={access.idUsuario}
+            ticketId={ticketId}
+            ticketVisit={ticketVisit}
             manager={access.tiene("soporte.update.global")}
           />
         )}
@@ -120,7 +126,7 @@ export default function Support() {
 }
 
 // Identidad como key: un cambio de sesión desmonta borradores, consultas y operaciones de la vista anterior.
-function SupportContent({ userId, manager }) {
+function SupportContent({ userId, manager, ticketId, ticketVisit }) {
   const key = `sero.support.${userId}`;
   const [tab, setTab] = useState("faq");
   const [catalog, setCatalog] = useState(() => read(`${key}.catalog`, null));
@@ -225,30 +231,45 @@ function SupportContent({ userId, manager }) {
       );
     }
   };
-  const openDetail = async (id, after = 0) => {
-    selectedTicket.current = id;
-    const controller = new AbortController();
-    pending.current?.abort();
-    pending.current = controller;
-    setLoading(true);
-    setError("");
-    try {
-      const { data } = await supportDetail(id, after, controller.signal);
-      if (!mounted.current || selectedTicket.current !== id) return;
-      if (after === 0) setComment(read(`${key}.reply.${id}`, ""));
-      setDetail((previous) =>
-        after > 0 && previous?.ticket.id === id
-          ? { ...data, messages: [...previous.messages, ...data.messages] }
-          : data,
-      );
-      setImage(null);
-    } catch (e) {
-      if (e.code !== "ERR_CANCELED" && mounted.current)
-        setError(supportError(e));
-    } finally {
-      if (mounted.current) setLoading(false);
-    }
-  };
+  const openDetail = useCallback(
+    async (id, after = 0) => {
+      selectedTicket.current = id;
+      const controller = new AbortController();
+      pending.current?.abort();
+      pending.current = controller;
+      setLoading(true);
+      setError("");
+      try {
+        const { data } = await supportDetail(id, after, controller.signal);
+        if (!mounted.current || selectedTicket.current !== id) return;
+        if (after === 0) setComment(read(`${key}.reply.${id}`, ""));
+        setDetail((previous) =>
+          after > 0 && previous?.ticket.id === id
+            ? { ...data, messages: [...previous.messages, ...data.messages] }
+            : data,
+        );
+        setImage(null);
+      } catch (e) {
+        if (e.code !== "ERR_CANCELED" && mounted.current)
+          setError(supportError(e));
+      } finally {
+        if (mounted.current) setLoading(false);
+      }
+    },
+    [key],
+  );
+  useEffect(() => {
+    if (
+      !/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(
+        ticketId,
+      )
+    )
+      return;
+    setTab(manager ? "queue" : "mine");
+    setBefore(0);
+    setTicketRevision((n) => n + 1);
+    openDetail(ticketId);
+  }, [ticketId, ticketVisit, manager, openDetail]);
   const create = async () => {
     if (busy) return;
     let operation = createOp;
@@ -1459,6 +1480,8 @@ function SupportContent({ userId, manager }) {
 }
 
 SupportContent.propTypes = {
+  ticketId: PropTypes.string.isRequired,
+  ticketVisit: PropTypes.string.isRequired,
   userId: PropTypes.number.isRequired,
   manager: PropTypes.bool.isRequired,
 };
