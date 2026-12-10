@@ -87,7 +87,7 @@ const DialogoSugerencias = ({ filas, contexto, motivos, onCerrar, onHecho }) => 
 }
 DialogoSugerencias.propTypes = { filas: PropTypes.array, contexto: PropTypes.object, motivos: PropTypes.array, onCerrar: PropTypes.func, onHecho: PropTypes.func }
 
-const ListaPosiciones = ({ tipo, contexto, motivos, puedeCorregir, puedeExportar, onCambio }) => {
+const ListaPosiciones = ({ tipo, contexto, motivos, puedeCorregir, puedeExportar, onCambio, version = 0 }) => {
 	const [busqueda, setBusqueda] = useSearchParams()
 	const filtros = {
 		colonia: busqueda.get('colonia') ?? '',
@@ -136,7 +136,8 @@ const ListaPosiciones = ({ tipo, contexto, motivos, puedeCorregir, puedeExportar
 		}
 	}, [clave]) // eslint-disable-line react-hooks/exhaustive-deps
 
-	useEffect(() => { cargar() }, [cargar])
+	// También después de cualquier cambio en la pantalla (version): una cuenta corregida sale de la lista y regresa si se deshace.
+	useEffect(() => { cargar() }, [cargar, version])
 	useEffect(() => { setSeleccion(new Map()); setResultado(null) }, [tipo, contexto])
 	useEffect(() => {
 		posicionesColoniasRequest(contexto).then(({ data }) => setColonias(data.colonias.map((c) => c.colonia))).catch(() => setColonias([]))
@@ -308,7 +309,7 @@ const ListaPosiciones = ({ tipo, contexto, motivos, puedeCorregir, puedeExportar
 				contexto={contexto}
 				motivos={motivos}
 				onCerrar={() => setDialogo(null)}
-				onHecho={(r) => { setDialogo(null); setResultado(r); setSeleccion(new Map()); cargar(); onCambio?.() }}
+				onHecho={(r) => { setDialogo(null); setResultado(r); setSeleccion(new Map()); onCambio?.() }}
 			/>
 		</>
 	)
@@ -320,6 +321,7 @@ ListaPosiciones.propTypes = {
 	puedeCorregir: PropTypes.bool,
 	puedeExportar: PropTypes.bool,
 	onCambio: PropTypes.func,
+	version: PropTypes.number,
 }
 
 export default ListaPosiciones

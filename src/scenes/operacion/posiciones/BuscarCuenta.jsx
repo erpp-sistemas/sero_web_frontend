@@ -304,7 +304,7 @@ const BuscarCuenta = ({ contexto, motivos, puedeCorregir, onCambio }) => {
 				cambio={deshacer}
 				contexto={contexto}
 				onCerrar={() => setDeshacer(null)}
-				onHecho={async () => { setDeshacer(null); setAviso({ tipo: 'success', texto: 'Cambio deshecho: la posición volvió a la anterior.' }); await cargar(d.cuenta, { mantenerAviso: true }) }}
+				onHecho={async () => { setDeshacer(null); setAviso({ tipo: 'success', texto: 'Cambio deshecho: la posición volvió a la anterior.' }); await cargar(d.cuenta, { mantenerAviso: true }); onCambio?.() }}
 			/>
 		</>
 	)

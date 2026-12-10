@@ -56,15 +56,13 @@ const Descargas = () => {
 		() => (plaza && servicio && proceso ? { idPlaza: plaza.id_plaza, idServicio: servicio.id_servicio, idProceso: proceso.id_proceso } : null),
 		[plaza, servicio, proceso],
 	)
-	// S05-H5.14-d: el padrón con coordenadas (plantilla de posiciones) también con predio_posicion.export; gestiones, solo operacion.export.
-	const puedeGestiones = puede('operacion', 'export')
-	const puedeExportar = puedeGestiones || puede('predio_posicion', 'export')
+	// S05-H5.14 (ajustes 2026-12-10): el padrón con coordenadas ya no se ofrece aquí; la plantilla está en Posiciones de
+	// predios › Carga masiva. La lista sigue mostrando (y dejando bajar) los padrones que ya se habían pedido.
+	const puedeExportar = puede('operacion', 'export')
 	const atajos = useMemo(periodos, [])
 	const [desde, setDesde] = useState(atajos[0].desde)
 	const [hasta, setHasta] = useState(atajos[0].hasta)
 	const [formato, setFormato] = useState('xlsx')
-	const [formatoPadron, setFormatoPadron] = useState('xlsx') // S05-H5.12-d
-	const [enviandoPadron, setEnviandoPadron] = useState(false)
 	const [errores, setErrores] = useState({})
 	const [enviando, setEnviando] = useState(false)
 	const [aviso, setAviso] = useState(null) // { tipo, texto }
@@ -116,21 +114,6 @@ const Descargas = () => {
 		}
 	}
 
-	// S05-H5.12-d: padrón con coordenadas (sin periodo; la fecha de corte es hoy).
-	const pedirPadron = async () => {
-		setEnviandoPadron(true)
-		setAviso(null)
-		try {
-			await operacionPedirDescargaRequest(contexto, { tipo: 'padron', formato: formatoPadron })
-			setAviso({ tipo: 'success', texto: 'Se está preparando el padrón. Aparece abajo y puedes seguir trabajando; te avisa aquí cuando esté listo.' })
-			cargar()
-		} catch (e) {
-			setAviso({ tipo: 'error', texto: mensajeDeError(e, 'No se pudo pedir la descarga.') })
-		} finally {
-			setEnviandoPadron(false)
-		}
-	}
-
 	const bajar = async (d) => {
 		setBajando(d.id)
 		try {
@@ -153,13 +136,12 @@ const Descargas = () => {
 	let contenido
 	if (cargandoPermisos) contenido = <Skeleton variant="rectangular" height={240} sx={{ borderRadius: '4px' }} />
 	else if (errorPermisos) contenido = <EstadoPantalla icono={ErrorOutlineIcon} titulo="No se pudieron revisar tus permisos" descripcion="Vuelve a cargar la página." />
-	else if (!puedeExportar) contenido = <EstadoPantalla icono={LockOutlinedIcon} titulo="No tienes permiso para descargar" descripcion="Pide a un administrador el permiso “Operación › Hoy en campo: exportar” o “Posiciones de predios: exportar”." />
+	else if (!puedeExportar) contenido = <EstadoPantalla icono={LockOutlinedIcon} titulo="No tienes permiso para descargar" descripcion="Pide a un administrador el permiso “Operación › Hoy en campo: exportar”." />
 	else if (!contexto) contenido = <EstadoPantalla icono={PlaceOutlinedIcon} titulo="Elige plaza, servicio y proceso" descripcion="Usa el selector de la barra superior." />
 	else {
 		const enCurso = hayEnCurso
 		contenido = (
 			<>
-				{puedeGestiones && (
 				<Box component="section" aria-labelledby="titulo-pedir" sx={{ border: `1px solid ${colores.linea}`, borderRadius: '4px', p: 3, mb: 5 }}>
 					<Typography id="titulo-pedir" sx={{ fontSize: 16, fontWeight: 500, color: colores.tinta, mb: 0.5 }}>
 						Gestiones de {proceso.nombre_proceso} · {servicio.nombre_servicio} · {plaza.nombre_plaza}
@@ -212,27 +194,6 @@ const Descargas = () => {
 								: `El espacio para descargas está casi lleno (${espacio.pct} %: ${espacio.usado_mb} de ${espacio.limite_mb} MB). Si una descarga grande no cabe, pide un periodo más corto.`}
 						</Alert>
 					)}
-				</Box>
-				)}
-
-				<Box component="section" aria-labelledby="titulo-padron" sx={{ border: `1px solid ${colores.linea}`, borderRadius: '4px', p: 3, mb: 5 }}>
-					<Typography id="titulo-padron" sx={{ fontSize: 16, fontWeight: 500, color: colores.tinta, mb: 0.5 }}>
-						Padrón con coordenadas · {servicio.nombre_servicio} · {plaza.nombre_plaza}
-					</Typography>
-					<Typography sx={{ fontSize: 13, color: colores.texto2, mb: 2.5, maxWidth: 760 }}>
-						Una fila por cuenta del padrón con su posición oficial (la de domicilio_contribuyente, la que ve la app) y, de ayuda, la sugerencia de visitas con sus metros. Sirve tal cual como plantilla de la carga masiva de Posiciones de predios: edita latitud, longitud, motivo y comentario.
-					</Typography>
-					<Box sx={{ display: 'flex', gap: 2, alignItems: 'flex-end', flexWrap: 'wrap' }}>
-						<Campo id="descarga-padron-formato" etiqueta="Formato">
-							<RadioGroup row id="descarga-padron-formato" value={formatoPadron} onChange={(e) => setFormatoPadron(e.target.value)}>
-								<FormControlLabel value="xlsx" control={<Radio size="small" />} label="Excel (.xlsx)" />
-								<FormControlLabel value="csv" control={<Radio size="small" />} label="CSV" />
-							</RadioGroup>
-						</Campo>
-						<Button variant="outlined" onClick={pedirPadron} disabled={enviandoPadron || enCurso} sx={{ mb: 0.5 }}>
-							{enviandoPadron ? 'Pidiendo…' : 'Preparar padrón'}
-						</Button>
-					</Box>
 				</Box>
 
 				<Typography variant="h2" component="h2" sx={{ color: colores.tinta, mb: 1.5 }}>Tus descargas</Typography>
@@ -302,7 +263,7 @@ const Descargas = () => {
 				<EncabezadoPagina
 					eyebrow="Operación · beta"
 					titulo="Descargar gestiones"
-					descripcion="Todas las gestiones de un periodo, con cada campo del formulario y el estado de sus fotos, o el padrón con la ubicación de cada predio."
+					descripcion="Todas las gestiones de un periodo, con cada campo del formulario y el estado de sus fotos."
 					acciones={<Button variant="outlined" startIcon={<ArrowBackIcon />} onClick={() => navigate('/operacion')}>Hoy en campo</Button>}
 				/>
 				{contenido}

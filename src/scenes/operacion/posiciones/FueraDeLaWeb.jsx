@@ -69,7 +69,7 @@ const DialogoRegistrar = ({ filas, contexto, motivos, onCerrar, onHecho }) => {
 }
 DialogoRegistrar.propTypes = { filas: PropTypes.array, contexto: PropTypes.object, motivos: PropTypes.array, onCerrar: PropTypes.func, onHecho: PropTypes.func }
 
-const FueraDeLaWeb = ({ contexto, motivos, puedeCorregir, onCambio }) => {
+const FueraDeLaWeb = ({ contexto, motivos, puedeCorregir, onCambio, version = 0 }) => {
 	const [, setBusqueda] = useSearchParams()
 	const [datos, setDatos] = useState(null)
 	const [error, setError] = useState('')
@@ -87,7 +87,7 @@ const FueraDeLaWeb = ({ contexto, motivos, puedeCorregir, onCambio }) => {
 			setError(mensajeDeError(e, 'No se pudo revisar.'))
 		}
 	}, [contexto])
-	useEffect(() => { cargar() }, [cargar])
+	useEffect(() => { cargar() }, [cargar, version])
 
 	const irACuenta = (cuenta) => {
 		const p = new URLSearchParams()
@@ -165,11 +165,11 @@ const FueraDeLaWeb = ({ contexto, motivos, puedeCorregir, onCambio }) => {
 				contexto={contexto}
 				motivos={motivos}
 				onCerrar={() => setDialogo(null)}
-				onHecho={(r) => { setDialogo(null); setResultado(r); cargar(); onCambio?.() }}
+				onHecho={(r) => { setDialogo(null); setResultado(r); onCambio?.() }}
 			/>
 		</>
 	)
 }
-FueraDeLaWeb.propTypes = { contexto: PropTypes.object.isRequired, motivos: PropTypes.array.isRequired, puedeCorregir: PropTypes.bool, onCambio: PropTypes.func }
+FueraDeLaWeb.propTypes = { contexto: PropTypes.object.isRequired, motivos: PropTypes.array.isRequired, puedeCorregir: PropTypes.bool, onCambio: PropTypes.func, version: PropTypes.number }
 
 export default FueraDeLaWeb

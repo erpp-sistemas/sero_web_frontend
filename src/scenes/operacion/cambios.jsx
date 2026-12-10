@@ -33,9 +33,10 @@ const atajos = () => {
 		{ clave: 'anterior', texto: 'Mes anterior', desde: fechaLocal(new Date(hoy.getFullYear(), hoy.getMonth() - 1, 1)), hasta: fechaLocal(new Date(hoy.getFullYear(), hoy.getMonth(), 0)) },
 	]
 }
-const TIPOS = [{ clave: '', texto: 'Todo' }, { clave: 'foto', texto: 'Fotos' }, { clave: 'ubicacion', texto: 'Ubicación' }]
-const ORIGENES = [{ clave: '', texto: 'Todos' }, { clave: 'individual', texto: 'Individual' }, { clave: 'carga', texto: 'Carga masiva' }, { clave: 'deshacer', texto: 'Deshacer' }]
-const TEXTO_ORIGEN = { individual: 'Individual', carga: 'Carga masiva', deshacer: 'Deshacer' }
+const TIPOS = [{ clave: '', texto: 'Todo' }, { clave: 'foto', texto: 'Fotos' }, { clave: 'ubicacion', texto: 'Ubicación' }, { clave: 'posicion', texto: 'Posición del predio' }]
+// S05-H5.14: las posiciones de predios agregan los orígenes sugerencia, corrección desde una visita y fuera de la web.
+const ORIGENES = [{ clave: '', texto: 'Todos' }, { clave: 'individual', texto: 'Individual' }, { clave: 'carga', texto: 'Carga masiva' }, { clave: 'deshacer', texto: 'Deshacer' }, { clave: 'sugerencia', texto: 'Sugerencia', tipo: 'posicion' }, { clave: 'visita', texto: 'Desde una visita', tipo: 'posicion' }, { clave: 'externo', texto: 'Fuera de la web', tipo: 'posicion' }]
+const TEXTO_ORIGEN = { individual: 'Individual', carga: 'Carga masiva', deshacer: 'Deshacer', sugerencia: 'Sugerencia de visitas', visita: 'Desde una visita', externo: 'Fuera de la web' }
 const mono = { fontFamily: "'JetBrains Mono', ui-monospace, monospace", fontSize: 12 }
 const compacta = { '& td, & th': { height: 32, py: '6px', px: '12px', fontSize: 13 } }
 
@@ -83,7 +84,7 @@ const CambiosRecientes = () => {
 	const [datos, setDatos] = useState(null)
 	const [error, setError] = useState(null)
 	const [exportando, setExportando] = useState(false)
-	const puedeVer = puede('operacion_fotos', 'read') || puede('operacion_ubicacion', 'read')
+	const puedeVer = puede('operacion_fotos', 'read') || puede('operacion_ubicacion', 'read') || puede('predio_posicion', 'read')
 
 	const cambiar = (cambios) => {
 		const siguiente = { ...filtros, ...cambios }
@@ -169,11 +170,11 @@ const CambiosRecientes = () => {
 			<Box sx={{ display: 'flex', gap: 2, flexWrap: 'wrap', alignItems: 'center' }}>
 				{(d?.tipos?.length ?? 0) > 1 && (
 					<Grupo etiqueta="Tipo">
-						{TIPOS.map((t) => <Pill key={t.clave} activo={filtros.tipo === t.clave} texto={t.texto} onClick={() => cambiar({ tipo: t.clave })} />)}
+						{TIPOS.filter((t) => !t.clave || (d?.tipos ?? []).includes(t.clave)).map((t) => <Pill key={t.clave} activo={filtros.tipo === t.clave} texto={t.texto} onClick={() => cambiar({ tipo: t.clave })} />)}
 					</Grupo>
 				)}
 				<Grupo etiqueta="Origen">
-					{ORIGENES.map((o) => <Pill key={o.clave} activo={filtros.origen === o.clave} texto={o.texto} onClick={() => cambiar({ origen: o.clave })} />)}
+					{ORIGENES.filter((o) => !o.tipo || (d?.tipos ?? []).includes(o.tipo)).map((o) => <Pill key={o.clave} activo={filtros.origen === o.clave} texto={o.texto} onClick={() => cambiar({ origen: o.clave })} />)}
 				</Grupo>
 				<Pill activo={filtros.revisar} texto={`Solo para revisar${d ? ` (${numero(d.para_revisar)})` : ''}`} onClick={() => cambiar({ revisar: !filtros.revisar })} />
 			</Box>
@@ -183,7 +184,7 @@ const CambiosRecientes = () => {
 	let contenido
 	if (cargandoPermisos) contenido = <Skeleton variant="rectangular" height={240} sx={{ borderRadius: '4px' }} />
 	else if (errorPermisos) contenido = <EstadoPantalla icono={ErrorOutlineIcon} titulo="No se pudieron revisar tus permisos" descripcion="Vuelve a cargar la página." />
-	else if (!puedeVer) contenido = <EstadoPantalla icono={LockOutlinedIcon} titulo="No tienes acceso a los cambios recientes" descripcion="Pide a un administrador el permiso de ver fotos o ubicaciones de Operación." />
+	else if (!puedeVer) contenido = <EstadoPantalla icono={LockOutlinedIcon} titulo="No tienes acceso a los cambios recientes" descripcion="Pide a un administrador el permiso de ver fotos, ubicaciones o posiciones de predios de Operación." />
 	else if (!contexto) contenido = <EstadoPantalla icono={PlaceOutlinedIcon} titulo="Elige plaza, servicio y proceso" descripcion="Usa el selector de la barra superior." />
 	else if (error) {
 		contenido = (
@@ -202,7 +203,7 @@ const CambiosRecientes = () => {
 		contenido = (
 			<>
 				{barraFiltros}
-				<EstadoPantalla icono={HistoryOutlinedIcon} titulo={filtros.revisar ? 'Nada para revisar' : 'No hay cambios en estas fechas'} descripcion={filtros.revisar ? 'Ningún cambio tiene marcas en este filtro.' : 'Cuando alguien cambie una foto o una ubicación, aparecerá aquí.'} />
+				<EstadoPantalla icono={HistoryOutlinedIcon} titulo={filtros.revisar ? 'Nada para revisar' : 'No hay cambios en estas fechas'} descripcion={filtros.revisar ? 'Ningún cambio tiene marcas en este filtro.' : 'Cuando alguien cambie una foto, una ubicación o la posición de un predio, aparecerá aquí.'} />
 			</>
 		)
 	} else {
@@ -229,17 +230,26 @@ const CambiosRecientes = () => {
 										key={`${c.tipo}-${c.id}`}
 										hover
 										sx={{ cursor: 'pointer' }}
-										onClick={() => navigate(`/operacion/gestor/${c.id_gestor}?fecha=${c.fecha_gestion.slice(0, 10)}`)}
+										onClick={() => navigate(c.tipo === 'posicion'
+											? `/operacion/posiciones?vista=buscar&cuenta=${encodeURIComponent(c.cuenta)}`
+											: `/operacion/gestor/${c.id_gestor}?fecha=${c.fecha_gestion.slice(0, 10)}`)}
 									>
 										<TableCell sx={{ whiteSpace: 'nowrap', fontFeatureSettings: '"tnum"' }}>
 											<Tooltip title={`${c.cuando.slice(0, 10)} ${c.cuando.slice(11, 19)} (hora de México)`}><span>{cuandoTexto(c.cuando)}</span></Tooltip>
 										</TableCell>
 										<TableCell>{c.hecho_por ?? '—'}</TableCell>
 										<TableCell>
-											<Box sx={{ minWidth: 0 }}>{c.gestor ?? '—'}</Box>
-											<Box sx={{ ...mono, color: colores.texto2 }}>{c.cuenta} · visita {c.tipo === 'foto' ? cuandoTexto(c.fecha_gestion).slice(0, 5) : cuandoTexto(c.fecha_gestion)}</Box>
+											<Box sx={{ minWidth: 0 }}>{c.tipo === 'posicion' ? 'Posición del predio' : c.gestor ?? '—'}</Box>
+											<Box sx={{ ...mono, color: colores.texto2 }}>{c.cuenta}{c.tipo === 'posicion' ? '' : ` · visita ${c.tipo === 'foto' ? cuandoTexto(c.fecha_gestion).slice(0, 5) : cuandoTexto(c.fecha_gestion)}`}</Box>
 										</TableCell>
-										<TableCell sx={{ minWidth: 200 }}>{c.que}</TableCell>
+										<TableCell sx={{ minWidth: 200 }}>
+											{c.que}
+											{c.tipo === 'posicion' && (c.antes || c.despues) && (
+												<Box sx={{ ...mono, color: colores.texto3 }}>
+													{c.antes ? `${c.antes.latitud.toFixed(6)}, ${c.antes.longitud.toFixed(6)}` : 'sin posición'} → {c.despues ? `${c.despues.latitud.toFixed(6)}, ${c.despues.longitud.toFixed(6)}` : 'sin posición'}
+												</Box>
+											)}
+										</TableCell>
 										<TableCell sx={{ maxWidth: 260 }}>
 											{c.motivo ?? '—'}
 											{c.comentario && <Box sx={{ color: colores.texto3, fontSize: 12, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }} title={c.comentario}>“{c.comentario}”</Box>}
@@ -267,7 +277,7 @@ const CambiosRecientes = () => {
 				<EncabezadoPagina
 					eyebrow="Operación · beta"
 					titulo="Cambios recientes"
-					descripcion="Fotos y ubicaciones cambiadas desde la web. Se aplican al guardar; aquí se revisan."
+					descripcion="Fotos, ubicaciones y posiciones de predios cambiadas desde la web. Se aplican al guardar; aquí se revisan."
 					acciones={puedeVer ? acciones : null}
 				/>
 				{contenido}

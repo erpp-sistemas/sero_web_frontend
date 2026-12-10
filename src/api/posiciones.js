@@ -37,6 +37,9 @@ export const posicionesSubirCargaRequest = (ctx, archivo, { motivo, comentario }
 	if (comentario) datos.append('comentario', comentario)
 	return axios.post('/operacion/posiciones/cargas', datos, { params: params(ctx), timeout: 300000 })
 }
+// S05-H5.14-c (ajustes): plantilla completa directa (Excel o CSV), como archivo.
+export const posicionesPlantillaRequest = (ctx, formato) =>
+	axios.get('/operacion/posiciones/plantilla', { params: { ...params(ctx), formato }, responseType: 'blob', timeout: 300000 })
 export const posicionesCargasRequest = (ctx) => axios.get('/operacion/posiciones/cargas', { params: params(ctx) })
 export const posicionesCargaRequest = (ctx, id, filtros) =>
 	axios.get(`/operacion/posiciones/cargas/${encodeURIComponent(id)}`, { params: { ...params(ctx), ...filtros } })

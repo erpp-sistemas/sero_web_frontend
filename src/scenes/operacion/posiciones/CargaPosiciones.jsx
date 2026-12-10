@@ -1,10 +1,9 @@
-// S05-H5.14-d Posiciones de predios › Carga masiva. Plantilla = descarga "Padrón con coordenadas" (Descargar gestiones).
+// S05-H5.14-d Posiciones de predios › Carga masiva. Plantilla completa: se descarga aquí mismo (ajustes del 2026-12-10).
 // Subir Excel o CSV (cuenta, latitud, longitud, motivo, comentario) → vista previa (válidas, con error, sin cambio, más
 // de 500 m; vence a las 24 h) → aplicar las válidas (las que cambiaron desde la vista previa se saltan) → deshacer carga
 // (solo las cuentas cuyo cambio sigue siendo el más reciente). También lista los lotes de "usar sugerencia en varias".
 import { useCallback, useEffect, useRef, useState } from 'react'
 import PropTypes from 'prop-types'
-import { useNavigate } from 'react-router-dom'
 import {
 	Alert, Box, Button, ButtonBase, Dialog, DialogActions, DialogContent, DialogTitle, MenuItem, Skeleton, Table, TableBody, TableCell,
 	TableContainer, TableHead, TablePagination, TableRow, TextField, Typography,
@@ -12,9 +11,8 @@ import {
 import FileDownloadOutlinedIcon from '@mui/icons-material/FileDownloadOutlined'
 import { colores } from '../../../tema/seroTheme'
 import { mensajeDeError } from '../../../api/usuariosAdmin'
-import { operacionPedirDescargaRequest } from '../../../api/operacion'
 import {
-	posicionesAplicarCargaRequest, posicionesCargaRequest, posicionesCargasRequest, posicionesDeshacerCargaRequest, posicionesSubirCargaRequest,
+	posicionesAplicarCargaRequest, posicionesPlantillaRequest, posicionesCargaRequest, posicionesCargasRequest, posicionesDeshacerCargaRequest, posicionesSubirCargaRequest,
 } from '../../../api/posiciones'
 import { Campo, ChipEstado } from '../../usuarios/componentes/comunes'
 import { compacta, coordenadas, cuando, metrosTexto, mono } from './comun'
@@ -258,8 +256,7 @@ DetalleCarga.propTypes = {
 	puedeExportar: PropTypes.bool, onCambio: PropTypes.func, onCerrar: PropTypes.func, aviso: PropTypes.object,
 }
 
-const CargaPosiciones = ({ contexto, motivos, puedeCargar, puedeCorregir, puedeExportar, onCambio }) => {
-	const navigate = useNavigate()
+const CargaPosiciones = ({ contexto, motivos, puedeCargar, puedeCorregir, puedeExportar, onCambio, version = 0 }) => {
 	const [cargas, setCargas] = useState(null)
 	const [errorLista, setErrorLista] = useState('')
 	const [abierta, setAbierta] = useState(null)
@@ -281,7 +278,7 @@ const CargaPosiciones = ({ contexto, motivos, puedeCargar, puedeCorregir, puedeE
 			setErrorLista(mensajeDeError(e, 'No se pudieron cargar las cargas.'))
 		}
 	}, [contexto])
-	useEffect(() => { cargarLista() }, [cargarLista])
+	useEffect(() => { cargarLista() }, [cargarLista, version])
 
 	const subir = async () => {
 		setErrorSubir('')
@@ -303,13 +300,19 @@ const CargaPosiciones = ({ contexto, motivos, puedeCargar, puedeCorregir, puedeE
 		}
 	}
 
-	const pedirPlantilla = async (formato) => {
-		setPlantilla({ estado: 'pidiendo' })
+	const bajarPlantilla = async (formato) => {
+		setPlantilla({ estado: 'bajando', formato })
 		try {
-			await operacionPedirDescargaRequest(contexto, { tipo: 'padron', formato })
-			setPlantilla({ estado: 'listo' })
+			const { data } = await posicionesPlantillaRequest(contexto, formato)
+			const url = URL.createObjectURL(data)
+			const a = document.createElement('a')
+			a.href = url
+			a.download = `posiciones-plantilla.${formato}`
+			a.click()
+			URL.revokeObjectURL(url)
+			setPlantilla(null)
 		} catch (e) {
-			setPlantilla({ estado: 'error', texto: mensajeDeError(e, 'No se pudo pedir la plantilla.') })
+			setPlantilla({ estado: 'error', texto: mensajeDeError(e, 'No se pudo descargar la plantilla.') })
 		}
 	}
 
@@ -324,7 +327,7 @@ const CargaPosiciones = ({ contexto, motivos, puedeCargar, puedeCorregir, puedeE
 					puedeDeshacer={puedeCargar || puedeCorregir}
 					puedeExportar={puedeExportar}
 					aviso={avisoDetalle}
-					onCambio={() => { cargarLista(); onCambio?.() }}
+					onCambio={() => onCambio?.()}
 					onCerrar={() => { setAbierta(null); setAvisoDetalle(null) }}
 				/>
 			)}
@@ -334,19 +337,19 @@ const CargaPosiciones = ({ contexto, motivos, puedeCargar, puedeCorregir, puedeE
 					<Box component="section" aria-labelledby="titulo-plantilla" sx={{ border: `1px solid ${colores.linea}`, borderRadius: '4px', p: 3 }}>
 						<Typography id="titulo-plantilla" component="h3" sx={{ fontSize: 16, fontWeight: 500, color: colores.tinta, mb: 0.5 }}>1. Plantilla</Typography>
 						<Typography sx={{ fontSize: 13, color: colores.texto2, mb: 2 }}>
-							Es la descarga “Padrón con coordenadas”: una fila por cuenta con su posición actual y la sugerencia de visitas. Edita latitud, longitud, motivo y comentario de las que quieras cambiar; las demás puedes dejarlas o borrarlas. También sirve “Descargar esta lista” de las otras pestañas.
+							Todas las cuentas del servicio, una por fila, con su posición actual, si tiene posición y la sugerencia de visitas con sus metros. Edita latitud, longitud, motivo y comentario de las que quieras cambiar; las demás puedes dejarlas o borrarlas. También sirve “Descargar esta lista” de las otras pestañas.
 						</Typography>
 						{puedeExportar ? (
 							<Box sx={{ display: 'flex', gap: 1, flexWrap: 'wrap' }}>
-								<Button variant="outlined" startIcon={<FileDownloadOutlinedIcon />} onClick={() => pedirPlantilla('xlsx')} disabled={plantilla?.estado === 'pidiendo'}>Preparar plantilla (Excel)</Button>
-								<Button variant="outlined" onClick={() => pedirPlantilla('csv')} disabled={plantilla?.estado === 'pidiendo'}>CSV</Button>
+								<Button variant="outlined" startIcon={<FileDownloadOutlinedIcon />} onClick={() => bajarPlantilla('xlsx')} disabled={plantilla?.estado === 'bajando'}>
+									{plantilla?.estado === 'bajando' && plantilla.formato === 'xlsx' ? 'Descargando…' : 'Descargar plantilla completa'}
+								</Button>
+								<Button variant="outlined" onClick={() => bajarPlantilla('csv')} disabled={plantilla?.estado === 'bajando'}>{plantilla?.estado === 'bajando' && plantilla.formato === 'csv' ? 'Descargando…' : 'CSV'}</Button>
 							</Box>
 						) : (
 							<Typography sx={{ fontSize: 13, color: colores.texto3 }}>Para descargar la plantilla pide el permiso “Posiciones de predios: exportar”.</Typography>
 						)}
-						{plantilla?.estado === 'listo' && (
-							<Alert severity="success" sx={{ mt: 1.5 }} action={<Button onClick={() => navigate('/operacion/descargas')}>Ir a Descargas ›</Button>}>Se está preparando; bájala en Descargar gestiones.</Alert>
-						)}
+						{plantilla?.estado === 'bajando' && <Typography sx={{ fontSize: 12, color: colores.texto3, mt: 1 }}>Todas las cuentas del servicio: tarda unos segundos.</Typography>}
 						{plantilla?.estado === 'error' && <Alert severity="error" sx={{ mt: 1.5 }}>{plantilla.texto}</Alert>}
 					</Box>
 					<Box component="section" aria-labelledby="titulo-subir" sx={{ border: `1px solid ${colores.linea}`, borderRadius: '4px', p: 3 }}>
@@ -424,7 +427,7 @@ const CargaPosiciones = ({ contexto, motivos, puedeCargar, puedeCorregir, puedeE
 }
 CargaPosiciones.propTypes = {
 	contexto: PropTypes.object.isRequired, motivos: PropTypes.array.isRequired, puedeCargar: PropTypes.bool, puedeCorregir: PropTypes.bool,
-	puedeExportar: PropTypes.bool, onCambio: PropTypes.func,
+	puedeExportar: PropTypes.bool, onCambio: PropTypes.func, version: PropTypes.number,
 }
 
 export default CargaPosiciones
