@@ -18,6 +18,12 @@ nuevos; preparación remota y alcance del piloto; deuda de calidad y build web c
 suficiente. Detalle e IDs en el [índice compartido](../../sero_web_backend/docs/PENDIENTES_VERSION_ESTABLE.md).
 No es una autorización para desarrollar todo, migrar, otorgar roles, enviar o desplegar.
 
+## Vinculación de dispositivos — 10/12/2026
+
+Nuevo menú/pantalla Dispositivos autorizados, con solicitudes, aprobación, reemplazo, rechazo,
+revocación e historial por permiso/rol/plaza. Fuente y comprobaciones por alcance listas;
+SQL/permisos preparados sólo local con autorización; vinculación apagada hasta APK compatible. [Contrato y evidencia](../../sero_web_backend/docs/MOBILE_DEVICES.md).
+
 ## Implementado y aceptado en términos generales
 
 | Área | Estado y guía |

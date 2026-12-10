@@ -37,6 +37,7 @@ import EditarUsuario from './scenes/usuarios/EditarUsuario' // S02-H2.4
 import RolesPermisos from './scenes/roles-permisos' // S02-H2.6
 import PlazasServicios from './scenes/plazas-servicios' // S02-H2.5
 import Operacion from './scenes/operacion' // S05-H5.1
+import Dispositivos from './scenes/dispositivos'
 import Seguimiento from './scenes/seguimiento'
 import Sos from './scenes/sos'
 import DetalleGestorOperacion from './scenes/operacion/gestor' // S05-H5.2
@@ -206,6 +207,7 @@ function App() {
                         <Route path="/plazas-servicios" element={<PlazasServicios />} />
                         {/* S05-H5.1: Operación (beta) › Hoy en campo */}
                         <Route path="/operacion" element={<Operacion />} />
+                        <Route path="/dispositivos" element={<Dispositivos />} />
                         <Route path="/seguimiento" element={<Seguimiento />} />
                         <Route path="/sos" element={<Sos />} />
                         <Route path="/soporte" element={<Support />} />

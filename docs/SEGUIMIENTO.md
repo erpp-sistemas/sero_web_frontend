@@ -115,3 +115,10 @@ legado ajeno. Configuración local/token público permanecen fuera del commit. N
 ni despliegue del agente. Persisten pruebas físicas completas y operación de producción.
 
 SOS se implementa en esta etapa por solicitud posterior; estado vigente y límites en [SOS.md](SOS.md).
+
+
+## Vinculación de dispositivos — 10/12/2026
+
+Solicitud del primer equipo y autorización/reemplazo web implementadas en fuente; tablas y
+permiso roles1/4 aplicados sólo local con autorización. Vinculación apagada hasta APK compatible. No transfiere pendientes ni cierra jornadas abiertas.
+Contrato, límites de offline/legado, evidencia y VAL-18 en [Dispositivos](../../sero_web_backend/docs/MOBILE_DEVICES.md).

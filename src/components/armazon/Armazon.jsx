@@ -32,6 +32,7 @@ const Armazon = ({ children }) => {
 
 	const { grupos, cargando, error } = useMenusUsuario(usuario.user_id)
   const { puede, tiene, idRol } = useMisPermisos()
+  const dispositivos = tiene('dispositivos.update') && [1, 4].includes(idRol)
   const seguimiento = puede('seguimiento', 'read')
   const sos = tiene('sos.read') && [1, 4].includes(idRol)
   const publicServices = tiene('servicios_publicos.read') && [1, 4].includes(idRol)
@@ -48,6 +49,9 @@ const Armazon = ({ children }) => {
       if (manager) manager.items.push(item, catalogs)
       else visibles.push({ id: 'manager-formularios', nombre: 'MANAGER', icono: 'ManageAccounts', items: [item, catalogs] })
     }
+    if (dispositivos) visibles.push({ id: 'dispositivos', nombre: 'Dispositivos', icono: 'PhoneAndroid', items: [
+      { id: 'dispositivos-autorizados', nombre: 'Dispositivos autorizados', icono: 'PhoneAndroid', ruta: '/dispositivos', grupo: 'Dispositivos' },
+    ] })
     if (seguimiento) visibles.push({
       id: 'seguimiento', nombre: 'Seguimiento', icono: 'MyLocation', items: [
         { id: 'seguimiento-gestores', nombre: 'Seguimiento de gestores', icono: 'MyLocation', ruta: '/seguimiento', grupo: 'Seguimiento' },
@@ -66,7 +70,7 @@ const Armazon = ({ children }) => {
       { id: 'centro-soporte', nombre: 'Centro de soporte', icono: 'HelpOutline', ruta: '/soporte', grupo: 'Soporte' },
     ] })
     return visibles.filter((g) => g.items.length > 0)
-  }, [grupos, seguimiento, formularios, sos, publicServices])
+  }, [grupos, seguimiento, formularios, sos, publicServices, dispositivos])
   const pantallasVisibles = useMemo(() => gruposVisibles.flatMap((g) => g.items), [gruposVisibles])
 	const [cerrado, setCerrado] = useState(leerCerrado)
 	const [abiertoMovil, setAbiertoMovil] = useState(false)
