@@ -4,6 +4,10 @@ Actualizado: 9/12/2026. Leer AGENTS.md del repositorio y después sólo el tema 
 
 ## Continuidad vigente — 9/12/2026
 
+Acceso Apps retirado del topbar por solicitud del usuario. /map-list queda en el menú
+lateral **Ser0 Space → Mapa de plazas** y en el buscador de pantallas; alcance previo
+conservado. [Detalle y validación](NAVEGACION_WEB.md).
+
 Usuario confirmó funcionamiento de las fotos por comentario y solicitó commits el9/12.
 Aceptación funcional general local; no matriz exhaustiva ni validación de producción.
 Fotos opcionales por comentario de Soporte implementadas en backend/web/Android. Columna

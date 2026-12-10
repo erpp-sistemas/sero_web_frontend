@@ -38,7 +38,7 @@ const Armazon = ({ children }) => {
   const formularios = tiene('formularios.publish.global')
   const gruposVisibles = useMemo(() => {
     const visibles = grupos.map((g) => ({ ...g, items: g.items.filter((item) =>
-      !['/formularios-moviles', 'formularios-moviles', '/catalogos-formularios', 'catalogos-formularios'].includes(item.ruta)) }))
+      !['/formularios-moviles', 'formularios-moviles', '/catalogos-formularios', 'catalogos-formularios', '/map-list', 'map-list'].includes(item.ruta)) }))
     if (formularios) {
       const manager = visibles.find((g) => g.nombre.trim().toLowerCase() === 'manager')
       const item = { id: 'formularios-moviles', nombre: 'Formularios móviles', icono: 'DynamicForm',
@@ -58,6 +58,9 @@ const Armazon = ({ children }) => {
     ] })
     if (sos) visibles.push({ id: 'sos', nombre: 'SOS', icono: 'Warning', items: [
       { id: 'alertas-sos', nombre: 'Alertas SOS', icono: 'Warning', ruta: '/sos', grupo: 'SOS' },
+    ] })
+    visibles.push({ id: 'ser0-space', nombre: 'Ser0 Space', icono: 'Map', items: [
+      { id: 'ser0-space-mapas', nombre: 'Mapa de plazas', icono: 'Map', ruta: '/map-list', grupo: 'Ser0 Space' },
     ] })
     visibles.push({ id: 'soporte', nombre: 'Soporte', icono: 'HelpOutline', items: [
       { id: 'centro-soporte', nombre: 'Centro de soporte', icono: 'HelpOutline', ruta: '/soporte', grupo: 'Soporte' },

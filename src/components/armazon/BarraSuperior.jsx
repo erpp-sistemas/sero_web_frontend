@@ -7,7 +7,6 @@ import { useLocation } from 'react-router-dom'
 import { Box, IconButton, Typography } from '@mui/material'
 import MenuIcon from '@mui/icons-material/Menu'
 import LayersIcon from '@mui/icons-material/Layers'
-import Apps from '../Topbar/Apps'
 import Profile from '../Topbar/Profile'
 import Notifications from '../notifications/Notifications'
 import SelectorContexto from './SelectorContexto'
@@ -65,7 +64,6 @@ const BarraSuperior = ({ pantallas, esMovil, onAbrirMenu }) => {
 			<Box sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
 			<BuscadorPantallas pantallas={pantallas} />
 				<Notifications />
-				<Apps />
 				<Profile />
 			</Box>
 		</Box>
