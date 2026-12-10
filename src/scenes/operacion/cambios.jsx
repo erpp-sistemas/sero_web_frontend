@@ -1,25 +1,23 @@
-// S05-H5.13-e Operación › Cambios recientes (/operacion/cambios?desde&hasta&persona&tipo&origen&revisar). Plan:
+// S05-H5.13-e Cambios de evidencia (desde 2026-12-10 en Administracion › Auditoría de evidencia, pestaña "Cambios").
 // docs/sprints/S05-H5.13-H5.12-plan.md (1.5). Fotos y ubicaciones cambiadas desde la web: se aplican al guardar y aquí
 // se revisan, con marcas que no bloquean (ubicación movida más de 500 m, más de 20 cambios de una persona en un día,
 // cambio hecho más de 14 días después de la visita). Fotos con operacion_fotos.read, ubicaciones con
 // operacion_ubicacion.read; exportar con operacion.export (el Excel lo arma el navegador).
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import PropTypes from 'prop-types'
-import { useNavigate, useSearchParams } from 'react-router-dom'
+import { Navigate, useNavigate, useSearchParams } from 'react-router-dom'
 import { Box, Button, ButtonBase, MenuItem, Skeleton, Table, TableBody, TableCell, TableContainer, TableHead, TableRow, TextField, Tooltip, Typography } from '@mui/material'
-import ArrowBackIcon from '@mui/icons-material/ArrowBack'
 import FileDownloadOutlinedIcon from '@mui/icons-material/FileDownloadOutlined'
 import ErrorOutlineIcon from '@mui/icons-material/ErrorOutline'
 import LockOutlinedIcon from '@mui/icons-material/LockOutlined'
 import PlaceOutlinedIcon from '@mui/icons-material/PlaceOutlined'
 import HistoryOutlinedIcon from '@mui/icons-material/HistoryOutlined'
-import TemaSero from '../../tema/TemaSero'
 import { colores } from '../../tema/seroTheme'
 import useMisPermisos from '../../hooks/useMisPermisos'
 import useContexto from '../../hooks/useContexto'
 import { mensajeDeError } from '../../api/usuariosAdmin'
 import { operacionCambiosRequest } from '../../api/operacion'
-import { ChipEstado, EncabezadoPagina, EstadoPantalla } from '../usuarios/componentes/comunes'
+import { ChipEstado, EstadoPantalla } from '../usuarios/componentes/comunes'
 import { cuandoTexto, numero } from './componentes/utilidades'
 
 const dos = (n) => String(n).padStart(2, '0')
@@ -33,7 +31,9 @@ const atajos = () => {
 		{ clave: 'anterior', texto: 'Mes anterior', desde: fechaLocal(new Date(hoy.getFullYear(), hoy.getMonth() - 1, 1)), hasta: fechaLocal(new Date(hoy.getFullYear(), hoy.getMonth(), 0)) },
 	]
 }
-const TIPOS = [{ clave: '', texto: 'Todo' }, { clave: 'foto', texto: 'Fotos' }, { clave: 'ubicacion', texto: 'Ubicación' }, { clave: 'posicion', texto: 'Posición del predio' }]
+// 2026-12-10: nombres que no se confunden (ver AYUDA_TIPOS).
+const TIPOS = [{ clave: '', texto: 'Todo' }, { clave: 'foto', texto: 'Fotos de la visita' }, { clave: 'ubicacion', texto: 'Ubicación de la visita' }, { clave: 'posicion', texto: 'Posición del predio' }]
+const AYUDA_TIPOS = 'La ubicación de la visita es dónde estaba el gestor al registrarla; la posición del predio es dónde está la casa (la que ve la app).'
 // S05-H5.14: las posiciones de predios agregan los orígenes sugerencia, corrección desde una visita y fuera de la web.
 const ORIGENES = [{ clave: '', texto: 'Todos' }, { clave: 'individual', texto: 'Individual' }, { clave: 'carga', texto: 'Carga masiva' }, { clave: 'deshacer', texto: 'Deshacer' }, { clave: 'sugerencia', texto: 'Sugerencia', tipo: 'posicion' }, { clave: 'visita', texto: 'Desde una visita', tipo: 'posicion' }, { clave: 'externo', texto: 'Fuera de la web', tipo: 'posicion' }]
 const TEXTO_ORIGEN = { individual: 'Individual', carga: 'Carga masiva', deshacer: 'Deshacer', sugerencia: 'Sugerencia de visitas', visita: 'Desde una visita', externo: 'Fuera de la web' }
@@ -63,7 +63,8 @@ const Grupo = ({ etiqueta, children }) => (
 )
 Grupo.propTypes = { etiqueta: PropTypes.string, children: PropTypes.node }
 
-const CambiosRecientes = () => {
+// Panel de cambios (Administracion › Auditoría de evidencia, pestaña "Cambios"). Antes era la pantalla /operacion/cambios.
+export const PanelCambios = () => {
 	const navigate = useNavigate()
 	const { puede, cargando: cargandoPermisos, error: errorPermisos } = useMisPermisos()
 	const { plaza, servicio, proceso } = useContexto()
@@ -84,11 +85,11 @@ const CambiosRecientes = () => {
 	const [datos, setDatos] = useState(null)
 	const [error, setError] = useState(null)
 	const [exportando, setExportando] = useState(false)
-	const puedeVer = puede('operacion_fotos', 'read') || puede('operacion_ubicacion', 'read') || puede('predio_posicion', 'read')
+	const puedeVer = puede('auditoria_evidencia', 'read')
 
 	const cambiar = (cambios) => {
 		const siguiente = { ...filtros, ...cambios }
-		const p = { desde: siguiente.desde, hasta: siguiente.hasta }
+		const p = { ...(busqueda.get('vista') ? { vista: busqueda.get('vista') } : {}), desde: siguiente.desde, hasta: siguiente.hasta }
 		if (siguiente.persona) p.persona = siguiente.persona
 		if (siguiente.tipo) p.tipo = siguiente.tipo
 		if (siguiente.origen) p.origen = siguiente.origen
@@ -146,8 +147,7 @@ const CambiosRecientes = () => {
 
 	const acciones = (
 		<>
-			<Button variant="outlined" startIcon={<ArrowBackIcon />} onClick={() => navigate('/operacion')}>Hoy en campo</Button>
-			{puede('operacion', 'export') && (
+			{puede('auditoria_evidencia', 'export') && (
 				<Button variant="outlined" startIcon={<FileDownloadOutlinedIcon />} onClick={exportar} disabled={!d || !d.cambios.length || exportando}>{exportando ? 'Exportando…' : 'Exportar'}</Button>
 			)}
 		</>
@@ -184,7 +184,7 @@ const CambiosRecientes = () => {
 	let contenido
 	if (cargandoPermisos) contenido = <Skeleton variant="rectangular" height={240} sx={{ borderRadius: '4px' }} />
 	else if (errorPermisos) contenido = <EstadoPantalla icono={ErrorOutlineIcon} titulo="No se pudieron revisar tus permisos" descripcion="Vuelve a cargar la página." />
-	else if (!puedeVer) contenido = <EstadoPantalla icono={LockOutlinedIcon} titulo="No tienes acceso a los cambios recientes" descripcion="Pide a un administrador el permiso de ver fotos, ubicaciones o posiciones de predios de Operación." />
+	else if (!puedeVer) contenido = <EstadoPantalla icono={LockOutlinedIcon} titulo="No tienes acceso a la auditoría de evidencia" descripcion="Pide a un administrador el permiso “Administracion › Auditoría de evidencia”." />
 	else if (!contexto) contenido = <EstadoPantalla icono={PlaceOutlinedIcon} titulo="Elige plaza, servicio y proceso" descripcion="Usa el selector de la barra superior." />
 	else if (error) {
 		contenido = (
@@ -272,18 +272,22 @@ const CambiosRecientes = () => {
 	}
 
 	return (
-		<TemaSero>
-			<Box sx={{ px: { xs: 2, md: 4 }, py: { xs: 3, md: 4 }, maxWidth: 1320, mx: 'auto', bgcolor: colores.blanco, minHeight: '100%' }}>
-				<EncabezadoPagina
-					eyebrow="Operación · beta"
-					titulo="Cambios recientes"
-					descripcion="Fotos, ubicaciones y posiciones de predios cambiadas desde la web. Se aplican al guardar; aquí se revisan."
-					acciones={puedeVer ? acciones : null}
-				/>
-				{contenido}
+		<>
+			<Box sx={{ display: 'flex', gap: 2, alignItems: 'flex-start', mb: 2, flexWrap: 'wrap' }}>
+				<Typography sx={{ fontSize: 13, color: colores.texto2, flex: 1, minWidth: 280 }}>
+					Fotos de la visita, ubicaciones de la visita y posiciones de predios cambiadas desde la web. Se aplican al guardar; aquí se revisan. {AYUDA_TIPOS}
+				</Typography>
+				{puedeVer && acciones}
 			</Box>
-		</TemaSero>
+			{contenido}
+		</>
 	)
 }
 
-export default CambiosRecientes
+// La ruta vieja /operacion/cambios lleva a la Auditoría de evidencia (con sus filtros); ahí se ve "sin permiso" si no lo tiene.
+const RedirigirCambios = () => {
+	const [busqueda] = useSearchParams()
+	return <Navigate to={`/administracion/auditoria-evidencia?vista=cambios${busqueda.toString() ? `&${busqueda.toString()}` : ''}`} replace />
+}
+
+export default RedirigirCambios

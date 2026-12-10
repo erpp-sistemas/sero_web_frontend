@@ -15,7 +15,8 @@ import { colores } from '../../tema/seroTheme'
 import useMisPermisos from '../../hooks/useMisPermisos'
 import useContexto from '../../hooks/useContexto'
 import { mensajeDeError } from '../../api/usuariosAdmin'
-import { operacionArchivoDescargaRequest, operacionDescargasRequest, operacionPedirDescargaRequest } from '../../api/operacion'
+import { operacionArchivoDescargaRequest, operacionCatalogoDescargaRequest, operacionDescargasRequest, operacionPedirDescargaRequest } from '../../api/operacion'
+import SelectorCampos from './componentes/SelectorCampos'
 import { Campo, ChipEstado, EncabezadoPagina, EstadoPantalla } from '../usuarios/componentes/comunes'
 import { numero } from './componentes/utilidades'
 
@@ -70,6 +71,24 @@ const Descargas = () => {
 	const [espacio, setEspacio] = useState(null) // S05-H5.7: espacio de la carpeta de descargas del servidor
 	const [errorLista, setErrorLista] = useState('')
 	const [bajando, setBajando] = useState(null)
+	// S05-H5.15: catálogo de columnas y la selección (la última de esta persona en esta plaza y servicio, o el básico).
+	const [catalogo, setCatalogo] = useState(null)
+	const [errorCatalogo, setErrorCatalogo] = useState('')
+	const [campos, setCampos] = useState([])
+	const cargarCatalogo = useCallback(async (inicial = false) => {
+		if (!contexto) return
+		try {
+			const { data } = await operacionCatalogoDescargaRequest(contexto)
+			setCatalogo(data)
+			setErrorCatalogo('')
+			if (inicial) setCampos(data.ultima ?? data.basico)
+		} catch (e) {
+			setErrorCatalogo(mensajeDeError(e, 'No se pudieron cargar las columnas.'))
+		}
+	}, [contexto])
+	useEffect(() => {
+		if (!cargandoPermisos && puedeExportar) cargarCatalogo(true)
+	}, [cargandoPermisos, puedeExportar, cargarCatalogo])
 
 	const cargar = useCallback(async () => {
 		try {
@@ -99,12 +118,13 @@ const Descargas = () => {
 		if (!desde) nuevos.desde = 'Elige la fecha inicial.'
 		if (!hasta) nuevos.hasta = 'Elige la fecha final.'
 		if (desde && hasta && hasta < desde) nuevos.hasta = 'Debe ser igual o posterior a la inicial.'
+		if (catalogo && !campos.length) nuevos.campos = 'Elige al menos una columna.'
 		setErrores(nuevos)
 		if (Object.keys(nuevos).length) return
 		setEnviando(true)
 		setAviso(null)
 		try {
-			await operacionPedirDescargaRequest(contexto, { desde, hasta, formato })
+			await operacionPedirDescargaRequest(contexto, { desde, hasta, formato, ...(catalogo ? { campos } : {}) })
 			setAviso({ tipo: 'success', texto: 'Se está preparando. Aparece abajo y puedes seguir trabajando; te avisa aquí cuando esté lista.' })
 			cargar()
 		} catch (e) {
@@ -147,7 +167,7 @@ const Descargas = () => {
 						Gestiones de {proceso.nombre_proceso} · {servicio.nombre_servicio} · {plaza.nombre_plaza}
 					</Typography>
 					<Typography sx={{ fontSize: 13, color: colores.texto2, mb: 2.5, maxWidth: 760 }}>
-						Una fila por gestión, con cada campo del formulario como columna, el gestor, la tarea, el estatus del predio, si la visita está completa y si sus fotos ya están sincronizadas o siguen por sincronizar. De las fotos va el nombre del archivo y su tipo (no los enlaces).
+						Una fila por gestión con las columnas que elijas abajo: de la gestión y su formulario, de la cuenta y el contribuyente, del domicilio y la posición del predio, del servicio, del adeudo (con permiso) y de la asignación. Empieza con lo básico o con una plantilla.
 					</Typography>
 					<Box role="group" aria-label="Periodos rápidos" sx={{ display: 'flex', gap: 1, flexWrap: 'wrap', mb: 2 }}>
 						{atajos.map((p) => {
@@ -178,8 +198,12 @@ const Descargas = () => {
 							</RadioGroup>
 						</Campo>
 					</Box>
+					{errorCatalogo && <Alert severity="error" sx={{ mt: 2 }} action={<Button onClick={() => cargarCatalogo(true)}>Reintentar</Button>}>{errorCatalogo}</Alert>}
+					{!catalogo && !errorCatalogo && <Skeleton variant="rectangular" height={160} sx={{ borderRadius: '4px', mt: 3 }} />}
+					{catalogo && <SelectorCampos contexto={contexto} catalogo={catalogo} valor={campos} onChange={setCampos} onRecargarCatalogo={() => cargarCatalogo(false)} />}
+					{errores.campos && <Typography sx={{ fontSize: 12, color: '#B42318', mt: 1 }}>{errores.campos}</Typography>}
 					<Box sx={{ display: 'flex', gap: 2, alignItems: 'center', mt: 2, flexWrap: 'wrap' }}>
-						<Button variant="contained" onClick={pedir} disabled={enviando || enCurso}>
+						<Button variant="contained" onClick={pedir} disabled={enviando || enCurso || !catalogo}>
 							{enviando ? 'Pidiendo…' : 'Preparar descarga'}
 						</Button>
 						<Typography sx={{ fontSize: 13, color: colores.texto3 }}>
@@ -224,7 +248,7 @@ const Descargas = () => {
 										<TableRow key={d.id}>
 											<TableCell sx={{ whiteSpace: 'nowrap', fontFeatureSettings: '"tnum"' }}>{fechaHora(d.creada_en)}</TableCell>
 											<TableCell>
-												{d.tipo === 'padron' ? 'Padrón con coordenadas' : d.proceso ?? d.id_proceso}
+												{d.tipo === 'padron' ? 'Padrón con coordenadas' : d.proceso ?? d.id_proceso}{d.columnas ? ` · ${d.columnas} columnas` : ''}
 												<Box component="span" sx={{ display: 'block', fontSize: 12, color: colores.texto3 }}>{d.plaza} · {d.servicio}</Box>
 											</TableCell>
 											<TableCell sx={{ whiteSpace: 'nowrap', fontFeatureSettings: '"tnum"' }}>{d.tipo === 'padron' ? `Corte al ${fechaCorta(d.desde)}` : `${fechaCorta(d.desde)} – ${fechaCorta(d.hasta)}`}</TableCell>

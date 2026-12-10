@@ -44,7 +44,7 @@ const UbicacionVisita = ({ visita: v, puede, onPedir }) => {
 			{puede?.corregir && (
 				<Box sx={{ display: 'flex', gap: 1 }}>
 					<Button size="small" sx={{ height: 26, fontSize: 12, color: colores.marino, px: 1 }} onClick={parar(() => onPedir(v, 'corregir'))}>
-						{v.sin_ubicacion ? 'Agregar ubicación' : 'Corregir ubicación'}
+						{v.sin_ubicacion ? 'Agregar ubicación de la visita' : 'Corregir ubicación de la visita'}
 					</Button>
 					{v.ubicacion_corregida && (
 						<Button size="small" sx={{ height: 26, fontSize: 12, color: colores.marino, px: 1 }} onClick={parar(() => onPedir(v, 'restaurar'))}>Volver a la original</Button>

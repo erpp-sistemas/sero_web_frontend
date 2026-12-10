@@ -82,6 +82,12 @@ export const operacionDeshacerCargaRequest = (ctx, id, cuerpo) => axios.post(`/o
 
 // S05-H5.13-e: Operación › Cambios recientes. filtros: { desde, hasta, persona?, tipo?, origen?, revisar? }
 export const operacionCambiosRequest = (ctx, { desde, hasta, persona, tipo, origen, revisar }) =>
-	axios.get('/operacion/cambios', {
+	axios.get('/auditoria/evidencia/cambios', { // Administracion › Auditoría de evidencia (2026-12-10)
 		params: { ...params(ctx), desde, hasta, ...(persona ? { persona } : {}), ...(tipo ? { tipo } : {}), ...(origen ? { origen } : {}), ...(revisar ? { revisar: '1' } : {}) },
 	})
+
+// S05-H5.15: catálogo de columnas de la descarga y plantillas (operacion.export).
+export const operacionCatalogoDescargaRequest = (ctx) => axios.get('/operacion/descargas/catalogo', { params: params(ctx), timeout: 120000 })
+export const operacionCrearPlantillaRequest = (ctx, cuerpo) => axios.post('/operacion/descargas/plantillas', cuerpo, { params: params(ctx) })
+export const operacionCambiarPlantillaRequest = (ctx, id, cuerpo) => axios.put(`/operacion/descargas/plantillas/${encodeURIComponent(id)}`, cuerpo, { params: params(ctx) })
+export const operacionQuitarPlantillaRequest = (ctx, id) => axios.post(`/operacion/descargas/plantillas/${encodeURIComponent(id)}/quitar`, {}, { params: params(ctx) })

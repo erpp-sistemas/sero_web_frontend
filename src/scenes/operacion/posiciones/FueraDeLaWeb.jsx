@@ -4,7 +4,7 @@
 // revisó y por qué (no cambia la posición); para revertirlo, corrige la cuenta o deshaz el registro en Buscar cuenta.
 import { useCallback, useEffect, useState } from 'react'
 import PropTypes from 'prop-types'
-import { useSearchParams } from 'react-router-dom'
+import { useNavigate } from 'react-router-dom'
 import {
 	Alert, Box, Button, Checkbox, Dialog, DialogActions, DialogContent, DialogTitle, MenuItem, Skeleton, Table, TableBody, TableCell,
 	TableContainer, TableHead, TableRow, TextField, Typography,
@@ -70,7 +70,7 @@ const DialogoRegistrar = ({ filas, contexto, motivos, onCerrar, onHecho }) => {
 DialogoRegistrar.propTypes = { filas: PropTypes.array, contexto: PropTypes.object, motivos: PropTypes.array, onCerrar: PropTypes.func, onHecho: PropTypes.func }
 
 const FueraDeLaWeb = ({ contexto, motivos, puedeCorregir, onCambio, version = 0 }) => {
-	const [, setBusqueda] = useSearchParams()
+	const navigate = useNavigate()
 	const [datos, setDatos] = useState(null)
 	const [error, setError] = useState('')
 	const [seleccion, setSeleccion] = useState(new Set())
@@ -89,12 +89,8 @@ const FueraDeLaWeb = ({ contexto, motivos, puedeCorregir, onCambio, version = 0 
 	}, [contexto])
 	useEffect(() => { cargar() }, [cargar, version])
 
-	const irACuenta = (cuenta) => {
-		const p = new URLSearchParams()
-		p.set('vista', 'buscar')
-		p.set('cuenta', cuenta)
-		setBusqueda(p)
-	}
+	// Desde la Auditoría de evidencia: abre la cuenta en Posiciones de predios.
+	const irACuenta = (cuenta) => navigate(`/operacion/posiciones?vista=buscar&cuenta=${encodeURIComponent(cuenta)}`)
 
 	if (error) return <EstadoPantalla icono={ErrorOutlineIcon} titulo="No se pudo revisar" descripcion={error} accion={<Button variant="outlined" onClick={cargar}>Reintentar</Button>} />
 	if (!datos) return <Skeleton variant="rectangular" height={240} sx={{ borderRadius: '4px' }} />

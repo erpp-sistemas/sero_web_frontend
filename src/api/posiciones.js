@@ -49,7 +49,8 @@ export const posicionesDeshacerCargaRequest = (ctx, id, comentario) =>
 	axios.post(`/operacion/posiciones/cargas/${encodeURIComponent(id)}/deshacer`, { comentario }, { params: params(ctx), timeout: 300000 })
 
 // Cambios fuera de la web (S05-H5.14-f).
-export const posicionesFueraDeLaWebRequest = (ctx) => axios.get('/operacion/posiciones/fuera-de-la-web', { params: params(ctx), timeout: 120000 })
+// Desde 2026-12-10 en Administracion › Auditoría de evidencia (auditoria_evidencia.read; registrar pide además predio_posicion.update).
+export const posicionesFueraDeLaWebRequest = (ctx) => axios.get('/auditoria/evidencia/fuera-de-la-web', { params: params(ctx), timeout: 120000 })
 // cuerpo: { filas: [{ id, lat_esperada, lon_esperada, lat_actual, lon_actual }], motivo, comentario }
 export const posicionesRegistrarExternosRequest = (ctx, cuerpo) =>
-	axios.post('/operacion/posiciones/fuera-de-la-web/registrar', cuerpo, { params: params(ctx) })
+	axios.post('/auditoria/evidencia/fuera-de-la-web/registrar', cuerpo, { params: params(ctx) })

@@ -18,7 +18,6 @@ import { EncabezadoPagina, EstadoPantalla } from '../../usuarios/componentes/com
 import BuscarCuenta from './BuscarCuenta'
 import ListaPosiciones from './ListaPosiciones'
 import CargaPosiciones from './CargaPosiciones'
-import FueraDeLaWeb from './FueraDeLaWeb'
 
 const VISTAS = [
 	{ clave: 'buscar', texto: 'Buscar cuenta' },
@@ -26,8 +25,6 @@ const VISTAS = [
 	{ clave: 'aproximadas', texto: 'Aproximadas', lista: true },
 	{ clave: 'fuera_del_area', texto: 'Fuera del área', lista: true },
 	{ clave: 'carga', texto: 'Carga masiva', permisos: ['create', 'update'] },
-	// Siempre visible para quien puede ver, con su número aunque sea (0).
-	{ clave: 'fuera_de_la_web', texto: 'Cambios fuera de la web', lista: true },
 ]
 const numero = (n) => new Intl.NumberFormat('es-MX').format(n)
 
@@ -93,8 +90,7 @@ const Posiciones = () => {
 				{vista === 'carga' && (puede('predio_posicion', 'create') || puede('predio_posicion', 'update')) && (
 					<CargaPosiciones {...comunes} puedeCargar={puede('predio_posicion', 'create')} puedeExportar={puede('predio_posicion', 'export')} />
 				)}
-				{vista === 'fuera_de_la_web' && <FueraDeLaWeb {...comunes} />}
-				{VISTAS.find((v) => v.clave === vista)?.lista && vista !== 'fuera_de_la_web' && (
+				{VISTAS.find((v) => v.clave === vista)?.lista && (
 					<ListaPosiciones key={vista} tipo={vista} {...comunes} puedeExportar={puede('predio_posicion', 'export')} />
 				)}
 			</>

@@ -97,7 +97,6 @@ const Operacion = () => {
 	const haceCuanto = useHaceCuanto(datos?.recibido)
 
 	// S05-H5.13: cambios de evidencia (sin aprobación); los ve quien puede ver fotos o ubicaciones.
-	const puedeVerCambios = puede('operacion_fotos', 'read') || puede('operacion_ubicacion', 'read')
 
 	const cargar = useCallback(async ({ silenciosa = false } = {}) => {
 		// Un refresco automático no se encima con otra petición del mismo proceso. Una carga por cambio de proceso nunca
@@ -268,11 +267,6 @@ const Operacion = () => {
 					Desempeño
 				</Button>
 			</Box>
-			{puedeVerCambios && (
-				<Button variant="outlined" onClick={() => navigate('/operacion/cambios')}>
-					Cambios recientes
-				</Button>
-			)}
 			{puede('operacion_fotos', 'create') && (
 				<Button variant="outlined" onClick={() => navigate('/operacion/fotos/carga')}>
 					Cargar fotos
