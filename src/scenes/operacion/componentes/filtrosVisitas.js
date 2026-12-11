@@ -46,9 +46,9 @@ export const FILTROS_VISITAS = [
 	},
 	{
 		clave: 'lejos',
-		texto: 'Lejos del domicilio',
+		texto: 'Lejos de la posición del predio',
 		aplica: (v) => v.lejos_domicilio,
-		explica: 'Lejos del domicilio: la visita se registró a más de 500 m de la dirección de la cuenta. Puede ser error del gestor o de la dirección guardada.',
+		explica: 'Lejos de la posición del predio: la visita quedó a más de 500 m de la posición del predio. Solo se marca cuando esa posición es confiable (no aproximada, no fuera del área y con punto).',
 	},
 	{
 		clave: 'rapidas',

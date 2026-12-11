@@ -3,7 +3,8 @@
 // cambian si una visita cuenta para pagos válidos. S05-H5.3: fotos con su origen (FotosVisita). S05-H5.13: historial de cambios con "Deshacer".
 import { useEffect, useRef } from 'react'
 import PropTypes from 'prop-types'
-import { Box, Button, Typography } from '@mui/material'
+import { Link as RouterLink } from 'react-router-dom'
+import { Box, Button, Link, Typography } from '@mui/material'
 import ScheduleIcon from '@mui/icons-material/Schedule'
 import { colores } from '../../../tema/seroTheme'
 import { ChipEstado } from '../../usuarios/componentes/comunes'
@@ -64,7 +65,37 @@ const Hueco = ({ minutos }) => (
 )
 Hueco.propTypes = { minutos: PropTypes.number.isRequired }
 
-const LineaTiempo = ({ visitas, reglas, seleccionada, onElegir, onVerFoto, puedeFotos, onAjustar, puedeUbicacion, onUbicacion, onDeshacer }) => {
+// Revisión UX 2026-12 (#5): señal neutral cuando la posición del predio no es confiable (en lugar de "lejos").
+const TEXTO_POSICION = {
+	aproximada: (n) => `Posición del predio aproximada: la comparten ${n} cuentas`,
+	sin_posicion: () => 'El predio no tiene posición en el padrón',
+	fuera_del_area: () => 'Posición del predio fuera del área de la plaza',
+}
+const PosicionNoConfiable = ({ visita, puede }) => {
+	const texto = TEXTO_POSICION[visita.posicion_predio]
+	if (!texto) return null
+	return (
+		<Typography sx={{ fontSize: 12, color: colores.texto2, mt: 0.5 }}>
+			{texto(visita.cuentas_en_el_punto)}
+			{puede && visita.cuenta && (
+				<>
+					{' · '}
+					<Link
+						component={RouterLink}
+						to={`/operacion/posiciones?vista=buscar&cuenta=${encodeURIComponent(visita.cuenta)}`}
+						onClick={(e) => e.stopPropagation()}
+						sx={{ fontSize: 12, display: 'inline-block', py: '6px' }}
+					>
+						Corregir posición ›
+					</Link>
+				</>
+			)}
+		</Typography>
+	)
+}
+PosicionNoConfiable.propTypes = { visita: PropTypes.object.isRequired, puede: PropTypes.bool }
+
+const LineaTiempo = ({ visitas, reglas, seleccionada, onElegir, onVerFoto, puedeFotos, onAjustar, puedeUbicacion, onUbicacion, onDeshacer, puedeCorregirPosicion = false }) => {
 	const filas = useRef(new Map())
 
 	// Al elegir un punto en el mapa, la fila se muestra.
@@ -81,7 +112,7 @@ const LineaTiempo = ({ visitas, reglas, seleccionada, onElegir, onVerFoto, puede
 			{visitas.map((v) => {
 				const activa = v.numero === seleccionada
 				const revisar = []
-				if (v.lejos_domicilio) revisar.push(`lejos del domicilio: a ${distanciaTexto(v.metros_domicilio).replace('≈ ', '')} de la dirección de la cuenta`)
+				if (v.lejos_domicilio) revisar.push(`la visita quedó a ${distanciaTexto(v.metros_domicilio).replace('≈ ', '')} de la posición del predio`)
 				if (v.rapida) revisar.push(`muy seguida y lejos de la anterior: ${tiempoCorto(v.segundos_desde_anterior)} después y a ${distanciaTexto(v.metros_desde_anterior).replace('≈ ', '')}`)
 				return (
 					<Box key={v.id} component="li" sx={{ p: 0 }}>
@@ -130,9 +161,10 @@ const LineaTiempo = ({ visitas, reglas, seleccionada, onElegir, onVerFoto, puede
 								<FotosVisita visita={v} puede={puedeFotos} onVerFoto={onVerFoto} onAjustar={onAjustar} />
 								{v.domicilio && (
 									<Typography sx={{ fontSize: 12, color: colores.texto3, mt: 0.5 }}>
-										Domicilio: {v.domicilio}{v.metros_domicilio !== null && !v.lejos_domicilio ? ` (${distanciaTexto(v.metros_domicilio)})` : ''}
+										Domicilio: {v.domicilio}{v.metros_domicilio !== null && !v.lejos_domicilio && (v.posicion_predio ?? 'con_posicion') === 'con_posicion' ? ` (${distanciaTexto(v.metros_domicilio)})` : ''}
 									</Typography>
 								)}
+								<PosicionNoConfiable visita={v} puede={puedeCorregirPosicion} />
 								<UbicacionVisita visita={v} puede={puedeUbicacion} onPedir={onUbicacion} />
 								<HistorialCambios cambios={v.cambios} onDeshacer={(c) => onDeshacer({ cambio: c, cuenta: v.cuenta })} />
 							</Box>
@@ -141,7 +173,7 @@ const LineaTiempo = ({ visitas, reglas, seleccionada, onElegir, onVerFoto, puede
 				)
 			})}
 			<Typography component="li" sx={{ fontSize: 12, color: colores.texto3, pt: 1.5, borderTop: `1px solid ${colores.linea}` }}>
-				Distancias en línea recta entre las ubicaciones guardadas (la corregida, si la hay). “Para revisar”: más de {reglas.lejos_metros} m del domicilio, o menos de {reglas.rapida_segundos / 60} min y más de {reglas.rapida_metros} m desde la anterior, o más de {reglas.hueco_minutos} min sin visitas antes. No cambian los pagos válidos.
+				Distancias en línea recta entre las ubicaciones guardadas (la corregida, si la hay). “Para revisar”: más de {reglas.lejos_metros} m de la posición del predio (solo si es confiable), o menos de {reglas.rapida_segundos / 60} min y más de {reglas.rapida_metros} m desde la anterior, o más de {reglas.hueco_minutos} min sin visitas antes. No cambian los pagos válidos.
 			</Typography>
 		</Box>
 	)
@@ -156,6 +188,7 @@ LineaTiempo.propTypes = {
 	puedeFotos: PropTypes.object,
 	onAjustar: PropTypes.func.isRequired,
 	puedeUbicacion: PropTypes.object,
+	puedeCorregirPosicion: PropTypes.bool,
 	onUbicacion: PropTypes.func,
 	onDeshacer: PropTypes.func.isRequired,
 }

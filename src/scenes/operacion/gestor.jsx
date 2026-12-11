@@ -278,7 +278,7 @@ const DetalleGestor = () => {
 						etiqueta="Para revisar"
 						detalle={
 							<>
-								<Enlace onClick={() => setFiltro('lejos')} etiqueta="Ver las visitas lejos del domicilio">{numero(r.lejos_domicilio)} lejos del domicilio</Enlace>
+								<Enlace onClick={() => setFiltro('lejos')} etiqueta="Ver las visitas lejos de la posición del predio">{numero(r.lejos_domicilio)} lejos del predio</Enlace>
 								{' · '}
 								<Enlace onClick={() => setFiltro('rapidas')} etiqueta="Ver las visitas muy seguidas y lejos de la anterior">{numero(r.rapidas)} muy seguidas</Enlace>
 								{' · '}
@@ -334,6 +334,7 @@ const DetalleGestor = () => {
 									puedeFotos={d.puede_fotos}
 									onAjustar={setAjuste}
 									puedeUbicacion={d.puede_ubicacion}
+									puedeCorregirPosicion={puede('predio_posicion', 'update')}
 									onUbicacion={(visita, accion) => setUbicacion({ visita, accion })}
 									onDeshacer={setDeshacer}
 								/>

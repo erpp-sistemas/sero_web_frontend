@@ -7,16 +7,19 @@ import { ESTADOS } from './utilidades'
 // Encabezado igual en todas: eyebrow → título 30/300 → frase → acciones a la derecha.
 export const EncabezadoPagina = ({ eyebrow, titulo, descripcion, acciones }) => (
 	<Box
+		// Revisión UX 2026-12 (#3): el título se queda con al menos 360 px; si los botones no caben a su lado, bajan
+		// a una línea propia (antes el título se partía en dos: "Hoy en / campo").
 		sx={{
 			display: 'flex',
 			flexDirection: { xs: 'column', sm: 'row' },
+			flexWrap: 'wrap',
 			alignItems: { xs: 'stretch', sm: 'flex-end' },
 			justifyContent: 'space-between',
 			gap: 2,
 			mb: 3,
 		}}
 	>
-		<Box sx={{ minWidth: 0 }}>
+		<Box sx={{ minWidth: 0, flex: { sm: '1 1 360px' } }}>
 			{eyebrow && (
 				<Typography variant="overline" component="p" sx={{ textTransform: 'uppercase', lineHeight: 1.45, display: 'block' }}>
 					{eyebrow}
@@ -27,7 +30,7 @@ export const EncabezadoPagina = ({ eyebrow, titulo, descripcion, acciones }) => 
 			</Typography>
 			{descripcion && <Typography sx={{ color: colores.texto2, mt: 1 }}>{descripcion}</Typography>}
 		</Box>
-		{acciones && <Box sx={{ display: 'flex', gap: 1, flexWrap: 'wrap', flexShrink: 0 }}>{acciones}</Box>}
+		{acciones && <Box sx={{ display: 'flex', gap: 1, flexWrap: 'wrap', flex: { sm: '0 1 auto' }, justifyContent: { sm: 'flex-end' }, ml: { sm: 'auto' } }}>{acciones}</Box>}
 	</Box>
 )
 

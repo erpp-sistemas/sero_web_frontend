@@ -135,14 +135,14 @@ const CuadriculaPermisos = ({ grupos, acciones = ACCIONES, valor, onCambiar, mar
 			/>
 			{leyenda && <Leyenda textos={leyenda} />}
 			<Box sx={{ border: `1px solid ${colores.linea}`, borderRadius: '4px', maxHeight: alto, overflow: 'auto', bgcolor: colores.blanco }}>
-				<Box component="table" id={idTabla} sx={{ borderCollapse: 'separate', borderSpacing: 0, width: '100%', minWidth: 160 + columnas.length * 96, fontSize: 13 }}>
+				<Box component="table" id={idTabla} sx={{ borderCollapse: 'separate', borderSpacing: 0, width: '100%', minWidth: 150 + columnas.length * 80, fontSize: 13 }}>
 					<Box component="thead">
 						<Box component="tr">
-							<Box component="th" scope="col" sx={{ ...encabezado, textAlign: 'left', left: 0, zIndex: 2, minWidth: 180, px: 2 }}>
+							<Box component="th" scope="col" sx={{ ...encabezado, textAlign: 'left', left: 0, zIndex: 2, minWidth: 150, px: 2 }}>
 								Pantalla
 							</Box>
 							{columnas.map((c) => (
-								<Box component="th" scope="col" key={c.codigo} sx={{ ...encabezado, textAlign: 'center', width: 96, lineHeight: 1.2 }}>
+								<Box component="th" scope="col" key={c.codigo} sx={{ ...encabezado, textAlign: 'center', width: 80, lineHeight: 1.2, fontSize: 11, letterSpacing: '0.02em', px: 0.5 }}>
 									{c.nombre}
 									{c.es_especial && (
 										<Box component="span" sx={{ display: 'block', textTransform: 'none', letterSpacing: 0, color: '#9A5B00', fontSize: 11 }}>

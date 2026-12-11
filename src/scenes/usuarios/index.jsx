@@ -405,7 +405,7 @@ const Usuarios = () => {
 		<TemaSero>
 			<Box sx={{ px: { xs: 2, md: 4 }, py: { xs: 3, md: 4 }, maxWidth: 1320, mx: 'auto', bgcolor: colores.blanco, minHeight: '100%' }}>
 				<EncabezadoPagina
-					eyebrow="Administración"
+					eyebrow="Configuración"
 					titulo="Usuarios"
 					descripcion="Quién entra a la web y a la app, con qué rol, en qué plazas y qué puede hacer."
 					acciones={!misPermisos.cargando && puedeLeer ? acciones : null}

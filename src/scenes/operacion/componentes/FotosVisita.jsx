@@ -53,9 +53,10 @@ const FotosVisita = ({ visita, puede, onVerFoto, onAjustar }) => {
 									size="small"
 									aria-label={`Cambiar ${etiquetaFoto(f.tipo).toLowerCase()} de las ${hora(f.hora)}`}
 									onClick={(e) => setMenu({ ancla: e.currentTarget, foto: f })}
-									sx={{ position: 'absolute', top: 2, right: 2, width: 22, height: 22, bgcolor: 'rgba(255,255,255,.9)', border: `1px solid ${colores.linea}`, '&:hover': { bgcolor: colores.blanco } }}
+									// Revisión UX 2026-12 (#1): 32 px de área (WCAG 2.5.8 pide al menos 24)
+									sx={{ position: 'absolute', top: 2, right: 2, width: 32, height: 32, bgcolor: 'rgba(255,255,255,.92)', border: `1px solid ${colores.linea}`, '&:hover': { bgcolor: colores.blanco } }}
 								>
-									<MoreVertIcon sx={{ fontSize: 16, color: colores.marino }} />
+									<MoreVertIcon sx={{ fontSize: 18, color: colores.marino }} />
 								</IconButton>
 							)}
 						</Box>

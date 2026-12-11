@@ -333,7 +333,9 @@ const CargaPosiciones = ({ contexto, motivos, puedeCargar, puedeCorregir, puedeE
 			)}
 
 			{puedeCargar && (
-				<Box sx={{ display: 'grid', gridTemplateColumns: { xs: '1fr', md: 'minmax(0, 1fr) minmax(0, 1.3fr)' }, gap: 3, mb: 4 }}>
+				<Box sx={{ display: 'grid', gridTemplateColumns: { xs: '1fr', md: puedeExportar ? 'minmax(0, 1fr) minmax(0, 1.3fr)' : '1fr' }, gap: 3, mb: 4 }}>
+					{/* Revisión UX 2026-12 (#6): sin permiso de descargar no se muestra la sección de la plantilla. */}
+					{puedeExportar && (
 					<Box component="section" aria-labelledby="titulo-plantilla" sx={{ border: `1px solid ${colores.linea}`, borderRadius: '4px', p: 3 }}>
 						<Typography id="titulo-plantilla" component="h3" sx={{ fontSize: 16, fontWeight: 500, color: colores.tinta, mb: 0.5 }}>1. Plantilla</Typography>
 						<Typography sx={{ fontSize: 13, color: colores.texto2, mb: 2 }}>
@@ -346,14 +348,13 @@ const CargaPosiciones = ({ contexto, motivos, puedeCargar, puedeCorregir, puedeE
 								</Button>
 								<Button variant="outlined" onClick={() => bajarPlantilla('csv')} disabled={plantilla?.estado === 'bajando'}>{plantilla?.estado === 'bajando' && plantilla.formato === 'csv' ? 'Descargando…' : 'CSV'}</Button>
 							</Box>
-						) : (
-							<Typography sx={{ fontSize: 13, color: colores.texto3 }}>Para descargar la plantilla pide el permiso “Posiciones de predios: exportar”.</Typography>
-						)}
+						) : null}
 						{plantilla?.estado === 'bajando' && <Typography sx={{ fontSize: 12, color: colores.texto3, mt: 1 }}>Todas las cuentas del servicio: tarda unos segundos.</Typography>}
 						{plantilla?.estado === 'error' && <Alert severity="error" sx={{ mt: 1.5 }}>{plantilla.texto}</Alert>}
 					</Box>
+					)}
 					<Box component="section" aria-labelledby="titulo-subir" sx={{ border: `1px solid ${colores.linea}`, borderRadius: '4px', p: 3 }}>
-						<Typography id="titulo-subir" component="h3" sx={{ fontSize: 16, fontWeight: 500, color: colores.tinta, mb: 0.5 }}>2. Subir el archivo</Typography>
+						<Typography id="titulo-subir" component="h3" sx={{ fontSize: 16, fontWeight: 500, color: colores.tinta, mb: 0.5 }}>{puedeExportar ? '2. ' : ''}Subir el archivo</Typography>
 						<Typography sx={{ fontSize: 13, color: colores.texto2, mb: 2 }}>
 							Excel (.xlsx) o CSV de hasta {MAX_MB} MB y 60,000 filas, con las columnas cuenta, latitud y longitud (y, si quieres, motivo y comentario por fila). Primero ves una vista previa; nada cambia hasta aplicar.
 						</Typography>

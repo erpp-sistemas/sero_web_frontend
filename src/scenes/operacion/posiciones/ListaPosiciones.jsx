@@ -15,7 +15,8 @@ import { colores } from '../../../tema/seroTheme'
 import { mensajeDeError } from '../../../api/usuariosAdmin'
 import { posicionesColoniasRequest, posicionesListaRequest, posicionesUsarSugerenciasRequest } from '../../../api/posiciones'
 import { Campo, ChipEstado, EstadoPantalla } from '../../usuarios/componentes/comunes'
-import { compacta, coordenadas, metrosTexto, mono } from './comun'
+import { visuallyHidden } from '@mui/utils'
+import { accionesFijas, accionesFijasEncabezado, casilla, compacta, coordenadas, metrosTexto, mono } from './comun'
 import { descargarPlantilla } from './plantilla'
 
 const MAX_SELECCION = 2000
@@ -234,15 +235,14 @@ const ListaPosiciones = ({ tipo, contexto, motivos, puedeCorregir, puedeExportar
 						<TableRow>
 							{puedeCorregir && (
 								<TableCell padding="checkbox">
-									<Checkbox size="small" checked={todasMarcadas} indeterminate={!todasMarcadas && conSugerencia.some((f) => seleccion.has(f.cuenta))} onChange={marcarPagina} disabled={!conSugerencia.length} inputProps={{ 'aria-label': 'Elegir las de esta página con sugerencia' }} />
+									<Checkbox size="small" sx={casilla} checked={todasMarcadas} indeterminate={!todasMarcadas && conSugerencia.some((f) => seleccion.has(f.cuenta))} onChange={marcarPagina} disabled={!conSugerencia.length} inputProps={{ 'aria-label': 'Elegir las de esta página con sugerencia' }} />
 								</TableCell>
 							)}
 							<TableCell>Cuenta</TableCell>
 							<TableCell>Domicilio</TableCell>
 							<TableCell>Posición actual</TableCell>
 							<TableCell>Sugerencia de visitas</TableCell>
-							<TableCell align="right">Metros</TableCell>
-							<TableCell />
+							<TableCell sx={accionesFijasEncabezado}><Box component="span" sx={visuallyHidden}>Acciones</Box></TableCell>
 						</TableRow>
 					</TableHead>
 					<TableBody>
@@ -250,12 +250,12 @@ const ListaPosiciones = ({ tipo, contexto, motivos, puedeCorregir, puedeExportar
 							<TableRow key={f.cuenta} hover selected={seleccion.has(f.cuenta)}>
 								{puedeCorregir && (
 									<TableCell padding="checkbox">
-										<Checkbox size="small" checked={seleccion.has(f.cuenta)} onChange={() => marcar(f)} disabled={!f.sugerencia} inputProps={{ 'aria-label': `Elegir ${f.cuenta}` }} />
+										<Checkbox size="small" sx={casilla} checked={seleccion.has(f.cuenta)} onChange={() => marcar(f)} disabled={!f.sugerencia} inputProps={{ 'aria-label': `Elegir ${f.cuenta}` }} />
 									</TableCell>
 								)}
 								<TableCell sx={{ ...mono, whiteSpace: 'nowrap' }}>{f.cuenta}</TableCell>
-								<TableCell sx={{ maxWidth: 320 }}>
-									<Box sx={{ overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }} title={f.domicilio}>{f.domicilio || '—'}</Box>
+								<TableCell sx={{ minWidth: 180, maxWidth: 260 }}>
+									<Box sx={{ overflow: 'hidden', display: '-webkit-box', WebkitLineClamp: 2, WebkitBoxOrient: 'vertical', lineHeight: 1.35 }} title={f.domicilio}>{f.domicilio || '—'}</Box>
 								</TableCell>
 								<TableCell sx={{ whiteSpace: 'nowrap' }}>
 									<Box component="span" sx={mono}>{coordenadas(f.posicion?.latitud, f.posicion?.longitud)}</Box>
@@ -266,14 +266,16 @@ const ListaPosiciones = ({ tipo, contexto, motivos, puedeCorregir, puedeExportar
 									{f.sugerencia ? (
 										<>
 											<Box component="span" sx={mono}>{coordenadas(f.sugerencia.latitud, f.sugerencia.longitud)}</Box>
-											<Box sx={{ mt: 0.25 }}>{f.sugerencia.verificada ? <ChipEstado tipo="exito">Verificada</ChipEstado> : <ChipEstado tipo="neutro">Sin verificar</ChipEstado>}</Box>
+											<Box sx={{ mt: 0.25, display: 'flex', alignItems: 'center', gap: 1 }}>
+												{f.sugerencia.verificada ? <ChipEstado tipo="exito">Verificada</ChipEstado> : <ChipEstado tipo="neutro">Sin verificar</ChipEstado>}
+												<Box component="span" sx={{ fontSize: 12, fontFeatureSettings: '"tnum"', color: f.sugerencia.metros > 500 ? '#9A5B00' : colores.texto3 }}>a {metrosTexto(f.sugerencia.metros)}</Box>
+											</Box>
 										</>
 									) : <Box component="span" sx={{ color: colores.texto3 }}>Sin sugerencia</Box>}
 								</TableCell>
-								<TableCell align="right" sx={{ fontFeatureSettings: '"tnum"', color: f.sugerencia?.metros > 500 ? '#9A5B00' : undefined }}>{f.sugerencia ? metrosTexto(f.sugerencia.metros) : '—'}</TableCell>
-								<TableCell align="right" sx={{ whiteSpace: 'nowrap' }}>
-									{puedeCorregir && f.sugerencia && <Button size="small" variant="outlined" sx={{ height: 28, mr: 1 }} onClick={() => setDialogo([f])}>Usar sugerencia</Button>}
-									<Button size="small" sx={{ height: 28 }} onClick={() => irACuenta(f.cuenta)}>{puedeCorregir ? 'Corregir ›' : 'Ver ›'}</Button>
+								<TableCell align="right" sx={{ whiteSpace: 'nowrap', ...accionesFijas }}>
+									{puedeCorregir && f.sugerencia && <Button size="small" variant="outlined" sx={{ height: 32, mr: 1 }} onClick={() => setDialogo([f])}>Usar sugerencia</Button>}
+									<Button size="small" sx={{ height: 32 }} onClick={() => irACuenta(f.cuenta)}>{puedeCorregir ? 'Corregir ›' : 'Ver ›'}</Button>
 								</TableCell>
 							</TableRow>
 						))}

@@ -15,7 +15,8 @@ import { colores } from '../../../tema/seroTheme'
 import { mensajeDeError } from '../../../api/usuariosAdmin'
 import { posicionesFueraDeLaWebRequest, posicionesRegistrarExternosRequest } from '../../../api/posiciones'
 import { Campo, EstadoPantalla } from '../../usuarios/componentes/comunes'
-import { compacta, coordenadas, cuando, metrosTexto, mono } from './comun'
+import { visuallyHidden } from '@mui/utils'
+import { accionesFijas, accionesFijasEncabezado, casilla, compacta, coordenadas, cuando, metrosTexto, mono } from './comun'
 
 const DialogoRegistrar = ({ filas, contexto, motivos, onCerrar, onHecho }) => {
 	const [motivo, setMotivo] = useState('')
@@ -124,7 +125,7 @@ const FueraDeLaWeb = ({ contexto, motivos, puedeCorregir, onCambio, version = 0 
 								<TableRow>
 									{puedeCorregir && (
 										<TableCell padding="checkbox">
-											<Checkbox size="small" checked={todas} indeterminate={!todas && seleccion.size > 0} onChange={() => setSeleccion(todas ? new Set() : new Set(datos.filas.map((f) => f.id_domicilio)))} inputProps={{ 'aria-label': 'Elegir todas' }} />
+											<Checkbox size="small" sx={casilla} checked={todas} indeterminate={!todas && seleccion.size > 0} onChange={() => setSeleccion(todas ? new Set() : new Set(datos.filas.map((f) => f.id_domicilio)))} inputProps={{ 'aria-label': 'Elegir todas' }} />
 										</TableCell>
 									)}
 									<TableCell>Cuenta</TableCell>
@@ -132,7 +133,7 @@ const FueraDeLaWeb = ({ contexto, motivos, puedeCorregir, onCambio, version = 0 
 									<TableCell>Actual</TableCell>
 									<TableCell align="right">Metros</TableCell>
 									<TableCell>Esperada desde</TableCell>
-									<TableCell />
+									<TableCell sx={accionesFijasEncabezado}><Box component="span" sx={visuallyHidden}>Acciones</Box></TableCell>
 								</TableRow>
 							</TableHead>
 							<TableBody>
@@ -140,7 +141,7 @@ const FueraDeLaWeb = ({ contexto, motivos, puedeCorregir, onCambio, version = 0 
 									<TableRow key={f.id_domicilio} hover selected={seleccion.has(f.id_domicilio)}>
 										{puedeCorregir && (
 											<TableCell padding="checkbox">
-												<Checkbox size="small" checked={seleccion.has(f.id_domicilio)} onChange={() => marcar(f.id_domicilio)} inputProps={{ 'aria-label': `Elegir ${f.cuenta}` }} />
+												<Checkbox size="small" sx={casilla} checked={seleccion.has(f.id_domicilio)} onChange={() => marcar(f.id_domicilio)} inputProps={{ 'aria-label': `Elegir ${f.cuenta}` }} />
 											</TableCell>
 										)}
 										<TableCell sx={{ ...mono, whiteSpace: 'nowrap' }}>{f.cuenta}</TableCell>
@@ -148,7 +149,7 @@ const FueraDeLaWeb = ({ contexto, motivos, puedeCorregir, onCambio, version = 0 
 										<TableCell sx={{ ...mono, whiteSpace: 'nowrap' }}>{coordenadas(f.latitud_actual, f.longitud_actual)}</TableCell>
 										<TableCell align="right" sx={{ fontFeatureSettings: '"tnum"' }}>{metrosTexto(f.metros)}</TableCell>
 										<TableCell sx={{ whiteSpace: 'nowrap' }}>{f.de_donde === 'cambio' ? 'Último cambio, ' : 'Foto inicial, '}{cuando(f.desde)}</TableCell>
-										<TableCell align="right"><Button size="small" sx={{ height: 28 }} onClick={() => irACuenta(f.cuenta)}>{puedeCorregir ? 'Corregir ›' : 'Ver ›'}</Button></TableCell>
+										<TableCell align="right" sx={accionesFijas}><Button size="small" sx={{ height: 32 }} onClick={() => irACuenta(f.cuenta)}>{puedeCorregir ? 'Corregir ›' : 'Ver ›'}</Button></TableCell>
 									</TableRow>
 								))}
 							</TableBody>

@@ -148,7 +148,8 @@ const SelectorCampos = ({ contexto, catalogo, valor, onChange, onRecargarCatalog
 						<FormControlLabel control={<Checkbox size="small" checked={verVacios} onChange={(e) => setVerVacios(e.target.checked)} />} label={<Typography sx={{ fontSize: 13 }}>Mostrar también los vacíos</Typography>} />
 					</Box>
 					<Box sx={{ maxHeight: 420, overflowY: 'auto' }}>
-						{catalogo.grupos.map((g) => {
+						{/* Revisión UX 2026-12 (#6): un grupo sin permiso (adeudo y pagos) no se muestra. */}
+						{catalogo.grupos.filter((g) => g.permitido !== false).map((g) => {
 							const campos = visibles(g.clave)
 							const total = catalogo.campos.filter((c) => c.grupo === g.clave)
 							const marcadas = total.filter((c) => elegidas.has(c.clave)).length

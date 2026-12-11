@@ -80,7 +80,8 @@ const Posiciones = () => {
 	} else if (!catalogo) contenido = <Skeleton variant="rectangular" height={300} sx={{ borderRadius: '4px' }} />
 	else {
 		const comunes = { contexto, motivos: catalogo.motivos, puedeCorregir: puede('predio_posicion', 'update'), version, onCambio: huboCambio }
-		const etiqueta = (v) => (v.lista && conteos?.[v.clave] && conteos[v.clave].total !== null && conteos[v.clave].total !== undefined ? `${v.texto} (${numero(conteos[v.clave].total)})` : v.texto)
+		// Revisión UX 2026-12 (#6): sin "carga masiva" (solo corregir), la pestaña es solo el historial de sugerencias.
+		const etiqueta = (v) => (v.clave === 'carga' && !puede('predio_posicion', 'create') ? 'Sugerencias aplicadas' : v.lista && conteos?.[v.clave] && conteos[v.clave].total !== null && conteos[v.clave].total !== undefined ? `${v.texto} (${numero(conteos[v.clave].total)})` : v.texto)
 		contenido = (
 			<>
 				<Tabs value={vista} onChange={cambiarVista} aria-label="Vistas de posiciones" variant="scrollable" sx={{ borderBottom: `1px solid ${colores.linea}`, mb: 3, '& .MuiTab-root': { textTransform: 'none', fontSize: 14, minHeight: 44 } }}>

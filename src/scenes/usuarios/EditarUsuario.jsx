@@ -585,7 +585,7 @@ const EditarUsuario = () => {
 					Usuarios
 				</Button>
 				<EncabezadoPagina
-					eyebrow="Administración › Usuarios"
+					eyebrow="Configuración › Usuarios"
 					titulo={titulo}
 					descripcion={
 						esNuevo ? (

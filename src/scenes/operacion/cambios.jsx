@@ -215,11 +215,12 @@ export const PanelCambios = () => {
 					{' '}Marcas: movida más de {numero(d.umbrales.metros)} m, más de {numero(d.umbrales.cambios_dia)} cambios de una persona en un día, hecho más de {numero(d.umbrales.dias)} días después de la visita. No bloquean.
 				</Typography>
 				<TableContainer sx={{ border: `1px solid ${colores.linea}`, borderRadius: '4px', overflowX: 'auto', maxHeight: '70vh' }}>
-					<Table size="small" stickyHeader aria-label="Cambios recientes" sx={{ minWidth: 1100, ...compacta }}>
+					{/* Revisión UX 2026-12 (#4): 5 columnas (dos datos en cada una) para que quepa a 1024 px sin desplazar de lado. */}
+					<Table size="small" stickyHeader aria-label="Cambios recientes" sx={{ minWidth: 680, ...compacta }}>
 						<TableHead>
 							<TableRow>
-								<TableCell>Cuándo</TableCell><TableCell>Quién</TableCell><TableCell>Gestor · cuenta</TableCell><TableCell>Qué cambió</TableCell>
-								<TableCell>Motivo</TableCell><TableCell>Origen</TableCell><TableCell>Estado</TableCell><TableCell>Para revisar</TableCell>
+								<TableCell>Cuándo · quién</TableCell><TableCell>Gestor · cuenta</TableCell><TableCell>Qué cambió</TableCell>
+								<TableCell>Motivo · origen</TableCell><TableCell>Estado</TableCell>
 							</TableRow>
 						</TableHead>
 						<TableBody>
@@ -236,28 +237,29 @@ export const PanelCambios = () => {
 									>
 										<TableCell sx={{ whiteSpace: 'nowrap', fontFeatureSettings: '"tnum"' }}>
 											<Tooltip title={`${c.cuando.slice(0, 10)} ${c.cuando.slice(11, 19)} (hora de México)`}><span>{cuandoTexto(c.cuando)}</span></Tooltip>
+											<Box sx={{ color: colores.texto2, whiteSpace: 'normal' }}>{c.hecho_por ?? '—'}</Box>
 										</TableCell>
-										<TableCell>{c.hecho_por ?? '—'}</TableCell>
 										<TableCell>
 											<Box sx={{ minWidth: 0 }}>{c.tipo === 'posicion' ? 'Posición del predio' : c.gestor ?? '—'}</Box>
-											<Box sx={{ ...mono, color: colores.texto2 }}>{c.cuenta}{c.tipo === 'posicion' ? '' : ` · visita ${c.tipo === 'foto' ? cuandoTexto(c.fecha_gestion).slice(0, 5) : cuandoTexto(c.fecha_gestion)}`}</Box>
+											<Box sx={{ ...mono, color: colores.texto2, whiteSpace: 'nowrap' }}>{c.cuenta}</Box>
+											{c.tipo !== 'posicion' && <Box sx={{ fontSize: 12, color: colores.texto3, whiteSpace: 'nowrap' }}>visita {c.tipo === 'foto' ? cuandoTexto(c.fecha_gestion).slice(0, 5) : cuandoTexto(c.fecha_gestion)}</Box>}
 										</TableCell>
-										<TableCell sx={{ minWidth: 200 }}>
+										<TableCell sx={{ minWidth: 160 }}>
 											{c.que}
 											{c.tipo === 'posicion' && (c.antes || c.despues) && (
 												<Box sx={{ ...mono, color: colores.texto3 }}>
-													{c.antes ? `${c.antes.latitud.toFixed(6)}, ${c.antes.longitud.toFixed(6)}` : 'sin posición'} → {c.despues ? `${c.despues.latitud.toFixed(6)}, ${c.despues.longitud.toFixed(6)}` : 'sin posición'}
+													{c.antes ? `${c.antes.latitud.toFixed(6)}, ${c.antes.longitud.toFixed(6)}` : 'sin posición'} →{' '}<wbr />{c.despues ? `${c.despues.latitud.toFixed(6)}, ${c.despues.longitud.toFixed(6)}` : 'sin posición'}
 												</Box>
 											)}
 										</TableCell>
-										<TableCell sx={{ maxWidth: 260 }}>
+										<TableCell sx={{ maxWidth: 220 }}>
 											{c.motivo ?? '—'}
 											{c.comentario && <Box sx={{ color: colores.texto3, fontSize: 12, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }} title={c.comentario}>“{c.comentario}”</Box>}
+											<Box sx={{ color: colores.texto3, fontSize: 12 }}>{TEXTO_ORIGEN[c.origen] ?? c.origen}{c.id_lote ? ` · #${c.id_lote}` : ''}</Box>
 										</TableCell>
-										<TableCell sx={{ whiteSpace: 'nowrap' }}>{TEXTO_ORIGEN[c.origen] ?? c.origen}{c.id_lote ? ` · #${c.id_lote}` : ''}</TableCell>
-										<TableCell><ChipEstado tipo={estado.tipo}>{estado.texto}</ChipEstado></TableCell>
 										<TableCell>
 											<Box sx={{ display: 'flex', gap: 0.5, flexWrap: 'wrap' }}>
+												<ChipEstado tipo={estado.tipo}>{estado.texto}</ChipEstado>
 												{c.marcas.map((m) => <ChipEstado key={m.tipo} tipo="advertencia">{m.texto}</ChipEstado>)}
 											</Box>
 										</TableCell>
