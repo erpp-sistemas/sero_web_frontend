@@ -5,8 +5,20 @@ import { createTheme } from '@mui/material/styles'
 export const colores = {
 	tinta: '#0F2340',
 	marino: '#254061',
+	// Color de ACCIÓN (2026-12-11): el marino de las letras del logo. Botón principal, enlaces, pestaña activa,
+	// foco, casillas y radios marcados, indicador del menú y de la fila elegida. Contrastes en docs/DESIGN.md.
+	accion: '#254061',
+	accionHover: '#1B324F',
+	accionPresionado: '#0F2340',
+	accionSuave: '#EAF0F8',
+	accionSuaveHover: '#DCE5F1',
+	accionDeshabilitadaFondo: '#EEF2F7',
+	accionDeshabilitadaTexto: '#58687F',
+	// Verde limón: SOLO logo y acento de éxito (punto de un chip, palomita junto a texto). Nunca texto sobre blanco
+	// (1.65:1) ni fondo de botón. Texto de éxito: exito (#1E7A47, 5.34:1 sobre blanco).
 	verde: '#17E85D',
-	verdeOscuro: '#12C94F',
+	exito: '#1E7A47',
+	exitoFondo: '#E8FBEF',
 	texto2: '#50617A',
 	texto3: '#58687F',
 	deshabilitado: '#9AA8BD',
@@ -26,7 +38,7 @@ export const medidas = {
 export const seroTheme = createTheme({
 	palette: {
 		mode: 'light',
-		primary: { main: '#17E85D', dark: '#12C94F', contrastText: '#0F2340' },
+		primary: { main: '#254061', dark: '#1B324F', light: '#EAF0F8', contrastText: '#FFFFFF' },
 		secondary: { main: '#254061', dark: '#0F2340', light: '#EAF0F8', contrastText: '#FFFFFF' },
 		success: { main: '#1E7A47', light: '#E8FBEF' },
 		warning: { main: '#9A5B00', light: '#FFF4DE' },
@@ -55,11 +67,33 @@ export const seroTheme = createTheme({
 	},
 	components: {
 		MuiCssBaseline: { styleOverrides: { body: { fontFeatureSettings: '"tnum"' } } },
+		// Foco visible en todo lo que se enfoca con teclado (botones, pestañas, casillas, radios, enlaces-botón).
+		MuiButtonBase: {
+			styleOverrides: { root: { '&.Mui-focusVisible': { outline: '2px solid #254061', outlineOffset: 2 } } },
+		},
+		MuiLink: {
+			defaultProps: { underline: 'hover' },
+			styleOverrides: { root: { color: '#254061', '&:focus-visible': { outline: '2px solid #254061', outlineOffset: 2, borderRadius: 2 } } },
+		},
+		MuiTab: {
+			styleOverrides: { root: { minHeight: 44, color: '#50617A', '&.Mui-selected': { color: '#254061' } } },
+		},
+		MuiTabs: { styleOverrides: { indicator: { backgroundColor: '#254061', height: 2 } } },
 		MuiPaper: { defaultProps: { elevation: 0 }, styleOverrides: { root: { border: '1px solid #E5EDF5', borderRadius: 4 } } },
 		MuiButton: {
 			defaultProps: { disableElevation: true },
-			styleOverrides: { root: { height: 40, borderRadius: 4, paddingInline: 20 } },
-			variants: [{ props: { variant: 'outlined' }, style: { borderColor: '#C9D6E8', color: '#254061', fontWeight: 400 } }],
+			styleOverrides: {
+				root: { height: 40, borderRadius: 4, paddingInline: 20 },
+				containedPrimary: {
+					'&:hover': { backgroundColor: '#1B324F' },
+					'&:active': { backgroundColor: '#0F2340' },
+					'&.Mui-disabled': { backgroundColor: '#EEF2F7', color: '#58687F' },
+				},
+				textPrimary: { '&:hover': { backgroundColor: '#EAF0F8' } },
+			},
+			variants: [
+				{ props: { variant: 'outlined' }, style: { borderColor: '#C9D6E8', color: '#254061', fontWeight: 400, '&:hover': { backgroundColor: '#F8FAFD', borderColor: '#254061' } } },
+			],
 		},
 		MuiOutlinedInput: {
 			styleOverrides: {

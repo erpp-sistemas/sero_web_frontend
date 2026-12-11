@@ -98,7 +98,7 @@ const LineaTiempo = ({ visitas, reglas, seleccionada, onElegir, onVerFoto, puede
 								borderTop: `1px solid ${colores.linea}`,
 								cursor: 'pointer',
 								bgcolor: activa ? colores.seleccion : 'transparent',
-								boxShadow: activa ? `inset 2px 0 0 ${colores.verde}` : 'none',
+								boxShadow: activa ? `inset 2px 0 0 ${colores.accion}` : 'none',
 								'&:hover': { bgcolor: activa ? colores.seleccion : colores.banda },
 							}}
 						>

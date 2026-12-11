@@ -24,7 +24,6 @@ import {workAssignmentRequest} from '../../api/assignment.js'
 import CustomAlert from '../../components/CustomAlert.jsx'
 import LoadingModal from '../../components/LoadingModal.jsx'
 import Header from '../../components/Header.jsx'
-import { colores } from '../../tema/seroTheme' // S02-H2.1: botón principal del tema nuevo
 import { DataGrid,
   GridToolbarColumnsButton,
   GridToolbarContainer,
@@ -546,7 +545,6 @@ const Index = () => {
 						<Button
 						variant="contained"
 						color="primary"
-						sx={{ bgcolor: colores.verde, color: colores.tinta, '&:hover': { bgcolor: colores.verdeOscuro } }}
 						onClick={() => {
 							handleConvertExcelToArray();
 							

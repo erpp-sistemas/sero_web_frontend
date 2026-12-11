@@ -247,7 +247,7 @@ const Login = ({ setLogin }) => {
 							>
 								{isLoading ? (
 									<>
-										<CircularProgress size={16} thickness={5} sx={{ color: colores.tinta, mr: 1 }} />
+										<CircularProgress size={16} thickness={5} sx={{ color: colores.blanco, mr: 1 }} />
 										Entrando…
 									</>
 								) : (

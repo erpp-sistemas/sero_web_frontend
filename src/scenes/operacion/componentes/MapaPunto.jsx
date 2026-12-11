@@ -75,7 +75,7 @@ const MapaPunto = ({ original, domicilio, sugerencia, nuevo, alHacerClic, alto =
 		// S05-H5.14: sugerencia de visitas ("S", predio_ubicacion de H5.12).
 		poner(sugerencia, marca('S', { fondo: colores.blanco, borde: colores.texto3, color: colores.texto2, forma: 'circulo' }))
 		poner(original, marca('O', { fondo: '#FFFFFF', borde: '#9AA8BD', color: colores.texto2, forma: 'circulo' }))
-		poner(nuevo, marca('N', { fondo: colores.verde, borde: colores.tinta, color: colores.tinta, forma: 'circulo' }), Boolean(clic.current))
+		poner(nuevo, marca('N', { fondo: colores.accion, borde: colores.tinta, color: colores.blanco, forma: 'circulo' }), Boolean(clic.current))
 		if (m.getCanvas()) m.getCanvas().style.cursor = clic.current ? 'crosshair' : ''
 		if (puntos.length > 1) {
 			const limites = new mapboxgl.LngLatBounds()

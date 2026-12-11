@@ -57,7 +57,7 @@ const ItemRol = ({ rol, elegido, onElegir }) => (
 			px: 2,
 			py: 1.25,
 			borderBottom: `1px solid ${colores.linea}`,
-			borderLeft: `2px solid ${elegido ? colores.verde : 'transparent'}`,
+			borderLeft: `2px solid ${elegido ? colores.accion : 'transparent'}`,
 			bgcolor: elegido ? colores.seleccion : colores.blanco,
 			'&:hover': { bgcolor: elegido ? colores.seleccion : colores.banda },
 			...focoVisible,

@@ -20,7 +20,7 @@ export const arbolDesdePermisos = (permisos) => {
 	for (const p of permisos) {
 		if (!p.recurso) continue
 		if (p.recurso_tipo === 'grupo') {
-			grupoDe(p.recurso, p.recurso_nombre).acciones.push({ accion: p.accion, codigo: p.codigo })
+			grupoDe(p.recurso, p.recurso_nombre).acciones.push({ accion: p.accion, codigo: p.codigo, nombre: p.nombre })
 			continue
 		}
 		let pantalla = porPantalla.get(p.recurso)
@@ -32,7 +32,7 @@ export const arbolDesdePermisos = (permisos) => {
 			porPantalla.set(p.recurso, pantalla)
 			grupoDe(codigoGrupo, p.grupo).pantallas.push(pantalla)
 		}
-		pantalla.acciones.push({ accion: p.accion, codigo: p.codigo })
+		pantalla.acciones.push({ accion: p.accion, codigo: p.codigo, nombre: p.nombre })
 	}
 	return grupos
 }
@@ -91,11 +91,22 @@ export const ACCIONES = [
 	{ codigo: 'approve', nombre: 'Aprobar', es_especial: true },
 ]
 
+// 2026-12-11: un permiso con nombre propio "<Pantalla> · <Acción>" (p. ej. "Posiciones de predios · Corregir") se
+// muestra con ese nombre; su acción propia ("Corregir") aclara la columna genérica ("Editar").
+export const nombrePropio = (a) => (typeof a?.nombre === 'string' && a.nombre.includes(' · ') ? a.nombre : null)
+export const accionPropia = (a, nombreColumna) => {
+	const propio = nombrePropio(a)
+	const corto = propio?.split(' · ').pop()
+	return corto && corto.toLowerCase() !== String(nombreColumna).toLowerCase() ? corto : null
+}
+
 // Nombre legible de un código ("pagos_validos.export" → "Pagos Validos: Exportar")
 export const nombrePermiso = (codigo, grupos, acciones = ACCIONES) => {
 	const [recurso, accion] = codigo.split('.')
 	let nombre = recurso
 	for (const g of grupos) {
+		const propio = nombrePropio([g, ...g.pantallas].flatMap((x) => x.acciones ?? []).find((x) => x.codigo === codigo))
+		if (propio) return propio
 		if (g.codigo === recurso) nombre = g.nombre
 		const p = g.pantallas.find((x) => x.codigo === recurso)
 		if (p) nombre = `${g.nombre} › ${p.nombre}`

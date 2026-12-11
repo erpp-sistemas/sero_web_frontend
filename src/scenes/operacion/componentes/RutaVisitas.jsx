@@ -98,7 +98,7 @@ const RutaVisitas = ({ visitas, seleccionada, onElegir, clave, resaltadas = null
 						'circle-opacity': ['case', ['==', ['get', 'atenuada'], 1], 0.2, 1],
 						'circle-stroke-opacity': ['case', ['==', ['get', 'atenuada'], 1], 0.3, 1],
 						'circle-radius': ['case', ['==', ['get', 'elegida'], 1], 12, 9],
-						'circle-stroke-color': ['case', ['==', ['get', 'elegida'], 1], colores.verde, '#FFFFFF'],
+						'circle-stroke-color': ['case', ['==', ['get', 'elegida'], 1], colores.tinta, '#FFFFFF'],
 						'circle-stroke-width': ['case', ['==', ['get', 'elegida'], 1], 3, 1.5],
 					},
 				})

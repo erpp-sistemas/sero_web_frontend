@@ -44,7 +44,7 @@ const Index = () => {
                             <h2 className='font-semibold text-center'>{plaza.name}</h2>
                             <button onClick={() => navigation(`/map/${plaza.place_id}`)} className='w-full p-1 rounded-md
                             flex justify-center items-center gap-2 font-semibold'
-                            style={{ backgroundColor: colores.verde, color: colores.tinta }}>
+                            style={{ backgroundColor: colores.accion, color: colores.blanco }}>
                                 {getIcon('ZoomInMapIcon', {})}
                                 Abrir mapa
                             </button>

@@ -927,7 +927,7 @@ const EditarUsuario = () => {
 						<Button type="submit" variant="contained" aria-disabled={guardando} sx={{ minWidth: 140, ...focoVisible, '&[aria-disabled="true"]': { opacity: 0.75, cursor: 'progress' } }}>
 							{guardando ? (
 								<>
-									<CircularProgress size={16} thickness={5} sx={{ color: colores.tinta, mr: 1 }} />
+									<CircularProgress size={16} thickness={5} sx={{ color: colores.blanco, mr: 1 }} />
 									Guardando…
 								</>
 							) : esNuevo ? (

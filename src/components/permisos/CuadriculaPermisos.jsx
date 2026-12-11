@@ -7,7 +7,7 @@ import PropTypes from 'prop-types'
 import { Box, Checkbox, InputAdornment, OutlinedInput, Tooltip, Typography } from '@mui/material'
 import SearchIcon from '@mui/icons-material/Search'
 import { colores } from '../../tema/seroTheme'
-import { columnasUsadas, ACCIONES } from './arbolPermisos'
+import { columnasUsadas, ACCIONES, accionPropia, nombrePropio } from './arbolPermisos'
 
 const MARCAS = {
 	agregado: { fondo: '#E8FBEF', texto: '#1E7A47', signo: '+', nombre: 'Agregado' },
@@ -106,7 +106,7 @@ const CuadriculaPermisos = ({ grupos, acciones = ACCIONES, valor, onCambiar, mar
 				<Celda
 					key={col.codigo}
 					permiso={a?.codigo}
-					etiqueta={`${col.nombre} · ${nombre}`}
+					etiqueta={nombrePropio(a) ?? `${col.nombre} · ${nombre}`}
 					valor={a ? valor(a.codigo) : false}
 					marca={a && marca ? marca(a.codigo) : null}
 					bloqueo={a && bloqueo ? bloqueo(a.codigo, valor(a.codigo)) : null}
@@ -173,6 +173,15 @@ const CuadriculaPermisos = ({ grupos, acciones = ACCIONES, valor, onCambiar, mar
 								<Box component="tr" key={p.codigo} sx={{ '&:hover': { bgcolor: colores.banda } }}>
 									<Box component="th" scope="row" sx={{ textAlign: 'left', pl: 5, pr: 1, py: 0.25, borderBottom: `1px solid ${colores.linea}`, fontWeight: 400, color: colores.tinta, fontSize: 13 }}>
 										{p.nombre}
+										{/* Qué significa cada columna genérica en esta pantalla ("Editar: Corregir") */}
+										{(() => {
+											const propias = columnas.map((col) => [col.nombre, accionPropia(p.acciones.find((x) => x.accion === col.codigo), col.nombre)]).filter(([, c]) => c)
+											return propias.length ? (
+												<Box component="span" sx={{ display: 'block', fontSize: 12, color: colores.texto3 }}>
+													{propias.map(([col, c]) => `${col}: ${c}`).join(' · ')}
+												</Box>
+											) : null
+										})()}
 									</Box>
 									{celdas(p, p.nombre)}
 								</Box>

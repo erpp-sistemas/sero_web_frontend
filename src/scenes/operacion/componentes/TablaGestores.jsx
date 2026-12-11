@@ -97,7 +97,7 @@ const TablaGestores = ({ gestores, filtro, onFiltro, verTodos, onVerTodos, onAbr
 									hover
 									selected={activo}
 									sx={{
-										'&.Mui-selected, &.Mui-selected:hover': { bgcolor: colores.seleccion, boxShadow: `inset 2px 0 0 ${colores.verde}` },
+										'&.Mui-selected, &.Mui-selected:hover': { bgcolor: colores.seleccion, boxShadow: `inset 2px 0 0 ${colores.accion}` },
 									}}
 								>
 									<TableCell sx={{ maxWidth: 240 }}>
