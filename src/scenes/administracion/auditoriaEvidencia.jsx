@@ -4,7 +4,7 @@
 // export). Registrar un cambio fuera de la web pide además predio_posicion.update. Usa el selector de contexto de arriba.
 import { useEffect, useMemo, useState } from 'react'
 import { useSearchParams } from 'react-router-dom'
-import { Box, Skeleton, Tab, Tabs } from '@mui/material'
+import { Box, Tab, Tabs } from '@mui/material'
 import ErrorOutlineIcon from '@mui/icons-material/ErrorOutline'
 import LockOutlinedIcon from '@mui/icons-material/LockOutlined'
 import PlaceOutlinedIcon from '@mui/icons-material/PlaceOutlined'
@@ -13,13 +13,15 @@ import { colores } from '../../tema/seroTheme'
 import useMisPermisos from '../../hooks/useMisPermisos'
 import useContexto from '../../hooks/useContexto'
 import { posicionesCatalogoRequest } from '../../api/posiciones'
-import { EncabezadoPagina, EstadoPantalla } from '../usuarios/componentes/comunes'
+import { EncabezadoPagina, EsqueletoTabla, EstadoPantalla } from '../usuarios/componentes/comunes'
 import { PanelCambios } from '../operacion/cambios'
 import FueraDeLaWeb from '../operacion/posiciones/FueraDeLaWeb'
+import { PanelUbicaciones } from '../operacion/ubicacionesControl'
 
 const VISTAS = [
 	{ clave: 'cambios', texto: 'Cambios desde la web' },
 	{ clave: 'fuera_de_la_web', texto: 'Cambios fuera de la web' },
+	{ clave: 'ubicaciones', texto: 'Control de ubicaciones' }, // revisión UX 2026-12: antes en Operación
 ]
 
 const AuditoriaEvidencia = () => {
@@ -40,9 +42,9 @@ const AuditoriaEvidencia = () => {
 	}, [contexto, puedeRegistrar])
 
 	let contenido
-	if (cargandoPermisos) contenido = <Skeleton variant="rectangular" height={300} sx={{ borderRadius: '4px' }} />
+	if (cargandoPermisos) contenido = <EsqueletoTabla columnas={5} />
 	else if (errorPermisos) contenido = <EstadoPantalla icono={ErrorOutlineIcon} titulo="No se pudieron revisar tus permisos" descripcion="Vuelve a cargar la página." />
-	else if (!puedeVer) contenido = <EstadoPantalla icono={LockOutlinedIcon} titulo="No tienes acceso a la auditoría de evidencia" descripcion="Pide a un administrador el permiso “Administracion › Auditoría de evidencia”." />
+	else if (!puedeVer) contenido = <EstadoPantalla icono={LockOutlinedIcon} titulo="No tienes acceso a la auditoría de evidencia" descripcion="Pide a un administrador el permiso “Auditoría de evidencia · Ver”." />
 	else if (!contexto) contenido = <EstadoPantalla icono={PlaceOutlinedIcon} titulo="Elige plaza, servicio y proceso" descripcion="Usa el selector de la barra superior." />
 	else {
 		contenido = (
@@ -56,6 +58,7 @@ const AuditoriaEvidencia = () => {
 					{VISTAS.map((v) => <Tab key={v.clave} value={v.clave} label={v.texto} />)}
 				</Tabs>
 				{vista === 'cambios' && <PanelCambios />}
+				{vista === 'ubicaciones' && <PanelUbicaciones />}
 				{vista === 'fuera_de_la_web' && (
 					<FueraDeLaWeb contexto={contexto} motivos={motivos} puedeCorregir={puedeRegistrar && motivos.length > 0} version={version} onCambio={() => setVersion((x) => x + 1)} />
 				)}

@@ -73,7 +73,7 @@ export const operacionCorregirUbicacionRequest = (ctx, cuerpo) => axios.post('/o
 export const operacionUbicacionesPendientesRequest = (ctx) => axios.get('/operacion/ubicaciones', { params: params(ctx) })
 export const operacionAprobarUbicacionRequest = (ctx, id, motivo) => axios.post(`/operacion/ubicaciones/${encodeURIComponent(id)}/aprobar`, { motivo }, { params: params(ctx) })
 export const operacionRechazarUbicacionRequest = (ctx, id, motivo) => axios.post(`/operacion/ubicaciones/${encodeURIComponent(id)}/rechazar`, { motivo }, { params: params(ctx) })
-export const operacionReporteUbicacionRequest = (ctx, desde, hasta) => axios.get('/operacion/ubicaciones/control', { params: { ...params(ctx), desde, hasta } })
+export const operacionReporteUbicacionRequest = (ctx, desde, hasta) => axios.get('/auditoria/evidencia/ubicaciones', { params: { ...params(ctx), desde, hasta } })
 
 // S05-H5.13-c: deshacer un cambio de foto o de ubicación { motivo, comentario? } (crea otro registro; el original se queda).
 export const operacionDeshacerFotoRequest = (ctx, id, cuerpo) => axios.post(`/operacion/fotos/ajustes/${id}/deshacer`, cuerpo, { params: params(ctx) })

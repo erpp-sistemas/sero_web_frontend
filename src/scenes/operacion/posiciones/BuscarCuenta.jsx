@@ -163,7 +163,8 @@ const BuscarCuenta = ({ contexto, motivos, puedeCorregir, onCambio }) => {
 			<Campo id="buscar-cuenta" etiqueta="Cuenta" sx={{ width: 260 }}>
 				<TextField id="buscar-cuenta" size="small" fullWidth value={texto} onChange={(e) => setTexto(e.target.value)} placeholder="Ej. 101-1-100800" inputProps={{ style: mono, maxLength: 50 }} />
 			</Campo>
-			<Button type="submit" variant="outlined" startIcon={<SearchIcon />} disabled={!texto.trim()}>Buscar</Button>
+			{/* Revisión UX 2026-12: "Buscar" es la acción principal de esta sección cuando hay texto */}
+			<Button type="submit" variant={texto.trim() ? 'contained' : 'outlined'} startIcon={<SearchIcon />} disabled={!texto.trim()}>Buscar</Button>
 		</Box>
 	)
 
@@ -200,28 +201,29 @@ const BuscarCuenta = ({ contexto, motivos, puedeCorregir, onCambio }) => {
 							etiquetaMapa="Mapa de la posición del predio"
 						/>
 						<Typography sx={{ fontSize: 12, color: colores.texto3, mt: 1 }}>
-							D = posición actual (la que ve la app) · S = sugerencia de visitas · N = nueva.{puedeCorregir ? ' Haz clic en el mapa o arrastra N para marcar la nueva.' : ''}
+							D = posición actual (la que ve la app) · S = posición sugerida · N = nueva.{puedeCorregir ? ' Haz clic en el mapa o arrastra N para marcar la nueva.' : ''}
 						</Typography>
 					</Box>
 					<Box>
 						{d.sugerencia ? (
 							<Box sx={{ bgcolor: colores.banda, border: `1px solid ${colores.linea}`, borderRadius: '4px', p: 2, mb: 2 }}>
-								<Typography sx={{ fontSize: 12, color: colores.texto3, textTransform: 'uppercase', letterSpacing: '0.04em' }}>Sugerencia de visitas</Typography>
+								<Typography sx={{ fontSize: 12, color: colores.texto3, textTransform: 'uppercase', letterSpacing: '0.04em' }}>Posición sugerida</Typography>
 								<Typography sx={{ fontSize: 13, color: colores.tinta, mt: 0.5 }}>
 									<Box component="span" sx={mono}>{coordenadas(d.sugerencia.latitud, d.sugerencia.longitud)}</Box>
 								</Typography>
 								<Typography sx={{ fontSize: 13, color: colores.texto2 }}>
-									{d.sugerencia.origen_texto}{d.sugerencia.verificada ? `, verificada (${d.sugerencia.visitas_coinciden} visitas coinciden)` : ', sin verificar'}
+									{d.sugerencia.verificada ? 'Confiable' : 'De una visita: revisa el mapa antes de usarla'}
 									{d.sugerencia.metros !== null && ` · a ${metrosTexto(d.sugerencia.metros)} de la actual`}
 								</Typography>
+								<Typography sx={{ fontSize: 12, color: colores.texto3, mt: 0.5 }}>Dónde estaba el gestor cuando encontró el predio, en una visita completa con foto de fachada.</Typography>
 								{puedeCorregir && (
-									<Button size="small" variant="outlined" sx={{ mt: 1, height: 32 }} onClick={() => { setLat(String(d.sugerencia.latitud)); setLon(String(d.sugerencia.longitud)); if (!motivo) setMotivo('visitas_coinciden') }}>
+									<Button size="small" sx={{ mt: 1, height: 32, ml: -1 }} onClick={() => { setLat(String(d.sugerencia.latitud)); setLon(String(d.sugerencia.longitud)); if (!motivo) setMotivo('visitas_coinciden') }}>
 										Usar sugerencia
 									</Button>
 								)}
 							</Box>
 						) : (
-							<Typography sx={{ fontSize: 13, color: colores.texto3, mb: 2 }}>Esta cuenta no tiene sugerencia de visitas (ninguna visita completa con predio localizado).</Typography>
+							<Typography sx={{ fontSize: 13, color: colores.texto3, mb: 2 }}>Esta cuenta no tiene posición sugerida: ninguna visita completa encontró el predio.</Typography>
 						)}
 						{puedeCorregir ? (
 							<>
@@ -291,7 +293,7 @@ const BuscarCuenta = ({ contexto, motivos, puedeCorregir, onCambio }) => {
 									<TableCell sx={{ maxWidth: 260 }}>{c.comentario ?? ''}</TableCell>
 									<TableCell align="right">
 										{puedeCorregir && c.id === d.id_cambio_deshacible && (
-											<Button size="small" variant="outlined" sx={{ height: 28 }} onClick={() => setDeshacer(c)}>Deshacer</Button>
+											<Button size="small" sx={{ height: 32 }} onClick={() => setDeshacer(c)}>Deshacer</Button>
 										)}
 									</TableCell>
 								</TableRow>

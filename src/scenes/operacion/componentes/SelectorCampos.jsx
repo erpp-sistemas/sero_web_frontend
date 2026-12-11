@@ -6,7 +6,7 @@ import { useMemo, useState } from 'react'
 import PropTypes from 'prop-types'
 import {
 	Alert, Box, Button, ButtonBase, Checkbox, Dialog, DialogActions, DialogContent, DialogTitle, FormControlLabel, IconButton,
-	InputAdornment, MenuItem, TextField, Typography,
+	InputAdornment, MenuItem, Skeleton, TextField, Typography,
 } from '@mui/material'
 import SearchIcon from '@mui/icons-material/Search'
 import CloseIcon from '@mui/icons-material/Close'
@@ -58,6 +58,32 @@ const DialogoGuardar = ({ abierto, onCerrar, onGuardar }) => {
 }
 DialogoGuardar.propTypes = { abierto: PropTypes.bool, onCerrar: PropTypes.func, onGuardar: PropTypes.func }
 
+// Revisión UX 2026-12 (regla c): mientras llega el catálogo, la forma de lo que viene (grupos con casillas y el orden).
+export const EsqueletoSelector = () => (
+	<Box aria-busy="true" aria-label="Cargando las columnas" sx={{ mt: 3 }}>
+		<Box sx={{ display: 'flex', gap: 1.5, mb: 2 }}>
+			<Skeleton variant="rounded" width={220} height={40} />
+			<Skeleton variant="rounded" width={140} height={40} />
+		</Box>
+		<Box sx={{ display: 'grid', gridTemplateColumns: { xs: '1fr', md: '1fr 1fr' }, gap: 2 }}>
+			{[0, 1].map((lado) => (
+				<Box key={lado} sx={{ border: `1px solid ${colores.linea}`, borderRadius: '4px', p: 1.5 }}>
+					<Skeleton variant="rounded" height={36} sx={{ mb: 1.5 }} />
+					{Array.from({ length: 7 }).map((_, i) => (
+						<Box key={i} sx={{ display: 'flex', alignItems: 'center', gap: 1.25, py: 0.75 }}>
+							<Skeleton variant="rounded" width={18} height={18} />
+							<Box sx={{ flex: 1 }}>
+								<Skeleton width={`${55 + ((i * 13) % 35)}%`} sx={{ fontSize: 13 }} />
+								<Skeleton width={`${35 + ((i * 7) % 25)}%`} sx={{ fontSize: 11 }} />
+							</Box>
+						</Box>
+					))}
+				</Box>
+			))}
+		</Box>
+	</Box>
+)
+
 const SelectorCampos = ({ contexto, catalogo, valor, onChange, onRecargarCatalogo }) => {
 	const [buscar, setBuscar] = useState('')
 	const [verVacios, setVerVacios] = useState(false)
@@ -71,7 +97,7 @@ const SelectorCampos = ({ contexto, catalogo, valor, onChange, onRecargarCatalog
 	const filtro = sinAcentos(buscar.trim())
 	const visibles = (grupo) => catalogo.campos.filter((c) => c.grupo === grupo
 		&& (verVacios || c.disponible_pct > 0 || elegidas.has(c.clave))
-		&& (!filtro || sinAcentos(`${c.nombre} ${c.fuente}`).includes(filtro)))
+		&& (!filtro || sinAcentos(`${c.nombre} ${c.ayuda ?? ''}`).includes(filtro)))
 	const plantilla = catalogo.plantillas.find((p) => String(p.id) === String(plantillaId)) ?? null
 
 	const alternar = (c) => {
@@ -173,7 +199,7 @@ const SelectorCampos = ({ contexto, catalogo, valor, onChange, onRecargarCatalog
 											<Checkbox size="small" checked={elegidas.has(c.clave)} onChange={() => alternar(c)} inputProps={{ 'aria-label': c.nombre }} />
 											<Box sx={{ minWidth: 0 }}>
 												<Typography sx={{ fontSize: 13, color: c.disponible_pct === 0 ? colores.texto3 : colores.tinta }}>{c.nombre}</Typography>
-												<Typography sx={{ fontSize: 11, color: colores.texto3 }}>{c.fuente}{pctTexto(c.disponible_pct) ? ` · ${pctTexto(c.disponible_pct)}` : ''}</Typography>
+												<Typography sx={{ fontSize: 11, color: colores.texto3 }}>{c.ayuda}{pctTexto(c.disponible_pct) ? `${c.ayuda ? ' · ' : ''}${pctTexto(c.disponible_pct)}` : ''}</Typography>
 											</Box>
 										</Box>
 									))}

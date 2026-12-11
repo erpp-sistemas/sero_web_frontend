@@ -1,11 +1,11 @@
 // S05-H5.14-c Posiciones de predios › listas "Sin posición", "Aproximadas" (punto compartido por varias cuentas) y
 // "Fuera del área" (a más de 50 km del centro de la plaza). Corregir por cuenta, usar la sugerencia de visitas en una o
 // varias (lote que se puede deshacer) y descargar la lista con el formato de la plantilla de carga masiva.
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
+import { Fragment, useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import PropTypes from 'prop-types'
 import { useSearchParams } from 'react-router-dom'
 import {
-	Alert, Autocomplete, Box, Button, ButtonBase, Checkbox, Dialog, DialogActions, DialogContent, DialogTitle, MenuItem, Skeleton,
+	Alert, Autocomplete, Box, Button, ButtonBase, Checkbox, Dialog, DialogActions, DialogContent, DialogTitle, MenuItem,
 	Table, TableBody, TableCell, TableContainer, TableHead, TablePagination, TableRow, TextField, Typography,
 } from '@mui/material'
 import FileDownloadOutlinedIcon from '@mui/icons-material/FileDownloadOutlined'
@@ -14,19 +14,27 @@ import CheckCircleOutlineIcon from '@mui/icons-material/CheckCircleOutline'
 import { colores } from '../../../tema/seroTheme'
 import { mensajeDeError } from '../../../api/usuariosAdmin'
 import { posicionesColoniasRequest, posicionesListaRequest, posicionesUsarSugerenciasRequest } from '../../../api/posiciones'
-import { Campo, ChipEstado, EstadoPantalla } from '../../usuarios/componentes/comunes'
+import { Campo, EsqueletoTabla, EstadoPantalla } from '../../usuarios/componentes/comunes'
 import { visuallyHidden } from '@mui/utils'
 import { accionesFijas, accionesFijasEncabezado, casilla, compacta, coordenadas, metrosTexto, mono } from './comun'
 import { descargarPlantilla } from './plantilla'
+import MapaPunto from '../componentes/MapaPunto'
+import { AYUDA_SUGERIDA } from './comun'
+import ChipSugerida from './ChipSugerida'
 
 const MAX_SELECCION = 2000
+// Revisión UX 2026-12: cada lista dice en una línea qué es, en lenguaje de operación.
 const TEXTOS = {
-	sin_posicion: { vacio: 'Ninguna cuenta sin posición con estos filtros.', ayuda: 'Cuentas con latitud o longitud en 0: la app no puede ubicarlas.' },
-	aproximadas: { vacio: 'Ninguna posición aproximada con estos filtros.', ayuda: 'Cuentas en un punto que comparten varias cuentas (posición de colonia o calle, no del predio).' },
-	fuera_del_area: { vacio: 'Ninguna cuenta fuera del área con estos filtros.', ayuda: 'Cuentas con posición a más de 50 km del centro de la plaza: casi seguro es un error de captura.' },
+	sin_posicion: { vacio: 'Ninguna cuenta sin posición con estos filtros.', ayuda: () => 'La cuenta no tiene punto: la app no puede ubicarla.' },
+	aproximadas: { vacio: 'Ninguna cuenta con punto compartido con estos filtros.', ayuda: () => 'Varias cuentas tienen exactamente el mismo punto. Es la posición de la calle o colonia, no la del predio.' },
+	fuera_del_area: { vacio: 'Ninguna cuenta fuera de la plaza con estos filtros.', ayuda: (plaza) => `El punto cae a más de 50 km de ${plaza}. Casi seguro es un error.` },
 }
+// Chips con su contador (conteos_sugerencia de la API). "con" sigue funcionando en enlaces viejos.
 const OPCIONES_SUGERENCIA = [
-	{ clave: '', texto: 'Todas' }, { clave: 'con', texto: 'Con sugerencia' }, { clave: 'verificada', texto: 'Sugerencia verificada' }, { clave: 'sin', texto: 'Sin sugerencia' },
+	{ clave: '', texto: 'Todas', conteo: 'todas' },
+	{ clave: 'verificada', texto: 'Confiable', conteo: 'confiable' },
+	{ clave: 'una_visita', texto: 'De una visita', conteo: 'de_una_visita' },
+	{ clave: 'sin', texto: 'Sin sugerencia', conteo: 'sin_sugerencia' },
 ]
 
 const Pill = ({ activo, texto, onClick }) => (
@@ -66,7 +74,7 @@ const DialogoSugerencias = ({ filas, contexto, motivos, onCerrar, onHecho }) => 
 			<DialogTitle id="titulo-sugerencias">{filas.length === 1 ? `Usar la sugerencia en ${filas[0].cuenta}` : `Usar la sugerencia en ${filas.length} cuentas`}</DialogTitle>
 			<DialogContent>
 				<Typography sx={{ fontSize: 14, color: colores.texto2, mb: 2 }}>
-					La posición de {filas.length === 1 ? 'la cuenta' : 'cada cuenta'} pasa a la de su sugerencia de visitas. Se aplica al guardar y se puede deshacer{filas.length > 1 ? ' (la carga completa o cuenta por cuenta)' : ''}.
+					La posición de {filas.length === 1 ? 'la cuenta' : 'cada cuenta'} pasa a su posición sugerida. Se aplica al guardar y se puede deshacer{filas.length > 1 ? ' (la carga completa o cuenta por cuenta)' : ''}.
 				</Typography>
 				{lejos > 0 && <Alert severity="warning" sx={{ mb: 2 }}>{lejos === 1 ? 'Una cuenta se mueve' : `${lejos} cuentas se mueven`} más de 500 m de su posición actual.</Alert>}
 				<Campo id="sug-motivo" etiqueta="Motivo" obligatorio>
@@ -88,7 +96,7 @@ const DialogoSugerencias = ({ filas, contexto, motivos, onCerrar, onHecho }) => 
 }
 DialogoSugerencias.propTypes = { filas: PropTypes.array, contexto: PropTypes.object, motivos: PropTypes.array, onCerrar: PropTypes.func, onHecho: PropTypes.func }
 
-const ListaPosiciones = ({ tipo, contexto, motivos, puedeCorregir, puedeExportar, onCambio, version = 0 }) => {
+const ListaPosiciones = ({ tipo, contexto, motivos, puedeCorregir, puedeExportar, onCambio, version = 0, nombrePlaza = 'la plaza' }) => {
 	const [busqueda, setBusqueda] = useSearchParams()
 	const filtros = {
 		colonia: busqueda.get('colonia') ?? '',
@@ -111,6 +119,8 @@ const ListaPosiciones = ({ tipo, contexto, motivos, puedeCorregir, puedeExportar
 	const [exportando, setExportando] = useState(false)
 	const [cpTexto, setCpTexto] = useState(filtros.cp)
 	const [cuentaTexto, setCuentaTexto] = useState(filtros.cuenta)
+	const [abierta, setAbierta] = useState(null) // cuenta con el mapa pequeño abierto
+	const [conteos, setConteos] = useState(null) // se conservan mientras carga la siguiente página
 
 	const cambiar = (cambios) => {
 		const p = new URLSearchParams(busqueda)
@@ -131,7 +141,7 @@ const ListaPosiciones = ({ tipo, contexto, motivos, puedeCorregir, puedeExportar
 				...(filtros.sugerencia ? { sugerencia: filtros.sugerencia } : {}), ...(tipo === 'aproximadas' ? { minimo: filtros.minimo } : {}),
 				pagina: filtros.pagina, por_pagina: filtros.por_pagina,
 			})
-			if (vigente.current === pedida) setDatos({ clave: pedida, data })
+			if (vigente.current === pedida) { setDatos({ clave: pedida, data }); if (data.conteos_sugerencia) setConteos(data.conteos_sugerencia) }
 		} catch (e) {
 			if (vigente.current === pedida) setError(mensajeDeError(e, 'No se pudo cargar la lista.'))
 		}
@@ -139,14 +149,15 @@ const ListaPosiciones = ({ tipo, contexto, motivos, puedeCorregir, puedeExportar
 
 	// También después de cualquier cambio en la pantalla (version): una cuenta corregida sale de la lista y regresa si se deshace.
 	useEffect(() => { cargar() }, [cargar, version])
-	useEffect(() => { setSeleccion(new Map()); setResultado(null) }, [tipo, contexto])
+	useEffect(() => { setSeleccion(new Map()); setResultado(null); setConteos(null); setAbierta(null) }, [tipo, contexto])
 	useEffect(() => {
 		posicionesColoniasRequest(contexto).then(({ data }) => setColonias(data.colonias.map((c) => c.colonia))).catch(() => setColonias([]))
 	}, [contexto])
 
 	const d = datos?.clave === clave ? datos.data : null
-	const conSugerencia = useMemo(() => (d?.filas ?? []).filter((f) => f.sugerencia), [d])
-	const todasMarcadas = conSugerencia.length > 0 && conSugerencia.every((f) => seleccion.has(f.cuenta))
+	// Por omisión, "elegir la página" marca solo las confiables; las de una visita se agregan a mano.
+	const confiables = useMemo(() => (d?.filas ?? []).filter((f) => f.sugerencia?.verificada), [d])
+	const todasMarcadas = confiables.length > 0 && confiables.every((f) => seleccion.has(f.cuenta))
 
 	const marcar = (f) => {
 		const n = new Map(seleccion)
@@ -156,8 +167,8 @@ const ListaPosiciones = ({ tipo, contexto, motivos, puedeCorregir, puedeExportar
 	}
 	const marcarPagina = () => {
 		const n = new Map(seleccion)
-		if (todasMarcadas) conSugerencia.forEach((f) => n.delete(f.cuenta))
-		else conSugerencia.forEach((f) => { if (n.size < MAX_SELECCION) n.set(f.cuenta, f) })
+		if (todasMarcadas) confiables.forEach((f) => n.delete(f.cuenta))
+		else confiables.forEach((f) => { if (n.size < MAX_SELECCION) n.set(f.cuenta, f) })
 		setSeleccion(n)
 	}
 
@@ -185,7 +196,7 @@ const ListaPosiciones = ({ tipo, contexto, motivos, puedeCorregir, puedeExportar
 
 	const filtrosUi = (
 		<Box sx={{ display: 'flex', flexDirection: 'column', gap: 1.5, mb: 2 }}>
-			<Typography sx={{ fontSize: 13, color: colores.texto2 }}>{TEXTOS[tipo].ayuda}</Typography>
+			<Typography sx={{ fontSize: 13, color: colores.texto2 }}>{TEXTOS[tipo].ayuda(nombrePlaza)}</Typography>
 			<Box sx={{ display: 'flex', gap: 1.5, flexWrap: 'wrap', alignItems: 'center' }}>
 				<Autocomplete
 					size="small" options={colonias} value={filtros.colonia || null} onChange={(_, v) => cambiar({ colonia: v ?? '' })}
@@ -200,23 +211,38 @@ const ListaPosiciones = ({ tipo, contexto, motivos, puedeCorregir, puedeExportar
 				)}
 			</Box>
 			<Box role="group" aria-label="Sugerencia" sx={{ display: 'flex', gap: 1, flexWrap: 'wrap', alignItems: 'center' }}>
-				<Typography component="span" sx={{ fontSize: 12, color: colores.texto3, textTransform: 'uppercase', letterSpacing: '0.04em', mr: 0.5 }}>Sugerencia</Typography>
-				{OPCIONES_SUGERENCIA.map((o) => <Pill key={o.clave} activo={filtros.sugerencia === o.clave} texto={o.texto} onClick={() => cambiar({ sugerencia: o.clave })} />)}
+				<Typography component="span" sx={{ fontSize: 12, color: colores.texto3, textTransform: 'uppercase', letterSpacing: '0.04em', mr: 0.5 }}>Posición sugerida</Typography>
+				{OPCIONES_SUGERENCIA.map((o) => (
+					<Pill
+						key={o.clave}
+						activo={filtros.sugerencia === o.clave}
+						texto={conteos ? `${o.texto} (${new Intl.NumberFormat('es-MX').format(conteos[o.conteo] ?? 0)})` : o.texto}
+						onClick={() => cambiar({ sugerencia: o.clave })}
+					/>
+				))}
 			</Box>
+			<Typography sx={{ fontSize: 12, color: colores.texto3 }}>{AYUDA_SUGERIDA}</Typography>
 		</Box>
 	)
 
-	const barra = (
+	// Revisión UX 2026-12 (regla b): al elegir filas, una barra arriba de la tabla con "N seleccionadas" y la acción en
+	// botón principal. Sin selección, el total y la descarga.
+	const unaVisita = [...seleccion.values()].filter((f) => !f.sugerencia?.verificada).length
+	const barra = puedeCorregir && seleccion.size > 0 ? (
+		<Box role="region" aria-label="Cuentas seleccionadas" sx={{ display: 'flex', gap: 1.5, alignItems: 'center', flexWrap: 'wrap', mb: 1.5, px: 2, py: 1, bgcolor: colores.seleccion, border: `1px solid ${colores.borde}`, borderRadius: '4px' }}>
+			<Typography sx={{ fontSize: 14, color: colores.tinta, fontWeight: 500, fontFeatureSettings: '"tnum"' }}>
+				{seleccion.size} {seleccion.size === 1 ? 'seleccionada' : 'seleccionadas'}
+			</Typography>
+			{unaVisita > 0 && <Typography sx={{ fontSize: 13, color: colores.texto2 }}>{unaVisita} de una visita</Typography>}
+			<Button size="small" onClick={() => setSeleccion(new Map())} sx={{ height: 32 }}>Quitar selección</Button>
+			<Box sx={{ flex: 1 }} />
+			<Button variant="contained" onClick={() => setDialogo([...seleccion.values()])}>Usar sugerencia en {seleccion.size} {seleccion.size === 1 ? 'cuenta' : 'cuentas'}</Button>
+		</Box>
+	) : (
 		<Box sx={{ display: 'flex', gap: 1.5, alignItems: 'center', flexWrap: 'wrap', mb: 1.5 }}>
 			<Typography sx={{ fontSize: 13, color: colores.texto2, fontFeatureSettings: '"tnum"', flex: 1 }}>
-				{d ? `${new Intl.NumberFormat('es-MX').format(d.total)} cuentas` : ''}{seleccion.size ? ` · ${seleccion.size} elegidas` : ''}
+				{d ? `${new Intl.NumberFormat('es-MX').format(d.total)} cuentas` : ''}{puedeCorregir && d?.total ? ' · Marca las casillas para usar la posición sugerida en varias a la vez' : ''}
 			</Typography>
-			{puedeCorregir && seleccion.size > 0 && (
-				<>
-					<Button variant="outlined" onClick={() => setSeleccion(new Map())}>Quitar selección</Button>
-					<Button variant="contained" onClick={() => setDialogo([...seleccion.values()])}>Usar sugerencia en {seleccion.size} {seleccion.size === 1 ? 'cuenta' : 'cuentas'}</Button>
-				</>
-			)}
 			{puedeExportar && (
 				<Button variant="outlined" startIcon={<FileDownloadOutlinedIcon />} onClick={exportar} disabled={exportando || !d?.total}>{exportando ? 'Descargando…' : 'Descargar esta lista'}</Button>
 			)}
@@ -225,7 +251,7 @@ const ListaPosiciones = ({ tipo, contexto, motivos, puedeCorregir, puedeExportar
 
 	let tabla
 	if (error) tabla = <EstadoPantalla icono={ErrorOutlineIcon} titulo="No se pudo cargar la lista" descripcion={error} accion={<Button variant="outlined" onClick={cargar}>Reintentar</Button>} />
-	else if (!d) tabla = <Skeleton variant="rectangular" height={300} sx={{ borderRadius: '4px' }} />
+	else if (!d) tabla = <EsqueletoTabla columnas={puedeCorregir ? 5 : 4} />
 	else if (!d.filas.length) tabla = <EstadoPantalla icono={CheckCircleOutlineIcon} titulo="Nada por aquí" descripcion={TEXTOS[tipo].vacio} />
 	else {
 		tabla = (
@@ -235,19 +261,26 @@ const ListaPosiciones = ({ tipo, contexto, motivos, puedeCorregir, puedeExportar
 						<TableRow>
 							{puedeCorregir && (
 								<TableCell padding="checkbox">
-									<Checkbox size="small" sx={casilla} checked={todasMarcadas} indeterminate={!todasMarcadas && conSugerencia.some((f) => seleccion.has(f.cuenta))} onChange={marcarPagina} disabled={!conSugerencia.length} inputProps={{ 'aria-label': 'Elegir las de esta página con sugerencia' }} />
+									<Checkbox size="small" sx={casilla} checked={todasMarcadas} indeterminate={!todasMarcadas && confiables.some((f) => seleccion.has(f.cuenta))} onChange={marcarPagina} disabled={!confiables.length} inputProps={{ 'aria-label': 'Elegir las confiables de esta página' }} />
 								</TableCell>
 							)}
 							<TableCell>Cuenta</TableCell>
 							<TableCell>Domicilio</TableCell>
 							<TableCell>Posición actual</TableCell>
-							<TableCell>Sugerencia de visitas</TableCell>
+							<TableCell>Posición sugerida</TableCell>
 							<TableCell sx={accionesFijasEncabezado}><Box component="span" sx={visuallyHidden}>Acciones</Box></TableCell>
 						</TableRow>
 					</TableHead>
 					<TableBody>
 						{d.filas.map((f) => (
-							<TableRow key={f.cuenta} hover selected={seleccion.has(f.cuenta)}>
+							<Fragment key={f.cuenta}>
+							<TableRow
+								hover
+								selected={seleccion.has(f.cuenta)}
+								onClick={(e) => { if (!e.target.closest('button, input, a')) setAbierta(abierta === f.cuenta ? null : f.cuenta) }}
+								aria-expanded={abierta === f.cuenta}
+								sx={{ cursor: 'pointer' }}
+							>
 								{puedeCorregir && (
 									<TableCell padding="checkbox">
 										<Checkbox size="small" sx={casilla} checked={seleccion.has(f.cuenta)} onChange={() => marcar(f)} disabled={!f.sugerencia} inputProps={{ 'aria-label': `Elegir ${f.cuenta}` }} />
@@ -267,17 +300,36 @@ const ListaPosiciones = ({ tipo, contexto, motivos, puedeCorregir, puedeExportar
 										<>
 											<Box component="span" sx={mono}>{coordenadas(f.sugerencia.latitud, f.sugerencia.longitud)}</Box>
 											<Box sx={{ mt: 0.25, display: 'flex', alignItems: 'center', gap: 1 }}>
-												{f.sugerencia.verificada ? <ChipEstado tipo="exito">Verificada</ChipEstado> : <ChipEstado tipo="neutro">Sin verificar</ChipEstado>}
+												<ChipSugerida verificada={f.sugerencia.verificada} />
 												<Box component="span" sx={{ fontSize: 12, fontFeatureSettings: '"tnum"', color: f.sugerencia.metros > 500 ? '#9A5B00' : colores.texto3 }}>a {metrosTexto(f.sugerencia.metros)}</Box>
 											</Box>
 										</>
 									) : <Box component="span" sx={{ color: colores.texto3 }}>Sin sugerencia</Box>}
 								</TableCell>
 								<TableCell align="right" sx={{ whiteSpace: 'nowrap', ...accionesFijas }}>
-									{puedeCorregir && f.sugerencia && <Button size="small" variant="outlined" sx={{ height: 32, mr: 1 }} onClick={() => setDialogo([f])}>Usar sugerencia</Button>}
+									{/* Regla a: acciones de fila como texto, nunca botón relleno */}
+									{puedeCorregir && f.sugerencia && <Button size="small" sx={{ height: 32 }} onClick={() => setDialogo([f])}>Usar sugerencia</Button>}
 									<Button size="small" sx={{ height: 32 }} onClick={() => irACuenta(f.cuenta)}>{puedeCorregir ? 'Corregir ›' : 'Ver ›'}</Button>
 								</TableCell>
 							</TableRow>
+							{abierta === f.cuenta && (
+								<TableRow>
+									<TableCell colSpan={puedeCorregir ? 6 : 5} sx={{ bgcolor: colores.banda, py: 1.5 }}>
+										<Box sx={{ position: 'sticky', left: 12, width: 'min(660px, 85vw)' }}>
+										<MapaPunto
+											alto={220}
+											domicilio={f.posicion ? { lat: f.posicion.latitud, lon: f.posicion.longitud } : null}
+											sugerencia={f.sugerencia ? { lat: f.sugerencia.latitud, lon: f.sugerencia.longitud } : null}
+											etiquetaMapa={`Mapa de la cuenta ${f.cuenta}`}
+										/>
+										<Typography sx={{ fontSize: 12, color: colores.texto3, mt: 0.75 }}>
+											D = posición actual (la que ve la app){f.sugerencia ? ` · S = posición sugerida, a ${metrosTexto(f.sugerencia.metros)}` : ' · Sin posición sugerida'}{!f.posicion ? ' · La cuenta no tiene punto' : ''}
+										</Typography>
+										</Box>
+									</TableCell>
+								</TableRow>
+							)}
+							</Fragment>
 						))}
 					</TableBody>
 				</Table>
@@ -324,6 +376,7 @@ ListaPosiciones.propTypes = {
 	puedeExportar: PropTypes.bool,
 	onCambio: PropTypes.func,
 	version: PropTypes.number,
+	nombrePlaza: PropTypes.string,
 }
 
 export default ListaPosiciones

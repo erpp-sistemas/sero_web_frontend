@@ -32,7 +32,7 @@ import TemaSero from '../../tema/TemaSero'
 import { colores } from '../../tema/seroTheme'
 import useMisPermisos from '../../hooks/useMisPermisos'
 import { listarUsuariosRequest, obtenerCatalogosUsuariosRequest, mensajeDeError } from '../../api/usuariosAdmin'
-import { ChipEstado, EncabezadoPagina, EstadoPantalla } from './componentes/comunes'
+import { ChipEstado, EncabezadoPagina, EsqueletoTabla, EstadoPantalla } from './componentes/comunes'
 import { focoVisible, nombreCompleto } from './componentes/utilidades'
 
 const ESTADOS_FILTRO = [
@@ -176,7 +176,7 @@ const Usuarios = () => {
 
 	let contenido
 	if (misPermisos.cargando) {
-		contenido = <Skeleton variant="rectangular" height={320} sx={{ borderRadius: '4px' }} />
+		contenido = <EsqueletoTabla columnas={5} />
 	} else if (misPermisos.error) {
 		contenido = (
 			<EstadoPantalla

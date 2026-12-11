@@ -12,7 +12,6 @@ import {
 	ButtonBase,
 	MenuItem,
 	Select,
-	Skeleton,
 	Typography,
 } from '@mui/material'
 import AddIcon from '@mui/icons-material/Add'
@@ -33,7 +32,7 @@ import {
 	editarRolRequest,
 	cambiarEstadoRolRequest,
 } from '../../api/rolesAdmin'
-import { EncabezadoPagina, EstadoPantalla, ChipEstado } from '../usuarios/componentes/comunes'
+import { ChipEstado, EncabezadoPagina, EsqueletoTabla, EstadoPantalla } from '../usuarios/componentes/comunes'
 import { focoVisible } from '../usuarios/componentes/utilidades'
 import AvisoCambiosSinGuardar from '../usuarios/componentes/AvisoCambiosSinGuardar'
 import CuadriculaPermisos from '../../components/permisos/CuadriculaPermisos'
@@ -290,8 +289,8 @@ const RolesPermisos = () => {
 	if (misPermisos.cargando || (puedeLeer && carga.cargando)) {
 		contenido = (
 			<Box sx={{ display: 'grid', gridTemplateColumns: { xs: '1fr', md: '280px 1fr' }, gap: 3 }}>
-				<Skeleton variant="rectangular" height={360} sx={{ borderRadius: '4px' }} />
-				<Skeleton variant="rectangular" height={360} sx={{ borderRadius: '4px' }} />
+				<EsqueletoTabla columnas={1} filas={9} />
+				<EsqueletoTabla columnas={6} filas={10} />
 			</Box>
 		)
 	} else if (misPermisos.error) {
@@ -335,7 +334,7 @@ const RolesPermisos = () => {
 				{/* Matriz del rol */}
 				<Box sx={{ minWidth: 0 }}>
 					{!rol || cargandoRol ? (
-						<Skeleton variant="rectangular" height={420} sx={{ borderRadius: '4px' }} />
+						<EsqueletoTabla columnas={6} filas={12} />
 					) : (
 						<>
 							<Box sx={{ display: 'flex', alignItems: 'flex-start', justifyContent: 'space-between', gap: 2, flexWrap: 'wrap', mb: 2 }}>

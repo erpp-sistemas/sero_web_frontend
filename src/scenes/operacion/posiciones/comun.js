@@ -10,8 +10,8 @@ export const accionesFijasEncabezado = { ...accionesFijas, zIndex: 3, bgcolor: '
 export const ESTADOS_POSICION = {
 	con_posicion: { tipo: 'exito', texto: 'Con posición' },
 	sin_posicion: { tipo: 'error', texto: 'Sin posición' },
-	aproximada: { tipo: 'advertencia', texto: 'Aproximada' },
-	fuera_del_area: { tipo: 'error', texto: 'Fuera del área' },
+	aproximada: { tipo: 'advertencia', texto: 'Punto compartido' },
+	fuera_del_area: { tipo: 'error', texto: 'Fuera de la plaza' },
 }
 
 export const coordenadas = (lat, lon) => (lat === null || lat === undefined || Number(lat) === 0 ? 'Sin posición' : `${Number(lat).toFixed(6)}, ${Number(lon).toFixed(6)}`)
@@ -36,3 +36,6 @@ export const revisarCoordenada = (texto, minimo, maximo) => {
 	if (n < minimo || n > maximo) return `Debe estar entre ${minimo} y ${maximo}.`
 	return null
 }
+
+// Revisión UX 2026-12: "Sugerencia de visitas" → "Posición sugerida"; "Verificada" → "Confiable"; "Sin verificar" → "De una visita".
+export const AYUDA_SUGERIDA = 'Posición sugerida: dónde estaba el gestor cuando encontró el predio, en una visita completa con foto de fachada. Confiable: 2 o más visitas coinciden a menos de 30 m (o la corrigió una persona). De una visita: revisa el mapa antes de usarla.'

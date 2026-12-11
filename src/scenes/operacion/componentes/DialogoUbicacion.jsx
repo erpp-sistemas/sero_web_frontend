@@ -134,7 +134,7 @@ const DialogoUbicacion = ({ pedido, contexto, onCerrar, onHecho }) => {
 							/>
 						</LimiteMapa>
 						<Typography sx={{ fontSize: 12, color: colores.texto3 }}>
-							O = ubicación original de la app{datos.vigente ? ' · la visita hoy usa una corrección' : ''} · D = posición del predio (domicilio, la que ve la app){datos.predio ? ` · S = sugerencia de visitas (${datos.predio.origen_texto.toLowerCase()}${datos.predio.verificada ? ', verificada' : ''})` : ''}{!restaurar ? ' · N = nueva' : ''}
+							O = ubicación original de la app{datos.vigente ? ' · la visita hoy usa una corrección' : ''} · D = posición del predio (domicilio, la que ve la app){datos.predio ? ` · S = posición sugerida (${datos.predio.verificada ? 'confiable' : 'de una visita'})` : ''}{!restaurar ? ' · N = nueva' : ''}
 							{!restaurar && fuente === 'mapa' ? '. Haz clic donde está el predio.' : '.'}
 						</Typography>
 						{errores.punto && <Typography sx={{ fontSize: 12, color: '#B42318' }}>{errores.punto}</Typography>}

@@ -63,7 +63,6 @@ const FotosVisita = ({ visita, puede, onVerFoto, onAjustar }) => {
 					))}
 					{puede?.agregar && sinFotoQueFalta && (
 						<Button
-							variant="outlined"
 							size="small"
 							startIcon={<AddPhotoAlternateOutlinedIcon />}
 							onClick={() => onAjustar({ accion: 'agregar', visita, tipoSugerido: visita.sin_fachada ? 'fachada' : 'evidencia' })}

@@ -67,7 +67,7 @@ Hueco.propTypes = { minutos: PropTypes.number.isRequired }
 
 // Revisión UX 2026-12 (#5): señal neutral cuando la posición del predio no es confiable (en lugar de "lejos").
 const TEXTO_POSICION = {
-	aproximada: (n) => `Posición del predio aproximada: la comparten ${n} cuentas`,
+	aproximada: (n) => `Posición del predio aproximada: ${n} cuentas comparten el mismo punto`,
 	sin_posicion: () => 'El predio no tiene posición en el padrón',
 	fuera_del_area: () => 'Posición del predio fuera del área de la plaza',
 }

@@ -4,7 +4,7 @@
 // Permisos predio_posicion.* (ver, corregir, carga masiva, exportar). Usa plaza y servicio del selector de arriba.
 import { useCallback, useEffect, useMemo, useState } from 'react'
 import { useSearchParams } from 'react-router-dom'
-import { Box, Skeleton, Tab, Tabs } from '@mui/material'
+import { Box, Tab, Tabs } from '@mui/material'
 import ErrorOutlineIcon from '@mui/icons-material/ErrorOutline'
 import LockOutlinedIcon from '@mui/icons-material/LockOutlined'
 import PlaceOutlinedIcon from '@mui/icons-material/PlaceOutlined'
@@ -14,7 +14,7 @@ import useMisPermisos from '../../../hooks/useMisPermisos'
 import useContexto from '../../../hooks/useContexto'
 import { mensajeDeError } from '../../../api/usuariosAdmin'
 import { posicionesCatalogoRequest, posicionesConteosRequest } from '../../../api/posiciones'
-import { EncabezadoPagina, EstadoPantalla } from '../../usuarios/componentes/comunes'
+import { EncabezadoPagina, EsqueletoTabla, EstadoPantalla } from '../../usuarios/componentes/comunes'
 import BuscarCuenta from './BuscarCuenta'
 import ListaPosiciones from './ListaPosiciones'
 import CargaPosiciones from './CargaPosiciones'
@@ -22,8 +22,8 @@ import CargaPosiciones from './CargaPosiciones'
 const VISTAS = [
 	{ clave: 'buscar', texto: 'Buscar cuenta' },
 	{ clave: 'sin_posicion', texto: 'Sin posición', lista: true },
-	{ clave: 'aproximadas', texto: 'Aproximadas', lista: true },
-	{ clave: 'fuera_del_area', texto: 'Fuera del área', lista: true },
+	{ clave: 'aproximadas', texto: 'Punto compartido', lista: true },
+	{ clave: 'fuera_del_area', texto: 'Fuera de la plaza', lista: true },
 	{ clave: 'carga', texto: 'Carga masiva', permisos: ['create', 'update'] },
 ]
 const numero = (n) => new Intl.NumberFormat('es-MX').format(n)
@@ -65,7 +65,7 @@ const Posiciones = () => {
 	}
 
 	let contenido
-	if (cargandoPermisos) contenido = <Skeleton variant="rectangular" height={300} sx={{ borderRadius: '4px' }} />
+	if (cargandoPermisos) contenido = <EsqueletoTabla columnas={5} />
 	else if (errorPermisos) contenido = <EstadoPantalla icono={ErrorOutlineIcon} titulo="No se pudieron revisar tus permisos" descripcion="Vuelve a cargar la página." />
 	else if (!puedeVer) contenido = <EstadoPantalla icono={LockOutlinedIcon} titulo="No tienes acceso a las posiciones de predios" descripcion="Pide a un administrador el permiso “Operación › Posiciones de predios”." />
 	else if (!contexto) contenido = <EstadoPantalla icono={PlaceOutlinedIcon} titulo="Elige plaza y servicio" descripcion="Usa el selector de la barra superior. El proceso no importa: la posición es del predio." />
@@ -77,14 +77,16 @@ const Posiciones = () => {
 				descripcion={errorCatalogo.mensaje}
 			/>
 		)
-	} else if (!catalogo) contenido = <Skeleton variant="rectangular" height={300} sx={{ borderRadius: '4px' }} />
+	} else if (!catalogo) contenido = <EsqueletoTabla columnas={5} />
 	else {
 		const comunes = { contexto, motivos: catalogo.motivos, puedeCorregir: puede('predio_posicion', 'update'), version, onCambio: huboCambio }
 		// Revisión UX 2026-12 (#6): sin "carga masiva" (solo corregir), la pestaña es solo el historial de sugerencias.
-		const etiqueta = (v) => (v.clave === 'carga' && !puede('predio_posicion', 'create') ? 'Sugerencias aplicadas' : v.lista && conteos?.[v.clave] && conteos[v.clave].total !== null && conteos[v.clave].total !== undefined ? `${v.texto} (${numero(conteos[v.clave].total)})` : v.texto)
+		// Revisión UX 2026-12: "Fuera de <plaza>" con el nombre de la plaza del selector.
+		const textoDe = (v) => (v.clave === 'fuera_del_area' && plaza?.nombre_plaza ? `Fuera de ${plaza.nombre_plaza}` : v.texto)
+		const etiqueta = (v) => (v.clave === 'carga' && !puede('predio_posicion', 'create') ? 'Sugerencias aplicadas' : v.lista && conteos?.[v.clave] && conteos[v.clave].total !== null && conteos[v.clave].total !== undefined ? `${textoDe(v)} (${numero(conteos[v.clave].total)})` : textoDe(v))
 		contenido = (
 			<>
-				<Tabs value={vista} onChange={cambiarVista} aria-label="Vistas de posiciones" variant="scrollable" sx={{ borderBottom: `1px solid ${colores.linea}`, mb: 3, '& .MuiTab-root': { textTransform: 'none', fontSize: 14, minHeight: 44 } }}>
+				<Tabs value={vista} onChange={cambiarVista} aria-label="Vistas de posiciones" variant="scrollable" sx={{ borderBottom: `1px solid ${colores.linea}`, mb: 3, '& .MuiTab-root': { textTransform: 'none', fontSize: 13.5, minHeight: 44, minWidth: 0, px: 1 } }}>
 					{VISTAS.filter((v) => !v.permisos || v.permisos.some((a) => puede('predio_posicion', a))).map((v) => <Tab key={v.clave} value={v.clave} label={etiqueta(v)} />)}
 				</Tabs>
 				{vista === 'buscar' && <BuscarCuenta {...comunes} />}
@@ -92,7 +94,7 @@ const Posiciones = () => {
 					<CargaPosiciones {...comunes} puedeCargar={puede('predio_posicion', 'create')} puedeExportar={puede('predio_posicion', 'export')} />
 				)}
 				{VISTAS.find((v) => v.clave === vista)?.lista && (
-					<ListaPosiciones key={vista} tipo={vista} {...comunes} puedeExportar={puede('predio_posicion', 'export')} />
+					<ListaPosiciones key={vista} tipo={vista} {...comunes} puedeExportar={puede('predio_posicion', 'export')} nombrePlaza={plaza?.nombre_plaza ?? 'la plaza'} />
 				)}
 			</>
 		)

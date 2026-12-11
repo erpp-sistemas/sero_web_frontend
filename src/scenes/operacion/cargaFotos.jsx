@@ -28,7 +28,7 @@ import {
 	operacionCancelarCargaRequest, operacionCrearCargaRequest, operacionMisCargasRequest, operacionRevisarCargaRequest, operacionSubirFotoCargaRequest,
 } from '../../api/operacion'
 import { leerZip } from '../../utils/leerZip'
-import { Campo, ChipEstado, EncabezadoPagina, EstadoPantalla } from '../usuarios/componentes/comunes'
+import { ChipEstado, EncabezadoPagina, EsqueletoCampos, EstadoPantalla } from '../usuarios/componentes/comunes'
 import { numero } from './componentes/utilidades'
 import MotivoCambio from './componentes/MotivoCambio'
 import DialogoDeshacer from './componentes/DialogoDeshacer'
@@ -317,7 +317,7 @@ const CargaFotos = () => {
 	)
 
 	let contenido
-	if (cargandoPermisos) contenido = <Skeleton variant="rectangular" height={240} sx={{ borderRadius: '4px' }} />
+	if (cargandoPermisos) contenido = <EsqueletoCampos campos={4} columnas={1} />
 	else if (errorPermisos) contenido = <EstadoPantalla icono={ErrorOutlineIcon} titulo="No se pudieron revisar tus permisos" descripcion="Vuelve a cargar la página." />
 	else if (!puedeCargar) contenido = <EstadoPantalla icono={LockOutlinedIcon} titulo="No puedes cargar fotos" descripcion="Pide a un administrador el permiso “Operación › Fotos: agregar”." />
 	else if (!contexto) contenido = <EstadoPantalla icono={PlaceOutlinedIcon} titulo="Elige plaza, servicio y proceso" descripcion="Usa el selector de la barra superior: las fotos se buscan en las visitas de ese proceso." />
@@ -518,7 +518,7 @@ const CargaFotos = () => {
 											<TableCell sx={{ maxWidth: 280, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }} title={l.motivo}>{l.motivo}</TableCell>
 											<TableCell sx={{ textAlign: 'right', whiteSpace: 'nowrap' }}>
 												{l.puede_deshacer && (
-													<Button size="small" variant="outlined" sx={{ height: 26, fontSize: 12 }} onClick={() => setDeshacer({ carga: { id: l.id, aplicadas: l.aplicadas } })}>Deshacer carga</Button>
+													<Button size="small" sx={{ height: 32, fontSize: 13 }} onClick={() => setDeshacer({ carga: { id: l.id, aplicadas: l.aplicadas } })}>Deshacer carga</Button>
 												)}
 											</TableCell>
 										</TableRow>

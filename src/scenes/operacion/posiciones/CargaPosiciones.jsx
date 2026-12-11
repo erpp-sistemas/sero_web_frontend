@@ -5,7 +5,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
 import PropTypes from 'prop-types'
 import {
-	Alert, Box, Button, ButtonBase, Dialog, DialogActions, DialogContent, DialogTitle, MenuItem, Skeleton, Table, TableBody, TableCell,
+	Alert, Box, Button, ButtonBase, Dialog, DialogActions, DialogContent, DialogTitle, MenuItem, Table, TableBody, TableCell,
 	TableContainer, TableHead, TablePagination, TableRow, TextField, Typography,
 } from '@mui/material'
 import FileDownloadOutlinedIcon from '@mui/icons-material/FileDownloadOutlined'
@@ -14,7 +14,7 @@ import { mensajeDeError } from '../../../api/usuariosAdmin'
 import {
 	posicionesAplicarCargaRequest, posicionesPlantillaRequest, posicionesCargaRequest, posicionesCargasRequest, posicionesDeshacerCargaRequest, posicionesSubirCargaRequest,
 } from '../../../api/posiciones'
-import { Campo, ChipEstado } from '../../usuarios/componentes/comunes'
+import { Campo, ChipEstado, EsqueletoTabla } from '../../usuarios/componentes/comunes'
 import { compacta, coordenadas, cuando, metrosTexto, mono } from './comun'
 
 const MAX_MB = 15
@@ -161,7 +161,7 @@ const DetalleCarga = ({ idCarga, contexto, puedeCargar, puedeDeshacer, puedeExpo
 	}
 
 	if (error && !datos) return <Alert severity="error" action={<Button onClick={cargar}>Reintentar</Button>}>{error}</Alert>
-	if (!datos) return <Skeleton variant="rectangular" height={260} sx={{ borderRadius: '4px' }} />
+	if (!datos) return <EsqueletoTabla columnas={5} filas={6} />
 	const c = datos.carga
 	const est = ESTADO_CARGA[c.estado] ?? ESTADO_CARGA.vencida
 	return (
@@ -339,7 +339,7 @@ const CargaPosiciones = ({ contexto, motivos, puedeCargar, puedeCorregir, puedeE
 					<Box component="section" aria-labelledby="titulo-plantilla" sx={{ border: `1px solid ${colores.linea}`, borderRadius: '4px', p: 3 }}>
 						<Typography id="titulo-plantilla" component="h3" sx={{ fontSize: 16, fontWeight: 500, color: colores.tinta, mb: 0.5 }}>1. Plantilla</Typography>
 						<Typography sx={{ fontSize: 13, color: colores.texto2, mb: 2 }}>
-							Todas las cuentas del servicio, una por fila, con su posición actual, si tiene posición y la sugerencia de visitas con sus metros. Edita latitud, longitud, motivo y comentario de las que quieras cambiar; las demás puedes dejarlas o borrarlas. También sirve “Descargar esta lista” de las otras pestañas.
+							Todas las cuentas del servicio, una por fila, con su posición actual, si tiene posición y la posición sugerida con sus metros. Edita latitud, longitud, motivo y comentario de las que quieras cambiar; las demás puedes dejarlas o borrarlas. También sirve “Descargar esta lista” de las otras pestañas.
 						</Typography>
 						{puedeExportar ? (
 							<Box sx={{ display: 'flex', gap: 1, flexWrap: 'wrap' }}>
@@ -384,7 +384,7 @@ const CargaPosiciones = ({ contexto, motivos, puedeCargar, puedeCorregir, puedeE
 
 			<Typography variant="h2" component="h2" sx={{ color: colores.tinta, mb: 1.5 }}>Cargas y sugerencias aplicadas</Typography>
 			{errorLista && <Alert severity="error" action={<Button onClick={cargarLista}>Reintentar</Button>} sx={{ mb: 2 }}>{errorLista}</Alert>}
-			{!cargas && !errorLista && <Skeleton variant="rectangular" height={160} sx={{ borderRadius: '4px' }} />}
+			{!cargas && !errorLista && <EsqueletoTabla columnas={5} filas={3} />}
 			{cargas && cargas.length === 0 && <Typography sx={{ fontSize: 14, color: colores.texto2 }}>Todavía no hay cargas en este servicio.</Typography>}
 			{cargas && cargas.length > 0 && (
 				<TableContainer sx={{ border: `1px solid ${colores.linea}`, borderRadius: '4px' }}>

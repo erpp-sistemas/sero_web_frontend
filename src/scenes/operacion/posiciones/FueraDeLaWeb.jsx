@@ -6,7 +6,7 @@ import { useCallback, useEffect, useState } from 'react'
 import PropTypes from 'prop-types'
 import { useNavigate } from 'react-router-dom'
 import {
-	Alert, Box, Button, Checkbox, Dialog, DialogActions, DialogContent, DialogTitle, MenuItem, Skeleton, Table, TableBody, TableCell,
+	Alert, Box, Button, Checkbox, Dialog, DialogActions, DialogContent, DialogTitle, MenuItem, Table, TableBody, TableCell,
 	TableContainer, TableHead, TableRow, TextField, Typography,
 } from '@mui/material'
 import ErrorOutlineIcon from '@mui/icons-material/ErrorOutline'
@@ -14,7 +14,7 @@ import CheckCircleOutlineIcon from '@mui/icons-material/CheckCircleOutline'
 import { colores } from '../../../tema/seroTheme'
 import { mensajeDeError } from '../../../api/usuariosAdmin'
 import { posicionesFueraDeLaWebRequest, posicionesRegistrarExternosRequest } from '../../../api/posiciones'
-import { Campo, EstadoPantalla } from '../../usuarios/componentes/comunes'
+import { Campo, EsqueletoTabla, EstadoPantalla } from '../../usuarios/componentes/comunes'
 import { visuallyHidden } from '@mui/utils'
 import { accionesFijas, accionesFijasEncabezado, casilla, compacta, coordenadas, cuando, metrosTexto, mono } from './comun'
 
@@ -94,14 +94,14 @@ const FueraDeLaWeb = ({ contexto, motivos, puedeCorregir, onCambio, version = 0 
 	const irACuenta = (cuenta) => navigate(`/operacion/posiciones?vista=buscar&cuenta=${encodeURIComponent(cuenta)}`)
 
 	if (error) return <EstadoPantalla icono={ErrorOutlineIcon} titulo="No se pudo revisar" descripcion={error} accion={<Button variant="outlined" onClick={cargar}>Reintentar</Button>} />
-	if (!datos) return <Skeleton variant="rectangular" height={240} sx={{ borderRadius: '4px' }} />
+	if (!datos) return <EsqueletoTabla columnas={6} />
 	const todas = datos.filas.length > 0 && datos.filas.every((f) => seleccion.has(f.id_domicilio))
 	const marcar = (id) => { const n = new Set(seleccion); if (n.has(id)) n.delete(id); else n.add(id); setSeleccion(n) }
 
 	return (
 		<>
 			<Typography sx={{ fontSize: 13, color: colores.texto2, mb: 2, maxWidth: 900 }}>
-				Posiciones que cambiaron sin pasar por esta pantalla: alguien las corrigió directo en la base, o la app volvió a escribir posiciones. Revisa cada una: si está bien, regístrala en el historial; si no, corrígela.
+				Posiciones que cambiaron sin pasar por esta pantalla: alguien las cambió sin usar Posiciones de predios, o la app volvió a escribirlas. Revisa cada una: si está bien, regístrala en el historial; si no, corrígela.
 				{datos.revision_nocturna && ` Última revisión nocturna: ${cuando(datos.revision_nocturna.revisado_en)} (${datos.revision_nocturna.total}).`}
 			</Typography>
 			{resultado && (
@@ -113,12 +113,17 @@ const FueraDeLaWeb = ({ contexto, motivos, puedeCorregir, onCambio, version = 0 
 				<EstadoPantalla icono={CheckCircleOutlineIcon} titulo="Sin cambios fuera de la web" descripcion="Todas las posiciones coinciden con su historial." />
 			) : (
 				<>
-					<Box sx={{ display: 'flex', gap: 1.5, alignItems: 'center', mb: 1.5 }}>
-						<Typography sx={{ fontSize: 13, color: colores.texto2, flex: 1 }}>{datos.total} {datos.total === 1 ? 'posición' : 'posiciones'} por revisar{seleccion.size ? ` · ${seleccion.size} elegidas` : ''}</Typography>
-						{puedeCorregir && seleccion.size > 0 && (
+					{/* Revisión UX 2026-12 (regla b): barra de selección arriba de la tabla */}
+					{puedeCorregir && seleccion.size > 0 ? (
+						<Box role="region" aria-label="Posiciones seleccionadas" sx={{ display: 'flex', gap: 1.5, alignItems: 'center', flexWrap: 'wrap', mb: 1.5, px: 2, py: 1, bgcolor: colores.seleccion, border: `1px solid ${colores.borde}`, borderRadius: '4px' }}>
+							<Typography sx={{ fontSize: 14, color: colores.tinta, fontWeight: 500 }}>{seleccion.size} {seleccion.size === 1 ? 'seleccionada' : 'seleccionadas'}</Typography>
+							<Button size="small" onClick={() => setSeleccion(new Set())} sx={{ height: 32 }}>Quitar selección</Button>
+							<Box sx={{ flex: 1 }} />
 							<Button variant="contained" onClick={() => setDialogo(datos.filas.filter((f) => seleccion.has(f.id_domicilio)))}>Registrar {seleccion.size} en el historial</Button>
-						)}
-					</Box>
+						</Box>
+					) : (
+						<Typography sx={{ fontSize: 13, color: colores.texto2, mb: 1.5 }}>{datos.total} {datos.total === 1 ? 'posición' : 'posiciones'} por revisar</Typography>
+					)}
 					<TableContainer sx={{ border: `1px solid ${colores.linea}`, borderRadius: '4px', maxHeight: 600 }}>
 						<Table size="small" stickyHeader aria-label="Cambios fuera de la web" sx={compacta}>
 							<TableHead>

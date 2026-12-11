@@ -1,23 +1,23 @@
-// S05-H5.9 Operación › Control de ubicaciones (/operacion/ubicaciones/control?desde&hasta). Plan:
+// Revisión UX 2026-12: el Control de ubicaciones vive ahora en Administración › Auditoría de evidencia (pestaña
+// "Control de ubicaciones", permiso auditoria_evidencia). La ruta vieja /operacion/ubicaciones/control redirige ahí.
+// S05-H5.9 Control de ubicaciones (antes /operacion/ubicaciones/control?desde&hasta). Plan:
 // docs/sprints/S05-H5.9-ubicacion-gestiones-plan.md (2.6). Correcciones de ubicación del periodo por gestor, motivo,
 // quién las hizo y fuente, con alertas para detectar abusos (S05-H5.13: aplicadas y deshechas, sin aprobación). Permiso operacion_ubicacion.read;
 // exportar con operacion_ubicacion.export.
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import PropTypes from 'prop-types'
-import { useNavigate, useSearchParams } from 'react-router-dom'
+import { Navigate, useNavigate, useSearchParams } from 'react-router-dom'
 import { Alert, Box, Button, ButtonBase, Skeleton, Table, TableBody, TableCell, TableContainer, TableHead, TableRow, Typography } from '@mui/material'
-import ArrowBackIcon from '@mui/icons-material/ArrowBack'
 import FileDownloadOutlinedIcon from '@mui/icons-material/FileDownloadOutlined'
 import ErrorOutlineIcon from '@mui/icons-material/ErrorOutline'
 import LockOutlinedIcon from '@mui/icons-material/LockOutlined'
 import PlaceOutlinedIcon from '@mui/icons-material/PlaceOutlined'
-import TemaSero from '../../tema/TemaSero'
 import { colores } from '../../tema/seroTheme'
 import useMisPermisos from '../../hooks/useMisPermisos'
 import useContexto from '../../hooks/useContexto'
 import { mensajeDeError } from '../../api/usuariosAdmin'
 import { operacionReporteUbicacionRequest } from '../../api/operacion'
-import { ChipEstado, EncabezadoPagina, EstadoPantalla } from '../usuarios/componentes/comunes'
+import { ChipEstado, EsqueletoTabla, EstadoPantalla } from '../usuarios/componentes/comunes'
 import { distanciaTexto, numero, textoCorreccion } from './componentes/utilidades'
 
 const dos = (n) => String(n).padStart(2, '0')
@@ -88,7 +88,7 @@ const TablaGrupo = ({ titulo, filas, conVisitas = false }) => (
 )
 TablaGrupo.propTypes = { titulo: PropTypes.string.isRequired, filas: PropTypes.array.isRequired, conVisitas: PropTypes.bool }
 
-const UbicacionesControl = () => {
+export const PanelUbicaciones = () => {
 	const navigate = useNavigate()
 	const { puede, cargando: cargandoPermisos, error: errorPermisos } = useMisPermisos()
 	const { plaza, servicio, proceso } = useContexto()
@@ -103,7 +103,7 @@ const UbicacionesControl = () => {
 	const [datos, setDatos] = useState(null)
 	const [error, setError] = useState(null)
 	const [exportando, setExportando] = useState(false)
-	const puedeVer = puede('operacion_ubicacion', 'read')
+	const puedeVer = puede('auditoria_evidencia', 'read')
 
 	const cargar = useCallback(async () => {
 		if (!contexto) return
@@ -154,19 +154,14 @@ const UbicacionesControl = () => {
 		}
 	}
 
-	const acciones = (
-		<>
-			<Button variant="outlined" startIcon={<ArrowBackIcon />} onClick={() => navigate('/operacion')}>Hoy en campo</Button>
-			{puede('operacion_ubicacion', 'export') && (
-				<Button variant="outlined" startIcon={<FileDownloadOutlinedIcon />} onClick={exportar} disabled={!d || exportando}>{exportando ? 'Exportando…' : 'Exportar'}</Button>
-			)}
-		</>
-	)
+	const acciones = puede('auditoria_evidencia', 'export') ? (
+		<Button variant="outlined" startIcon={<FileDownloadOutlinedIcon />} onClick={exportar} disabled={!d || exportando}>{exportando ? 'Exportando…' : 'Exportar'}</Button>
+	) : null
 
 	let contenido
-	if (cargandoPermisos) contenido = <Skeleton variant="rectangular" height={240} sx={{ borderRadius: '4px' }} />
+	if (cargandoPermisos) contenido = <EsqueletoTabla columnas={7} />
 	else if (errorPermisos) contenido = <EstadoPantalla icono={ErrorOutlineIcon} titulo="No se pudieron revisar tus permisos" descripcion="Vuelve a cargar la página." />
-	else if (!puedeVer) contenido = <EstadoPantalla icono={LockOutlinedIcon} titulo="No tienes acceso al control de ubicaciones" descripcion="Pide a un administrador el permiso “Operación › Ubicación de las visitas: ver correcciones”." />
+	else if (!puedeVer) contenido = <EstadoPantalla icono={LockOutlinedIcon} titulo="No tienes acceso al control de ubicaciones" descripcion="Pide a un administrador el permiso “Auditoría de evidencia · Ver”." />
 	else if (!contexto) contenido = <EstadoPantalla icono={PlaceOutlinedIcon} titulo="Elige plaza, servicio y proceso" descripcion="Usa el selector de la barra superior." />
 	else if (error) {
 		contenido = (
@@ -177,7 +172,16 @@ const UbicacionesControl = () => {
 				accion={error.status >= 500 || error.status === 0 ? <Button variant="outlined" onClick={cargar}>Reintentar</Button> : null}
 			/>
 		)
-	} else if (!d) contenido = <Skeleton variant="rectangular" height={240} sx={{ borderRadius: '4px' }} />
+	} else if (!d) {
+		contenido = (
+			<>
+				<Box sx={{ display: 'grid', gridTemplateColumns: { xs: '1fr 1fr', md: 'repeat(4, minmax(0, 1fr))' }, gap: 4, mb: 4 }}>
+					{[0, 1, 2, 3].map((i) => <Box key={i}><Skeleton width={90} sx={{ fontSize: 40 }} /><Skeleton width="70%" /></Box>)}
+				</Box>
+				<EsqueletoTabla columnas={7} />
+			</>
+		)
+	}
 	else if (d.totales.correcciones === 0 && d.totales.restauradas === 0) {
 		contenido = <EstadoPantalla icono={PlaceOutlinedIcon} titulo="Sin correcciones de ubicación en este periodo" descripcion="Cuando alguien corrija la ubicación de una visita, aparecerá aquí con quién la hizo." />
 	} else {
@@ -213,7 +217,7 @@ const UbicacionesControl = () => {
 				<Box component="section" aria-labelledby="titulo-detalle">
 					<Typography id="titulo-detalle" variant="h2" component="h2" sx={{ color: colores.tinta, mb: 1.5 }}>Correcciones</Typography>
 					<TableContainer sx={{ border: `1px solid ${colores.linea}`, borderRadius: '4px', overflowX: 'auto' }}>
-						<Table size="small" aria-label="Correcciones del periodo" sx={{ minWidth: 960, ...compacta }}>
+						<Table size="small" aria-label="Correcciones del periodo" sx={{ minWidth: 680, ...compacta }}>
 							<TableHead>
 								<TableRow>
 									<TableCell>Visita</TableCell><TableCell>Cuenta</TableCell><TableCell>Gestor</TableCell><TableCell>Corrección</TableCell>
@@ -226,7 +230,7 @@ const UbicacionesControl = () => {
 										<TableCell sx={{ whiteSpace: 'nowrap', fontFeatureSettings: '"tnum"' }}>{fechaCompleta(c.fecha_gestion)} {c.fecha_gestion.slice(11, 16)}</TableCell>
 										<TableCell sx={{ ...mono, whiteSpace: 'nowrap' }}>{c.cuenta}</TableCell>
 										<TableCell>{c.gestor ?? '—'}</TableCell>
-										<TableCell sx={{ minWidth: 280 }}>{textoCorreccion(c)}</TableCell>
+										<TableCell sx={{ minWidth: 200 }}>{textoCorreccion(c)}</TableCell>
 										<TableCell>{c.hecho_por ?? '—'}</TableCell>
 										<TableCell sx={{ whiteSpace: 'nowrap', fontFeatureSettings: '"tnum"' }}>{fechaCompleta(c.aplicado_en ?? c.creado_en)} {(c.aplicado_en ?? c.creado_en ?? '').slice(11, 16)}</TableCell>
 										<TableCell><ChipEstado tipo={estadoDe(c).tipo}>{estadoDe(c).texto}</ChipEstado></TableCell>
@@ -241,19 +245,28 @@ const UbicacionesControl = () => {
 	}
 
 	return (
-		<TemaSero>
-			<Box sx={{ px: { xs: 2, md: 4 }, py: { xs: 3, md: 4 }, maxWidth: 1320, mx: 'auto', bgcolor: colores.blanco, minHeight: '100%' }}>
-				<EncabezadoPagina eyebrow="Operación · beta" titulo="Control de ubicaciones" descripcion="Quién corrige la ubicación de las visitas, de quién, por qué y cuánto la mueve. Sirve para detectar abusos." acciones={puedeVer ? acciones : null} />
-				{puedeVer && contexto && (
-					<Box role="group" aria-label="Periodo" sx={{ display: 'flex', gap: 1, alignItems: 'center', flexWrap: 'wrap', mb: 4 }}>
-						{accesos.map((a) => <Pill key={a.clave} activo={a.desde === desde && a.hasta === hasta} texto={a.texto} onClick={() => setBusqueda({ desde: a.desde, hasta: a.hasta }, { replace: true })} />)}
-						<Typography component="span" sx={{ fontSize: 13, color: colores.texto3, ml: 1 }}>{fechaCompleta(desde)} – {fechaCompleta(hasta)} · por fecha de la visita</Typography>
-					</Box>
-				)}
-				{contenido}
-			</Box>
-		</TemaSero>
+		<>
+			<Typography sx={{ fontSize: 13, color: colores.texto2, mb: 2 }}>
+				Quién corrige la ubicación de las visitas, de quién, por qué y cuánto la mueve. Sirve para detectar abusos.
+			</Typography>
+			{puedeVer && contexto && (
+				<Box role="group" aria-label="Periodo" sx={{ display: 'flex', gap: 1, alignItems: 'center', flexWrap: 'wrap', mb: 4 }}>
+					{accesos.map((a) => <Pill key={a.clave} activo={a.desde === desde && a.hasta === hasta} texto={a.texto} onClick={() => setBusqueda({ vista: 'ubicaciones', desde: a.desde, hasta: a.hasta }, { replace: true })} />)}
+					<Typography component="span" sx={{ fontSize: 13, color: colores.texto3, ml: 1, flex: 1 }}>{fechaCompleta(desde)} – {fechaCompleta(hasta)} · por fecha de la visita</Typography>
+					{acciones}
+				</Box>
+			)}
+			{contenido}
+		</>
 	)
 }
 
-export default UbicacionesControl
+// La ruta vieja lleva a la pestaña nueva con el mismo periodo (o a "sin permiso" ahí mismo).
+const RedirigirControl = () => {
+	const [busqueda] = useSearchParams()
+	const p = new URLSearchParams({ vista: 'ubicaciones' })
+	for (const k of ['desde', 'hasta']) if (busqueda.get(k)) p.set(k, busqueda.get(k))
+	return <Navigate to={`/administracion/auditoria-evidencia?${p.toString()}`} replace />
+}
+
+export default RedirigirControl

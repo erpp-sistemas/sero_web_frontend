@@ -31,7 +31,7 @@ const HistorialCambios = ({ cambios, onDeshacer }) => {
 								{c.deshecho && c.deshecho_por ? ` · deshizo ${c.deshecho_por} ${cuandoTexto(c.deshecho_en)}` : ''}
 							</Typography>
 							{c.puede_deshacer && (
-								<Button size="small" variant="outlined" sx={{ height: 26, fontSize: 12 }} onClick={parar(() => onDeshacer(c))}>Deshacer</Button>
+								<Button size="small" sx={{ height: 32, fontSize: 13 }} onClick={parar(() => onDeshacer(c))}>Deshacer</Button>
 							)}
 						</Box>
 					))}

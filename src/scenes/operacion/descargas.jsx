@@ -16,8 +16,8 @@ import useMisPermisos from '../../hooks/useMisPermisos'
 import useContexto from '../../hooks/useContexto'
 import { mensajeDeError } from '../../api/usuariosAdmin'
 import { operacionArchivoDescargaRequest, operacionCatalogoDescargaRequest, operacionDescargasRequest, operacionPedirDescargaRequest } from '../../api/operacion'
-import SelectorCampos from './componentes/SelectorCampos'
-import { Campo, ChipEstado, EncabezadoPagina, EstadoPantalla } from '../usuarios/componentes/comunes'
+import SelectorCampos, { EsqueletoSelector } from './componentes/SelectorCampos'
+import { Campo, ChipEstado, EncabezadoPagina, EsqueletoCampos, EstadoPantalla } from '../usuarios/componentes/comunes'
 import { numero } from './componentes/utilidades'
 
 const CADA_MS = 5000
@@ -154,7 +154,7 @@ const Descargas = () => {
 	}
 
 	let contenido
-	if (cargandoPermisos) contenido = <Skeleton variant="rectangular" height={240} sx={{ borderRadius: '4px' }} />
+	if (cargandoPermisos) contenido = <EsqueletoCampos campos={4} columnas={2} />
 	else if (errorPermisos) contenido = <EstadoPantalla icono={ErrorOutlineIcon} titulo="No se pudieron revisar tus permisos" descripcion="Vuelve a cargar la página." />
 	else if (!puedeExportar) contenido = <EstadoPantalla icono={LockOutlinedIcon} titulo="No tienes permiso para descargar" descripcion="Pide a un administrador el permiso “Operación › Hoy en campo: exportar”." />
 	else if (!contexto) contenido = <EstadoPantalla icono={PlaceOutlinedIcon} titulo="Elige plaza, servicio y proceso" descripcion="Usa el selector de la barra superior." />
@@ -199,7 +199,7 @@ const Descargas = () => {
 						</Campo>
 					</Box>
 					{errorCatalogo && <Alert severity="error" sx={{ mt: 2 }} action={<Button onClick={() => cargarCatalogo(true)}>Reintentar</Button>}>{errorCatalogo}</Alert>}
-					{!catalogo && !errorCatalogo && <Skeleton variant="rectangular" height={160} sx={{ borderRadius: '4px', mt: 3 }} />}
+					{!catalogo && !errorCatalogo && <EsqueletoSelector />}
 					{catalogo && <SelectorCampos contexto={contexto} catalogo={catalogo} valor={campos} onChange={setCampos} onRecargarCatalogo={() => cargarCatalogo(false)} />}
 					{errores.campos && <Typography sx={{ fontSize: 12, color: '#B42318', mt: 1 }}>{errores.campos}</Typography>}
 					<Box sx={{ display: 'flex', gap: 2, alignItems: 'center', mt: 2, flexWrap: 'wrap' }}>
@@ -263,7 +263,7 @@ const Descargas = () => {
 											<TableCell align="right" sx={{ whiteSpace: 'nowrap' }}>
 												{d.estado === 'lista' && (
 													<>
-														<Button variant="outlined" size="small" startIcon={<FileDownloadOutlinedIcon />} onClick={() => bajar(d)} disabled={bajando === d.id} sx={{ height: 32 }}>
+														<Button size="small" startIcon={<FileDownloadOutlinedIcon />} onClick={() => bajar(d)} disabled={bajando === d.id} sx={{ height: 32 }}>
 															{bajando === d.id ? 'Bajando…' : 'Descargar'}
 														</Button>
 														<Box sx={{ fontSize: 12, color: colores.texto3, mt: 0.5 }}>Disponible hasta el {fechaCorta(d.vence)} a las {d.vence.slice(11, 16)}</Box>

@@ -6,7 +6,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import PropTypes from 'prop-types'
 import { Navigate, useNavigate, useSearchParams } from 'react-router-dom'
-import { Box, Button, ButtonBase, MenuItem, Skeleton, Table, TableBody, TableCell, TableContainer, TableHead, TableRow, TextField, Tooltip, Typography } from '@mui/material'
+import { Box, Button, ButtonBase, MenuItem, Table, TableBody, TableCell, TableContainer, TableHead, TableRow, TextField, Tooltip, Typography } from '@mui/material'
 import FileDownloadOutlinedIcon from '@mui/icons-material/FileDownloadOutlined'
 import ErrorOutlineIcon from '@mui/icons-material/ErrorOutline'
 import LockOutlinedIcon from '@mui/icons-material/LockOutlined'
@@ -17,7 +17,7 @@ import useMisPermisos from '../../hooks/useMisPermisos'
 import useContexto from '../../hooks/useContexto'
 import { mensajeDeError } from '../../api/usuariosAdmin'
 import { operacionCambiosRequest } from '../../api/operacion'
-import { ChipEstado, EstadoPantalla } from '../usuarios/componentes/comunes'
+import { ChipEstado, EsqueletoTabla, EstadoPantalla } from '../usuarios/componentes/comunes'
 import { cuandoTexto, numero } from './componentes/utilidades'
 
 const dos = (n) => String(n).padStart(2, '0')
@@ -36,7 +36,7 @@ const TIPOS = [{ clave: '', texto: 'Todo' }, { clave: 'foto', texto: 'Fotos de l
 const AYUDA_TIPOS = 'La ubicación de la visita es dónde estaba el gestor al registrarla; la posición del predio es dónde está la casa (la que ve la app).'
 // S05-H5.14: las posiciones de predios agregan los orígenes sugerencia, corrección desde una visita y fuera de la web.
 const ORIGENES = [{ clave: '', texto: 'Todos' }, { clave: 'individual', texto: 'Individual' }, { clave: 'carga', texto: 'Carga masiva' }, { clave: 'deshacer', texto: 'Deshacer' }, { clave: 'sugerencia', texto: 'Sugerencia', tipo: 'posicion' }, { clave: 'visita', texto: 'Desde una visita', tipo: 'posicion' }, { clave: 'externo', texto: 'Fuera de la web', tipo: 'posicion' }]
-const TEXTO_ORIGEN = { individual: 'Individual', carga: 'Carga masiva', deshacer: 'Deshacer', sugerencia: 'Sugerencia de visitas', visita: 'Desde una visita', externo: 'Fuera de la web' }
+const TEXTO_ORIGEN = { individual: 'Individual', carga: 'Carga masiva', deshacer: 'Deshacer', sugerencia: 'Posición sugerida', visita: 'Desde una visita', externo: 'Fuera de la web' }
 const mono = { fontFamily: "'JetBrains Mono', ui-monospace, monospace", fontSize: 12 }
 const compacta = { '& td, & th': { height: 32, py: '6px', px: '12px', fontSize: 13 } }
 
@@ -182,7 +182,7 @@ export const PanelCambios = () => {
 	)
 
 	let contenido
-	if (cargandoPermisos) contenido = <Skeleton variant="rectangular" height={240} sx={{ borderRadius: '4px' }} />
+	if (cargandoPermisos) contenido = <EsqueletoTabla columnas={5} />
 	else if (errorPermisos) contenido = <EstadoPantalla icono={ErrorOutlineIcon} titulo="No se pudieron revisar tus permisos" descripcion="Vuelve a cargar la página." />
 	else if (!puedeVer) contenido = <EstadoPantalla icono={LockOutlinedIcon} titulo="No tienes acceso a la auditoría de evidencia" descripcion="Pide a un administrador el permiso “Administracion › Auditoría de evidencia”." />
 	else if (!contexto) contenido = <EstadoPantalla icono={PlaceOutlinedIcon} titulo="Elige plaza, servicio y proceso" descripcion="Usa el selector de la barra superior." />
@@ -198,7 +198,7 @@ export const PanelCambios = () => {
 				/>
 			</>
 		)
-	} else if (!d) contenido = <>{barraFiltros}<Skeleton variant="rectangular" height={240} sx={{ borderRadius: '4px' }} /></>
+	} else if (!d) contenido = <>{barraFiltros}<EsqueletoTabla columnas={5} /></>
 	else if (d.cambios.length === 0) {
 		contenido = (
 			<>

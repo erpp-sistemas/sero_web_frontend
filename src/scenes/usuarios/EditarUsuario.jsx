@@ -52,7 +52,7 @@ import {
 	obtenerUsuarioRequest,
 	sincronizarAppRequest,
 } from '../../api/usuariosAdmin'
-import { Campo, ChipEstado, EncabezadoPagina, EstadoPantalla } from './componentes/comunes'
+import { Campo, ChipEstado, EncabezadoPagina, EsqueletoCampos, EstadoPantalla } from './componentes/comunes'
 import { claveAlcance, estiloInput, focoVisible, nombreCompleto } from './componentes/utilidades'
 import ArbolAlcance from './componentes/ArbolAlcance'
 import AsignacionesInexistentes from './componentes/AsignacionesInexistentes'
@@ -515,8 +515,8 @@ const EditarUsuario = () => {
 		estadoPantalla = (
 			<Box sx={{ display: 'grid', gap: 2 }}>
 				<Skeleton height={40} width="40%" />
-				<Skeleton variant="rectangular" height={280} sx={{ borderRadius: '4px' }} />
-				<Skeleton variant="rectangular" height={180} sx={{ borderRadius: '4px' }} />
+				<EsqueletoCampos campos={8} columnas={3} />
+				<EsqueletoCampos campos={3} columnas={3} />
 			</Box>
 		)
 	} else if (!misPermisos.tiene('usuarios.read') || carga.sinPermiso || (esNuevo && !misPermisos.tiene('usuarios.create'))) {
