@@ -17,18 +17,27 @@ const Cifra = ({ valor, etiqueta, detalle, extra, children }) => (
 )
 Cifra.propTypes = { valor: PropTypes.node, etiqueta: PropTypes.node, detalle: PropTypes.node, extra: PropTypes.node, children: PropTypes.node }
 
-const Variacion = ({ pct }) => {
+const Variacion = ({ pct, normal, esDia }) => {
 	if (pct === null || pct === undefined) return null
 	const arriba = pct >= 0
+	const comparado = `${esDia ? 'un día normal' : 'un día normal a esta hora'} (${numero(Math.round(normal))})`
+	if (pct === 0) return <>Igual que {comparado}</>
 	return (
-		<Box component="span" sx={{ color: arriba ? '#1E7A47' : '#B42318', fontWeight: 500 }}>
-			{arriba ? '▲' : '▼'} {Math.abs(pct)}% {arriba ? 'arriba' : 'abajo'}
-		</Box>
+		<>
+			<Box component="span" sx={{ color: arriba ? '#1E7A47' : '#B42318', fontWeight: 500 }}>
+				{arriba ? '▲' : '▼'} {Math.abs(pct)}% {arriba ? 'más' : 'menos'}
+			</Box> que {comparado}
+		</>
 	)
 }
-Variacion.propTypes = { pct: PropTypes.number }
+Variacion.propTypes = { pct: PropTypes.number, normal: PropTypes.number, esDia: PropTypes.bool }
 
-const Indicadores = ({ indicadores: i, pagos, pagosError, alCierre = false, reglaLote = 20 }) => (
+// Una línea para todas las cifras (regla e de DESIGN.md): qué es completa, incompleta y esperar fotos.
+const reglaVisitas = (evaluando) => 'Visita completa: tiene foto de evidencia y ubicación; si el gestor encontró el predio, también foto de fachada. Incompleta: le falta algo de eso.'
+	+ (evaluando ? ' Espera fotos: el gestor todavía no las sube; suele hacerlo en la tarde.' : '')
+const unir = (...partes) => partes.filter(Boolean).join(' · ')
+
+const Indicadores = ({ indicadores: i, pagos, pagosError, alCierre = false, conteos = {}, sinAsignar = 0 }) => (
 	<Box
 		component="section"
 		aria-label="Indicadores de hoy"
@@ -51,7 +60,11 @@ const Indicadores = ({ indicadores: i, pagos, pagosError, alCierre = false, regl
 					</>
 				}
 				etiqueta="Gestores que trabajaron / asignados"
-				detalle={`${numero(i.no_trabajaron)} no ${i.no_trabajaron === 1 ? 'trabajó' : 'trabajaron'}`}
+				detalle="Registraron entrada, salida o al menos una visita"
+				extra={unir(
+					`${numero(i.no_trabajaron)} no ${i.no_trabajaron === 1 ? 'trabajó' : 'trabajaron'}`,
+					sinAsignar > 0 && `${numero(sinAsignar)} ${sinAsignar === 1 ? 'trabajó' : 'trabajaron'} sin estar ${sinAsignar === 1 ? 'asignado' : 'asignados'}`,
+				)}
 			/>
 		) : (
 			<Cifra
@@ -62,57 +75,50 @@ const Indicadores = ({ indicadores: i, pagos, pagosError, alCierre = false, regl
 					</>
 				}
 				etiqueta="Gestores trabajando / asignados"
-				detalle={`${numero(i.sin_entrada)} sin entrada · ${numero(i.sin_actividad)} sin actividad`}
+				detalle="Con una visita, o su entrada, en la última hora"
+				extra={unir(
+					`${numero(i.sin_entrada)} sin registrar entrada`,
+					`${numero(i.sin_actividad)} con más de 1 h sin visitas`,
+					conteos.termino > 0 && `${numero(conteos.termino)} ya ${conteos.termino === 1 ? 'salió' : 'salieron'}`,
+					conteos.aun_no_entra > 0 && `${numero(conteos.aun_no_entra)} aún no ${conteos.aun_no_entra === 1 ? 'entra' : 'entran'}`,
+					sinAsignar > 0 && `${numero(sinAsignar)} ${sinAsignar === 1 ? 'trabaja' : 'trabajan'} sin estar ${sinAsignar === 1 ? 'asignado' : 'asignados'}`,
+				)}
 			/>
 		)}
 		<Cifra
 			valor={numero(i.visitas)}
 			etiqueta={alCierre ? 'Visitas del día' : 'Visitas de hoy'}
-			extra={i.localizados === undefined ? null : `${numero(i.localizados)} ${i.localizados === 1 ? 'predio localizado' : 'predios localizados'} · ${numero(i.no_localizados)} no ${i.no_localizados === 1 ? 'localizado' : 'localizados'}${i.ubicaciones_corregidas ? ` · ${numero(i.ubicaciones_corregidas)} con ubicación corregida` : ''}`}
+			extra={i.localizados === undefined ? null : `En ${numero(i.localizados)} encontró el predio · en ${numero(i.no_localizados)} no (no localizado, baldío, abandonado u otro)${i.ubicaciones_corregidas ? ` · ${numero(i.ubicaciones_corregidas)} con ubicación corregida` : ''}`}
 			detalle={
 				(alCierre ? i.promedio_dia : i.promedio_a_esta_hora) === null ? (
 					'Sin días hábiles para comparar'
 				) : (
-					<Tooltip title={alCierre ? `Un día promedio de los últimos ${i.dias_promedio} días hábiles: ${numero(i.promedio_dia)} visitas` : `Promedio de los últimos ${i.dias_promedio} días hábiles a esta misma hora: ${numero(i.promedio_a_esta_hora)} visitas`}>
-						<span>
-							<Variacion pct={i.variacion_pct} /> vs. {alCierre ? 'un día promedio' : 'promedio'} ({numero(Math.round(alCierre ? i.promedio_dia : i.promedio_a_esta_hora))})
-						</span>
-					</Tooltip>
+					<>
+						<Variacion pct={i.variacion_pct} normal={alCierre ? i.promedio_dia : i.promedio_a_esta_hora} esDia={alCierre} />
+						{`, promedio de ${i.dias_promedio} días hábiles`}
+					</>
 				)
 			}
 		/>
 		{i.evaluando_dia ? (
-			// S05-H5.4: durante el día las fotos llegan en lote al final (wifi de la oficina); se mide cuántas visitas ya
-			// tienen sus fotos sincronizadas y, de esas, cuántas están completas.
+			// S05-H5.4: durante el día las fotos llegan en lote al final (wifi de la oficina). Textos del 2026-12-12: se cuentan
+			// las visitas ya completas; el resto se divide entre las que esperan fotos y las que ya se sabe que están incompletas.
 			<Cifra
 				valor={
 					<>
-						{numero(i.sincronizadas)}
+						{numero(i.completas)}
 						<Box component="span" sx={{ color: colores.texto3 }}> / {numero(i.visitas)}</Box>
 					</>
 				}
-				etiqueta="Fotos sincronizadas"
-				detalle={
-					<Tooltip title={`Una visita queda "por sincronizar" mientras su gestor no suba fotos después de ella (lote terminado hace más de ${reglaLote} min). Mañana se evalúa todo. Regla: predio localizado con fachada, evidencia y ubicación; otro estatus con evidencia y ubicación.`}>
-						<span>
-							{i.sincronizadas > 0
-								? `${numero(i.completas)} completas · ${numero(i.incompletas)} ${i.incompletas === 1 ? 'incompleta' : 'incompletas'}`
-								: 'Las fotos suelen llegar en la tarde'}
-						</span>
-					</Tooltip>
-				}
+				etiqueta="Visitas completas hasta ahora"
+				detalle={`${numero(i.por_sincronizar)} ${i.por_sincronizar === 1 ? 'espera' : 'esperan'} fotos`}
+				extra={`${numero(i.incompletas)} ${i.incompletas === 1 ? 'incompleta' : 'incompletas'}`}
 			/>
 		) : (
 			<Cifra
 				valor={i.pct_completas === null ? '—' : `${new Intl.NumberFormat('es-MX', { maximumFractionDigits: 1 }).format(i.pct_completas)}%`}
 				etiqueta="Visitas completas"
-				detalle={
-					<Tooltip title="Predio localizado: fachada, evidencia y ubicación. Otro estatus: evidencia y ubicación (no se pide fachada porque no se encontró el predio). Se evalúa al día siguiente, con todas las fotos que llegaron.">
-						<span>
-							{numero(i.incompletas)} {i.incompletas === 1 ? 'incompleta' : 'incompletas'}
-						</span>
-					</Tooltip>
-				}
+				detalle={`${numero(i.incompletas)} ${i.incompletas === 1 ? 'incompleta' : 'incompletas'}`}
 			/>
 		)}
 		{pagos ? (
@@ -132,6 +138,7 @@ const Indicadores = ({ indicadores: i, pagos, pagosError, alCierre = false, regl
 				detalle={pagosError ? 'No se pudieron calcular' : 'Calculando…'}
 			/>
 		)}
+		<Typography role="note" sx={{ gridColumn: '1 / -1', fontSize: 13, color: colores.texto2 }}>{reglaVisitas(i.evaluando_dia)}</Typography>
 	</Box>
 )
 
@@ -140,7 +147,8 @@ Indicadores.propTypes = {
 	pagos: PropTypes.object,
 	pagosError: PropTypes.bool,
 	alCierre: PropTypes.bool,
-	reglaLote: PropTypes.number,
+	conteos: PropTypes.object,
+	sinAsignar: PropTypes.number,
 }
 
 export default Indicadores

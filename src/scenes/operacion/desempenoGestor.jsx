@@ -152,7 +152,7 @@ const DesempenoGestor = () => {
 									</TableCell>
 									<TableCell sx={celdaNumero}>{numero(x.visitas)}</TableCell>
 									<TableCell sx={celdaNumero}>
-										<Tooltip title={`${numero(x.completas)} completas · ${numero(x.incompletas)} incompletas${x.por_sincronizar ? ` · ${numero(x.por_sincronizar)} por sincronizar` : ''}`}>
+										<Tooltip title={`${numero(x.completas)} completas · ${numero(x.incompletas)} incompletas${x.por_sincronizar ? ` · ${numero(x.por_sincronizar)} esperan fotos` : ''}`}>
 											<span>{pctTexto(x.pct_completas)}</span>
 										</Tooltip>
 									</TableCell>

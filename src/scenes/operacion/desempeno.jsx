@@ -360,7 +360,7 @@ const Contenido = ({ d, pagos, pagosDe, verGestor, verTodos, setVerTodos }) => {
 					detalle={
 						<Tooltip title="Predio localizado: fachada, evidencia y ubicación. Otro estatus: evidencia y ubicación.">
 							<span>
-								{numero(i.completas)} completas · {numero(i.incompletas)} incompletas{i.por_sincronizar ? ` · ${numero(i.por_sincronizar)} por sincronizar` : ''}
+								{numero(i.completas)} completas · {numero(i.incompletas)} incompletas{i.por_sincronizar ? ` · ${numero(i.por_sincronizar)} esperan fotos` : ''}
 							</span>
 						</Tooltip>
 					}
@@ -444,7 +444,7 @@ const Contenido = ({ d, pagos, pagosDe, verGestor, verTodos, setVerTodos }) => {
 										<TableCell sx={celdaNumero}>{numero(g.dias_trabajados)}</TableCell>
 										<TableCell sx={celdaNumero}>{numero(g.gestiones)}</TableCell>
 										<TableCell sx={{ ...celdaNumero, color: g.pct_completas !== null && g.pct_completas < d.umbrales.completas_pct ? '#9A5B00' : colores.tinta }}>
-											<Tooltip title={`${numero(g.completas)} completas · ${numero(g.incompletas)} incompletas${g.por_sincronizar ? ` · ${numero(g.por_sincronizar)} por sincronizar` : ''}`}>
+											<Tooltip title={`${numero(g.completas)} completas · ${numero(g.incompletas)} incompletas${g.por_sincronizar ? ` · ${numero(g.por_sincronizar)} esperan fotos` : ''}`}>
 												<span>{pctTexto(g.pct_completas)}</span>
 											</Tooltip>
 										</TableCell>

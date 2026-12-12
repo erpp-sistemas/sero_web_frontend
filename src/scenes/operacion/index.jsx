@@ -305,6 +305,16 @@ const Operacion = () => {
 		'Gestores, visitas y alertas del día en el proceso que elijas arriba.'
 	)
 
+	// Datos que necesitan las explicaciones de los chips y del orden (criterios que manda el backend).
+	const diaAnterior = d?.alertas.find((a) => a.tipo === 'sin_sincronizar_anterior')?.fecha
+	const contextoExplica = {
+		alCierre,
+		limiteEntrada: d?.horario?.tolerancia ? String(d.horario.tolerancia).slice(0, 5) : null,
+		diaInhabil: Boolean(d?.dia_inhabil),
+		diaAnterior: diaAnterior ? fechaLarga(diaAnterior) : null,
+		reglas: { minutos_sin_actividad: 60, pct_incompletas_alto: 20, min_visitas_evaluadas: 5, bateria_baja: 20, ...d?.reglas },
+	}
+
 	// --- Contenido según el estado
 	let contenido
 	if (cargandoPermisos) {
@@ -344,7 +354,7 @@ const Operacion = () => {
 					titulo={alCierre ? 'Resumen del día' : undefined}
 					vacio={alCierre ? 'Todos trabajaron y nadie pasó del 20% de visitas incompletas' : undefined}
 				/>
-				<Indicadores indicadores={d.indicadores} pagos={pagos} pagosError={pagosError} alCierre={alCierre} reglaLote={d.reglas?.minutos_lote} />
+				<Indicadores indicadores={d.indicadores} pagos={pagos} pagosError={pagosError} alCierre={alCierre} conteos={d.conteos} sinAsignar={d.gestores.filter((g) => !g.asignado && g.estado === (alCierre ? 'termino' : 'trabajando')).length} />
 				<Box ref={tablaRef} sx={{ scrollMarginTop: 16, mb: 5 }}>
 					<TablaGestores
 						gestores={d.gestores}
@@ -361,6 +371,7 @@ const Operacion = () => {
 						alCierre={alCierre}
 						orden={orden}
 						onOrden={setOrden}
+						contextoExplica={contextoExplica}
 					/>
 				</Box>
 				<Box sx={{ display: 'grid', gridTemplateColumns: { xs: '1fr', lg: 'minmax(0, 1fr) minmax(0, 1fr)' }, gap: 4 }}>

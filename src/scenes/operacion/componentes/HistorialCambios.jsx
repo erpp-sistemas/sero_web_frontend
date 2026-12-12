@@ -25,7 +25,7 @@ const HistorialCambios = ({ cambios, onDeshacer }) => {
 							<Typography sx={{ fontSize: 13, color: c.deshecho ? colores.texto3 : colores.tinta, textDecoration: c.deshecho ? 'line-through' : 'none' }}>{c.que}</Typography>
 							{ORIGEN[c.origen] && <ChipEstado tipo="info">{ORIGEN[c.origen]}{c.id_lote ? ` · carga ${c.id_lote}` : ''}</ChipEstado>}
 							{c.deshecho && <ChipEstado tipo="neutro">Deshecho</ChipEstado>}
-							{c.estado === 'pendiente' && <ChipEstado tipo="advertencia">Sin aplicar (modelo anterior)</ChipEstado>}
+							{c.estado === 'pendiente' && <ChipEstado tipo="advertencia">No se aplicó</ChipEstado>}
 							<Typography sx={{ fontSize: 12, color: colores.texto3 }}>
 								{c.motivo ?? '—'}{c.comentario ? ` · “${c.comentario}”` : ''} · {c.hecho_por ?? '—'} · {cuandoTexto(c.cuando)}
 								{c.deshecho && c.deshecho_por ? ` · deshizo ${c.deshecho_por} ${cuandoTexto(c.deshecho_en)}` : ''}

@@ -184,7 +184,7 @@ const RutaVisitas = ({ visitas, seleccionada, onElegir, clave, resaltadas = null
 				<Box ref={contenedor} role="region" aria-label="Mapa de la ruta de visitas del día" sx={{ height: 420, border: `1px solid ${colores.linea}`, borderRadius: '4px', overflow: 'hidden' }} />
 			)}
 			<Box sx={{ display: 'flex', flexWrap: 'wrap', gap: 2, mt: 1, fontSize: 12, color: colores.texto2 }}>
-				{[['completa', 'Completa'], ['incompleta', 'Incompleta'], ['por_sincronizar', 'Fotos por sincronizar']].map(([k, t]) => (
+				{[['completa', 'Completa'], ['incompleta', 'Incompleta'], ['por_sincronizar', 'Espera sus fotos']].map(([k, t]) => (
 					<Box key={k} component="span" sx={{ display: 'inline-flex', alignItems: 'center', gap: 0.75 }}>
 						<Box component="span" aria-hidden sx={{ width: 14, height: 14, borderRadius: '50%', bgcolor: COLOR_VISITA[k], color: '#fff', fontSize: 8, display: 'inline-flex', alignItems: 'center', justifyContent: 'center' }}>1</Box>
 						{t}

@@ -15,8 +15,8 @@ import { distanciaTexto, duracion, hora, textoCorreccion, tiempoCorto } from './
 const mono = { fontFamily: "'JetBrains Mono', ui-monospace, monospace", fontSize: 12 }
 
 const ChipResultado = ({ visita }) => {
-	if (visita.estado === 'completa') return <ChipEstado tipo="exito">{visita.completa_web ? 'Completa (con foto de la web)' : 'Completa'}</ChipEstado>
-	if (visita.estado === 'por_sincronizar') return <ChipEstado tipo="neutro">Fotos por sincronizar</ChipEstado>
+	if (visita.estado === 'completa') return <ChipEstado tipo="exito">{visita.completa_web ? 'Completa (con foto agregada en la web)' : 'Completa'}</ChipEstado>
+	if (visita.estado === 'por_sincronizar') return <ChipEstado tipo="neutro">Espera sus fotos</ChipEstado>
 	return <ChipEstado tipo="advertencia">Incompleta</ChipEstado>
 }
 ChipResultado.propTypes = { visita: PropTypes.object.isRequired }
@@ -113,7 +113,7 @@ const LineaTiempo = ({ visitas, reglas, seleccionada, onElegir, onVerFoto, puede
 				const activa = v.numero === seleccionada
 				const revisar = []
 				if (v.lejos_domicilio) revisar.push(`la visita quedó a ${distanciaTexto(v.metros_domicilio).replace('≈ ', '')} de la posición del predio`)
-				if (v.rapida) revisar.push(`muy seguida y lejos de la anterior: ${tiempoCorto(v.segundos_desde_anterior)} después y a ${distanciaTexto(v.metros_desde_anterior).replace('≈ ', '')}`)
+				if (v.rapida) revisar.push(`muy rápido y lejos de la anterior: ${tiempoCorto(v.segundos_desde_anterior)} después y a ${distanciaTexto(v.metros_desde_anterior).replace('≈ ', '')}`)
 				return (
 					<Box key={v.id} component="li" sx={{ p: 0 }}>
 						{v.hueco_previo_minutos !== null && <Hueco minutos={v.hueco_previo_minutos} />}
@@ -143,7 +143,7 @@ const LineaTiempo = ({ visitas, reglas, seleccionada, onElegir, onVerFoto, puede
 									<ChipResultado visita={v} />
 									{v.metros_desde_anterior !== null && (
 										<Typography sx={{ fontSize: 12, color: colores.texto3 }}>
-											{distanciaTexto(v.metros_desde_anterior)} · {tiempoCorto(v.segundos_desde_anterior)} después
+											{tiempoCorto(v.segundos_desde_anterior)} después de la anterior, a {distanciaTexto(v.metros_desde_anterior).replace('≈ ', '')}
 										</Typography>
 									)}
 								</Box>
@@ -161,7 +161,7 @@ const LineaTiempo = ({ visitas, reglas, seleccionada, onElegir, onVerFoto, puede
 								<FotosVisita visita={v} puede={puedeFotos} onVerFoto={onVerFoto} onAjustar={onAjustar} />
 								{v.domicilio && (
 									<Typography sx={{ fontSize: 12, color: colores.texto3, mt: 0.5 }}>
-										Domicilio: {v.domicilio}{v.metros_domicilio !== null && !v.lejos_domicilio && (v.posicion_predio ?? 'con_posicion') === 'con_posicion' ? ` (${distanciaTexto(v.metros_domicilio)})` : ''}
+										Domicilio: {v.domicilio}{v.metros_domicilio !== null && !v.lejos_domicilio && (v.posicion_predio ?? 'con_posicion') === 'con_posicion' ? ` (la visita quedó a ${distanciaTexto(v.metros_domicilio).replace('≈ ', '')})` : ''}
 									</Typography>
 								)}
 								<PosicionNoConfiable visita={v} puede={puedeCorregirPosicion} />

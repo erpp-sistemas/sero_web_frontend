@@ -41,7 +41,7 @@ const Enlace = ({ children, onClick, etiqueta }) => (
 	<ButtonBase
 		onClick={onClick}
 		aria-label={etiqueta}
-		sx={{ font: 'inherit', color: colores.marino, textDecoration: 'underline', textUnderlineOffset: 2, borderRadius: '4px', verticalAlign: 'baseline' }}
+		sx={{ font: 'inherit', color: colores.marino, textDecoration: 'underline', textUnderlineOffset: 2, borderRadius: '4px', verticalAlign: 'baseline', textAlign: 'left' }}
 	>
 		{children}
 	</ButtonBase>
@@ -226,7 +226,8 @@ const DetalleGestor = () => {
 		const r = d.resumen
 		const a = d.asignaciones
 		const contar = (clave_) => d.visitas.filter(filtroVisitas(clave_).aplica).length
-		const paraRevisar = r.lejos_domicilio + r.rapidas + r.huecos
+		// Visitas distintas: una visita con dos señales cuenta una vez (antes se sumaban las señales).
+		const paraRevisar = d.visitas.filter((v) => ['lejos', 'rapidas', 'huecos'].some((c) => filtroVisitas(c).aplica(v))).length
 		contenido = (
 			<>
 				{aviso && <Alert severity="warning" onClose={() => setAviso('')} sx={{ mb: 3 }}>{aviso}</Alert>}
@@ -245,10 +246,10 @@ const DetalleGestor = () => {
 								{r.por_sincronizar ? (
 									<>
 										{' · '}
-										<Enlace onClick={() => setFiltro('por_sincronizar')} etiqueta="Ver las visitas con fotos por sincronizar">{numero(r.por_sincronizar)} por sincronizar</Enlace>
+										<Enlace onClick={() => setFiltro('por_sincronizar')} etiqueta="Ver las visitas que esperan sus fotos">{numero(r.por_sincronizar)} {r.por_sincronizar === 1 ? 'espera' : 'esperan'} sus fotos</Enlace>
 									</>
 								) : ''}
-								{r.completas_web ? ` · ${numero(r.completas_web)} con foto de la web` : ''}
+								{r.completas_web ? ` · ${numero(r.completas_web)} completas con una foto agregada en la web` : ''}
 							</>
 						}
 					/>
@@ -265,24 +266,28 @@ const DetalleGestor = () => {
 						valor={numero(a.pendientes)}
 						onValor={() => setPendientesAbierto(true)}
 						etiquetaValor="Ver las cuentas pendientes"
-						etiqueta="Asignaciones pendientes"
+						etiqueta="Cuentas asignadas sin visitar"
 						detalle={
 							<>
-								Pendientes: <Enlace onClick={() => setPendientesAbierto(true)} etiqueta="Ver las cuentas pendientes">{numero(a.pendientes)} {a.pendientes === 1 ? 'cuenta' : 'cuentas'}</Enlace>
-								{` · Atendidas ${d.en_curso ? 'hoy' : 'ese día'}: ${numero(a.atendidas_hoy)}`}
+								<Enlace onClick={() => setPendientesAbierto(true)} etiqueta="Ver las cuentas asignadas sin visitar">Ver la lista</Enlace>
+								{d.en_curso ? '' : ' · a la fecha de hoy'}
+								{` · ${d.en_curso ? 'Hoy' : 'Ese día'} visitó ${numero(a.atendidas_hoy)} de las que tiene asignadas`}
 							</>
 						}
 					/>
 					<Cifra
 						valor={numero(paraRevisar)}
-						etiqueta="Para revisar"
+						etiqueta="Visitas para revisar"
 						detalle={
 							<>
-								<Enlace onClick={() => setFiltro('lejos')} etiqueta="Ver las visitas lejos de la posición del predio">{numero(r.lejos_domicilio)} lejos del predio</Enlace>
-								{' · '}
-								<Enlace onClick={() => setFiltro('rapidas')} etiqueta="Ver las visitas muy seguidas y lejos de la anterior">{numero(r.rapidas)} muy seguidas</Enlace>
-								{' · '}
-								<Enlace onClick={() => setFiltro('huecos')} etiqueta="Ver las visitas después de mucho tiempo sin visitas">{numero(r.huecos)} después de mucho tiempo sin visitas</Enlace>
+								{[
+									['lejos', r.lejos_domicilio, 'a más de 500 m del predio'],
+									['rapidas', r.rapidas, 'muy rápido y lejos de la anterior'],
+									['huecos', r.huecos, 'tras más de 45 min sin visitas'],
+								].filter(([, n]) => n > 0).map(([c, n, texto]) => (
+									<Box key={c}><Enlace onClick={() => setFiltro(c)} etiqueta={`Ver las visitas ${texto}`}>{numero(n)} {texto}</Enlace></Box>
+								))}
+								{paraRevisar === 0 ? 'Nada fuera de lo normal' : 'No cambian los pagos válidos'}
 							</>
 						}
 					/>
@@ -354,8 +359,8 @@ const DetalleGestor = () => {
 				{d.hora_simulada ? ` · hora simulada ${hora(d.generado_en)}` : ''}
 				{d.sincronizacion?.evaluando && (
 					d.sincronizacion.ultima_llegada
-						? ` · Sincronizó fotos a las ${hora(d.sincronizacion.ultima_llegada)}`
-						: ` · Todavía no sincroniza las fotos ${d.en_curso ? 'de hoy' : 'de ese día'}`
+						? ` · Subió fotos a las ${hora(d.sincronizacion.ultima_llegada)}`
+						: ` · Todavía no sube las fotos ${d.en_curso ? 'de hoy' : 'de ese día'}`
 				)}
 			</Box>
 		</Box>
