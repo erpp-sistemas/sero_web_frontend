@@ -1,16 +1,16 @@
 // S05-H5.3: cambiar una foto de una visita (agregar la que falta, reemplazar, cambiar tipo, ocultar o volver a mostrar).
 // S05-H5.13: motivo de catálogo y comentario opcional; se aplica al guardar y se puede deshacer desde el historial de la
-// visita. No cambia la foto de la app, ni pagos válidos, ni fichas.
+// visita. No cambia la foto de la app. Desde S05-H5.16-a, Pagos Válidos y las fichas nuevas ven el cambio.
 import { useEffect, useRef, useState } from 'react'
 import PropTypes from 'prop-types'
-import { Alert, Box, Button, Dialog, DialogActions, DialogContent, DialogTitle, FormControlLabel, IconButton, Radio, RadioGroup, Typography } from '@mui/material'
+import { Alert, Box, Button, Dialog, DialogActions, DialogContent, DialogTitle, FormControlLabel, IconButton, MenuItem, Radio, RadioGroup, TextField, Typography } from '@mui/material'
 import CloseIcon from '@mui/icons-material/Close'
 import AddPhotoAlternateOutlinedIcon from '@mui/icons-material/AddPhotoAlternateOutlined'
 import { colores } from '../../../tema/seroTheme'
 import { mensajeDeError } from '../../../api/usuariosAdmin'
 import { operacionAjusteFotoRequest } from '../../../api/operacion'
 import { Campo } from '../../usuarios/componentes/comunes'
-import { ACCIONES_AJUSTE, MAX_BYTES, TIPOS_ACEPTADOS, revisarMotivo } from './ajustesFotos'
+import { ACCIONES_AJUSTE, MAX_BYTES, TIPOS_ACEPTADOS, horaSegundos, revisarMotivo } from './ajustesFotos'
 import { etiquetaFoto, hora } from './utilidades'
 import MotivoCambio from './MotivoCambio'
 
@@ -28,6 +28,7 @@ const DialogoAjusteFoto = ({ pedido, contexto, idUsuario, fecha, motivos, onCerr
 	const abierto = Boolean(pedido)
 	const def = pedido ? ACCIONES_AJUSTE[pedido.accion] : null
 	const [tipo, setTipo] = useState('')
+	const [lugar, setLugar] = useState('final') // S05-H5.16-a: 'final' | 'antes|campo-12' | 'despues|ajuste-4'
 	const [imagen, setImagen] = useState(null) // { datos, nombre }
 	const [motivo, setMotivo] = useState('')
 	const [comentario, setComentario] = useState('')
@@ -40,6 +41,7 @@ const DialogoAjusteFoto = ({ pedido, contexto, idUsuario, fecha, motivos, onCerr
 		if (!pedido) return
 		const actual = pedido.foto ? (String(pedido.foto.tipo).toLowerCase().includes('fachada') ? 'fachada' : 'evidencia') : ''
 		setTipo(pedido.accion === 'cambiar_tipo' ? (actual === 'fachada' ? 'evidencia' : 'fachada') : pedido.tipoSugerido ?? actual)
+		setLugar('final')
 		setImagen(null)
 		setMotivo('')
 		setComentario('')
@@ -48,6 +50,8 @@ const DialogoAjusteFoto = ({ pedido, contexto, idUsuario, fecha, motivos, onCerr
 	}, [pedido])
 
 	if (!pedido) return null
+
+	const delTipo = pedido.accion === 'agregar' ? (pedido.visita.fotos ?? []).filter((f) => !f.oculta && f.clase === tipo) : []
 
 	const elegirArchivo = async (e) => {
 		const archivo = e.target.files?.[0]
@@ -80,6 +84,7 @@ const DialogoAjusteFoto = ({ pedido, contexto, idUsuario, fecha, motivos, onCerr
 				...(pedido.foto ? { origen: pedido.foto.origen, id_foto: pedido.foto.id_foto } : {}),
 				...(def.pideTipo ? { tipo } : {}),
 				...(def.pideImagen ? { imagenBase64: imagen.datos } : {}),
+				...(delTipo.length && lugar !== 'final' ? { lugar: { lado: lugar.split('|')[0], foto: lugar.split('|')[1] } } : {}),
 				motivo,
 				...(comentario.trim() ? { comentario: comentario.trim() } : {}),
 			})
@@ -109,10 +114,20 @@ const DialogoAjusteFoto = ({ pedido, contexto, idUsuario, fecha, motivos, onCerr
 				)}
 				{def.pideTipo && (
 					<Campo id="ajuste-tipo" etiqueta={pedido.accion === 'cambiar_tipo' ? 'Nuevo tipo' : 'Tipo de foto'} error={errores.tipo} obligatorio>
-						<RadioGroup row id="ajuste-tipo" value={tipo} onChange={(e) => setTipo(e.target.value)}>
+						<RadioGroup row id="ajuste-tipo" value={tipo} onChange={(e) => { setTipo(e.target.value); setLugar('final') }}>
 							<FormControlLabel value="fachada" control={<Radio size="small" />} label="Fachada" />
 							<FormControlLabel value="evidencia" control={<Radio size="small" />} label="Evidencia" />
 						</RadioGroup>
+					</Campo>
+				)}
+				{delTipo.length > 0 && (
+					<Campo id="ajuste-lugar" etiqueta="Lugar entre las fotos de este tipo" ayuda="La última de cada tipo (★) es la que saldría en la ficha. Si la foto trae la hora de la cámara, esa hora decide su lugar.">
+						<TextField id="ajuste-lugar" select size="small" fullWidth value={lugar} onChange={(e) => setLugar(e.target.value)}>
+							<MenuItem value="final">Al final</MenuItem>
+							{delTipo.flatMap((f) => [['antes', 'Antes'], ['despues', 'Después']].map(([lado, texto]) => (
+								<MenuItem key={`${lado}|${f.id}`} value={`${lado}|${f.id}`}>{texto} de la foto de las {horaSegundos(f.hora)}</MenuItem>
+							)))}
+						</TextField>
 					</Campo>
 				)}
 				{def.pideImagen && (
@@ -134,7 +149,7 @@ const DialogoAjusteFoto = ({ pedido, contexto, idUsuario, fecha, motivos, onCerr
 				<MotivoCambio id="ajuste" motivos={motivos} motivo={motivo} comentario={comentario} onMotivo={setMotivo} onComentario={setComentario} errores={errores} />
 				<Typography sx={{ fontSize: 13, color: colores.texto2 }}>
 					Se aplica al guardar, con tu nombre y la hora, y se puede deshacer.
-					{pedido.accion === 'ocultar' ? ' Ocultar no borra la foto.' : ''} No cambia lo que guardó la app, ni pagos válidos, ni las fichas.
+					{pedido.accion === 'ocultar' ? ' Ocultar no borra la foto.' : ''} Pagos Válidos y las fichas nuevas usarán este cambio; las fichas ya generadas y lo que guardó la app no cambian.
 				</Typography>
 				{error && <Alert severity="error">{error}</Alert>}
 			</DialogContent>

@@ -7,18 +7,29 @@ import { Box, Button, ButtonBase, IconButton, Menu, MenuItem, Tooltip, Typograph
 import MoreVertIcon from '@mui/icons-material/MoreVert'
 import AddPhotoAlternateOutlinedIcon from '@mui/icons-material/AddPhotoAlternateOutlined'
 import { colores } from '../../../tema/seroTheme'
-import { origenFoto } from './ajustesFotos'
+import { horaSegundos, origenFoto, textoHoraFoto } from './ajustesFotos'
 import { etiquetaFoto, hora } from './utilidades'
 
 const esFachada = (tipo) => String(tipo ?? '').toLowerCase().includes('fachada')
 
-const FotosVisita = ({ visita, puede, onVerFoto, onAjustar }) => {
+const FotosVisita = ({ visita, puede, onVerFoto, onAjustar, onMover }) => {
 	const [menu, setMenu] = useState(null) // { ancla, foto }
 	const visibles = visita.fotos.filter((f) => !f.oculta)
 	const ocultas = visita.fotos.filter((f) => f.oculta)
 	const puedeCambiar = puede && (puede.editar || puede.ocultar)
 	const sinFotoQueFalta = visita.sin_fachada || visita.sin_evidencia
 	const parar = (e) => e.stopPropagation()
+
+	// S05-H5.16-a: solo se mueven las fotos de Operación con hora asignada, entre las de su mismo tipo.
+	const vecina = (f, paso) => {
+		if (!onMover || !puede?.editar || f.origen !== 'ajuste' || f.hora_fuente !== 'asignada') return null
+		const iguales = visibles.filter((x) => x.clase === f.clase)
+		return iguales[iguales.findIndex((x) => x.id === f.id) + paso] ?? null
+	}
+	const mover = (f, junto, lado) => {
+		setMenu(null)
+		onMover(f, { foto: junto.id, lado })
+	}
 
 	const pedir = (accion, foto, extra = {}) => {
 		setMenu(null)
@@ -31,7 +42,7 @@ const FotosVisita = ({ visita, puede, onVerFoto, onAjustar }) => {
 				<Box sx={{ display: 'flex', gap: 1, mt: 1, flexWrap: 'wrap', alignItems: 'flex-start' }}>
 					{visibles.map((f) => (
 						<Box key={f.id} sx={{ position: 'relative' }}>
-							<Tooltip title={`${etiquetaFoto(f.tipo)} · ${hora(f.hora)} · ${origenFoto(f)}${f.tipo_cambiado ? ` · antes ${etiquetaFoto(f.tipo_original).toLowerCase()}` : ''}`}>
+							<Tooltip title={`${etiquetaFoto(f.tipo)} · ${textoHoraFoto(f)} · ${origenFoto(f)}${f.tipo_cambiado ? ` · antes ${etiquetaFoto(f.tipo_original).toLowerCase()}` : ''}`}>
 								<ButtonBase
 									onClick={() => onVerFoto(visita, visibles.indexOf(f), visibles)}
 									aria-label={`Ver ${etiquetaFoto(f.tipo).toLowerCase()} de la cuenta ${visita.cuenta}${f.subida_web ? ', subida desde la web' : ''}`}
@@ -39,7 +50,10 @@ const FotosVisita = ({ visita, puede, onVerFoto, onAjustar }) => {
 								>
 									<Box component="img" src={f.url} alt="" loading="lazy" sx={{ width: '100%', height: 54, objectFit: 'cover', bgcolor: colores.banda }} />
 									<Box component="span" sx={{ fontSize: 11, lineHeight: 1.6, color: colores.tinta, textAlign: 'center', borderTop: `1px solid ${colores.linea}` }}>
-										{etiquetaFoto(f.tipo)}
+										{f.en_ficha ? '★ ' : ''}{etiquetaFoto(f.tipo)}
+									</Box>
+									<Box component="span" sx={{ fontSize: 10, lineHeight: 1.4, color: colores.texto3, textAlign: 'center', pb: '2px', fontFeatureSettings: '"tnum"' }}>
+										{horaSegundos(f.hora)}{f.hora_fuente === 'asignada' && <Box component="span" sx={{ display: 'block' }}>hora asignada</Box>}
 									</Box>
 									{f.subida_web && (
 										<Box component="span" sx={{ fontSize: 10, lineHeight: 1.5, color: colores.blanco, bgcolor: colores.marino, textAlign: 'center' }}>
@@ -95,6 +109,8 @@ const FotosVisita = ({ visita, puede, onVerFoto, onAjustar }) => {
 							Cambiar a {esFachada(menu.foto.tipo) ? 'evidencia' : 'fachada'}
 						</MenuItem>
 					),
+					vecina(menu.foto, -1) && <MenuItem key="antes" onClick={() => mover(menu.foto, vecina(menu.foto, -1), 'antes')}>Mover antes</MenuItem>,
+					vecina(menu.foto, 1) && <MenuItem key="despues" onClick={() => mover(menu.foto, vecina(menu.foto, 1), 'despues')}>Mover después</MenuItem>,
 					puede?.ocultar && <MenuItem key="ocultar" onClick={() => pedir('ocultar', menu.foto)}>Ocultar (no se borra)</MenuItem>,
 				].filter(Boolean)}
 			</Menu>
@@ -107,6 +123,7 @@ FotosVisita.propTypes = {
 	puede: PropTypes.object,
 	onVerFoto: PropTypes.func.isRequired,
 	onAjustar: PropTypes.func.isRequired,
+	onMover: PropTypes.func,
 }
 
 export default FotosVisita

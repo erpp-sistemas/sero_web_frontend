@@ -28,6 +28,8 @@ export const operacionExportarRequest = (ctx) => axios.get('/operacion/hoy/expor
 
 // S05-H5.3: ajustes de fotos desde el detalle del gestor (cada uno queda pendiente hasta que otra persona lo apruebe).
 // cuerpo: { id_usuario, fecha, cuenta, accion, origen?, id_foto?, tipo?, imagenBase64?, motivo }
+// S05-H5.16-a: mover una foto de Operación antes o después de otra de su visita. { foto, lugar: { foto, lado } }
+export const operacionOrdenFotoRequest = (ctx, cuerpo) => axios.post('/operacion/fotos/orden', cuerpo, { params: params(ctx) })
 export const operacionAjusteFotoRequest = (ctx, cuerpo) => axios.post('/operacion/fotos/ajustes', cuerpo, { params: params(ctx) })
 // Sin uso desde S05-H5.13 (ya no hay aprobación): se borran junto con DialogoPorAprobar, DialogoResolverAjuste,
 // CargasPorAprobar y UbicacionesPorAprobar.

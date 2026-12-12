@@ -95,7 +95,7 @@ const PosicionNoConfiable = ({ visita, puede }) => {
 }
 PosicionNoConfiable.propTypes = { visita: PropTypes.object.isRequired, puede: PropTypes.bool }
 
-const LineaTiempo = ({ visitas, reglas, seleccionada, onElegir, onVerFoto, puedeFotos, onAjustar, puedeUbicacion, onUbicacion, onDeshacer, puedeCorregirPosicion = false }) => {
+const LineaTiempo = ({ visitas, reglas, seleccionada, onElegir, onVerFoto, puedeFotos, onAjustar, puedeUbicacion, onUbicacion, onDeshacer, puedeCorregirPosicion = false, onMoverFoto }) => {
 	const filas = useRef(new Map())
 
 	// Al elegir un punto en el mapa, la fila se muestra.
@@ -158,7 +158,7 @@ const LineaTiempo = ({ visitas, reglas, seleccionada, onElegir, onVerFoto, puede
 										Para revisar: {s}
 									</Typography>
 								))}
-								<FotosVisita visita={v} puede={puedeFotos} onVerFoto={onVerFoto} onAjustar={onAjustar} />
+								<FotosVisita visita={v} puede={puedeFotos} onVerFoto={onVerFoto} onAjustar={onAjustar} onMover={onMoverFoto} />
 								{v.domicilio && (
 									<Typography sx={{ fontSize: 12, color: colores.texto3, mt: 0.5 }}>
 										Domicilio: {v.domicilio}{v.metros_domicilio !== null && !v.lejos_domicilio && (v.posicion_predio ?? 'con_posicion') === 'con_posicion' ? ` (la visita quedó a ${distanciaTexto(v.metros_domicilio).replace('≈ ', '')})` : ''}
@@ -174,6 +174,7 @@ const LineaTiempo = ({ visitas, reglas, seleccionada, onElegir, onVerFoto, puede
 			})}
 			<Typography component="li" sx={{ fontSize: 12, color: colores.texto3, pt: 1.5, borderTop: `1px solid ${colores.linea}` }}>
 				Distancias en línea recta entre las ubicaciones guardadas (la corregida, si la hay). “Para revisar”: más de {reglas.lejos_metros} m de la posición del predio (solo si es confiable), o menos de {reglas.rapida_segundos / 60} min y más de {reglas.rapida_metros} m desde la anterior, o más de {reglas.hueco_minutos} min sin visitas antes. No cambian los pagos válidos.
+				{' '}★ es la foto de cada tipo que saldría en la ficha: la última de la visita. “Hora asignada”: la foto no traía su hora y el sistema le puso una para ordenarla.
 			</Typography>
 		</Box>
 	)
@@ -189,6 +190,7 @@ LineaTiempo.propTypes = {
 	onAjustar: PropTypes.func.isRequired,
 	puedeUbicacion: PropTypes.object,
 	puedeCorregirPosicion: PropTypes.bool,
+	onMoverFoto: PropTypes.func,
 	onUbicacion: PropTypes.func,
 	onDeshacer: PropTypes.func.isRequired,
 }

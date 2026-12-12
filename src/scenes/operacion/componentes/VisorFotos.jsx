@@ -7,7 +7,7 @@ import ChevronLeftIcon from '@mui/icons-material/ChevronLeft'
 import ChevronRightIcon from '@mui/icons-material/ChevronRight'
 import { colores } from '../../../tema/seroTheme'
 import { etiquetaFoto, hora } from './utilidades'
-import { origenFoto } from './ajustesFotos'
+import { origenFoto, textoHoraFoto } from './ajustesFotos'
 
 const mono = { fontFamily: "'JetBrains Mono', ui-monospace, monospace", fontSize: 12 }
 
@@ -34,7 +34,8 @@ const VisorFotos = ({ abierto, fotos, indice, cuenta, onCambiar, onCerrar }) => 
 					<Box sx={{ bgcolor: colores.blanco, px: 2, py: 1.5, display: 'flex', flexWrap: 'wrap', gap: 2, alignItems: 'center' }}>
 						<Typography sx={{ fontSize: 14, fontWeight: 500, color: colores.tinta }}>{etiquetaFoto(foto.tipo)}</Typography>
 						<Typography sx={{ ...mono, color: colores.texto2 }}>{cuenta}</Typography>
-						<Typography sx={{ ...mono, color: colores.texto2 }}>{hora(foto.hora)}</Typography>
+						<Typography sx={{ ...mono, color: foto.hora_fuente === 'asignada' ? colores.texto3 : colores.texto2 }}>{foto.hora_fuente ? textoHoraFoto(foto) : hora(foto.hora)}</Typography>
+						{foto.en_ficha && <Typography sx={{ fontSize: 12, color: colores.tinta }}>★ Sale en la ficha</Typography>}
 						{foto.origen !== undefined && (
 							<Typography sx={{ fontSize: 12, color: foto.subida_web ? colores.marino : colores.texto3, fontWeight: foto.subida_web ? 500 : 400 }}>{origenFoto(foto)}</Typography>
 						)}

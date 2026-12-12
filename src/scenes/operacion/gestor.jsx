@@ -21,7 +21,7 @@ import { colores } from '../../tema/seroTheme'
 import useMisPermisos from '../../hooks/useMisPermisos'
 import useContexto from '../../hooks/useContexto'
 import { mensajeDeError } from '../../api/usuariosAdmin'
-import { operacionDetalleGestorRequest, operacionExportarDetalleRequest } from '../../api/operacion'
+import { operacionDetalleGestorRequest, operacionExportarDetalleRequest, operacionOrdenFotoRequest } from '../../api/operacion'
 import { EncabezadoPagina, EstadoPantalla } from '../usuarios/componentes/comunes'
 import RutaVisitas from './componentes/RutaVisitas'
 import LimiteMapa from '../../components/mapa/LimiteMapa'
@@ -193,6 +193,17 @@ const DetalleGestor = () => {
 		cargar()
 	}
 
+	// S05-H5.16-a: cambia el lugar de una foto en su visita (solo horas asignadas).
+	const moverFoto = async (foto, lugar) => {
+		setAviso('')
+		try {
+			await operacionOrdenFotoRequest(contexto, { foto: foto.id, lugar })
+			trasCambio('Foto movida. La marcada con ★ es la que saldría en la ficha.')
+		} catch (e) {
+			setAviso(mensajeDeError(e, 'No se pudo mover la foto. Intenta de nuevo.'))
+		}
+	}
+
 	const acciones = (
 		<>
 			<Button variant="outlined" startIcon={<ArrowBackIcon />} onClick={() => navigate('/operacion')}>
@@ -338,6 +349,7 @@ const DetalleGestor = () => {
 									onVerFoto={(visita, indice, fotos) => setVisor({ visita, indice, fotos: fotos ?? visita.fotos })}
 									puedeFotos={d.puede_fotos}
 									onAjustar={setAjuste}
+									onMoverFoto={moverFoto}
 									puedeUbicacion={d.puede_ubicacion}
 									puedeCorregirPosicion={puede('predio_posicion', 'update')}
 									onUbicacion={(visita, accion) => setUbicacion({ visita, accion })}

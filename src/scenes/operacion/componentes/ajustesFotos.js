@@ -32,6 +32,10 @@ export const origenFoto = (f) => {
 	return 'Foto de campo (app)'
 }
 
+// S05-H5.16-a: hora en la visita y de dónde sale. Una hora asignada nunca se presenta como la hora real de la foto.
+export const horaSegundos = (texto) => (texto ? String(texto).slice(11, 19) : '')
+export const textoHoraFoto = (f) => `${horaSegundos(f.hora)}${f.hora_fuente === 'asignada' ? ' · hora asignada' : f.hora_fuente === 'camara' ? ' · hora de la cámara' : ''}`
+
 export const ACCIONES_AJUSTE = {
 	agregar: { titulo: 'Agregar la foto que falta', pideTipo: true, pideImagen: true },
 	reemplazar: { titulo: 'Reemplazar foto', pideTipo: true, pideImagen: true },
