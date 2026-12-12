@@ -26,10 +26,12 @@ const FotosVisita = ({ visita, puede, onVerFoto, onAjustar, onMover }) => {
 		const iguales = visibles.filter((x) => x.clase === f.clase)
 		return iguales[iguales.findIndex((x) => x.id === f.id) + paso] ?? null
 	}
-	const mover = (f, junto, lado) => {
+	const mover = (f, junto, lado, principal = false) => {
 		setMenu(null)
-		onMover(f, { foto: junto.id, lado })
+		onMover(f, { foto: junto.id, lado }, principal)
 	}
+	// "Hacer principal" la lleva después de la última de su tipo (la principal de hoy).
+	const ultima = (f) => (vecina(f, 1) ? visibles.filter((x) => x.clase === f.clase).at(-1) : null)
 
 	const pedir = (accion, foto, extra = {}) => {
 		setMenu(null)
@@ -45,13 +47,16 @@ const FotosVisita = ({ visita, puede, onVerFoto, onAjustar, onMover }) => {
 							<Tooltip title={`${etiquetaFoto(f.tipo)} · ${textoHoraFoto(f)} · ${origenFoto(f)}${f.tipo_cambiado ? ` · antes ${etiquetaFoto(f.tipo_original).toLowerCase()}` : ''}`}>
 								<ButtonBase
 									onClick={() => onVerFoto(visita, visibles.indexOf(f), visibles)}
-									aria-label={`Ver ${etiquetaFoto(f.tipo).toLowerCase()} de la cuenta ${visita.cuenta}${f.subida_web ? ', subida desde la web' : ''}`}
+									aria-label={`Ver ${etiquetaFoto(f.tipo).toLowerCase()}${f.principal ? ' (principal)' : ''} de la cuenta ${visita.cuenta}${f.subida_web ? ', subida desde la web' : ''}`}
 									sx={{ display: 'flex', flexDirection: 'column', alignItems: 'stretch', width: 72, borderRadius: '4px', overflow: 'hidden', border: `1px solid ${f.subida_web ? colores.marino : colores.linea}`, bgcolor: colores.blanco }}
 								>
 									<Box component="img" src={f.url} alt="" loading="lazy" sx={{ width: '100%', height: 54, objectFit: 'cover', bgcolor: colores.banda }} />
 									<Box component="span" sx={{ fontSize: 11, lineHeight: 1.6, color: colores.tinta, textAlign: 'center', borderTop: `1px solid ${colores.linea}` }}>
-										{f.en_ficha ? '★ ' : ''}{etiquetaFoto(f.tipo)}
+										{etiquetaFoto(f.tipo)}
 									</Box>
+									{f.principal && (
+										<Box component="span" sx={{ fontSize: 10, lineHeight: 1.4, fontWeight: 500, color: colores.marino, textAlign: 'center' }}>Principal</Box>
+									)}
 									<Box component="span" sx={{ fontSize: 10, lineHeight: 1.4, color: colores.texto3, textAlign: 'center', pb: '2px', fontFeatureSettings: '"tnum"' }}>
 										{horaSegundos(f.hora)}{f.hora_fuente === 'asignada' && <Box component="span" sx={{ display: 'block' }}>hora asignada</Box>}
 									</Box>
@@ -109,8 +114,9 @@ const FotosVisita = ({ visita, puede, onVerFoto, onAjustar, onMover }) => {
 							Cambiar a {esFachada(menu.foto.tipo) ? 'evidencia' : 'fachada'}
 						</MenuItem>
 					),
+					ultima(menu.foto) && <MenuItem key="principal" onClick={() => mover(menu.foto, ultima(menu.foto), 'despues', true)}>Hacer principal</MenuItem>,
 					vecina(menu.foto, -1) && <MenuItem key="antes" onClick={() => mover(menu.foto, vecina(menu.foto, -1), 'antes')}>Mover antes</MenuItem>,
-					vecina(menu.foto, 1) && <MenuItem key="despues" onClick={() => mover(menu.foto, vecina(menu.foto, 1), 'despues')}>Mover después</MenuItem>,
+					vecina(menu.foto, 2) && <MenuItem key="despues" onClick={() => mover(menu.foto, vecina(menu.foto, 1), 'despues')}>Mover después</MenuItem>,
 					puede?.ocultar && <MenuItem key="ocultar" onClick={() => pedir('ocultar', menu.foto)}>Ocultar (no se borra)</MenuItem>,
 				].filter(Boolean)}
 			</Menu>
