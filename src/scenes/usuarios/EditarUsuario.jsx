@@ -43,6 +43,7 @@ import {
 	SINCRONIZA_APP,
 	cambiarAccesoAppRequest,
 	cambiarEstadoUsuarioRequest,
+	cambiarFotoUsuarioRequest,
 	crearUsuarioRequest,
 	editarUsuarioRequest,
 	listarUsuariosRequest,
@@ -51,9 +52,10 @@ import {
 	obtenerUsuarioRequest,
 	sincronizarAppRequest,
 } from '../../api/usuariosAdmin'
-import { Campo, ChipEstado, EncabezadoPagina, EstadoPantalla } from './componentes/comunes'
+import { Campo, ChipEstado, EncabezadoPagina, EsqueletoCampos, EstadoPantalla } from './componentes/comunes'
 import { claveAlcance, estiloInput, focoVisible, nombreCompleto } from './componentes/utilidades'
 import ArbolAlcance from './componentes/ArbolAlcance'
+import AsignacionesInexistentes from './componentes/AsignacionesInexistentes'
 import AvisoCambiosSinGuardar from './componentes/AvisoCambiosSinGuardar'
 import ExcepcionesPermisos from './componentes/ExcepcionesPermisos'
 
@@ -488,8 +490,17 @@ const EditarUsuario = () => {
 		setSubiendoFoto(true)
 		try {
 			const key = await subirArchivo(archivo, 'usuarios')
-			poner('foto')(key)
-			setFotoPrevia(URL.createObjectURL(archivo))
+			if (esNuevo) {
+				// Persona nueva: la foto se guarda con "Crear".
+				poner('foto')(key)
+				setFotoPrevia(URL.createObjectURL(archivo))
+			} else {
+				// Persona que ya existe: se guarda sola, sin pasar por "Guardar cambios" (no deja cambios pendientes).
+				const { data } = await cambiarFotoUsuarioRequest(idUsuario, key)
+				setOriginal((o) => (o ? { ...o, foto: data.foto } : o))
+				setFotoPrevia(URL.createObjectURL(archivo))
+				setAviso({ tipo: 'success', texto: 'Foto actualizada.' })
+			}
 		} catch (error) {
 			setAviso({ tipo: 'error', texto: `No se pudo subir la foto: ${mensajeDeError(error, error.message)}` })
 		} finally {
@@ -504,8 +515,8 @@ const EditarUsuario = () => {
 		estadoPantalla = (
 			<Box sx={{ display: 'grid', gap: 2 }}>
 				<Skeleton height={40} width="40%" />
-				<Skeleton variant="rectangular" height={280} sx={{ borderRadius: '4px' }} />
-				<Skeleton variant="rectangular" height={180} sx={{ borderRadius: '4px' }} />
+				<EsqueletoCampos campos={8} columnas={3} />
+				<EsqueletoCampos campos={3} columnas={3} />
 			</Box>
 		)
 	} else if (!misPermisos.tiene('usuarios.read') || carga.sinPermiso || (esNuevo && !misPermisos.tiene('usuarios.create'))) {
@@ -574,7 +585,7 @@ const EditarUsuario = () => {
 					Usuarios
 				</Button>
 				<EncabezadoPagina
-					eyebrow="Administración › Usuarios"
+					eyebrow="Configuración › Usuarios"
 					titulo={titulo}
 					descripcion={
 						esNuevo ? (
@@ -800,6 +811,12 @@ const EditarUsuario = () => {
 											{errores.alcance}
 										</Typography>
 									)}
+									<AsignacionesInexistentes
+										lista={original?.alcance_inexistente ?? []}
+										seleccion={alcance}
+										deshabilitado={soloLectura}
+										onCambiar={setAlcance}
+									/>
 									<ArbolAlcance
 										arbol={catalogos?.arbol ?? []}
 										seleccion={alcance}
@@ -910,7 +927,7 @@ const EditarUsuario = () => {
 						<Button type="submit" variant="contained" aria-disabled={guardando} sx={{ minWidth: 140, ...focoVisible, '&[aria-disabled="true"]': { opacity: 0.75, cursor: 'progress' } }}>
 							{guardando ? (
 								<>
-									<CircularProgress size={16} thickness={5} sx={{ color: colores.tinta, mr: 1 }} />
+									<CircularProgress size={16} thickness={5} sx={{ color: colores.blanco, mr: 1 }} />
 									Guardando…
 								</>
 							) : esNuevo ? (

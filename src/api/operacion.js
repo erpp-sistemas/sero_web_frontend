@@ -28,7 +28,11 @@ export const operacionExportarRequest = (ctx) => axios.get('/operacion/hoy/expor
 
 // S05-H5.3: ajustes de fotos desde el detalle del gestor (cada uno queda pendiente hasta que otra persona lo apruebe).
 // cuerpo: { id_usuario, fecha, cuenta, accion, origen?, id_foto?, tipo?, imagenBase64?, motivo }
+// S05-H5.16-a: mover una foto de Operación antes o después de otra de su visita. { foto, lugar: { foto, lado } }
+export const operacionOrdenFotoRequest = (ctx, cuerpo) => axios.post('/operacion/fotos/orden', cuerpo, { params: params(ctx) })
 export const operacionAjusteFotoRequest = (ctx, cuerpo) => axios.post('/operacion/fotos/ajustes', cuerpo, { params: params(ctx) })
+// Sin uso desde S05-H5.13 (ya no hay aprobación): se borran junto con DialogoPorAprobar, DialogoResolverAjuste,
+// CargasPorAprobar y UbicacionesPorAprobar.
 export const operacionAjustesPendientesRequest = (ctx) => axios.get('/operacion/fotos/ajustes', { params: params(ctx) })
 export const operacionAprobarAjusteRequest = (ctx, id, motivo) =>
 	axios.post(`/operacion/fotos/ajustes/${encodeURIComponent(id)}/aprobar`, { motivo }, { params: params(ctx) })
@@ -71,4 +75,21 @@ export const operacionCorregirUbicacionRequest = (ctx, cuerpo) => axios.post('/o
 export const operacionUbicacionesPendientesRequest = (ctx) => axios.get('/operacion/ubicaciones', { params: params(ctx) })
 export const operacionAprobarUbicacionRequest = (ctx, id, motivo) => axios.post(`/operacion/ubicaciones/${encodeURIComponent(id)}/aprobar`, { motivo }, { params: params(ctx) })
 export const operacionRechazarUbicacionRequest = (ctx, id, motivo) => axios.post(`/operacion/ubicaciones/${encodeURIComponent(id)}/rechazar`, { motivo }, { params: params(ctx) })
-export const operacionReporteUbicacionRequest = (ctx, desde, hasta) => axios.get('/operacion/ubicaciones/control', { params: { ...params(ctx), desde, hasta } })
+export const operacionReporteUbicacionRequest = (ctx, desde, hasta) => axios.get('/auditoria/evidencia/ubicaciones', { params: { ...params(ctx), desde, hasta } })
+
+// S05-H5.13-c: deshacer un cambio de foto o de ubicación { motivo, comentario? } (crea otro registro; el original se queda).
+export const operacionDeshacerFotoRequest = (ctx, id, cuerpo) => axios.post(`/operacion/fotos/ajustes/${id}/deshacer`, cuerpo, { params: params(ctx) })
+export const operacionDeshacerUbicacionRequest = (ctx, id, cuerpo) => axios.post(`/operacion/ubicaciones/${id}/deshacer`, cuerpo, { params: params(ctx) })
+export const operacionDeshacerCargaRequest = (ctx, id, cuerpo) => axios.post(`/operacion/fotos/cargas/${id}/deshacer`, cuerpo, { params: params(ctx) })
+
+// S05-H5.13-e: Operación › Cambios recientes. filtros: { desde, hasta, persona?, tipo?, origen?, revisar? }
+export const operacionCambiosRequest = (ctx, { desde, hasta, persona, tipo, origen, revisar }) =>
+	axios.get('/auditoria/evidencia/cambios', { // Administracion › Auditoría de evidencia (2026-12-10)
+		params: { ...params(ctx), desde, hasta, ...(persona ? { persona } : {}), ...(tipo ? { tipo } : {}), ...(origen ? { origen } : {}), ...(revisar ? { revisar: '1' } : {}) },
+	})
+
+// S05-H5.15: catálogo de columnas de la descarga y plantillas (operacion.export).
+export const operacionCatalogoDescargaRequest = (ctx) => axios.get('/operacion/descargas/catalogo', { params: params(ctx), timeout: 120000 })
+export const operacionCrearPlantillaRequest = (ctx, cuerpo) => axios.post('/operacion/descargas/plantillas', cuerpo, { params: params(ctx) })
+export const operacionCambiarPlantillaRequest = (ctx, id, cuerpo) => axios.put(`/operacion/descargas/plantillas/${encodeURIComponent(id)}`, cuerpo, { params: params(ctx) })
+export const operacionQuitarPlantillaRequest = (ctx, id) => axios.post(`/operacion/descargas/plantillas/${encodeURIComponent(id)}/quitar`, {}, { params: params(ctx) })

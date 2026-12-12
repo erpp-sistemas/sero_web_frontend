@@ -1,16 +1,22 @@
-// S05-H5.9: corregir la ubicación de una visita (o volver a la original). La corrección queda pendiente hasta que otra
-// persona con permiso la apruebe; la ubicación original de la app nunca se cambia. Fuentes: un punto marcado en el mapa
-// o el domicilio de la cuenta (no si ese punto lo comparten muchas cuentas). Motivo de catálogo y comentario obligatorio.
+// S05-H5.9: corregir la ubicación de una visita (o volver a la original); la ubicación original de la app nunca se cambia.
+// Fuentes: un punto marcado en el mapa o el domicilio de la cuenta (no si ese punto lo comparten muchas cuentas).
+// S05-H5.13: se aplica al guardar y se puede deshacer; motivo de catálogo (también para volver a la original) y
+// comentario opcional (obligatorio con "Otro").
+// S05-H5.14-e (decisión D6): en una visita con "Predio localizado", casilla opcional "También actualizar la posición del
+// predio" (domicilio_contribuyente, la que ve la app), con permiso predio_posicion.update. Historiales separados.
 import { useEffect, useMemo, useState } from 'react'
 import PropTypes from 'prop-types'
-import { Alert, Box, Button, Dialog, DialogActions, DialogContent, DialogTitle, FormControlLabel, MenuItem, Radio, RadioGroup, Skeleton, TextField, Typography } from '@mui/material'
+import { Alert, Box, Button, Checkbox, Dialog, DialogActions, DialogContent, DialogTitle, FormControlLabel, Radio, RadioGroup, Skeleton, Typography } from '@mui/material'
 import { colores } from '../../../tema/seroTheme'
 import { mensajeDeError } from '../../../api/usuariosAdmin'
 import { operacionCorregirUbicacionRequest, operacionDatosUbicacionRequest } from '../../../api/operacion'
 import { Campo } from '../../usuarios/componentes/comunes'
+import MotivoCambio from './MotivoCambio'
+import { revisarMotivo } from './ajustesFotos'
 import LimiteMapa from '../../../components/mapa/LimiteMapa'
 import MapaPunto from './MapaPunto'
 import { distanciaTexto, hora } from './utilidades'
+import useMisPermisos from '../../../hooks/useMisPermisos'
 
 const metrosEntre = (a, b) => {
 	if (!a || !b) return null
@@ -27,15 +33,16 @@ const DialogoUbicacion = ({ pedido, contexto, onCerrar, onHecho }) => {
 	const [fuente, setFuente] = useState('mapa')
 	const [nuevo, setNuevo] = useState(null)
 	const [motivo, setMotivo] = useState('')
-	const [descripcion, setDescripcion] = useState('')
 	const [comentario, setComentario] = useState('')
 	const [errores, setErrores] = useState({})
 	const [error, setError] = useState('')
 	const [enviando, setEnviando] = useState(false)
+	const [actualizarPosicion, setActualizarPosicion] = useState(false)
+	const { puede } = useMisPermisos()
 
 	useEffect(() => {
 		if (!pedido) return
-		setDatos(null); setErrorCarga(''); setFuente('mapa'); setNuevo(null); setMotivo(''); setDescripcion(''); setComentario(''); setErrores({}); setError('')
+		setDatos(null); setErrorCarga(''); setFuente('mapa'); setNuevo(null); setMotivo(''); setComentario(''); setErrores({}); setError(''); setActualizarPosicion(false)
 		operacionDatosUbicacionRequest(contexto, pedido.visita.id)
 			.then(({ data }) => setDatos(data))
 			.catch((e) => setErrorCarga(mensajeDeError(e, 'No se pudieron cargar los datos de la visita.')))
@@ -55,29 +62,27 @@ const DialogoUbicacion = ({ pedido, contexto, onCerrar, onHecho }) => {
 	const restaurar = pedido.accion === 'restaurar'
 
 	const enviar = async () => {
-		const e = {}
-		if (!restaurar) {
-			if (!punto) e.punto = fuente === 'mapa' ? 'Haz clic en el mapa donde está el predio.' : 'El domicilio no se puede usar.'
-			if (!motivo) e.motivo = 'Elige el motivo.'
-			if (motivo === 'otro' && descripcion.trim().length < 10) e.descripcion = 'Describe el motivo (al menos 10 caracteres).'
-		}
-		if (comentario.trim().length < 10) e.comentario = 'Escribe el comentario (al menos 10 caracteres).'
+		const e = revisarMotivo(motivo, comentario)
+		if (!restaurar && !punto) e.punto = fuente === 'mapa' ? 'Haz clic en el mapa donde está el predio.' : 'El domicilio no se puede usar.'
 		setErrores(e)
 		if (Object.keys(e).length) return
 		setEnviando(true)
 		setError('')
 		try {
-			await operacionCorregirUbicacionRequest(contexto, {
+			const { data } = await operacionCorregirUbicacionRequest(contexto, {
 				id_gestion: pedido.visita.id,
 				accion: restaurar ? 'restaurar' : 'corregir',
 				fuente: restaurar ? undefined : fuente,
 				latitud: !restaurar && fuente === 'mapa' ? punto.lat : undefined,
 				longitud: !restaurar && fuente === 'mapa' ? punto.lon : undefined,
-				motivo: restaurar ? undefined : motivo,
-				descripcion: motivo === 'otro' ? descripcion.trim() : undefined,
-				comentario: comentario.trim(),
+				motivo,
+				comentario: comentario.trim() || undefined,
+				...(ofrecerPosicion && actualizarPosicion ? { actualizar_posicion: true } : {}),
 			})
-			onHecho(restaurar ? 'Pediste volver a la ubicación original: queda pendiente de aprobar.' : 'Corrección de ubicación enviada: queda pendiente de que otra persona la apruebe.')
+			const pos = data?.posicion
+			const textoPosicion = !pos ? '' : pos.estado === 'aplicada' ? ' También se actualizó la posición del predio (se deshace en Posiciones de predios).'
+				: pos.estado === 'sin_cambio' ? ' La posición del predio ya era esa.' : ` La posición del predio no se actualizó: ${pos.mensaje}`
+			onHecho(restaurar ? 'La visita volvió a su ubicación original. Puedes deshacerlo desde el historial.' : `Ubicación corregida. Puedes deshacerlo desde el historial de la visita.${textoPosicion}`)
 		} catch (err) {
 			setError(mensajeDeError(err, 'No se pudo guardar. Intenta de nuevo.'))
 		} finally {
@@ -85,6 +90,7 @@ const DialogoUbicacion = ({ pedido, contexto, onCerrar, onHecho }) => {
 		}
 	}
 
+	const ofrecerPosicion = !restaurar && datos?.estatus_predio === 'Predio localizado' && puede('predio_posicion', 'update')
 	const desdeOriginal = metrosEntre(datos?.original, punto)
 	const alDomicilio = metrosEntre(domicilio, punto)
 
@@ -95,7 +101,7 @@ const DialogoUbicacion = ({ pedido, contexto, onCerrar, onHecho }) => {
 					{restaurar ? 'Volver a la ubicación original' : 'Corregir la ubicación de la visita'}
 				</Typography>
 				<Typography component="span" sx={{ fontSize: 13, color: colores.texto2, display: 'block', mt: 0.5 }}>
-					Cuenta <Box component="span" sx={mono}>{pedido.visita.cuenta}</Box> · visita de las {hora(pedido.visita.hora)}. La ubicación que mandó la app no se borra: la corrección se guarda aparte y cuenta cuando otra persona la aprueba.
+					Cuenta <Box component="span" sx={mono}>{pedido.visita.cuenta}</Box> · visita de las {hora(pedido.visita.hora)}. La ubicación que mandó la app no se borra: la corrección se guarda aparte, cuenta al guardarla y se puede deshacer.
 				</Typography>
 			</DialogTitle>
 			<DialogContent dividers sx={{ display: 'flex', flexDirection: 'column', gap: 2 }}>
@@ -122,12 +128,13 @@ const DialogoUbicacion = ({ pedido, contexto, onCerrar, onHecho }) => {
 							<MapaPunto
 								original={datos.original}
 								domicilio={domicilio}
+								sugerencia={datos.predio}
 								nuevo={restaurar ? null : punto}
 								alHacerClic={!restaurar && fuente === 'mapa' ? setNuevo : undefined}
 							/>
 						</LimiteMapa>
 						<Typography sx={{ fontSize: 12, color: colores.texto3 }}>
-							O = ubicación original de la app{datos.vigente ? ' · la visita hoy usa una corrección aprobada' : ''} · D = domicilio de la cuenta{!restaurar ? ' · N = nueva' : ''}
+							O = ubicación original de la app{datos.vigente ? ' · la visita hoy usa una corrección' : ''} · D = posición del predio (domicilio, la que ve la app){datos.predio ? ` · S = posición sugerida (${datos.predio.verificada ? 'confiable' : 'de una visita'})` : ''}{!restaurar ? ' · N = nueva' : ''}
 							{!restaurar && fuente === 'mapa' ? '. Haz clic donde está el predio.' : '.'}
 						</Typography>
 						{errores.punto && <Typography sx={{ fontSize: 12, color: '#B42318' }}>{errores.punto}</Typography>}
@@ -138,32 +145,29 @@ const DialogoUbicacion = ({ pedido, contexto, onCerrar, onHecho }) => {
 							{!restaurar && punto && alDomicilio !== null && <span>A {distanciaTexto(alDomicilio).replace('≈ ', '')} del domicilio</span>}
 							{!restaurar && actual && punto && metrosEntre(actual, punto) > 5000 && <Box component="span" sx={{ color: '#9A5B00' }}>Más de 5 km: revisa que el punto sea correcto.</Box>}
 						</Box>
-						{!restaurar && (
-							<>
-								<Campo id="ubicacion-motivo" etiqueta="Motivo" error={errores.motivo} obligatorio
-									ayuda={restringido ? 'La visita sí tiene ubicación: para usar el domicilio el motivo debe ser “Predio localizado después” o “Falla del GPS del teléfono”.' : undefined}>
-									<TextField id="ubicacion-motivo" select fullWidth value={motivo} onChange={(e) => setMotivo(e.target.value)} SelectProps={{ displayEmpty: true }}>
-										<MenuItem value="" disabled>Elige el motivo</MenuItem>
-										{motivosPermitidos.map((m) => <MenuItem key={m.clave} value={m.clave}>{m.texto}</MenuItem>)}
-									</TextField>
-								</Campo>
-								{motivo === 'otro' && (
-									<Campo id="ubicacion-descripcion" etiqueta="Describe el motivo" error={errores.descripcion} obligatorio>
-										<TextField id="ubicacion-descripcion" fullWidth value={descripcion} onChange={(e) => setDescripcion(e.target.value.slice(0, 300))} />
-									</Campo>
-								)}
-							</>
+						{restringido && (
+							<Typography sx={{ fontSize: 12, color: colores.texto3 }}>La visita sí tiene ubicación: para usar el domicilio el motivo debe ser “Predio localizado después” o “Falla del GPS del teléfono”.</Typography>
 						)}
-						<Campo id="ubicacion-comentario" etiqueta="Comentario" error={errores.comentario} ayuda="Qué revisaste y por qué. Queda en la auditoría y lo ve quien aprueba." obligatorio>
-							<TextField id="ubicacion-comentario" multiline minRows={2} fullWidth value={comentario} onChange={(e) => setComentario(e.target.value.slice(0, 300))} />
-						</Campo>
+						<MotivoCambio id="ubicacion" motivos={motivosPermitidos} motivo={motivo} comentario={comentario} onMotivo={setMotivo} onComentario={setComentario} errores={errores} ayudaComentario="Qué revisaste y por qué. Queda en el historial." />
+						{ofrecerPosicion && (
+							<Box sx={{ bgcolor: colores.banda, border: `1px solid ${colores.linea}`, borderRadius: '4px', px: 2, py: 1 }}>
+								<FormControlLabel
+									control={<Checkbox size="small" checked={actualizarPosicion} onChange={(e) => setActualizarPosicion(e.target.checked)} />}
+									label={<Typography sx={{ fontSize: 14, color: colores.tinta }}>También actualizar la posición del predio</Typography>}
+								/>
+								<Typography sx={{ fontSize: 12, color: colores.texto3, ml: 4 }}>
+									La posición del predio es la que ve la app de los gestores{alDomicilio !== null && punto ? `; hoy está a ${distanciaTexto(alDomicilio).replace('≈ ', '')} de este punto` : ''}. Se guarda en su propio historial: deshacer esta corrección no la regresa.
+								</Typography>
+							</Box>
+						)}
+						<Typography sx={{ fontSize: 13, color: colores.texto2 }}>Se aplica al guardar, con tu nombre y la hora, y se puede deshacer.</Typography>
 						{error && <Alert severity="error">{error}</Alert>}
 					</>
 				)}
 			</DialogContent>
 			<DialogActions sx={{ px: 3, py: 2 }}>
 				<Button variant="outlined" onClick={onCerrar} disabled={enviando}>Cancelar</Button>
-				<Button variant="contained" onClick={enviar} disabled={enviando || !datos}>{enviando ? 'Enviando…' : restaurar ? 'Pedir volver a la original' : 'Enviar para aprobar'}</Button>
+				<Button variant="contained" onClick={enviar} disabled={enviando || !datos}>{enviando ? 'Guardando…' : restaurar ? 'Volver a la original' : 'Guardar ubicación'}</Button>
 			</DialogActions>
 		</Dialog>
 	)

@@ -17,10 +17,7 @@ import { colores } from '../../tema/seroTheme'
 import useMisPermisos from '../../hooks/useMisPermisos'
 import useContexto from '../../hooks/useContexto'
 import { mensajeDeError } from '../../api/usuariosAdmin'
-import { operacionAjustesPendientesRequest, operacionCargasPorAprobarRequest, operacionExportarRequest, operacionHoyRequest, operacionPagosMesRequest, operacionUbicacionesPendientesRequest } from '../../api/operacion'
-import UbicacionesPorAprobar from './componentes/UbicacionesPorAprobar'
-import PhotoLibraryOutlinedIcon from '@mui/icons-material/PhotoLibraryOutlined'
-import DialogoPorAprobar from './componentes/DialogoPorAprobar'
+import { operacionExportarRequest, operacionHoyRequest, operacionPagosMesRequest } from '../../api/operacion'
 import { EncabezadoPagina, EstadoPantalla } from '../usuarios/componentes/comunes'
 import RequiereAtencion from './componentes/RequiereAtencion'
 import Indicadores from './componentes/Indicadores'
@@ -99,36 +96,7 @@ const Operacion = () => {
 	const puedeVer = puede('operacion', 'read')
 	const haceCuanto = useHaceCuanto(datos?.recibido)
 
-	// S05-H5.3: cambios de fotos pendientes de aprobar en este proceso (solo para quien puede aprobar).
-	const puedeAprobarFotos = puede('operacion_fotos', 'approve')
-	const [porAprobar, setPorAprobar] = useState({ abierto: false, total: 0 })
-	const contarPorAprobar = useCallback(async () => {
-		if (!contexto || !puedeAprobarFotos) return setPorAprobar((x) => ({ ...x, total: 0 }))
-		// Cambios sueltos (H5.3) + fotos de cargas masivas (H5.7).
-		const [sueltos, cargas] = await Promise.allSettled([operacionAjustesPendientesRequest(contexto), operacionCargasPorAprobarRequest(contexto)])
-		const total = (sueltos.status === 'fulfilled' ? sueltos.value.data.total : 0) + (cargas.status === 'fulfilled' ? cargas.value.data.total : 0)
-		setPorAprobar((x) => ({ ...x, total }))
-	}, [contexto, puedeAprobarFotos])
-	useEffect(() => {
-		contarPorAprobar()
-	}, [contarPorAprobar])
-
-	// S05-H5.9: correcciones de ubicación pendientes de aprobar (solo para quien puede aprobar).
-	const puedeAprobarUbicacion = puede('operacion_ubicacion', 'approve')
-	const [ubicaciones, setUbicaciones] = useState({ abierto: false, total: 0 })
-	const contarUbicaciones = useCallback(async () => {
-		if (!contexto || !puedeAprobarUbicacion) return setUbicaciones((x) => ({ ...x, total: 0 }))
-		try {
-			const { data } = await operacionUbicacionesPendientesRequest(contexto)
-			setUbicaciones((x) => ({ ...x, total: data.total }))
-		} catch {
-			setUbicaciones((x) => ({ ...x, total: 0 }))
-		}
-		return undefined
-	}, [contexto, puedeAprobarUbicacion])
-	useEffect(() => {
-		contarUbicaciones()
-	}, [contarUbicaciones])
+	// S05-H5.13: cambios de evidencia (sin aprobación); los ve quien puede ver fotos o ubicaciones.
 
 	const cargar = useCallback(async ({ silenciosa = false } = {}) => {
 		// Un refresco automático no se encima con otra petición del mismo proceso. Una carga por cambio de proceso nunca
@@ -299,16 +267,6 @@ const Operacion = () => {
 					Desempeño
 				</Button>
 			</Box>
-			{puedeAprobarFotos && porAprobar.total > 0 && (
-				<Button variant="outlined" startIcon={<PhotoLibraryOutlinedIcon />} onClick={() => setPorAprobar((x) => ({ ...x, abierto: true }))}>
-					Fotos por aprobar ({porAprobar.total})
-				</Button>
-			)}
-			{puedeAprobarUbicacion && ubicaciones.total > 0 && (
-				<Button variant="outlined" onClick={() => setUbicaciones((x) => ({ ...x, abierto: true }))}>
-					Ubicaciones por aprobar ({ubicaciones.total})
-				</Button>
-			)}
 			{puede('operacion_fotos', 'create') && (
 				<Button variant="outlined" onClick={() => navigate('/operacion/fotos/carga')}>
 					Cargar fotos
@@ -346,6 +304,16 @@ const Operacion = () => {
 	) : (
 		'Gestores, visitas y alertas del día en el proceso que elijas arriba.'
 	)
+
+	// Datos que necesitan las explicaciones de los chips y del orden (criterios que manda el backend).
+	const diaAnterior = d?.alertas.find((a) => a.tipo === 'sin_sincronizar_anterior')?.fecha
+	const contextoExplica = {
+		alCierre,
+		limiteEntrada: d?.horario?.tolerancia ? String(d.horario.tolerancia).slice(0, 5) : null,
+		diaInhabil: Boolean(d?.dia_inhabil),
+		diaAnterior: diaAnterior ? fechaLarga(diaAnterior) : null,
+		reglas: { minutos_sin_actividad: 60, pct_incompletas_alto: 20, min_visitas_evaluadas: 5, bateria_baja: 20, ...d?.reglas },
+	}
 
 	// --- Contenido según el estado
 	let contenido
@@ -386,7 +354,7 @@ const Operacion = () => {
 					titulo={alCierre ? 'Resumen del día' : undefined}
 					vacio={alCierre ? 'Todos trabajaron y nadie pasó del 20% de visitas incompletas' : undefined}
 				/>
-				<Indicadores indicadores={d.indicadores} pagos={pagos} pagosError={pagosError} alCierre={alCierre} reglaLote={d.reglas?.minutos_lote} />
+				<Indicadores indicadores={d.indicadores} pagos={pagos} pagosError={pagosError} alCierre={alCierre} conteos={d.conteos} sinAsignar={d.gestores.filter((g) => !g.asignado && g.estado === (alCierre ? 'termino' : 'trabajando')).length} />
 				<Box ref={tablaRef} sx={{ scrollMarginTop: 16, mb: 5 }}>
 					<TablaGestores
 						gestores={d.gestores}
@@ -403,6 +371,7 @@ const Operacion = () => {
 						alCierre={alCierre}
 						orden={orden}
 						onOrden={setOrden}
+						contextoExplica={contextoExplica}
 					/>
 				</Box>
 				<Box sx={{ display: 'grid', gridTemplateColumns: { xs: '1fr', lg: 'minmax(0, 1fr) minmax(0, 1fr)' }, gap: 4 }}>
@@ -437,22 +406,6 @@ const Operacion = () => {
 				<EncabezadoPagina eyebrow="Operación · beta" titulo="Hoy en campo" descripcion={descripcion} acciones={puedeVer ? acciones : null} />
 				{contenido}
 			</Box>
-			{contexto && puedeAprobarUbicacion && (
-				<UbicacionesPorAprobar
-					abierto={ubicaciones.abierto}
-					contexto={contexto}
-					onCerrar={() => { setUbicaciones((x) => ({ ...x, abierto: false })); contarUbicaciones() }}
-					onCambio={() => { contarUbicaciones(); cargar({ silenciosa: true }) }}
-				/>
-			)}
-			{contexto && puedeAprobarFotos && (
-				<DialogoPorAprobar
-					abierto={porAprobar.abierto}
-					contexto={contexto}
-					onCerrar={() => { setPorAprobar((x) => ({ ...x, abierto: false })); contarPorAprobar() }}
-					onCambio={() => { contarPorAprobar(); cargar({ silenciosa: true }) }}
-				/>
-			)}
 		</TemaSero>
 	)
 }

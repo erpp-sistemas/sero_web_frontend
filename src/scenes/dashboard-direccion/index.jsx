@@ -9,6 +9,7 @@ import RecaudacionGestor from '../../components/RecaudacionGestor'
 import PorcentajeGestor from '../../components/PorcentajeGestor'
 import BarChart from '../../components/BarChart'
 import { tokens } from "../../theme"
+import { colores } from "../../tema/seroTheme"
 import StatBox from "../../components/StatBox"
 import LineChart from "../../components/LineChart"
 
@@ -170,7 +171,7 @@ const Home = () => {
 					>
 
 						<ButtonGroup variant="contained" aria-label="outlined primary button group">
-							<Button sx={{ backgroundColor: '#17E85D', color: '#0F2340', '&:hover': { backgroundColor: '#12C94F' } }}>Año</Button>
+							<Button sx={{ backgroundColor: colores.accion, color: colores.blanco, '&:hover': { backgroundColor: colores.accionHover } }}>Año</Button>
 							<Button>Mes</Button>
 							<Button>Semana</Button>
 						</ButtonGroup>

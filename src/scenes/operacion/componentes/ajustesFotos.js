@@ -32,6 +32,10 @@ export const origenFoto = (f) => {
 	return 'Foto de campo (app)'
 }
 
+// S05-H5.16-a: hora en la visita y de dónde sale. Una hora asignada nunca se presenta como la hora real de la foto.
+export const horaSegundos = (texto) => (texto ? String(texto).slice(11, 19) : '')
+export const textoHoraFoto = (f) => `${horaSegundos(f.hora)}${f.hora_fuente === 'asignada' ? ' · hora asignada' : f.hora_fuente === 'camara' ? ' · hora de la cámara' : ''}`
+
 export const ACCIONES_AJUSTE = {
 	agregar: { titulo: 'Agregar la foto que falta', pideTipo: true, pideImagen: true },
 	reemplazar: { titulo: 'Reemplazar foto', pideTipo: true, pideImagen: true },
@@ -42,3 +46,11 @@ export const ACCIONES_AJUSTE = {
 
 export const MAX_BYTES = 8 * 1024 * 1024
 export const TIPOS_ACEPTADOS = ['image/jpeg', 'image/png', 'image/webp']
+
+// S05-H5.13: revisa el motivo de catálogo y el comentario (obligatorio con "Otro"); devuelve los errores (vacío si bien).
+export const revisarMotivo = (motivo, comentario) => {
+	const e = {}
+	if (!motivo) e.motivo = 'Elige el motivo.'
+	if (motivo === 'otro' && comentario.trim().length < 10) e.comentario = 'Con “Otro”, escribe el comentario (al menos 10 caracteres).'
+	return e
+}

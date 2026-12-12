@@ -70,7 +70,7 @@ const Nodo = ({ nivel, nombre, detalle, activo, seleccionado, abierto, onAlterna
 				pl: `${8 + nivel * 24}px`,
 				pr: 1,
 				bgcolor: seleccionado ? colores.seleccion : 'transparent',
-				boxShadow: seleccionado ? `inset 2px 0 0 ${colores.verde}` : 'none',
+				boxShadow: seleccionado ? `inset 2px 0 0 ${colores.accion}` : 'none',
 				'&:hover': { bgcolor: seleccionado ? colores.seleccion : colores.banda },
 			}}
 		>

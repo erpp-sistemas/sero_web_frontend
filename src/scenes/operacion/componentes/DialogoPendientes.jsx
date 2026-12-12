@@ -38,7 +38,7 @@ const DialogoPendientes = ({ abierto, contexto, idUsuario, nombre, onCerrar }) =
 	return (
 		<Dialog open={abierto} onClose={onCerrar} maxWidth="sm" fullWidth aria-labelledby="titulo-pendientes">
 			<DialogTitle id="titulo-pendientes" sx={{ pr: 6 }}>
-				<Typography component="span" sx={{ fontSize: 18, fontWeight: 500, color: colores.tinta, display: 'block' }}>Cuentas pendientes</Typography>
+				<Typography component="span" sx={{ fontSize: 18, fontWeight: 500, color: colores.tinta, display: 'block' }}>Cuentas asignadas sin visitar</Typography>
 				<Typography component="span" sx={{ fontSize: 13, color: colores.texto2, display: 'block' }}>
 					{nombre} · asignadas y todavía sin gestión registrada{datos ? ` · ${numero(datos.total)} ${datos.total === 1 ? 'cuenta' : 'cuentas'}` : ''}
 				</Typography>
@@ -49,7 +49,7 @@ const DialogoPendientes = ({ abierto, contexto, idUsuario, nombre, onCerrar }) =
 			<DialogContent dividers>
 				{error && <Typography role="alert" sx={{ color: '#B42318' }}>{error}</Typography>}
 				{!error && !datos && Array.from({ length: 6 }).map((_, i) => <Skeleton key={i} height={32} />)}
-				{datos && datos.total === 0 && <Typography sx={{ color: colores.texto2 }}>No tiene cuentas pendientes.</Typography>}
+				{datos && datos.total === 0 && <Typography sx={{ color: colores.texto2 }}>No tiene cuentas asignadas sin visitar.</Typography>}
 				{datos && datos.total > 0 && (
 					<>
 						<TextField
@@ -62,7 +62,7 @@ const DialogoPendientes = ({ abierto, contexto, idUsuario, nombre, onCerrar }) =
 							sx={{ mb: 1.5 }}
 						/>
 						<TableContainer sx={{ maxHeight: 420, border: `1px solid ${colores.linea}`, borderRadius: '4px' }}>
-							<Table size="small" stickyHeader aria-label="Cuentas pendientes" sx={{ '& td, & th': { fontSize: 13, py: '6px', px: '12px' } }}>
+							<Table size="small" stickyHeader aria-label="Cuentas asignadas sin visitar" sx={{ '& td, & th': { fontSize: 13, py: '6px', px: '12px' } }}>
 								<TableHead>
 									<TableRow>
 										<TableCell>Cuenta</TableCell>

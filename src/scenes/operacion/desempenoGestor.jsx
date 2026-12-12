@@ -3,7 +3,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import PropTypes from 'prop-types'
 import { useNavigate, useParams, useSearchParams } from 'react-router-dom'
-import { Box, Button, ButtonBase, Skeleton, Table, TableBody, TableCell, TableContainer, TableHead, TableRow, Tooltip, Typography } from '@mui/material'
+import { Box, Button, ButtonBase, Table, TableBody, TableCell, TableContainer, TableHead, TableRow, Tooltip, Typography } from '@mui/material'
 import ArrowBackIcon from '@mui/icons-material/ArrowBack'
 import ErrorOutlineIcon from '@mui/icons-material/ErrorOutline'
 import LockOutlinedIcon from '@mui/icons-material/LockOutlined'
@@ -15,7 +15,7 @@ import useMisPermisos from '../../hooks/useMisPermisos'
 import useContexto from '../../hooks/useContexto'
 import { mensajeDeError } from '../../api/usuariosAdmin'
 import { operacionDesempenoGestorRequest } from '../../api/operacion'
-import { EncabezadoPagina, EstadoPantalla } from '../usuarios/componentes/comunes'
+import { EncabezadoPagina, EsqueletoTabla, EstadoPantalla } from '../usuarios/componentes/comunes'
 import GraficaBarras from './componentes/GraficaBarras'
 import { distanciaTexto, duracion, fechaLarga, hora, numero, tiempoCorto } from './componentes/utilidades'
 
@@ -78,7 +78,7 @@ const DesempenoGestor = () => {
 	const evaluadas = suma('completas') + suma('incompletas')
 
 	let contenido
-	if (cargandoPermisos) contenido = <Skeleton variant="rectangular" height={320} sx={{ borderRadius: '4px' }} />
+	if (cargandoPermisos) contenido = <EsqueletoTabla columnas={6} />
 	else if (errorPermisos) contenido = <EstadoPantalla icono={ErrorOutlineIcon} titulo="No se pudieron revisar tus permisos" descripcion="Vuelve a cargar la página." />
 	else if (!puedeVer) contenido = <EstadoPantalla icono={LockOutlinedIcon} titulo="No tienes acceso a Operación" descripcion="Pide a un administrador el permiso “Operación › Hoy en campo: ver”." />
 	else if (!contexto) contenido = <EstadoPantalla icono={PlaceOutlinedIcon} titulo="Elige plaza, servicio y proceso" descripcion="Usa el selector de la barra superior." />
@@ -91,7 +91,7 @@ const DesempenoGestor = () => {
 				accion={<Button variant="outlined" onClick={error.status >= 500 || error.status === 0 ? cargar : volver}>{error.status >= 500 || error.status === 0 ? 'Reintentar' : 'Volver a Desempeño'}</Button>}
 			/>
 		)
-	} else if (!d) contenido = <Skeleton variant="rectangular" height={320} sx={{ borderRadius: '4px' }} />
+	} else if (!d) contenido = <EsqueletoTabla columnas={6} />
 	else if (d.dias.length === 0) contenido = <EstadoPantalla icono={EventBusyOutlinedIcon} titulo="Sin días en este periodo" descripcion="No registró visitas ni asistencia en esas fechas." />
 	else {
 		contenido = (
@@ -152,7 +152,7 @@ const DesempenoGestor = () => {
 									</TableCell>
 									<TableCell sx={celdaNumero}>{numero(x.visitas)}</TableCell>
 									<TableCell sx={celdaNumero}>
-										<Tooltip title={`${numero(x.completas)} completas · ${numero(x.incompletas)} incompletas${x.por_sincronizar ? ` · ${numero(x.por_sincronizar)} por sincronizar` : ''}`}>
+										<Tooltip title={`${numero(x.completas)} completas · ${numero(x.incompletas)} incompletas${x.por_sincronizar ? ` · ${numero(x.por_sincronizar)} esperan fotos` : ''}`}>
 											<span>{pctTexto(x.pct_completas)}</span>
 										</Tooltip>
 									</TableCell>

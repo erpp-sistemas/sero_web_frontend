@@ -12,7 +12,6 @@ import {
 	ButtonBase,
 	MenuItem,
 	Select,
-	Skeleton,
 	Typography,
 } from '@mui/material'
 import AddIcon from '@mui/icons-material/Add'
@@ -33,7 +32,7 @@ import {
 	editarRolRequest,
 	cambiarEstadoRolRequest,
 } from '../../api/rolesAdmin'
-import { EncabezadoPagina, EstadoPantalla, ChipEstado } from '../usuarios/componentes/comunes'
+import { ChipEstado, EncabezadoPagina, EsqueletoTabla, EstadoPantalla } from '../usuarios/componentes/comunes'
 import { focoVisible } from '../usuarios/componentes/utilidades'
 import AvisoCambiosSinGuardar from '../usuarios/componentes/AvisoCambiosSinGuardar'
 import CuadriculaPermisos from '../../components/permisos/CuadriculaPermisos'
@@ -57,7 +56,7 @@ const ItemRol = ({ rol, elegido, onElegir }) => (
 			px: 2,
 			py: 1.25,
 			borderBottom: `1px solid ${colores.linea}`,
-			borderLeft: `2px solid ${elegido ? colores.verde : 'transparent'}`,
+			borderLeft: `2px solid ${elegido ? colores.accion : 'transparent'}`,
 			bgcolor: elegido ? colores.seleccion : colores.blanco,
 			'&:hover': { bgcolor: elegido ? colores.seleccion : colores.banda },
 			...focoVisible,
@@ -290,8 +289,8 @@ const RolesPermisos = () => {
 	if (misPermisos.cargando || (puedeLeer && carga.cargando)) {
 		contenido = (
 			<Box sx={{ display: 'grid', gridTemplateColumns: { xs: '1fr', md: '280px 1fr' }, gap: 3 }}>
-				<Skeleton variant="rectangular" height={360} sx={{ borderRadius: '4px' }} />
-				<Skeleton variant="rectangular" height={360} sx={{ borderRadius: '4px' }} />
+				<EsqueletoTabla columnas={1} filas={9} />
+				<EsqueletoTabla columnas={6} filas={10} />
 			</Box>
 		)
 	} else if (misPermisos.error) {
@@ -306,9 +305,10 @@ const RolesPermisos = () => {
 		contenido = <EstadoPantalla icono={ShieldOutlinedIcon} titulo="Todavía no hay roles" descripcion="Crea el primero para asignarle permisos." />
 	} else {
 		contenido = (
-			<Box sx={{ display: 'grid', gridTemplateColumns: { xs: 'minmax(0, 1fr)', md: '280px minmax(0, 1fr)' }, gap: 3, alignItems: 'start' }}>
-				{/* Lista de roles (en celular, un selector) */}
-				<Box sx={{ display: { xs: 'none', md: 'block' }, border: `1px solid ${colores.linea}`, borderRadius: '4px', overflow: 'hidden', bgcolor: colores.blanco }}>
+			// Revisión UX 2026-12 (#4): la lista de roles al lado solo desde 1200 px; antes, un selector arriba y la matriz a todo lo ancho.
+			<Box sx={{ display: 'grid', gridTemplateColumns: { xs: 'minmax(0, 1fr)', lg: '260px minmax(0, 1fr)' }, gap: 3, alignItems: 'start' }}>
+				{/* Lista de roles (en pantallas angostas, un selector) */}
+				<Box sx={{ display: { xs: 'none', lg: 'block' }, border: `1px solid ${colores.linea}`, borderRadius: '4px', overflow: 'hidden', bgcolor: colores.blanco }}>
 					<Typography sx={{ fontSize: 12, textTransform: 'uppercase', letterSpacing: '0.04em', color: colores.texto3, px: 2, py: 1, bgcolor: colores.banda, borderBottom: `1px solid ${colores.linea}` }}>
 						Roles
 					</Typography>
@@ -318,7 +318,7 @@ const RolesPermisos = () => {
 						))}
 					</Box>
 				</Box>
-				<Box sx={{ display: { xs: 'block', md: 'none' } }}>
+				<Box sx={{ display: { xs: 'block', lg: 'none' }, maxWidth: 420 }}>
 					<Typography component="label" htmlFor="rol-movil" sx={{ display: 'block', fontSize: 14, color: colores.tinta, mb: 0.75 }}>
 						Rol
 					</Typography>
@@ -334,7 +334,7 @@ const RolesPermisos = () => {
 				{/* Matriz del rol */}
 				<Box sx={{ minWidth: 0 }}>
 					{!rol || cargandoRol ? (
-						<Skeleton variant="rectangular" height={420} sx={{ borderRadius: '4px' }} />
+						<EsqueletoTabla columnas={6} filas={12} />
 					) : (
 						<>
 							<Box sx={{ display: 'flex', alignItems: 'flex-start', justifyContent: 'space-between', gap: 2, flexWrap: 'wrap', mb: 2 }}>
@@ -417,7 +417,7 @@ const RolesPermisos = () => {
 		<TemaSero>
 			<Box sx={{ maxWidth: 1320, mx: 'auto', p: { xs: 2, sm: 3, md: 4 } }}>
 				<EncabezadoPagina
-					eyebrow="Manager"
+					eyebrow="Configuración"
 					titulo="Roles y permisos"
 					descripcion="Qué puede ver y hacer cada rol en la web. Los cambios aplican a todas las personas con ese rol, salvo sus excepciones."
 					acciones={

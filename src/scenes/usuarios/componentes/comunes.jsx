@@ -1,22 +1,25 @@
 // S02-H2.4: piezas comunes de las pantallas de usuarios (DESIGN.md: encabezado de página, estados, chip, campo).
 import PropTypes from 'prop-types'
-import { Box, Typography } from '@mui/material'
+import { Box, Skeleton, Typography } from '@mui/material'
 import { colores } from '../../../tema/seroTheme'
 import { ESTADOS } from './utilidades'
 
 // Encabezado igual en todas: eyebrow → título 30/300 → frase → acciones a la derecha.
 export const EncabezadoPagina = ({ eyebrow, titulo, descripcion, acciones }) => (
 	<Box
+		// Revisión UX 2026-12 (#3): el título se queda con al menos 360 px; si los botones no caben a su lado, bajan
+		// a una línea propia (antes el título se partía en dos: "Hoy en / campo").
 		sx={{
 			display: 'flex',
 			flexDirection: { xs: 'column', sm: 'row' },
+			flexWrap: 'wrap',
 			alignItems: { xs: 'stretch', sm: 'flex-end' },
 			justifyContent: 'space-between',
 			gap: 2,
 			mb: 3,
 		}}
 	>
-		<Box sx={{ minWidth: 0 }}>
+		<Box sx={{ minWidth: 0, flex: { sm: '1 1 360px' } }}>
 			{eyebrow && (
 				<Typography variant="overline" component="p" sx={{ textTransform: 'uppercase', lineHeight: 1.45, display: 'block' }}>
 					{eyebrow}
@@ -27,7 +30,7 @@ export const EncabezadoPagina = ({ eyebrow, titulo, descripcion, acciones }) => 
 			</Typography>
 			{descripcion && <Typography sx={{ color: colores.texto2, mt: 1 }}>{descripcion}</Typography>}
 		</Box>
-		{acciones && <Box sx={{ display: 'flex', gap: 1, flexWrap: 'wrap', flexShrink: 0 }}>{acciones}</Box>}
+		{acciones && <Box sx={{ display: 'flex', gap: 1, flexWrap: 'wrap', flex: { sm: '0 1 auto' }, justifyContent: { sm: 'flex-end' }, ml: { sm: 'auto' } }}>{acciones}</Box>}
 	</Box>
 )
 
@@ -132,3 +135,34 @@ Campo.propTypes = {
 	children: PropTypes.node.isRequired,
 	sx: PropTypes.object,
 }
+
+// Revisión UX 2026-12 (regla c de DESIGN.md): mientras carga una tabla, su forma (encabezado y filas), nunca un bloque
+// en blanco ni un spinner.
+export const EsqueletoTabla = ({ columnas = 4, filas = 8 }) => (
+	<Box aria-busy="true" aria-label="Cargando la tabla" sx={{ border: `1px solid ${colores.linea}`, borderRadius: '4px', overflow: 'hidden' }}>
+		<Box sx={{ display: 'grid', gridTemplateColumns: `repeat(${columnas}, minmax(0, 1fr))`, gap: 2, px: 2, py: 1.25, bgcolor: colores.banda, borderBottom: `1px solid ${colores.linea}` }}>
+			{Array.from({ length: columnas }).map((_, i) => <Skeleton key={i} width="50%" sx={{ fontSize: 12 }} />)}
+		</Box>
+		{Array.from({ length: filas }).map((_, f) => (
+			<Box key={f} sx={{ display: 'grid', gridTemplateColumns: `repeat(${columnas}, minmax(0, 1fr))`, gap: 2, px: 2, py: 1.25, borderBottom: f < filas - 1 ? `1px solid ${colores.linea}` : 'none' }}>
+				{Array.from({ length: columnas }).map((_, c) => <Skeleton key={c} width={`${50 + ((f * 7 + c * 13) % 45)}%`} sx={{ fontSize: 13 }} />)}
+			</Box>
+		))}
+	</Box>
+)
+
+EsqueletoTabla.propTypes = { columnas: PropTypes.number, filas: PropTypes.number }
+
+// Regla c: mientras carga un formulario, sus etiquetas y campos.
+export const EsqueletoCampos = ({ campos = 6, columnas = 2 }) => (
+	<Box aria-busy="true" aria-label="Cargando" sx={{ display: 'grid', gridTemplateColumns: { xs: '1fr', md: `repeat(${columnas}, minmax(0, 1fr))` }, gap: 2.5 }}>
+		{Array.from({ length: campos }).map((_, i) => (
+			<Box key={i}>
+				<Skeleton width={`${30 + ((i * 11) % 30)}%`} sx={{ fontSize: 13, mb: 0.75 }} />
+				<Skeleton variant="rounded" height={40} />
+			</Box>
+		))}
+	</Box>
+)
+
+EsqueletoCampos.propTypes = { campos: PropTypes.number, columnas: PropTypes.number }

@@ -1,7 +1,8 @@
 // S05-H5.7 Operación › Cargar fotos (/operacion/fotos/carga). Plan: docs/sprints/S05-H5.5-operacion-unificada-plan.md (d).
 // Carpeta o ZIP con fotos nombradas cuenta_tipo_AAAAMMDD[_N].jpg → vista previa (a qué gestor y a qué visita, por hora, se
-// asocia cada foto; nada se sube todavía) → se suben las confirmadas, 5 a la vez, como cambios de foto pendientes de
-// aprobación por otra persona. Si se interrumpe, al volver a elegir la misma carpeta o ZIP se continúa donde se quedó.
+// asocia cada foto; nada se sube todavía) → se suben las confirmadas, 5 a la vez, como cambios de foto. S05-H5.13: cada
+// foto se aplica al subirla (motivo de catálogo de la carga) y la carga se puede deshacer desde "Tus cargas". Si se
+// interrumpe, al volver a elegir la misma carpeta o ZIP se continúa donde se quedó.
 // Permiso operacion_fotos.create.
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import PropTypes from 'prop-types'
@@ -27,8 +28,11 @@ import {
 	operacionCancelarCargaRequest, operacionCrearCargaRequest, operacionMisCargasRequest, operacionRevisarCargaRequest, operacionSubirFotoCargaRequest,
 } from '../../api/operacion'
 import { leerZip } from '../../utils/leerZip'
-import { Campo, ChipEstado, EncabezadoPagina, EstadoPantalla } from '../usuarios/componentes/comunes'
+import { ChipEstado, EncabezadoPagina, EsqueletoCampos, EstadoPantalla } from '../usuarios/componentes/comunes'
 import { numero } from './componentes/utilidades'
+import MotivoCambio from './componentes/MotivoCambio'
+import DialogoDeshacer from './componentes/DialogoDeshacer'
+import { revisarMotivo } from './componentes/ajustesFotos'
 
 const A_LA_VEZ = 5
 const POR_PAGINA = 50
@@ -60,7 +64,9 @@ const FILTROS = [
 ]
 const ESTADO_CARGA = {
 	subiendo: { tipo: 'info', texto: 'Sin terminar' },
-	por_aprobar: { tipo: 'exito', texto: 'Subida' },
+	por_aprobar: { tipo: 'advertencia', texto: 'Por aprobar (modelo anterior)' },
+	terminada: { tipo: 'exito', texto: 'Aplicada' },
+	descartada: { tipo: 'neutro', texto: 'Descartada' },
 	cancelado: { tipo: 'neutro', texto: 'Cancelada' },
 }
 
@@ -133,7 +139,9 @@ const CargaFotos = () => {
 	const [origen, setOrigen] = useState('') // texto: "carpeta X" o "ZIP Y"
 	const [leyendo, setLeyendo] = useState(false)
 	const [motivo, setMotivo] = useState('')
-	const [errorMotivo, setErrorMotivo] = useState('')
+	const [comentario, setComentario] = useState('')
+	const [erroresMotivo, setErroresMotivo] = useState({})
+	const [deshacer, setDeshacer] = useState(null) // { carga: { id, aplicadas } } (S05-H5.13-d)
 	const [revision, setRevision] = useState(null) // { filas, dias_permitidos, max_por_lote }
 	const [revisando, setRevisando] = useState(false)
 	const [aviso, setAviso] = useState(null) // { tipo, texto }
@@ -260,13 +268,14 @@ const CargaFotos = () => {
 	}
 
 	const subir = async () => {
-		const m = motivo.trim()
-		if (m.length < 10) return setErrorMotivo('Escribe el motivo (al menos 10 caracteres).')
-		setErrorMotivo('')
+		const errores = revisarMotivo(motivo, comentario)
+		setErroresMotivo(errores)
+		if (Object.keys(errores).length) return undefined
 		setAviso(null)
 		try {
 			const { data } = await operacionCrearCargaRequest(contexto, {
-				motivo: m,
+				motivo,
+				...(comentario.trim() ? { comentario: comentario.trim() } : {}),
 				archivos: elegidas.map((f) => ({ nombre: f.nombre, tamano: f.tamano, id_gestor: f.id_gestor })),
 			})
 			setSubida({ id: data.id, total: data.total, hechas: 0, errores: [], enCurso: true, terminado: false })
@@ -292,7 +301,7 @@ const CargaFotos = () => {
 	const cancelar = async (idCarga) => {
 		try {
 			const { data } = await operacionCancelarCargaRequest(contexto, idCarga)
-			setAviso({ tipo: 'success', texto: data.estado === 'cancelado' ? 'Carga cancelada.' : `Se canceló lo que faltaba (${numero(data.canceladas)}). Lo ya subido queda por aprobar.` })
+			setAviso({ tipo: 'success', texto: data.estado === 'cancelado' ? 'Carga cancelada.' : `Se canceló lo que faltaba (${numero(data.canceladas)}). Lo ya subido queda aplicado.` })
 			setSubida(null)
 			cargarMisCargas()
 		} catch (e) {
@@ -308,7 +317,7 @@ const CargaFotos = () => {
 	)
 
 	let contenido
-	if (cargandoPermisos) contenido = <Skeleton variant="rectangular" height={240} sx={{ borderRadius: '4px' }} />
+	if (cargandoPermisos) contenido = <EsqueletoCampos campos={4} columnas={1} />
 	else if (errorPermisos) contenido = <EstadoPantalla icono={ErrorOutlineIcon} titulo="No se pudieron revisar tus permisos" descripcion="Vuelve a cargar la página." />
 	else if (!puedeCargar) contenido = <EstadoPantalla icono={LockOutlinedIcon} titulo="No puedes cargar fotos" descripcion="Pide a un administrador el permiso “Operación › Fotos: agregar”." />
 	else if (!contexto) contenido = <EstadoPantalla icono={PlaceOutlinedIcon} titulo="Elige plaza, servicio y proceso" descripcion="Usa el selector de la barra superior: las fotos se buscan en las visitas de ese proceso." />
@@ -347,9 +356,9 @@ const CargaFotos = () => {
 				{/* 2. Motivo */}
 				<Box component="section" aria-labelledby="paso-2" sx={{ mb: 4, maxWidth: 720 }}>
 					<Typography id="paso-2" variant="h2" component="h2" sx={{ color: colores.tinta, mb: 1 }}>2. Motivo</Typography>
-					<Campo id="carga-motivo" etiqueta="Por qué se suben estas fotos" error={errorMotivo} ayuda="Se guarda en cada foto y en la auditoría; quien apruebe lo verá." obligatorio>
-						<TextField id="carga-motivo" fullWidth multiline minRows={2} value={motivo} onChange={(e) => setMotivo(e.target.value.slice(0, 300))} placeholder="Ej.: fotos que el gestor tomó con otro teléfono y no se sincronizaron" />
-					</Campo>
+					<Box sx={{ display: 'flex', flexDirection: 'column', gap: 2.5 }}>
+						<MotivoCambio id="carga" motivos={misCargas?.motivos?.foto ?? []} motivo={motivo} comentario={comentario} onMotivo={setMotivo} onComentario={setComentario} errores={erroresMotivo} ayudaComentario="Se guarda en cada foto y en su historial." />
+					</Box>
 				</Box>
 
 				{/* 3. Revisar */}
@@ -378,7 +387,7 @@ const CargaFotos = () => {
 							</Typography>
 							<LinearProgress variant="determinate" value={subida.total ? (subida.hechas / subida.total) * 100 : 0} sx={{ height: 6, borderRadius: 9999, bgcolor: colores.seleccion, '& .MuiLinearProgress-bar': { bgcolor: colores.marino } }} />
 							{!subida.enCurso && subida.hechas >= subida.total && (
-								<Typography sx={{ fontSize: 14, color: '#1E7A47', mt: 1 }}>Listo: las fotos quedaron pendientes de aprobación. Otra persona con permiso de aprobar las revisa en “Fotos por aprobar”.</Typography>
+								<Typography sx={{ fontSize: 14, color: '#1E7A47', mt: 1 }}>Listo: las fotos ya cuentan en sus visitas. Si algo salió mal, usa “Deshacer carga” en “Tus cargas”.</Typography>
 							)}
 							{subida.errores.length > 0 && (
 								<Box sx={{ mt: 1 }}>
@@ -491,10 +500,10 @@ const CargaFotos = () => {
 										<TableCell>Creada</TableCell>
 										<TableCell>Estado</TableCell>
 										<TableCell sx={{ textAlign: 'right' }}>Subidas</TableCell>
-										<TableCell sx={{ textAlign: 'right' }}>Por aprobar</TableCell>
-										<TableCell sx={{ textAlign: 'right' }}>Aprobadas</TableCell>
-										<TableCell sx={{ textAlign: 'right' }}>Rechazadas</TableCell>
+										<TableCell sx={{ textAlign: 'right' }}>Aplicadas</TableCell>
+										<TableCell sx={{ textAlign: 'right' }}>Deshechas</TableCell>
 										<TableCell>Motivo</TableCell>
+										<TableCell><Box component="span" sx={{ position: 'absolute', width: 1, height: 1, overflow: 'hidden', clip: 'rect(0 0 0 0)' }}>Acciones</Box></TableCell>
 									</TableRow>
 								</TableHead>
 								<TableBody>
@@ -504,10 +513,14 @@ const CargaFotos = () => {
 											<TableCell sx={{ whiteSpace: 'nowrap', fontFeatureSettings: '"tnum"' }}>{fechaHora(l.creado_en)}</TableCell>
 											<TableCell><ChipEstado tipo={ESTADO_CARGA[l.estado]?.tipo ?? 'neutro'}>{ESTADO_CARGA[l.estado]?.texto ?? l.estado}</ChipEstado></TableCell>
 											<TableCell sx={{ textAlign: 'right', fontFeatureSettings: '"tnum"' }}>{numero(l.subidas)} / {numero(l.total)}</TableCell>
-											<TableCell sx={{ textAlign: 'right', fontFeatureSettings: '"tnum"' }}>{numero(l.por_aprobar)}</TableCell>
-											<TableCell sx={{ textAlign: 'right', fontFeatureSettings: '"tnum"', color: l.aprobadas ? '#1E7A47' : colores.tinta }}>{numero(l.aprobadas)}</TableCell>
-											<TableCell sx={{ textAlign: 'right', fontFeatureSettings: '"tnum"', color: l.rechazadas ? '#B42318' : colores.tinta }}>{numero(l.rechazadas)}</TableCell>
-											<TableCell sx={{ maxWidth: 320, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }} title={l.motivo}>{l.motivo}</TableCell>
+											<TableCell sx={{ textAlign: 'right', fontFeatureSettings: '"tnum"', color: l.aplicadas ? '#1E7A47' : colores.tinta }}>{numero(l.aplicadas)}</TableCell>
+											<TableCell sx={{ textAlign: 'right', fontFeatureSettings: '"tnum"' }}>{numero(l.deshechas)}</TableCell>
+											<TableCell sx={{ maxWidth: 280, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }} title={l.motivo}>{l.motivo}</TableCell>
+											<TableCell sx={{ textAlign: 'right', whiteSpace: 'nowrap' }}>
+												{l.puede_deshacer && (
+													<Button size="small" sx={{ height: 32, fontSize: 13 }} onClick={() => setDeshacer({ carga: { id: l.id, aplicadas: l.aplicadas } })}>Deshacer carga</Button>
+												)}
+											</TableCell>
 										</TableRow>
 									))}
 								</TableBody>
@@ -525,12 +538,19 @@ const CargaFotos = () => {
 				<EncabezadoPagina
 					eyebrow="Operación · beta"
 					titulo="Cargar fotos"
-					descripcion="Sube las fotos que faltan en visitas recientes. Cada foto queda pendiente hasta que otra persona la apruebe."
+					descripcion="Sube las fotos que faltan en visitas recientes. Cada foto cuenta al subirla y la carga se puede deshacer."
 					acciones={acciones}
 				/>
 				{contenido}
 			</Box>
 			<VerFoto fila={ver} onCerrar={() => setVer(null)} />
+			<DialogoDeshacer
+				pedido={deshacer}
+				contexto={contexto}
+				motivos={misCargas?.motivos?.deshacer ?? []}
+				onCerrar={() => setDeshacer(null)}
+				onHecho={(texto, datos) => { setDeshacer(null); setAviso({ tipo: datos?.saltadas?.length ? 'warning' : 'success', texto }); cargarMisCargas() }}
+			/>
 		</TemaSero>
 	)
 }

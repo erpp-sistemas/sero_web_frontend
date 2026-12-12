@@ -6,25 +6,25 @@ export const FILTROS_VISITAS = [
 		clave: 'todas',
 		texto: 'Todas',
 		aplica: () => true,
-		explica: null,
+		explica: 'Todas las visitas del día, en el orden en que el gestor las registró.',
 	},
 	{
 		clave: 'completas',
 		texto: 'Completas',
 		aplica: (v) => v.estado === 'completa',
-		explica: 'Completas: predio localizado con foto de fachada, foto de evidencia y ubicación; cualquier otro estatus con foto de evidencia y ubicación.',
+		explica: 'Completas: tienen foto de evidencia y ubicación. Si el gestor encontró el predio, también foto de fachada.',
 	},
 	{
 		clave: 'incompletas',
 		texto: 'Incompletas',
 		aplica: (v) => v.estado === 'incompleta',
-		explica: 'Incompletas: les falta una foto o la ubicación que pide la regla y el gestor ya subió sus fotos después de esa visita (o el día ya cerró). Sin ubicación siempre es incompleta.',
+		explica: 'Incompletas: les falta una foto o la ubicación, y ya no se espera que llegue: el gestor ya subió sus fotos después de esa visita, o el día ya terminó. Sin ubicación siempre es incompleta.',
 	},
 	{
 		clave: 'por_sincronizar',
-		texto: 'Fotos por sincronizar',
+		texto: 'Esperan sus fotos',
 		aplica: (v) => v.estado === 'por_sincronizar',
-		explica: 'Fotos por sincronizar: el gestor todavía no sube las fotos de estas visitas. Normalmente las sube todas juntas al terminar el día, con el wifi de la oficina; al día siguiente se evalúan como completas o incompletas.',
+		explica: 'Esperan sus fotos: el gestor todavía no sube las fotos de estas visitas. Normalmente las sube todas juntas al terminar el día, con el wifi de la oficina; al día siguiente quedan como completas o incompletas.',
 	},
 	{
 		clave: 'sin_fachada',
@@ -46,21 +46,21 @@ export const FILTROS_VISITAS = [
 	},
 	{
 		clave: 'lejos',
-		texto: 'Lejos del domicilio',
+		texto: 'Lejos de la posición del predio',
 		aplica: (v) => v.lejos_domicilio,
-		explica: 'Lejos del domicilio: la visita se registró a más de 500 m de la dirección de la cuenta. Puede ser error del gestor o de la dirección guardada.',
+		explica: 'Lejos de la posición del predio: la visita quedó a más de 500 m de la posición del predio. Solo se marca si conocemos bien dónde está el predio: si comparte su punto con otras 4 cuentas o más, está fuera de la plaza o no tiene punto, no se marca.',
 	},
 	{
 		clave: 'rapidas',
-		texto: 'Muy seguidas y lejos de la anterior',
+		texto: 'Muy rápido y lejos de la anterior',
 		aplica: (v) => v.rapida,
-		explica: 'Muy seguidas y lejos de la anterior: la visita se registró menos de 2 min después de la anterior y a más de 300 m de ella; es difícil recorrer esa distancia en ese tiempo.',
+		explica: 'Muy rápido y lejos de la anterior: la visita se registró menos de 2 min después de la anterior y a más de 300 m de ella; es difícil recorrer esa distancia en ese tiempo.',
 	},
 	{
 		clave: 'huecos',
-		texto: 'Después de mucho tiempo sin visitas',
+		texto: 'Tras más de 45 min sin visitas',
 		aplica: (v) => v.hueco_previo_minutos !== null,
-		explica: 'Después de mucho tiempo sin visitas: antes de esta visita pasaron más de 45 min sin registrar ninguna (no se descuenta la comida).',
+		explica: 'Tras más de 45 min sin visitas: antes de esta visita pasaron más de 45 min sin registrar ninguna. No se descuenta la comida.',
 	},
 ]
 

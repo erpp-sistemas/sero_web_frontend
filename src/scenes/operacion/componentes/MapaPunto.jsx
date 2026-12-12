@@ -21,7 +21,7 @@ const marca = (texto, { fondo, borde, color, forma }) => {
 	return el
 }
 
-const MapaPunto = ({ original, domicilio, nuevo, alHacerClic, alto = 300 }) => {
+const MapaPunto = ({ original, domicilio, sugerencia, nuevo, alHacerClic, alto = 300, etiquetaMapa = 'Mapa para marcar la ubicación' }) => {
 	const contenedor = useRef(null)
 	const mapa = useRef(null)
 	const marcas = useRef([])
@@ -34,7 +34,7 @@ const MapaPunto = ({ original, domicilio, nuevo, alHacerClic, alto = 300 }) => {
 	useEffect(() => {
 		if (!MAPBOX_TOKEN || !contenedor.current) return undefined
 		mapboxgl.accessToken = MAPBOX_TOKEN
-		const centro = nuevo ?? original ?? domicilio ?? { lat: 19.7, lon: -101.19 }
+		const centro = nuevo ?? original ?? domicilio ?? sugerencia ?? { lat: 19.7, lon: -101.19 }
 		const m = crearMapa({ container: contenedor.current, style: 'mapbox://styles/mapbox/light-v11', center: [centro.lon, centro.lat], zoom: 16 }, { onFalla: setFalla })
 		if (!m) return undefined
 		mapa.current = m
@@ -63,14 +63,19 @@ const MapaPunto = ({ original, domicilio, nuevo, alHacerClic, alto = 300 }) => {
 		marcas.current.forEach((x) => x.remove())
 		marcas.current = []
 		const puntos = []
-		const poner = (p, el) => {
+		const poner = (p, el, arrastrable = false) => {
 			if (!p) return
-			marcas.current.push(new mapboxgl.Marker({ element: el }).setLngLat([p.lon, p.lat]).addTo(m))
+			const mk = new mapboxgl.Marker({ element: el, draggable: arrastrable }).setLngLat([p.lon, p.lat]).addTo(m)
+			// S05-H5.14: el punto nuevo también se puede arrastrar.
+			if (arrastrable) mk.on('dragend', () => { const ll = mk.getLngLat(); clic.current?.({ lat: Math.round(ll.lat * 1e7) / 1e7, lon: Math.round(ll.lng * 1e7) / 1e7 }) })
+			marcas.current.push(mk)
 			puntos.push([p.lon, p.lat])
 		}
 		poner(domicilio, marca('D', { fondo: colores.seleccion, borde: colores.marino, color: colores.marino, forma: 'cuadro' }))
+		// S05-H5.14: sugerencia de visitas ("S", predio_ubicacion de H5.12).
+		poner(sugerencia, marca('S', { fondo: colores.blanco, borde: colores.texto3, color: colores.texto2, forma: 'circulo' }))
 		poner(original, marca('O', { fondo: '#FFFFFF', borde: '#9AA8BD', color: colores.texto2, forma: 'circulo' }))
-		poner(nuevo, marca('N', { fondo: colores.verde, borde: colores.tinta, color: colores.tinta, forma: 'circulo' }))
+		poner(nuevo, marca('N', { fondo: colores.accion, borde: colores.tinta, color: colores.blanco, forma: 'circulo' }), Boolean(clic.current))
 		if (m.getCanvas()) m.getCanvas().style.cursor = clic.current ? 'crosshair' : ''
 		if (puntos.length > 1) {
 			const limites = new mapboxgl.LngLatBounds()
@@ -79,7 +84,7 @@ const MapaPunto = ({ original, domicilio, nuevo, alHacerClic, alto = 300 }) => {
 		} else if (puntos.length === 1) {
 			m.jumpTo({ center: puntos[0], zoom: Math.max(m.getZoom(), 16) })
 		}
-	}, [listo, original, domicilio, nuevo])
+	}, [listo, original, domicilio, sugerencia, nuevo])
 
 	if (falla) {
 		return (
@@ -90,10 +95,10 @@ const MapaPunto = ({ original, domicilio, nuevo, alHacerClic, alto = 300 }) => {
 			/>
 		)
 	}
-	return <Box ref={contenedor} role="application" aria-label="Mapa para marcar la ubicación" sx={{ width: '100%', height: alto, borderRadius: '4px', border: `1px solid ${colores.linea}`, overflow: 'hidden' }} />
+	return <Box ref={contenedor} role="application" aria-label={etiquetaMapa} sx={{ width: '100%', height: alto, borderRadius: '4px', border: `1px solid ${colores.linea}`, overflow: 'hidden' }} />
 }
 
 const puntoProp = PropTypes.shape({ lat: PropTypes.number, lon: PropTypes.number })
-MapaPunto.propTypes = { original: puntoProp, domicilio: puntoProp, nuevo: puntoProp, alHacerClic: PropTypes.func, alto: PropTypes.number }
+MapaPunto.propTypes = { original: puntoProp, domicilio: puntoProp, sugerencia: puntoProp, nuevo: puntoProp, alHacerClic: PropTypes.func, alto: PropTypes.number, etiquetaMapa: PropTypes.string }
 
 export default MapaPunto

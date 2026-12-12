@@ -274,7 +274,7 @@ const PlazasServicios = () => {
 		<TemaSero>
 			<Box sx={{ px: { xs: 2, md: 4 }, py: { xs: 3, md: 4 }, maxWidth: 1320, mx: 'auto', bgcolor: colores.blanco, minHeight: '100%' }}>
 				<EncabezadoPagina
-					eyebrow="Administración"
+					eyebrow="Configuración"
 					titulo="Plazas y servicios"
 					descripcion="Plazas, sus servicios y procesos, y las tareas de cada proceso. Nada se borra: lo que ya no se usa se desactiva."
 					acciones={acciones}

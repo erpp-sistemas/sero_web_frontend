@@ -2,7 +2,8 @@
 // Ruta de visitas (no es recorrido GPS), línea de tiempo, fotos, avance de asignaciones y "Para revisar".
 // Plan: docs/sprints/S05-H5.2-detalle-gestor-plan.md (y ajustes del 2026-12-01: regla de visita completa corregida,
 // filtros con explicación, tarjetas que filtran, mapa y lista conectados, pendientes y exportar). S05-H5.3: pedir cambios
-// de fotos (agregar, reemplazar, cambiar tipo, ocultar) y aprobarlos: docs/sprints/S05-H5.3-fotos-desde-detalle-plan.md.
+// de fotos (agregar, reemplazar, cambiar tipo, ocultar): docs/sprints/S05-H5.3-fotos-desde-detalle-plan.md. S05-H5.13:
+// sin aprobación; se aplican al guardar y se deshacen desde el historial de la visita.
 // Usa el selector de contexto de la barra superior; datos de GET /operacion/gestor/:id/dia (token + operacion.read).
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import PropTypes from 'prop-types'
@@ -10,7 +11,6 @@ import { useNavigate, useParams, useSearchParams } from 'react-router-dom'
 import { Alert, Box, Button, ButtonBase, Skeleton, Typography } from '@mui/material'
 import ArrowBackIcon from '@mui/icons-material/ArrowBack'
 import FileDownloadOutlinedIcon from '@mui/icons-material/FileDownloadOutlined'
-import PhotoLibraryOutlinedIcon from '@mui/icons-material/PhotoLibraryOutlined'
 import ErrorOutlineIcon from '@mui/icons-material/ErrorOutline'
 import LockOutlinedIcon from '@mui/icons-material/LockOutlined'
 import PlaceOutlinedIcon from '@mui/icons-material/PlaceOutlined'
@@ -21,7 +21,7 @@ import { colores } from '../../tema/seroTheme'
 import useMisPermisos from '../../hooks/useMisPermisos'
 import useContexto from '../../hooks/useContexto'
 import { mensajeDeError } from '../../api/usuariosAdmin'
-import { operacionDetalleGestorRequest, operacionExportarDetalleRequest } from '../../api/operacion'
+import { operacionDetalleGestorRequest, operacionExportarDetalleRequest, operacionOrdenFotoRequest } from '../../api/operacion'
 import { EncabezadoPagina, EstadoPantalla } from '../usuarios/componentes/comunes'
 import RutaVisitas from './componentes/RutaVisitas'
 import LimiteMapa from '../../components/mapa/LimiteMapa'
@@ -30,9 +30,7 @@ import VisorFotos from './componentes/VisorFotos'
 import DialogoPendientes from './componentes/DialogoPendientes'
 import DialogoAjusteFoto from './componentes/DialogoAjusteFoto'
 import DialogoUbicacion from './componentes/DialogoUbicacion'
-import UbicacionesPorAprobar, { DialogoResolverUbicacion } from './componentes/UbicacionesPorAprobar'
-import DialogoResolverAjuste from './componentes/DialogoResolverAjuste'
-import DialogoPorAprobar from './componentes/DialogoPorAprobar'
+import DialogoDeshacer from './componentes/DialogoDeshacer'
 import { FILTROS_VISITAS, filtroVisitas } from './componentes/filtrosVisitas'
 import { distanciaTexto, duracion, fechaLarga, hora, numero } from './componentes/utilidades'
 
@@ -43,7 +41,7 @@ const Enlace = ({ children, onClick, etiqueta }) => (
 	<ButtonBase
 		onClick={onClick}
 		aria-label={etiqueta}
-		sx={{ font: 'inherit', color: colores.marino, textDecoration: 'underline', textUnderlineOffset: 2, borderRadius: '4px', verticalAlign: 'baseline' }}
+		sx={{ font: 'inherit', color: colores.marino, textDecoration: 'underline', textUnderlineOffset: 2, borderRadius: '4px', verticalAlign: 'baseline', textAlign: 'left' }}
 	>
 		{children}
 	</ButtonBase>
@@ -88,12 +86,9 @@ const DetalleGestor = () => {
 	const [seleccionada, setSeleccionada] = useState(null)
 	const [visor, setVisor] = useState(null) // { visita, indice, fotos }
 	const [ajuste, setAjuste] = useState(null) // pedido de cambio de foto (S05-H5.3)
-	const [resolver, setResolver] = useState(null) // { ajuste, aprobar, cuenta }
-	const [porAprobar, setPorAprobar] = useState(false)
-	// S05-H5.9: corrección de ubicación (pedido), aprobar/rechazar una y bandeja de ubicaciones del día.
+	const [deshacer, setDeshacer] = useState(null) // { cambio, cuenta } (S05-H5.13-c)
+	// S05-H5.9: corrección de ubicación (S05-H5.13: se aplica al guardar).
 	const [ubicacion, setUbicacion] = useState(null) // { visita, accion }
-	const [resolverUbicacion, setResolverUbicacion] = useState(null) // { correccion, aprobar }
-	const [ubicacionesAbierto, setUbicacionesAbierto] = useState(false)
 	const [hecho, setHecho] = useState('')
 	const [pendientesAbierto, setPendientesAbierto] = useState(false)
 	const [exportando, setExportando] = useState(false)
@@ -193,9 +188,20 @@ const DetalleGestor = () => {
 
 	const trasCambio = (texto) => {
 		setAjuste(null)
-		setResolver(null)
+		setDeshacer(null)
 		setHecho(texto)
 		cargar()
+	}
+
+	// S05-H5.16-a: cambia el lugar de una foto en su visita (solo horas asignadas).
+	const moverFoto = async (foto, lugar) => {
+		setAviso('')
+		try {
+			await operacionOrdenFotoRequest(contexto, { foto: foto.id, lugar })
+			trasCambio('Foto movida. La marcada con ★ es la que saldría en la ficha.')
+		} catch (e) {
+			setAviso(mensajeDeError(e, 'No se pudo mover la foto. Intenta de nuevo.'))
+		}
 	}
 
 	const acciones = (
@@ -203,16 +209,6 @@ const DetalleGestor = () => {
 			<Button variant="outlined" startIcon={<ArrowBackIcon />} onClick={() => navigate('/operacion')}>
 				Hoy en campo
 			</Button>
-			{d?.puede_ubicacion?.aprobar && d.resumen.correcciones_pendientes > 0 && (
-				<Button variant="outlined" onClick={() => setUbicacionesAbierto(true)}>
-					Ubicaciones por aprobar ({d.resumen.correcciones_pendientes})
-				</Button>
-			)}
-			{d?.puede_fotos?.aprobar && d.resumen.ajustes_pendientes > 0 && (
-				<Button variant="outlined" startIcon={<PhotoLibraryOutlinedIcon />} onClick={() => setPorAprobar(true)}>
-					Fotos por aprobar ({d.resumen.ajustes_pendientes})
-				</Button>
-			)}
 			{puedeVer && puede('operacion', 'export') && d && d.visitas.length > 0 && (
 				<Button variant="outlined" startIcon={<FileDownloadOutlinedIcon />} onClick={exportar} disabled={exportando}>
 					{exportando ? 'Exportando…' : filtro === 'todas' ? 'Exportar' : 'Exportar lo filtrado'}
@@ -241,7 +237,8 @@ const DetalleGestor = () => {
 		const r = d.resumen
 		const a = d.asignaciones
 		const contar = (clave_) => d.visitas.filter(filtroVisitas(clave_).aplica).length
-		const paraRevisar = r.lejos_domicilio + r.rapidas + r.huecos
+		// Visitas distintas: una visita con dos señales cuenta una vez (antes se sumaban las señales).
+		const paraRevisar = d.visitas.filter((v) => ['lejos', 'rapidas', 'huecos'].some((c) => filtroVisitas(c).aplica(v))).length
 		contenido = (
 			<>
 				{aviso && <Alert severity="warning" onClose={() => setAviso('')} sx={{ mb: 3 }}>{aviso}</Alert>}
@@ -260,10 +257,10 @@ const DetalleGestor = () => {
 								{r.por_sincronizar ? (
 									<>
 										{' · '}
-										<Enlace onClick={() => setFiltro('por_sincronizar')} etiqueta="Ver las visitas con fotos por sincronizar">{numero(r.por_sincronizar)} por sincronizar</Enlace>
+										<Enlace onClick={() => setFiltro('por_sincronizar')} etiqueta="Ver las visitas que esperan sus fotos">{numero(r.por_sincronizar)} {r.por_sincronizar === 1 ? 'espera' : 'esperan'} sus fotos</Enlace>
 									</>
 								) : ''}
-								{r.completas_web ? ` · ${numero(r.completas_web)} con foto de la web` : ''}
+								{r.completas_web ? ` · ${numero(r.completas_web)} completas con una foto agregada en la web` : ''}
 							</>
 						}
 					/>
@@ -280,24 +277,28 @@ const DetalleGestor = () => {
 						valor={numero(a.pendientes)}
 						onValor={() => setPendientesAbierto(true)}
 						etiquetaValor="Ver las cuentas pendientes"
-						etiqueta="Asignaciones pendientes"
+						etiqueta="Cuentas asignadas sin visitar"
 						detalle={
 							<>
-								Pendientes: <Enlace onClick={() => setPendientesAbierto(true)} etiqueta="Ver las cuentas pendientes">{numero(a.pendientes)} {a.pendientes === 1 ? 'cuenta' : 'cuentas'}</Enlace>
-								{` · Atendidas ${d.en_curso ? 'hoy' : 'ese día'}: ${numero(a.atendidas_hoy)}`}
+								<Enlace onClick={() => setPendientesAbierto(true)} etiqueta="Ver las cuentas asignadas sin visitar">Ver la lista</Enlace>
+								{d.en_curso ? '' : ' · a la fecha de hoy'}
+								{` · ${d.en_curso ? 'Hoy' : 'Ese día'} visitó ${numero(a.atendidas_hoy)} de las que tiene asignadas`}
 							</>
 						}
 					/>
 					<Cifra
 						valor={numero(paraRevisar)}
-						etiqueta="Para revisar"
+						etiqueta="Visitas para revisar"
 						detalle={
 							<>
-								<Enlace onClick={() => setFiltro('lejos')} etiqueta="Ver las visitas lejos del domicilio">{numero(r.lejos_domicilio)} lejos del domicilio</Enlace>
-								{' · '}
-								<Enlace onClick={() => setFiltro('rapidas')} etiqueta="Ver las visitas muy seguidas y lejos de la anterior">{numero(r.rapidas)} muy seguidas</Enlace>
-								{' · '}
-								<Enlace onClick={() => setFiltro('huecos')} etiqueta="Ver las visitas después de mucho tiempo sin visitas">{numero(r.huecos)} después de mucho tiempo sin visitas</Enlace>
+								{[
+									['lejos', r.lejos_domicilio, 'a más de 500 m del predio'],
+									['rapidas', r.rapidas, 'muy rápido y lejos de la anterior'],
+									['huecos', r.huecos, 'tras más de 45 min sin visitas'],
+								].filter(([, n]) => n > 0).map(([c, n, texto]) => (
+									<Box key={c}><Enlace onClick={() => setFiltro(c)} etiqueta={`Ver las visitas ${texto}`}>{numero(n)} {texto}</Enlace></Box>
+								))}
+								{paraRevisar === 0 ? 'Nada fuera de lo normal' : 'No cambian los pagos válidos'}
 							</>
 						}
 					/>
@@ -348,10 +349,11 @@ const DetalleGestor = () => {
 									onVerFoto={(visita, indice, fotos) => setVisor({ visita, indice, fotos: fotos ?? visita.fotos })}
 									puedeFotos={d.puede_fotos}
 									onAjustar={setAjuste}
-									onResolver={(a, aprobar, visita) => setResolver({ ajuste: a, aprobar, cuenta: visita.cuenta })}
+									onMoverFoto={moverFoto}
 									puedeUbicacion={d.puede_ubicacion}
+									puedeCorregirPosicion={puede('predio_posicion', 'update')}
 									onUbicacion={(visita, accion) => setUbicacion({ visita, accion })}
-									onResolverUbicacion={(correccion, aprobar) => setResolverUbicacion({ correccion, aprobar })}
+									onDeshacer={setDeshacer}
 								/>
 							</Box>
 						</Box>
@@ -369,8 +371,8 @@ const DetalleGestor = () => {
 				{d.hora_simulada ? ` · hora simulada ${hora(d.generado_en)}` : ''}
 				{d.sincronizacion?.evaluando && (
 					d.sincronizacion.ultima_llegada
-						? ` · Sincronizó fotos a las ${hora(d.sincronizacion.ultima_llegada)}`
-						: ` · Todavía no sincroniza las fotos ${d.en_curso ? 'de hoy' : 'de ese día'}`
+						? ` · Subió fotos a las ${hora(d.sincronizacion.ultima_llegada)}`
+						: ` · Todavía no sube las fotos ${d.en_curso ? 'de hoy' : 'de ese día'}`
 				)}
 			</Box>
 		</Box>
@@ -392,24 +394,9 @@ const DetalleGestor = () => {
 			/>
 			{contexto && d && (
 				<>
-					<DialogoAjusteFoto pedido={ajuste} contexto={contexto} idUsuario={idUsuario} fecha={d.fecha} onCerrar={() => setAjuste(null)} onHecho={trasCambio} />
-					<DialogoResolverAjuste pedido={resolver} contexto={contexto} onCerrar={() => setResolver(null)} onHecho={trasCambio} />
+					<DialogoAjusteFoto pedido={ajuste} contexto={contexto} idUsuario={idUsuario} fecha={d.fecha} motivos={d.motivos?.foto ?? []} onCerrar={() => setAjuste(null)} onHecho={trasCambio} />
+					<DialogoDeshacer pedido={deshacer} contexto={contexto} motivos={d.motivos?.deshacer ?? []} onCerrar={() => setDeshacer(null)} onHecho={trasCambio} />
 					<DialogoUbicacion pedido={ubicacion} contexto={contexto} onCerrar={() => setUbicacion(null)} onHecho={(t) => { setUbicacion(null); trasCambio(t) }} />
-					<DialogoResolverUbicacion pedido={resolverUbicacion} contexto={contexto} onCerrar={() => setResolverUbicacion(null)} onHecho={(t) => { setResolverUbicacion(null); trasCambio(t) }} />
-					<UbicacionesPorAprobar
-						abierto={ubicacionesAbierto}
-						contexto={contexto}
-						filtro={{ idGestor: idUsuario, fecha: d.fecha }}
-						onCerrar={() => setUbicacionesAbierto(false)}
-						onCambio={cargar}
-					/>
-					<DialogoPorAprobar
-						abierto={porAprobar}
-						contexto={contexto}
-						filtro={{ idGestor: idUsuario, fecha: d.fecha }}
-						onCerrar={() => setPorAprobar(false)}
-						onCambio={cargar}
-					/>
 				</>
 			)}
 			{contexto && (

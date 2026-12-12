@@ -32,7 +32,8 @@ const nombreDe = (file, contentType) => {
 }
 
 /**
- * Sube un archivo al bucket de subidas y devuelve su key (carpeta/AAAA/MM/<uuid>.<ext>).
+ * Sube un archivo al bucket de su carpeta y devuelve su key (carpeta/AAAA/MM/<uuid>.<ext>; fotos de usuario:
+ * user-images/<uuid>.<ext>).
  * @param {File|Blob} file
  * @param {'usuarios'|'plazas'|'servicios'|'procesos'|'cuentas'} carpeta
  */

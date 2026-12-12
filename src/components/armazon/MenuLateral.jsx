@@ -46,7 +46,7 @@ const ItemMenu = ({ item, activo, onIr }) => (
 			fontWeight: activo ? 500 : 400,
 			textAlign: 'left',
 			'&::before': activo
-				? { content: '""', position: 'absolute', left: 0, top: 6, bottom: 6, width: 2, borderRadius: 2, backgroundColor: colores.verde }
+				? { content: '""', position: 'absolute', left: 0, top: 6, bottom: 6, width: 2, borderRadius: 2, backgroundColor: colores.accion }
 				: undefined,
 			'&:hover': { backgroundColor: activo ? colores.seleccion : '#F1F5FA', color: colores.tinta },
 			'&.Mui-focusVisible': { outline: `2px solid ${colores.marino}`, outlineOffset: -2 },
@@ -137,7 +137,7 @@ const ContenidoMenu = ({ grupos, cargando, error, cerrado, onAlternar, onIr, esA
 										backgroundColor: tieneActiva ? colores.seleccion : 'transparent',
 										color: tieneActiva ? colores.marino : colores.texto3,
 										'&::before': tieneActiva
-											? { content: '""', position: 'absolute', left: 0, top: 8, bottom: 8, width: 2, borderRadius: 2, backgroundColor: colores.verde }
+											? { content: '""', position: 'absolute', left: 0, top: 8, bottom: 8, width: 2, borderRadius: 2, backgroundColor: colores.accion }
 											: undefined,
 										'&:hover': { backgroundColor: '#F1F5FA', color: colores.tinta },
 									}}

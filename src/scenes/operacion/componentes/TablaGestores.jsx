@@ -33,9 +33,10 @@ Pill.propTypes = { activo: PropTypes.bool, texto: PropTypes.string, conteo: Prop
 
 const celdaNumero = { textAlign: 'right', fontFeatureSettings: '"tnum"' }
 
-const TablaGestores = ({ gestores, filtro, onFiltro, verTodos, onVerTodos, onAbrirGestor, seleccionado, alCierre = false, orden = 'atencion', onOrden }) => {
+const TablaGestores = ({ gestores, filtro, onFiltro, verTodos, onVerTodos, onAbrirGestor, seleccionado, alCierre = false, orden = 'atencion', onOrden, contextoExplica }) => {
 	const definicion = FILTROS.find((f) => f.clave === filtro) ?? FILTROS[0]
 	const filtrados = ordenarGestores(gestores, orden).filter(definicion.aplica)
+	const definicionOrden = ORDENES.find((o) => o.clave === orden) ?? ORDENES[0]
 	const visibles = verTodos ? filtrados : filtrados.slice(0, FILAS_INICIALES)
 	// Solo se muestran las pills con algo (más "Todos" y la elegida).
 	const pills = FILTROS.map((f) => ({ ...f, conteo: gestores.filter(f.aplica).length })).filter((f) => f.clave === 'todos' || f.conteo > 0 || f.clave === filtro)
@@ -60,6 +61,17 @@ const TablaGestores = ({ gestores, filtro, onFiltro, verTodos, onVerTodos, onAbr
 					</Box>
 				)}
 			</Box>
+			{/* Regla e de DESIGN.md: qué significa el chip elegido y el orden, siempre a la vista (no en un tooltip). */}
+			<Box role="note" aria-live="polite" sx={{ mb: 1.5 }}>
+				<Typography sx={{ fontSize: 13, color: colores.texto2 }}>
+					<Box component="span" sx={{ fontWeight: 500, color: colores.tinta }}>{definicion.texto}:</Box> {definicion.explica(contextoExplica)}
+				</Typography>
+				{onOrden && (
+					<Typography sx={{ fontSize: 13, color: colores.texto2, mt: 0.25 }}>
+						<Box component="span" sx={{ fontWeight: 500, color: colores.tinta }}>Orden “{definicionOrden.texto}”:</Box> {definicionOrden.explica(contextoExplica)}
+					</Typography>
+				)}
+			</Box>
 			<TableContainer sx={{ border: `1px solid ${colores.linea}`, borderRadius: '4px', overflowX: 'auto' }}>
 				<Table size="small" stickyHeader aria-label="Gestores de hoy" sx={{ minWidth: 720, '& td, & th': { height: 32, py: '6px', px: '12px', fontSize: 13 } }}>
 					<TableHead>
@@ -72,11 +84,7 @@ const TablaGestores = ({ gestores, filtro, onFiltro, verTodos, onVerTodos, onAbr
 							{alCierre && <TableCell>Horas entre ellas</TableCell>}
 							<TableCell sx={celdaNumero}>Visitas</TableCell>
 							<TableCell sx={celdaNumero}>Incompletas</TableCell>
-							<TableCell>
-								<Tooltip title="Tiempo entre una visita y la siguiente: promedio · máximo del día">
-									<span>Entre visitas</span>
-								</Tooltip>
-							</TableCell>
+							<TableCell>Entre visitas</TableCell>
 							<TableCell>Fotos</TableCell>
 							{!alCierre && <TableCell sx={celdaNumero}>Batería</TableCell>}
 						</TableRow>
@@ -97,7 +105,7 @@ const TablaGestores = ({ gestores, filtro, onFiltro, verTodos, onVerTodos, onAbr
 									hover
 									selected={activo}
 									sx={{
-										'&.Mui-selected, &.Mui-selected:hover': { bgcolor: colores.seleccion, boxShadow: `inset 2px 0 0 ${colores.verde}` },
+										'&.Mui-selected, &.Mui-selected:hover': { bgcolor: colores.seleccion, boxShadow: `inset 2px 0 0 ${colores.accion}` },
 									}}
 								>
 									<TableCell sx={{ maxWidth: 240 }}>
@@ -182,17 +190,17 @@ const TablaGestores = ({ gestores, filtro, onFiltro, verTodos, onVerTodos, onAbr
 									{/* S05-H5.4: si ya subió las fotos del día (las suben en lote al terminar) */}
 									<TableCell sx={{ whiteSpace: 'nowrap', fontSize: 13 }}>
 										{g.por_sincronizar > 0 ? (
-											<Tooltip title={g.ultima_llegada_fotos ? `Subió fotos a las ${hora(g.ultima_llegada_fotos)}; las visitas posteriores siguen sin fotos` : 'Todavía no sube fotos de este día'}>
-												<Box component="span" sx={{ color: colores.texto3 }}>Por sincronizar: {numero(g.por_sincronizar)}</Box>
+											<Tooltip title={g.ultima_llegada_fotos ? `Subió fotos a las ${hora(g.ultima_llegada_fotos)}; faltan las de visitas posteriores` : 'Todavía no sube fotos de este día'}>
+												<Box component="span" sx={{ color: colores.texto3 }}>Faltan de {numero(g.por_sincronizar)} {g.por_sincronizar === 1 ? 'visita' : 'visitas'}</Box>
 											</Tooltip>
 										) : g.ultima_llegada_fotos ? (
-											<Box component="span" sx={{ color: '#1E7A47' }}>Sincronizó {hora(g.ultima_llegada_fotos)}</Box>
+											<Box component="span" sx={{ color: '#1E7A47' }}>Las subió {hora(g.ultima_llegada_fotos)}</Box>
 										) : (
 											<Box component="span" sx={{ color: colores.texto3 }}>—</Box>
 										)}
 										{g.sin_sincronizar_anterior > 0 && (
 											<Box component="span" sx={{ display: 'block', color: '#9A5B00', fontSize: 12 }}>
-												Día anterior: {numero(g.sin_sincronizar_anterior)} sin fotos
+												Día anterior: faltan de {numero(g.sin_sincronizar_anterior)}
 											</Box>
 										)}
 									</TableCell>
@@ -216,6 +224,9 @@ const TablaGestores = ({ gestores, filtro, onFiltro, verTodos, onVerTodos, onAbr
 					</TableBody>
 				</Table>
 			</TableContainer>
+			<Typography sx={{ fontSize: 12, color: colores.texto3, mt: 1 }}>
+				Incompletas: les falta una foto o la ubicación. Entre visitas: tiempo promedio y el más largo entre una visita y la siguiente. Fotos: si ya subió las del día.{alCierre ? '' : ' Batería: última lectura de hoy.'}
+			</Typography>
 			{filtrados.length > FILAS_INICIALES && (
 				<ButtonBase onClick={() => onVerTodos(!verTodos)} sx={{ mt: 1.5, color: colores.marino, fontSize: 14, px: 1, py: 0.5, borderRadius: '4px', '&:hover': { bgcolor: colores.banda } }}>
 					{verTodos ? 'Ver solo los primeros 10 ›' : `Ver todos (${filtrados.length}) ›`}
@@ -236,6 +247,7 @@ TablaGestores.propTypes = {
 	alCierre: PropTypes.bool,
 	orden: PropTypes.string,
 	onOrden: PropTypes.func,
+	contextoExplica: PropTypes.object.isRequired,
 }
 
 export default TablaGestores

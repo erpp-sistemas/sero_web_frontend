@@ -15,8 +15,9 @@ import { colores } from '../../tema/seroTheme'
 import useMisPermisos from '../../hooks/useMisPermisos'
 import useContexto from '../../hooks/useContexto'
 import { mensajeDeError } from '../../api/usuariosAdmin'
-import { operacionArchivoDescargaRequest, operacionDescargasRequest, operacionPedirDescargaRequest } from '../../api/operacion'
-import { Campo, ChipEstado, EncabezadoPagina, EstadoPantalla } from '../usuarios/componentes/comunes'
+import { operacionArchivoDescargaRequest, operacionCatalogoDescargaRequest, operacionDescargasRequest, operacionPedirDescargaRequest } from '../../api/operacion'
+import SelectorCampos, { EsqueletoSelector } from './componentes/SelectorCampos'
+import { Campo, ChipEstado, EncabezadoPagina, EsqueletoCampos, EstadoPantalla } from '../usuarios/componentes/comunes'
 import { numero } from './componentes/utilidades'
 
 const CADA_MS = 5000
@@ -56,6 +57,8 @@ const Descargas = () => {
 		() => (plaza && servicio && proceso ? { idPlaza: plaza.id_plaza, idServicio: servicio.id_servicio, idProceso: proceso.id_proceso } : null),
 		[plaza, servicio, proceso],
 	)
+	// S05-H5.14 (ajustes 2026-12-10): el padrón con coordenadas ya no se ofrece aquí; la plantilla está en Posiciones de
+	// predios › Carga masiva. La lista sigue mostrando (y dejando bajar) los padrones que ya se habían pedido.
 	const puedeExportar = puede('operacion', 'export')
 	const atajos = useMemo(periodos, [])
 	const [desde, setDesde] = useState(atajos[0].desde)
@@ -68,6 +71,24 @@ const Descargas = () => {
 	const [espacio, setEspacio] = useState(null) // S05-H5.7: espacio de la carpeta de descargas del servidor
 	const [errorLista, setErrorLista] = useState('')
 	const [bajando, setBajando] = useState(null)
+	// S05-H5.15: catálogo de columnas y la selección (la última de esta persona en esta plaza y servicio, o el básico).
+	const [catalogo, setCatalogo] = useState(null)
+	const [errorCatalogo, setErrorCatalogo] = useState('')
+	const [campos, setCampos] = useState([])
+	const cargarCatalogo = useCallback(async (inicial = false) => {
+		if (!contexto) return
+		try {
+			const { data } = await operacionCatalogoDescargaRequest(contexto)
+			setCatalogo(data)
+			setErrorCatalogo('')
+			if (inicial) setCampos(data.ultima ?? data.basico)
+		} catch (e) {
+			setErrorCatalogo(mensajeDeError(e, 'No se pudieron cargar las columnas.'))
+		}
+	}, [contexto])
+	useEffect(() => {
+		if (!cargandoPermisos && puedeExportar) cargarCatalogo(true)
+	}, [cargandoPermisos, puedeExportar, cargarCatalogo])
 
 	const cargar = useCallback(async () => {
 		try {
@@ -97,12 +118,13 @@ const Descargas = () => {
 		if (!desde) nuevos.desde = 'Elige la fecha inicial.'
 		if (!hasta) nuevos.hasta = 'Elige la fecha final.'
 		if (desde && hasta && hasta < desde) nuevos.hasta = 'Debe ser igual o posterior a la inicial.'
+		if (catalogo && !campos.length) nuevos.campos = 'Elige al menos una columna.'
 		setErrores(nuevos)
 		if (Object.keys(nuevos).length) return
 		setEnviando(true)
 		setAviso(null)
 		try {
-			await operacionPedirDescargaRequest(contexto, { desde, hasta, formato })
+			await operacionPedirDescargaRequest(contexto, { desde, hasta, formato, ...(catalogo ? { campos } : {}) })
 			setAviso({ tipo: 'success', texto: 'Se está preparando. Aparece abajo y puedes seguir trabajando; te avisa aquí cuando esté lista.' })
 			cargar()
 		} catch (e) {
@@ -119,7 +141,7 @@ const Descargas = () => {
 			const url = URL.createObjectURL(data)
 			const a = document.createElement('a')
 			a.href = url
-			a.download = `gestiones-${d.desde}-a-${d.hasta}.${d.formato}`
+			a.download = d.tipo === 'padron' ? `padron-con-coordenadas-${d.desde}.${d.formato}` : `gestiones-${d.desde}-a-${d.hasta}.${d.formato}`
 			a.click()
 			URL.revokeObjectURL(url)
 			cargar()
@@ -132,7 +154,7 @@ const Descargas = () => {
 	}
 
 	let contenido
-	if (cargandoPermisos) contenido = <Skeleton variant="rectangular" height={240} sx={{ borderRadius: '4px' }} />
+	if (cargandoPermisos) contenido = <EsqueletoCampos campos={4} columnas={2} />
 	else if (errorPermisos) contenido = <EstadoPantalla icono={ErrorOutlineIcon} titulo="No se pudieron revisar tus permisos" descripcion="Vuelve a cargar la página." />
 	else if (!puedeExportar) contenido = <EstadoPantalla icono={LockOutlinedIcon} titulo="No tienes permiso para descargar" descripcion="Pide a un administrador el permiso “Operación › Hoy en campo: exportar”." />
 	else if (!contexto) contenido = <EstadoPantalla icono={PlaceOutlinedIcon} titulo="Elige plaza, servicio y proceso" descripcion="Usa el selector de la barra superior." />
@@ -145,7 +167,7 @@ const Descargas = () => {
 						Gestiones de {proceso.nombre_proceso} · {servicio.nombre_servicio} · {plaza.nombre_plaza}
 					</Typography>
 					<Typography sx={{ fontSize: 13, color: colores.texto2, mb: 2.5, maxWidth: 760 }}>
-						Una fila por gestión, con cada campo del formulario como columna, el gestor, la tarea, el estatus del predio, si la visita está completa y si sus fotos ya están sincronizadas o siguen por sincronizar. De las fotos va el nombre del archivo y su tipo (no los enlaces).
+						Una fila por gestión con las columnas que elijas abajo: de la gestión y su formulario, de la cuenta y el contribuyente, del domicilio y la posición del predio, del servicio, del adeudo (con permiso) y de la asignación. Empieza con lo básico o con una plantilla.
 					</Typography>
 					<Box role="group" aria-label="Periodos rápidos" sx={{ display: 'flex', gap: 1, flexWrap: 'wrap', mb: 2 }}>
 						{atajos.map((p) => {
@@ -176,8 +198,12 @@ const Descargas = () => {
 							</RadioGroup>
 						</Campo>
 					</Box>
+					{errorCatalogo && <Alert severity="error" sx={{ mt: 2 }} action={<Button onClick={() => cargarCatalogo(true)}>Reintentar</Button>}>{errorCatalogo}</Alert>}
+					{!catalogo && !errorCatalogo && <EsqueletoSelector />}
+					{catalogo && <SelectorCampos contexto={contexto} catalogo={catalogo} valor={campos} onChange={setCampos} onRecargarCatalogo={() => cargarCatalogo(false)} />}
+					{errores.campos && <Typography sx={{ fontSize: 12, color: '#B42318', mt: 1 }}>{errores.campos}</Typography>}
 					<Box sx={{ display: 'flex', gap: 2, alignItems: 'center', mt: 2, flexWrap: 'wrap' }}>
-						<Button variant="contained" onClick={pedir} disabled={enviando || enCurso}>
+						<Button variant="contained" onClick={pedir} disabled={enviando || enCurso || !catalogo}>
 							{enviando ? 'Pidiendo…' : 'Preparar descarga'}
 						</Button>
 						<Typography sx={{ fontSize: 13, color: colores.texto3 }}>
@@ -222,10 +248,10 @@ const Descargas = () => {
 										<TableRow key={d.id}>
 											<TableCell sx={{ whiteSpace: 'nowrap', fontFeatureSettings: '"tnum"' }}>{fechaHora(d.creada_en)}</TableCell>
 											<TableCell>
-												{d.proceso ?? d.id_proceso}
+												{d.tipo === 'padron' ? 'Padrón con coordenadas' : d.proceso ?? d.id_proceso}{d.columnas ? ` · ${d.columnas} columnas` : ''}
 												<Box component="span" sx={{ display: 'block', fontSize: 12, color: colores.texto3 }}>{d.plaza} · {d.servicio}</Box>
 											</TableCell>
-											<TableCell sx={{ whiteSpace: 'nowrap', fontFeatureSettings: '"tnum"' }}>{fechaCorta(d.desde)} – {fechaCorta(d.hasta)}</TableCell>
+											<TableCell sx={{ whiteSpace: 'nowrap', fontFeatureSettings: '"tnum"' }}>{d.tipo === 'padron' ? `Corte al ${fechaCorta(d.desde)}` : `${fechaCorta(d.desde)} – ${fechaCorta(d.hasta)}`}</TableCell>
 											<TableCell>{d.formato === 'csv' ? 'CSV' : 'Excel'}</TableCell>
 											<TableCell sx={{ minWidth: 160 }}>
 												<ChipEstado tipo={e.tipo}>{e.texto}{d.estado === 'preparando' ? ` · ${d.avance_pct}%` : ''}</ChipEstado>
@@ -237,7 +263,7 @@ const Descargas = () => {
 											<TableCell align="right" sx={{ whiteSpace: 'nowrap' }}>
 												{d.estado === 'lista' && (
 													<>
-														<Button variant="outlined" size="small" startIcon={<FileDownloadOutlinedIcon />} onClick={() => bajar(d)} disabled={bajando === d.id} sx={{ height: 32 }}>
+														<Button size="small" startIcon={<FileDownloadOutlinedIcon />} onClick={() => bajar(d)} disabled={bajando === d.id} sx={{ height: 32 }}>
 															{bajando === d.id ? 'Bajando…' : 'Descargar'}
 														</Button>
 														<Box sx={{ fontSize: 12, color: colores.texto3, mt: 0.5 }}>Disponible hasta el {fechaCorta(d.vence)} a las {d.vence.slice(11, 16)}</Box>
