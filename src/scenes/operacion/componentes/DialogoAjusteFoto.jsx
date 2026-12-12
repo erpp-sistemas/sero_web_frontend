@@ -1,6 +1,6 @@
 // S05-H5.3: cambiar una foto de una visita (agregar la que falta, reemplazar, cambiar tipo, ocultar o volver a mostrar).
 // S05-H5.13: motivo de catálogo y comentario opcional; se aplica al guardar y se puede deshacer desde el historial de la
-// visita. No cambia la foto de la app. Desde S05-H5.16-a, Pagos Válidos y las fichas nuevas ven el cambio.
+// visita. No cambia la foto de la app: el cambio vive en Operación.
 import { useEffect, useRef, useState } from 'react'
 import PropTypes from 'prop-types'
 import { Alert, Box, Button, Dialog, DialogActions, DialogContent, DialogTitle, FormControlLabel, IconButton, MenuItem, Radio, RadioGroup, TextField, Typography } from '@mui/material'
@@ -121,7 +121,7 @@ const DialogoAjusteFoto = ({ pedido, contexto, idUsuario, fecha, motivos, onCerr
 					</Campo>
 				)}
 				{delTipo.length > 0 && (
-					<Campo id="ajuste-lugar" etiqueta="Lugar entre las fotos de este tipo" ayuda="La última de cada tipo (★) es la que saldría en la ficha. Si la foto trae la hora de la cámara, esa hora decide su lugar.">
+					<Campo id="ajuste-lugar" etiqueta="Lugar entre las fotos de este tipo" ayuda="La última de cada tipo es la principal. Si la foto trae la hora de la cámara, esa hora decide su lugar.">
 						<TextField id="ajuste-lugar" select size="small" fullWidth value={lugar} onChange={(e) => setLugar(e.target.value)}>
 							<MenuItem value="final">Al final</MenuItem>
 							{delTipo.flatMap((f) => [['antes', 'Antes'], ['despues', 'Después']].map(([lado, texto]) => (
@@ -149,7 +149,7 @@ const DialogoAjusteFoto = ({ pedido, contexto, idUsuario, fecha, motivos, onCerr
 				<MotivoCambio id="ajuste" motivos={motivos} motivo={motivo} comentario={comentario} onMotivo={setMotivo} onComentario={setComentario} errores={errores} />
 				<Typography sx={{ fontSize: 13, color: colores.texto2 }}>
 					Se aplica al guardar, con tu nombre y la hora, y se puede deshacer.
-					{pedido.accion === 'ocultar' ? ' Ocultar no borra la foto.' : ''} Pagos Válidos y las fichas nuevas usarán este cambio; las fichas ya generadas y lo que guardó la app no cambian.
+					{pedido.accion === 'ocultar' ? ' Ocultar no borra la foto.' : ''} Lo que guardó la app no cambia.
 				</Typography>
 				{error && <Alert severity="error">{error}</Alert>}
 			</DialogContent>

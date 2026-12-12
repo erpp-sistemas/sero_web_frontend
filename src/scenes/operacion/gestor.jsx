@@ -194,11 +194,11 @@ const DetalleGestor = () => {
 	}
 
 	// S05-H5.16-a: cambia el lugar de una foto en su visita (solo horas asignadas).
-	const moverFoto = async (foto, lugar) => {
+	const moverFoto = async (foto, lugar, principal) => {
 		setAviso('')
 		try {
 			await operacionOrdenFotoRequest(contexto, { foto: foto.id, lugar })
-			trasCambio('Foto movida. La marcada con ★ es la que saldría en la ficha.')
+			trasCambio(principal ? 'Listo: es la foto principal de su tipo en esta visita.' : 'Foto movida.')
 		} catch (e) {
 			setAviso(mensajeDeError(e, 'No se pudo mover la foto. Intenta de nuevo.'))
 		}
@@ -338,8 +338,11 @@ const DetalleGestor = () => {
 								</LimiteMapa>
 							</Box>
 							<Box component="section" aria-labelledby="titulo-linea" sx={{ minWidth: 0 }}>
-								<Typography id="titulo-linea" variant="h2" component="h2" sx={{ color: colores.tinta, mb: 1.5 }}>
+								<Typography id="titulo-linea" variant="h2" component="h2" sx={{ color: colores.tinta, mb: 0.5 }}>
 									Línea de tiempo{filtro === 'todas' ? '' : ` · ${definicion.texto.toLowerCase()} (${visitasFiltradas.length})`}
+								</Typography>
+								<Typography sx={{ fontSize: 13, color: colores.texto2, mb: 1.5 }}>
+									La foto principal de cada tipo es la que se usa como evidencia de esta visita. “Hora asignada”: la foto no traía su hora y el sistema le puso una para ordenarla.
 								</Typography>
 								<LineaTiempo
 									visitas={visitasFiltradas}

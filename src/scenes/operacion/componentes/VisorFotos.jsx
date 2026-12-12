@@ -35,7 +35,7 @@ const VisorFotos = ({ abierto, fotos, indice, cuenta, onCambiar, onCerrar }) => 
 						<Typography sx={{ fontSize: 14, fontWeight: 500, color: colores.tinta }}>{etiquetaFoto(foto.tipo)}</Typography>
 						<Typography sx={{ ...mono, color: colores.texto2 }}>{cuenta}</Typography>
 						<Typography sx={{ ...mono, color: foto.hora_fuente === 'asignada' ? colores.texto3 : colores.texto2 }}>{foto.hora_fuente ? textoHoraFoto(foto) : hora(foto.hora)}</Typography>
-						{foto.en_ficha && <Typography sx={{ fontSize: 12, color: colores.tinta }}>★ Sale en la ficha</Typography>}
+						{foto.principal && <Typography sx={{ fontSize: 12, color: colores.tinta }}>Principal</Typography>}
 						{foto.origen !== undefined && (
 							<Typography sx={{ fontSize: 12, color: foto.subida_web ? colores.marino : colores.texto3, fontWeight: foto.subida_web ? 500 : 400 }}>{origenFoto(foto)}</Typography>
 						)}
