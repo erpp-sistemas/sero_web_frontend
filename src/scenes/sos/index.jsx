@@ -2,7 +2,7 @@ import { useCallback, useEffect, useRef, useState } from 'react'
 import { Alert, Box, Button, Card, CardContent, Chip, Dialog, DialogActions, DialogContent,
   DialogTitle, MenuItem, Skeleton, Stack, TextField, Typography } from '@mui/material'
 import { useSearchParams } from 'react-router-dom'
-import TemaSeroAzul from '../../tema/TemaSeroAzul'
+import TemaModulosSero from '../../tema/TemaModulosSero'
 import SelectorContexto from '../../components/armazon/SelectorContexto'
 import useContexto from '../../hooks/useContexto'
 import useMisPermisos from '../../hooks/useMisPermisos'
@@ -88,12 +88,13 @@ export default function Sos() {
   }, [data, placeId, requestedAlert, requestedVisit])
   const current = alerts.find((a) => a.alertId === selected)
   const manage = access.tiene('sos.update')
-  return <TemaSeroAzul><Box sx={{ p: 3 }}>
-    <Typography variant="h1" sx={{ mb: 1, color: '#B42318' }}>Alertas SOS</Typography>
+  return <TemaModulosSero><Box sx={{ p: { xs: 2, md: 3 }, maxWidth: 1320, mx: 'auto' }}>
+    <Typography variant="overline">Seguridad · SOS</Typography>
+    <Typography variant="h1" sx={{ mb: 1 }}>Alertas SOS</Typography>
     <Typography color="text.secondary" sx={{ mb: 2 }}>Todas las alertas de la plaza, en cualquier servicio. Consulta automática cada 5 segundos.</Typography>
     {access.cargando ? <Skeleton height={160} /> : access.error ? <Alert severity="error">No se pudieron comprobar tus permisos.</Alert>
       : !allowed ? <Alert severity="warning">No tienes permiso para consultar SOS.</Alert> : <>
-        <Stack direction="row" spacing={2} sx={{ mb: 2 }}><SelectorContexto soloPlaza /><Button onClick={() => setReload((n) => n + 1)}>Actualizar</Button></Stack>
+        <Stack direction={{ xs: 'column', sm: 'row' }} spacing={2} sx={{ mb: 2 }}><SelectorContexto soloPlaza /><Button onClick={() => setReload((n) => n + 1)}>Actualizar</Button></Stack>
         {!assigned ? <Alert severity="info">Selecciona una plaza autorizada.</Alert> : <>
           {error && <Alert severity="error" sx={{ mb: 2 }}>{error}</Alert>}
           {actionError && <Alert severity="error" sx={{ mb: 2 }} action={operation && !busy ? <Button onClick={() => execute(operation)}>Reintentar acción</Button> : undefined}>{actionError}</Alert>}
@@ -106,7 +107,7 @@ export default function Sos() {
             <MapaSos key={`${placeId}-${selected || 'none'}`} alert={current} />
             {current && <Typography sx={{ my: 1 }}>{ubicacionSos(current, now)} · Capturada: {horaSeguimiento(current.acquiredAt)} · Precisión: {current.accuracy == null ? 'Sin registro' : `${Math.round(current.accuracy)} m`}</Typography>}
             {!alerts.length && <Alert severity="info" sx={{ mt: 2 }}>No hay alertas abiertas ni cerradas en las últimas 24 horas para esta plaza.</Alert>}
-            <Stack spacing={2} sx={{ mt: 2 }}>{alerts.map((a) => <Card key={a.alertId} id={`sos-alert-${a.alertId}`} variant="outlined" sx={{ borderColor: a.state === 'new' ? '#B42318' : selected === a.alertId ? '#254061' : undefined, ...(selected === a.alertId && { boxShadow: '0 0 0 2px #EAF0F8' }) }}>
+            <Stack spacing={2} sx={{ mt: 2 }}>{alerts.map((a) => <Card key={a.alertId} id={`sos-alert-${a.alertId}`} variant="outlined" sx={{ borderColor: a.state === 'new' ? '#B42318' : selected === a.alertId ? '#254061' : undefined, ...(selected === a.alertId && { bgcolor: 'primary.light', borderLeft: '2px solid #254061' }) }}>
               <CardContent><Stack direction={{ xs: 'column', md: 'row' }} spacing={2} alignItems={{ md: 'center' }}>
                 <Typography variant="h3">{a.name || 'Gestor'}</Typography><Chip label={estadosSos[a.state]} color={a.state === 'new' ? 'error' : a.state === 'attention' ? 'warning' : 'default'} />
                 <Typography>{a.serviceName}</Typography>
@@ -114,15 +115,15 @@ export default function Sos() {
               <Typography sx={{ mt: 1 }}>Generada: {horaSeguimiento(a.triggeredAt)} · Recibida: {horaSeguimiento(a.receivedAt)}</Typography>
               {Date.parse(a.receivedAt) - Date.parse(a.triggeredAt) > 300000 && <Alert severity="warning">Esta alerta llegó con más de 5 minutos de demora.</Alert>}
               <Typography>{ubicacionSos(a, now)} · {a.assignedTo ? `Atiende: ${a.assignedName || a.assignedTo}` : 'Sin responsable de atención'}</Typography>
-              <Typography variant="body2">Folio: {a.alertId}</Typography>
+              <Typography variant="body2" sx={{ fontFamily: '"JetBrains Mono", monospace', overflowWrap: 'anywhere' }}>Folio: {a.alertId}</Typography>
               <Typography sx={{ mt: 1 }}>{razonesSos[a.notificationReason]}</Typography>
               {a.recipients.map((r) => <Typography key={r.userId} variant="body2">{r.name || 'Gestor'} ({r.distance} m): {avisosSos[r.state] || 'Estado sin confirmar'}{r.updatedAt ? ` · Actualizado: ${horaSeguimiento(r.updatedAt)}` : ''}</Typography>)}
               {a.recipients.length > 0 && <Typography variant="body2">Entrega y lectura dependen de la confirmación de WhatsApp. No confirman atención del SOS.</Typography>}
               {a.recipients.some((r) => r.state === 'queued') && <Typography variant="body2">Pendiente no acredita envío. La mensajería requiere habilitación del servidor.</Typography>}
               {a.state === 'closed' && <Typography sx={{ mt: 1 }}>Cierre: {a.resolution === 'false_alarm' ? 'Falsa alarma' : 'Atendida'} · {a.comment}</Typography>}
-              <Stack direction="row" spacing={1} sx={{ mt: 2 }}>
+              <Stack direction="row" spacing={1} useFlexGap sx={{ mt: 2, flexWrap: 'wrap' }}>
                 <Button onClick={() => setSelected(a.alertId)}>Ver ubicación</Button>
-                {manage && a.state === 'new' && <Button variant="contained" color="error" disabled={busy || !!operation} onClick={() => execute({ id: a.alertId, body: { actionId: crypto.randomUUID(), version: a.version, type: 'take' } })}>Tomar atención</Button>}
+                {manage && a.state === 'new' && <Button variant="text" disabled={busy || !!operation} onClick={() => execute({ id: a.alertId, body: { actionId: crypto.randomUUID(), version: a.version, type: 'take' } })}>Tomar atención</Button>}
                 {manage && a.state === 'attention' && (access.idRol === 1 || Number(a.assignedTo) === Number(access.idUsuario)) && <Button disabled={busy || !!operation} onClick={() => { setDialog(a); setComment(''); setResolution('assisted') }}>Cerrar alerta</Button>}
               </Stack></CardContent>
             </Card>)}</Stack>
@@ -141,5 +142,5 @@ export default function Sos() {
         <Button color="error" disabled={busy || comment.trim().length < 5} onClick={() => execute(operation || { id: dialog.alertId, body: { actionId: crypto.randomUUID(), version: dialog.version, type: 'close', resolution, comment: comment.trim() } })}>{operation ? 'Reintentar cierre' : 'Cerrar alerta'}</Button>
       </DialogActions>
     </Dialog>
-  </Box></TemaSeroAzul>
+  </Box></TemaModulosSero>
 }

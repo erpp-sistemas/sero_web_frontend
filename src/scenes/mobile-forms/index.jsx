@@ -9,7 +9,7 @@ import {
 import { listMobileCatalogs } from "../../api/mobileCatalogs";
 import { placeLabel } from "../mobile-catalogs/model";
 import PropTypes from "prop-types";
-import { createTheme, ThemeProvider } from "@mui/material/styles";
+import TemaModulosSero from "../../tema/TemaModulosSero";
 import {
   Alert,
   Accordion,
@@ -49,7 +49,6 @@ import FormatListBulletedRounded from "@mui/icons-material/FormatListBulletedRou
 import PhotoCameraOutlined from "@mui/icons-material/PhotoCameraOutlined";
 import WhatsApp from "@mui/icons-material/WhatsApp";
 import "./mobileForms.css";
-import { seroTheme } from "../../tema/seroTheme";
 import AvisoCambiosSinGuardar from "../usuarios/componentes/AvisoCambiosSinGuardar";
 import useMisPermisos from "../../hooks/useMisPermisos";
 import {
@@ -59,13 +58,6 @@ import {
 } from "../../api/mobileForms";
 
 const requiredPermission = "formularios.publish.global";
-// El azul del logo se aplica sólo al editor, incluidos los diálogos y avisos.
-const mobileFormsTheme = createTheme(seroTheme, {
-  palette: {
-    primary: { ...seroTheme.palette.secondary },
-    success: { ...seroTheme.palette.secondary },
-  },
-});
 const fieldTypes = [
   "text",
   "number",
@@ -1112,7 +1104,7 @@ export default function MobileForms() {
     change({ ...definition, actions: [...definition.actions, next] });
   }
   return (
-    <ThemeProvider theme={mobileFormsTheme}>
+    <TemaModulosSero>
       <Box className="mobile-forms-page">
         <Stack spacing={3}>
           <AvisoCambiosSinGuardar activo={dirty} />
@@ -1862,6 +1854,6 @@ export default function MobileForms() {
           </Button>
         </DialogActions>
       </Dialog>
-    </ThemeProvider>
+    </TemaModulosSero>
   );
 }

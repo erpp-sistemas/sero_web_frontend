@@ -4,6 +4,11 @@ Actualizado: 10/12/2026. Leer AGENTS.md del repositorio y luego sólo la guía d
 
 ## Decisiones y trabajo vigente
 
+Revisión visual del 12/12/2026: Formularios móviles, SOS, Soporte, Seguimiento,
+Servicios Públicos y Dispositivos usan el diseño del `DESIGN.md` de la raíz de
+erpp-ser0 mediante un tema local compartido. Correcciones, límites y comprobaciones
+en [Diseño de módulos web](DISENO_MODULOS_WEB.md). Sin cambios de contratos ni despliegue.
+
 El usuario reserva las validaciones funcionales/físicas e integrales para **cuando genere
 la APK**; los recorridos web/backend que acompañen a la app quedan en esa misma etapa.
 Conservar los escenarios y aceptaciones sin pedir ahora nuevas matrices como siguiente tarea.

@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
 import { Alert, Box, Button, Chip, Dialog, DialogActions, DialogContent, DialogTitle,
   Skeleton, Stack, Table, TableBody, TableCell, TableHead, TableRow, TextField, Typography } from '@mui/material'
-import TemaSero from '../../tema/TemaSero'
+import TemaModulosSero from '../../tema/TemaModulosSero'
 import SelectorContexto from '../../components/armazon/SelectorContexto'
 import useMisPermisos from '../../hooks/useMisPermisos'
 import useContexto from '../../hooks/useContexto'
@@ -63,10 +63,11 @@ export default function Dispositivos() {
     } finally { setBusy(false) }
   }
 
-  return <TemaSero><Box sx={{ p: { xs: 2, md: 3 } }}>
+  return <TemaModulosSero><Box sx={{ p: { xs: 2, md: 3 }, maxWidth: 1320, mx: 'auto' }}>
     <Stack spacing={2}>
-      <Typography variant="h4">Dispositivos autorizados</Typography>
-      <Typography>Autoriza el primer equipo y los cambios de teléfono. Cada usuario puede tener un solo equipo activo.</Typography>
+      <Typography variant="overline">Administración · Acceso móvil</Typography>
+      <Typography variant="h1">Dispositivos autorizados</Typography>
+      <Typography color="text.secondary">Autoriza el primer equipo y los cambios de teléfono. Cada usuario puede tener un solo equipo activo.</Typography>
       <SelectorContexto />
       {cargando ? <Skeleton height={160} /> : accessError ? <Alert severity="error">No se pudieron verificar tus permisos.</Alert>
         : !allowed ? <Alert severity="warning">Necesitas el permiso de administración de dispositivos y el rol Coordinador o Superadmin.</Alert>
@@ -78,22 +79,22 @@ export default function Dispositivos() {
               {success && <Alert severity="success">{success}</Alert>}
               {!data && !error && <Skeleton height={200} />}
               {data?.devices.length === 0 && <Alert severity="info">No hay solicitudes de equipos para esta plaza. El gestor debe intentar entrar desde su app.</Alert>}
-              {!!data?.devices.length && <Box sx={{ overflowX: 'auto' }}><Table size="small">
+              {!!data?.devices.length && <Box sx={{ overflowX: 'auto', border: 1, borderColor: 'divider', borderRadius: '4px' }}><Table size="small">
                 <TableHead><TableRow>{['Usuario', 'Equipo', 'Estado', 'Solicitud', 'Última comunicación', 'Acciones'].map((v) => <TableCell key={v}>{v}</TableCell>)}</TableRow></TableHead>
                 <TableBody>{data.devices.map((d) => <TableRow key={d.id}>
                   <TableCell>{d.name}<Typography variant="caption" display="block">Usuario {d.userId}</Typography></TableCell>
-                  <TableCell>{d.model}<Typography variant="caption" display="block">{d.id}</Typography></TableCell>
+                  <TableCell>{d.model}<Typography variant="caption" display="block" sx={{ fontFamily: '"JetBrains Mono", monospace' }}>{d.id}</Typography></TableCell>
                   <TableCell><Chip size="small" label={states[d.state]} color={d.state === 'active' ? 'success' : 'default'} /></TableCell>
                   <TableCell>{date(d.createdAt)}</TableCell><TableCell>{date(d.lastSeenAt)}</TableCell>
                   <TableCell><Stack direction="row" spacing={1}>{(d.state === 'pending' ? ['approve', 'reject'] : d.state === 'active' ? ['revoke'] : ['approve']).map((action) =>
-                    <Button key={action} disabled={busy} onClick={() => { setSelection({ ...d, action }); setReason('') }}>{actions[action]}</Button>)}</Stack></TableCell>
+                    <Button color={action === 'approve' ? 'primary' : 'error'} key={action} disabled={busy} onClick={() => { setSelection({ ...d, action }); setReason('') }}>{actions[action]}</Button>)}</Stack></TableCell>
                 </TableRow>)}</TableBody>
               </Table></Box>}
-              {!!data?.audit.length && <><Typography variant="h6">Actividad reciente</Typography>
+              {!!data?.audit.length && <><Typography variant="h2">Actividad reciente</Typography>
                 <Typography variant="body2">Hasta 100 movimientos de la plaza. La lista muestra hasta 500 equipos, priorizando solicitudes pendientes.</Typography>
                 {data.audit.map((a) => <Box key={a.id} sx={{ borderBottom: 1, borderColor: 'divider', pb: 1 }}>
                   <Typography variant="body2">{date(a.createdAt)} · {a.action === 'request' ? 'Solicitud' : a.action === 'replace' ? 'Reemplazo' : actions[a.action] || a.action} · {a.actorId ? `Responsable #${a.actorId}` : 'App móvil'}</Typography>
-                  <Typography variant="body2">{a.reason}</Typography><Typography variant="caption">Equipo {a.deviceId}</Typography>
+                  <Typography variant="body2">{a.reason}</Typography><Typography variant="caption" sx={{ fontFamily: '"JetBrains Mono", monospace' }}>Equipo {a.deviceId}</Typography>
                 </Box>)}</>}
             </>}
     </Stack>
@@ -110,5 +111,5 @@ export default function Dispositivos() {
       <DialogActions><Button disabled={busy} onClick={() => setSelection(null)}>Cancelar</Button>
         <Button variant="contained" disabled={busy || reason.trim().length < 8} onClick={save}>{busy ? 'Guardando…' : 'Confirmar'}</Button></DialogActions>
     </Dialog>
-  </Box></TemaSero>
+  </Box></TemaModulosSero>
 }

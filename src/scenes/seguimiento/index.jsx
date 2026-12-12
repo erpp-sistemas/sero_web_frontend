@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { Alert, Box, Button, Chip, MenuItem, Skeleton, Stack, Table, TableBody,
   TableCell, TableHead, TableRow, TextField, Typography } from '@mui/material'
-import TemaSero from '../../tema/TemaSero'
+import TemaModulosSero from '../../tema/TemaModulosSero'
 import SelectorContexto from '../../components/armazon/SelectorContexto'
 import useMisPermisos from '../../hooks/useMisPermisos'
 import useContexto from '../../hooks/useContexto'
@@ -118,14 +118,15 @@ export default function Seguimiento() {
     finally { setRouteBusy(false) }
   }
 
-  return <TemaSero><Box sx={{ p: 3 }}>
+  return <TemaModulosSero><Box sx={{ p: { xs: 2, md: 3 }, maxWidth: 1320, mx: 'auto' }}>
+    <Typography variant="overline">Operación · Seguimiento</Typography>
     <Typography variant="h1" sx={{ mb: 1 }}>Seguimiento de gestores</Typography>
     <Typography color="text.secondary" sx={{ mb: 2 }}>
       Ubicaciones de jornada · {plaza?.nombre_plaza ?? 'Selecciona una plaza'} · Todos los servicios.
       Actualización cada 10 segundos. Los puntos representan la última posición capturada.
     </Typography>
     {!loadingAccess && !accessError && allowed && <>
-      <Stack direction={{ xs: 'column', md: 'row' }} spacing={2} sx={{ my: 2 }}>
+      <Stack direction={{ xs: 'column', md: 'row' }} spacing={2} useFlexGap sx={{ my: 2, flexWrap: 'wrap' }}>
         <SelectorContexto soloPlaza />
         <TextField size="small" label="Buscar gestor" value={search} onChange={(e) => setSearch(e.target.value)} />
         <TextField size="small" type="date" label="Historial por fecha" value={date}
@@ -145,8 +146,8 @@ export default function Seguimiento() {
           {!data && !error && <Skeleton variant="rectangular" height={460} />}
           {data?.placeId === placeId && <>
             {data.truncated && <Alert severity="warning">Se muestran como máximo 500 gestores. Se requiere acotar la consulta para plazas mayores.</Alert>}
-            <Typography variant="body2" sx={{ mb: 1 }}>Última consulta: {horaSeguimiento(data.generatedAt)}. Verde: posición reciente · Ámbar: revisar antigüedad o precisión · Rojo: GPS o permiso desactivado · Gris: jornada finalizada.</Typography>
-            <MapaSeguimiento journeys={filtered} points={route.id === selected ? route.points : []} placeKey={placeId} now={now} />
+            <Typography variant="body2" sx={{ mb: 1 }}>Última consulta: {horaSeguimiento(data.generatedAt)}. En el mapa, verde con borde oscuro indica posición reciente y el punto más grande señala el recorrido elegido. La lista detalla antigüedad, precisión y estado de cada jornada.</Typography>
+            <MapaSeguimiento journeys={filtered} points={route.id === selected ? route.points : []} placeKey={placeId} now={now} selected={selected} />
             {routeError && <Alert severity="error">{routeError}</Alert>}
             {selected && <Stack direction="row" spacing={2} alignItems="center" sx={{ my: 1 }}>
               <Typography variant="body2">Recorrido capturado: {route.points.length} puntos. La línea omite posiciones simuladas, de baja precisión y saltos de más de 5 minutos.</Typography>
@@ -154,7 +155,7 @@ export default function Seguimiento() {
               {routeBusy && <Typography variant="body2">Cargando recorrido…</Typography>}
             </Stack>}
             {!filtered.length ? <Alert severity="info" sx={{ mt: 2 }}>{search || service !== 'all' ? 'No hay jornadas que coincidan con los filtros. Prueba con otro gestor o servicio.' : date ? 'No hay jornadas de seguimiento registradas para esta plaza en la fecha seleccionada.' : 'Aún no hay jornadas de seguimiento para esta plaza. Para comenzar, un gestor debe iniciar el seguimiento desde Más en la app móvil y sincronizar con el backend local. Aquí se mostrarán las jornadas abiertas y las finalizadas en las últimas 24 horas.'}</Alert>
-              : <Box sx={{ overflowX: 'auto', mt: 2 }}><Table size="small"><TableHead><TableRow>
+              : <Box sx={{ overflowX: 'auto', mt: 2, border: 1, borderColor: 'divider', borderRadius: '4px' }}><Table size="small"><TableHead><TableRow>
                 {['Gestor', 'Servicio', 'Estado', 'Última ubicación', 'Precisión', 'Recorrido'].map((t) => <TableCell key={t}>{t}</TableCell>)}
               </TableRow></TableHead><TableBody>{filtered.map((j) => {
                 const status = estadoSeguimiento(j, now)
@@ -167,5 +168,5 @@ export default function Seguimiento() {
               })}</TableBody></Table></Box>}
           </>}
         </>}
-  </Box></TemaSero>
+  </Box></TemaModulosSero>
 }

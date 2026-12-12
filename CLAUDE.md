@@ -4,7 +4,7 @@ Vite + React 18 + MUI 5 + Redux Toolkit. Despliegue en Firebase Hosting (lo hace
 Las reglas generales están en el `CLAUDE.md` de la raíz del workspace; aquí solo lo propio del frontend.
 
 ## Sistema de diseño (obligatorio en todo cambio de UI)
-@../../docs/DESIGN.md
+@../DESIGN.md
 
 ## Mapa del código
 - `src/App.jsx` rutas (react-router 6) y verificación de sesión (`verifyTokenRequest`).

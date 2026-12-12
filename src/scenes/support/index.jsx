@@ -38,7 +38,7 @@ import EditNoteIcon from "@mui/icons-material/EditNote";
 import RefreshIcon from "@mui/icons-material/Refresh";
 import ArrowForwardIcon from "@mui/icons-material/ArrowForward";
 import AttachFileIcon from "@mui/icons-material/AttachFile";
-import TemaSeroAzul from "../../tema/TemaSeroAzul";
+import TemaModulosSero from "../../tema/TemaModulosSero";
 import useMisPermisos from "../../hooks/useMisPermisos";
 import {
   supportCatalog,
@@ -96,11 +96,11 @@ export default function Support() {
   const ticketId = searchParams.get("ticket") ?? "";
   const ticketVisit = searchParams.get("notice") ?? "";
   return (
-    <TemaSeroAzul>
+    <TemaModulosSero>
       <Box
         sx={{
           p: { xs: 2, md: 3 },
-          maxWidth: 1360,
+          maxWidth: 1320,
           mx: "auto",
           color: "text.primary",
         }}
@@ -123,7 +123,7 @@ export default function Support() {
           />
         )}
       </Box>
-    </TemaSeroAzul>
+    </TemaModulosSero>
   );
 }
 
@@ -488,7 +488,7 @@ function SupportContent({ userId, manager, ticketId, ticketVisit }) {
     <>
       <Card
         variant="outlined"
-        sx={{ mb: 3, borderRadius: 2, overflow: "hidden" }}
+        sx={{ mb: 3, borderRadius: "4px", overflow: "hidden" }}
       >
         <CardContent
           sx={{ p: { xs: 2, md: 3 }, "&:last-child": { pb: { xs: 2, md: 3 } } }}
@@ -508,7 +508,7 @@ function SupportContent({ userId, manager, ticketId, ticketVisit }) {
                 sx={{
                   p: 1.5,
                   bgcolor: "primary.light",
-                  borderRadius: 2,
+                  borderRadius: "4px",
                   display: "flex",
                   color: "primary.main",
                 }}
@@ -534,7 +534,7 @@ function SupportContent({ userId, manager, ticketId, ticketVisit }) {
               </Box>
             </Stack>
             <Button
-              variant="contained"
+              variant={tab === "new" || tab === "articles" ? "outlined" : "contained"}
               startIcon={<AddIcon />}
               disabled={busy}
               onClick={() => changeTab("new")}
@@ -721,7 +721,7 @@ function SupportContent({ userId, manager, ticketId, ticketVisit }) {
                       key={a.id}
                       disableGutters
                       sx={{
-                        borderRadius: "8px !important",
+                        borderRadius: "4px !important",
                         "&:before": { display: "none" },
                         "&.Mui-expanded": { m: 0 },
                         overflow: "hidden",
@@ -803,7 +803,7 @@ function SupportContent({ userId, manager, ticketId, ticketVisit }) {
           </Box>
           <Card
             variant="outlined"
-            sx={{ borderRadius: 2, bgcolor: "#F8FAFD" }}
+            sx={{ borderRadius: "4px", bgcolor: "#F8FAFD" }}
           >
             <CardContent sx={{ p: 2.5 }}>
               <ForumOutlinedIcon
@@ -820,7 +820,7 @@ function SupportContent({ userId, manager, ticketId, ticketVisit }) {
               </Typography>
               <Button
                 fullWidth
-                variant="contained"
+                variant="outlined"
                 startIcon={<AddIcon />}
                 disabled={busy}
                 onClick={() => changeTab("new")}
@@ -869,7 +869,7 @@ function SupportContent({ userId, manager, ticketId, ticketVisit }) {
         >
           <Card
             variant="outlined"
-            sx={{ borderRadius: 2, minWidth: 0 }}
+            sx={{ borderRadius: "4px", minWidth: 0 }}
           >
             <CardContent sx={{ p: { xs: 2, md: 3 } }}>
               <Stack spacing={2}>
@@ -1015,7 +1015,7 @@ function SupportContent({ userId, manager, ticketId, ticketVisit }) {
           </Card>
           <Card
             variant="outlined"
-            sx={{ borderRadius: 2, bgcolor: "#F8FAFD" }}
+            sx={{ borderRadius: "4px", bgcolor: "#F8FAFD" }}
           >
             <CardContent sx={{ p: 2.5 }}>
               <HelpOutlineIcon
@@ -1154,7 +1154,7 @@ function SupportContent({ userId, manager, ticketId, ticketVisit }) {
                   key={t.id}
                   variant="outlined"
                   sx={{
-                    borderRadius: 2,
+                    borderRadius: "4px",
                     transition: "border-color 150ms",
                     "&:hover": { borderColor: "primary.main" },
                   }}
@@ -1177,7 +1177,7 @@ function SupportContent({ userId, manager, ticketId, ticketVisit }) {
                     <Typography
                       variant="caption"
                       color="primary.main"
-                      sx={{ fontVariantNumeric: "tabular-nums" }}
+                      sx={{ fontFamily: '"JetBrains Mono", monospace' }}
                     >
                       {folioLabel(t.folio)}
                     </Typography>
@@ -1191,7 +1191,7 @@ function SupportContent({ userId, manager, ticketId, ticketVisit }) {
                       {t.ownerName} · {t.category} · {when(t.updatedAt)}
                     </Typography>
                     <Button
-                      variant="outlined"
+                      variant="text"
                       endIcon={<ArrowForwardIcon />}
                       sx={{ mt: 2 }}
                       onClick={() => openDetail(t.id)}
@@ -1385,11 +1385,11 @@ function SupportContent({ userId, manager, ticketId, ticketVisit }) {
                     key={m.sequence}
                     sx={{
                       p: 2,
-                      bgcolor: m.actorId === userId ? "#EEF5FC" : "#F3F5F7",
-                      borderRadius: 2,
+                      bgcolor: m.actorId === userId ? "#EAF0F8" : "#F8FAFD",
+                      borderRadius: "4px",
                     }}
                   >
-                    <Typography fontWeight={600}>
+                    <Typography fontWeight={500}>
                       {m.name} · {ticketActions[m.action]}
                     </Typography>
                     <Typography variant="caption">

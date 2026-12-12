@@ -8,19 +8,20 @@ import { crearMapa, quitarMapa, DETALLE_WEBGL } from '../../utils/mapaSeguro'
 import { AvisoMapa } from '../../components/mapa/LimiteMapa'
 import { estadoSeguimiento, horaSeguimiento, segmentosRecorrido } from './estado'
 
-const locations = (journeys, now) => ({ type: 'FeatureCollection', features: journeys
+const locations = (journeys, now, selected) => ({ type: 'FeatureCollection', features: journeys
   .filter((j) => j.latitude != null && j.longitude != null)
   .map((j) => ({ type: 'Feature', geometry: { type: 'Point', coordinates: [Number(j.longitude), Number(j.latitude)] },
     properties: { name: j.name, status: estadoSeguimiento(j, now).text,
-      color: estadoSeguimiento(j, now).color, time: horaSeguimiento(j.acquiredAt),
+      selected: j.journeyId === selected,
+      color: estadoSeguimiento(j, now).color === '#1E7A47' ? '#17E85D' : '#254061', time: horaSeguimiento(j.acquiredAt),
       accuracy: Math.round(j.accuracy) } })) })
 
-const MapaSeguimiento = ({ journeys, points, placeKey, now }) => {
+const MapaSeguimiento = ({ journeys, points, placeKey, now, selected }) => {
   const container = useRef(null)
   const map = useRef(null)
   const ready = useRef(false)
-  const latest = useRef({ journeys, points, now })
-  latest.current = { journeys, points, now }
+  const latest = useRef({ journeys, points, now, selected })
+  latest.current = { journeys, points, now, selected }
   const fitted = useRef(false)
   const [failure, setFailure] = useState(MAPBOX_TOKEN ? null : 'token')
   const [attempt, setAttempt] = useState(0)
@@ -37,7 +38,7 @@ const MapaSeguimiento = ({ journeys, points, placeKey, now }) => {
     m.on('error', (e) => { if ([401, 403].includes(e?.error?.status)) setFailure('authorization') })
     const update = () => {
       const data = latest.current
-      const geo = locations(data.journeys, data.now)
+      const geo = locations(data.journeys, data.now, data.selected)
       m.getSource('tracking-points')?.setData(geo)
       m.getSource('tracking-route')?.setData({ type: 'Feature', properties: {},
         geometry: { type: 'MultiLineString', coordinates: segmentosRecorrido(data.points) } })
@@ -54,8 +55,8 @@ const MapaSeguimiento = ({ journeys, points, placeKey, now }) => {
       m.addLayer({ id: 'tracking-route', type: 'line', source: 'tracking-route',
         paint: { 'line-color': '#254061', 'line-width': 3 } })
       m.addLayer({ id: 'tracking-points', type: 'circle', source: 'tracking-points',
-        paint: { 'circle-color': ['get', 'color'], 'circle-radius': 9,
-          'circle-stroke-color': '#FFFFFF', 'circle-stroke-width': 2 } })
+        paint: { 'circle-color': ['get', 'color'], 'circle-radius': ['case', ['get', 'selected'], 12, 9],
+          'circle-stroke-color': '#0F2340', 'circle-stroke-width': ['case', ['get', 'selected'], 3, 2] } })
       ready.current = true
       update()
     })
@@ -74,7 +75,7 @@ const MapaSeguimiento = ({ journeys, points, placeKey, now }) => {
 
   useEffect(() => {
     if (ready.current) map.current?.trackingUpdate?.()
-  }, [journeys, points, now])
+  }, [journeys, points, now, selected])
 
   useEffect(() => {
     if (failure && map.current) {
@@ -94,5 +95,6 @@ const MapaSeguimiento = ({ journeys, points, placeKey, now }) => {
   return <Box ref={container} role="region" aria-label="Mapa de seguimiento de gestores" sx={{ height: 460 }} />
 }
 MapaSeguimiento.propTypes = { journeys: PropTypes.array.isRequired, points: PropTypes.array.isRequired,
+  selected: PropTypes.string,
   placeKey: PropTypes.oneOfType([PropTypes.number, PropTypes.string]), now: PropTypes.number.isRequired }
 export default MapaSeguimiento
