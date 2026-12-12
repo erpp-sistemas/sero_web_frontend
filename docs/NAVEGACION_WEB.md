@@ -21,3 +21,12 @@ contener el consumo tras el cierre anterior por memoria: Vite alcanzó ese lími
 durante transformación y no terminó. No se aumentó memoria ni se repitió el build completo.
 No se declara build global aprobado; pendiente del usuario al disponer de memoria.
 Sin despliegue ni aceptación visual del usuario.
+
+
+## Revisión del pull — 11/12/2026
+
+Merge41bf877 conserva las rutas móviles/web locales y los cambios de navegación al integrar
+origin/master89a4b86: campana presente y Apps retirado del topbar. Las rutas nuevas de Operación
+se conservaron. Transformación JSX de App/BarraSuperior y del resto de archivos entrantes,
+imports relativos y ESLint de BarraSuperior aprobados. No acredita build global, revisión
+visual o preparación SQL de los módulos del otro desarrollador. No se modificó código fuente.

@@ -18,6 +18,16 @@ nuevos; preparación remota y alcance del piloto; deuda de calidad y build web c
 suficiente. Detalle e IDs en el [índice compartido](../../sero_web_backend/docs/PENDIENTES_VERSION_ESTABLE.md).
 No es una autorización para desarrollar todo, migrar, otorgar roles, enviar o desplegar.
 
+## Revisión de pull — 11/12/2026
+
+Merge41bf877 integra origin/master89a4b86 sobre e43c89e sin conflictos pendientes. Se
+conservan rutas de dispositivos/tracking/SOS/Soporte/Servicios Públicos/catálogos, campana y
+retiro de Apps del topbar. Transformación de56 archivos entrantes e imports relativos
+comprobados, ESLint de BarraSuperior y pruebas de configuración de producción aprobados;
+sin build completo ni despliegue. Código de Operación recibido requiere revisar sus propias
+dependencias SQL con el otro desarrollador; no amplía por sí solo el alcance de la beta.
+[Nota de navegación](NAVEGACION_WEB.md).
+
 ## Vinculación de dispositivos — 10/12/2026
 
 Nuevo menú/pantalla Dispositivos autorizados, con solicitudes, aprobación, reemplazo, rechazo,
