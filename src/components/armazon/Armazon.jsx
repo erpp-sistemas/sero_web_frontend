@@ -1,6 +1,6 @@
 // S02-H2.1: armazón de la web (menú lateral + barra superior) con el tema nuevo.
 // El contenido (las pantallas) queda fuera de <TemaSero>: las pantallas viejas siguen con el tema de src/theme.js.
-import { useCallback, useState } from 'react'
+import { useCallback, useMemo, useState } from 'react'
 import PropTypes from 'prop-types'
 import { useSelector } from 'react-redux'
 import { useLocation } from 'react-router-dom'
@@ -11,6 +11,7 @@ import MenuLateral from './MenuLateral'
 import BarraSuperior from './BarraSuperior'
 import SidebarMap from '../../scenes/global/SidebarMap'
 import useMenusUsuario from '../../hooks/useMenusUsuario'
+import useMisPermisos from '../../hooks/useMisPermisos'
 
 const CLAVE_CERRADO = 'sero.menu.cerrado'
 
@@ -29,7 +30,48 @@ const Armazon = ({ children }) => {
 	const enMapa = location.pathname === `/map/${mapa.place_id}`
 	const esMovil = useMediaQuery(seroTheme.breakpoints.down('md'))
 
-	const { grupos, pantallas, cargando, error } = useMenusUsuario(usuario.user_id)
+	const { grupos, cargando, error } = useMenusUsuario(usuario.user_id)
+  const { puede, tiene, idRol } = useMisPermisos()
+  const dispositivos = tiene('dispositivos.update') && [1, 4].includes(idRol)
+  const seguimiento = puede('seguimiento', 'read')
+  const sos = tiene('sos.read') && [1, 4].includes(idRol)
+  const publicServices = tiene('servicios_publicos.read') && [1, 4].includes(idRol)
+  const formularios = tiene('formularios.publish.global')
+  const gruposVisibles = useMemo(() => {
+    const visibles = grupos.map((g) => ({ ...g, items: g.items.filter((item) =>
+      !['/formularios-moviles', 'formularios-moviles', '/catalogos-formularios', 'catalogos-formularios', '/map-list', 'map-list'].includes(item.ruta)) }))
+    if (formularios) {
+      const manager = visibles.find((g) => g.nombre.trim().toLowerCase() === 'manager')
+      const item = { id: 'formularios-moviles', nombre: 'Formularios móviles', icono: 'DynamicForm',
+        ruta: '/formularios-moviles', grupo: manager?.nombre || 'MANAGER' }
+      const catalogs = { id: 'catalogos-formularios', nombre: 'Catálogos de formularios', icono: 'ListAlt',
+        ruta: '/catalogos-formularios', grupo: manager?.nombre || 'MANAGER' }
+      if (manager) manager.items.push(item, catalogs)
+      else visibles.push({ id: 'manager-formularios', nombre: 'MANAGER', icono: 'ManageAccounts', items: [item, catalogs] })
+    }
+    if (dispositivos) visibles.push({ id: 'dispositivos', nombre: 'Dispositivos', icono: 'PhoneAndroid', items: [
+      { id: 'dispositivos-autorizados', nombre: 'Dispositivos autorizados', icono: 'PhoneAndroid', ruta: '/dispositivos', grupo: 'Dispositivos' },
+    ] })
+    if (seguimiento) visibles.push({
+      id: 'seguimiento', nombre: 'Seguimiento', icono: 'MyLocation', items: [
+        { id: 'seguimiento-gestores', nombre: 'Seguimiento de gestores', icono: 'MyLocation', ruta: '/seguimiento', grupo: 'Seguimiento' },
+      ],
+    })
+    if (publicServices) visibles.push({ id: 'servicios-publicos', nombre: 'Servicios Públicos', icono: 'Public', items: [
+      { id: 'incidencias-publicas', nombre: 'Incidencias y catálogo', icono: 'Public', ruta: '/servicios-publicos', grupo: 'Servicios Públicos' },
+    ] })
+    if (sos) visibles.push({ id: 'sos', nombre: 'SOS', icono: 'Warning', items: [
+      { id: 'alertas-sos', nombre: 'Alertas SOS', icono: 'Warning', ruta: '/sos', grupo: 'SOS' },
+    ] })
+    visibles.push({ id: 'ser0-space', nombre: 'Ser0 Space', icono: 'Map', items: [
+      { id: 'ser0-space-mapas', nombre: 'Mapa de plazas', icono: 'Map', ruta: '/map-list', grupo: 'Ser0 Space' },
+    ] })
+    visibles.push({ id: 'soporte', nombre: 'Soporte', icono: 'HelpOutline', items: [
+      { id: 'centro-soporte', nombre: 'Centro de soporte', icono: 'HelpOutline', ruta: '/soporte', grupo: 'Soporte' },
+    ] })
+    return visibles.filter((g) => g.items.length > 0)
+  }, [grupos, seguimiento, formularios, sos, publicServices, dispositivos])
+  const pantallasVisibles = useMemo(() => gruposVisibles.flatMap((g) => g.items), [gruposVisibles])
 	const [cerrado, setCerrado] = useState(leerCerrado)
 	const [abiertoMovil, setAbiertoMovil] = useState(false)
 
@@ -54,7 +96,7 @@ const Armazon = ({ children }) => {
 			) : (
 				<TemaSero>
 					<MenuLateral
-						grupos={grupos}
+						grupos={gruposVisibles}
 						cargando={cargando}
 						error={error}
 						cerrado={cerrado}
@@ -67,7 +109,7 @@ const Armazon = ({ children }) => {
 			)}
 			<Box component="main" className="content" sx={{ flex: 1, minWidth: 0, height: '100vh', overflow: 'auto' }}>
 				<TemaSero>
-					<BarraSuperior pantallas={pantallas} esMovil={esMovil} onAbrirMenu={() => setAbiertoMovil(true)} />
+					<BarraSuperior pantallas={pantallasVisibles} esMovil={esMovil} onAbrirMenu={() => setAbiertoMovil(true)} />
 				</TemaSero>
 				{children}
 			</Box>

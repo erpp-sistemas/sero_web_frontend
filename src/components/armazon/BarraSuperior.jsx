@@ -1,15 +1,14 @@
 // S02-H2.1: barra superior del diseño nuevo (docs/DESIGN.md › Barra superior).
 // Izquierda: selector de contexto (o el título del mapa en /map/:place_id). Derecha: buscador, herramientas y avatar.
-// Sin botón de modo oscuro (tema claro único) y sin campana hasta que existan las notificaciones.
+// Tema claro; campana autenticada para SOS y tickets según permisos vigentes.
 import PropTypes from 'prop-types'
 import { useSelector } from 'react-redux'
-import { useLocation, Link } from 'react-router-dom'
-import useMisPermisos from '../../hooks/useMisPermisos'
-import { Box, Button, IconButton, Typography } from '@mui/material'
+import { useLocation } from 'react-router-dom'
+import { Box, IconButton, Typography } from '@mui/material'
 import MenuIcon from '@mui/icons-material/Menu'
 import LayersIcon from '@mui/icons-material/Layers'
-import Apps from '../Topbar/Apps'
 import Profile from '../Topbar/Profile'
+import Notifications from '../notifications/Notifications'
 import SelectorContexto from './SelectorContexto'
 import BuscadorPantallas from './BuscadorPantallas'
 import { colores, medidas } from '../../tema/seroTheme'
@@ -21,7 +20,6 @@ const RUTAS_CON_SELECTOR_CONTEXTO = ['/operacion', '/operacion/gestor/', '/opera
 const usaSelector = (ruta) => RUTAS_CON_SELECTOR_CONTEXTO.some((r) => (r.endsWith('/') ? ruta.startsWith(r) : ruta === r))
 
 const BarraSuperior = ({ pantallas, esMovil, onAbrirMenu }) => {
-	const access = useMisPermisos()
 	const location = useLocation()
 	const mapa = useSelector((state) => state.plaza_mapa)
 	const enMapa = location.pathname === `/map/${mapa.place_id}`
@@ -64,9 +62,8 @@ const BarraSuperior = ({ pantallas, esMovil, onAbrirMenu }) => {
 			</Box>
 
 			<Box sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
-				{access.tiene('formularios.publish.global') && <Button component={Link} to="/formularios-moviles" size="small">Formularios móviles</Button>}
 			<BuscadorPantallas pantallas={pantallas} />
-				<Apps />
+				<Notifications />
 				<Profile />
 			</Box>
 		</Box>

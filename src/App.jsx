@@ -1,3 +1,5 @@
+import PublicServices from './scenes/public-services'
+import Support from './scenes/support'
 import { useState, useEffect } from "react"
 import { Routes, Route, Navigate, useNavigate, useLocation } from "react-router-dom"
 import { CssBaseline, ThemeProvider } from "@mui/material"
@@ -16,6 +18,7 @@ import Contacts from "./scenes/contacts"
 import Bar from "./scenes/bar"
 import Form from "./scenes/form"
 import MobileForms from "./scenes/mobile-forms"
+import MobileCatalogs from "./scenes/mobile-catalogs"
 import Line from "./scenes/line"
 import Pie from "./scenes/pie"
 import FAQ from "./scenes/faq"
@@ -34,6 +37,9 @@ import EditarUsuario from './scenes/usuarios/EditarUsuario' // S02-H2.4
 import RolesPermisos from './scenes/roles-permisos' // S02-H2.6
 import PlazasServicios from './scenes/plazas-servicios' // S02-H2.5
 import Operacion from './scenes/operacion' // S05-H5.1
+import Dispositivos from './scenes/dispositivos'
+import Seguimiento from './scenes/seguimiento'
+import Sos from './scenes/sos'
 import DetalleGestorOperacion from './scenes/operacion/gestor' // S05-H5.2
 import DescargasOperacion from './scenes/operacion/descargas' // S05-H5.5
 import DesempenoOperacion from './scenes/operacion/desempeno' // S05-H5.6
@@ -182,6 +188,7 @@ function App() {
                         <Route path="/invoices" element={<Invoices />} />
                         <Route path="/form" element={<Form />} />
                         <Route path="/formularios-moviles" element={<MobileForms />} />
+                        <Route path="/catalogos-formularios" element={<MobileCatalogs />} />
                         <Route path="/bar" element={<Bar />} />
                         <Route path="/pie" element={<Pie />} />
                         <Route path="/line" element={<Line />} />
@@ -203,6 +210,11 @@ function App() {
                         <Route path="/plazas-servicios" element={<PlazasServicios />} />
                         {/* S05-H5.1: Operación (beta) › Hoy en campo */}
                         <Route path="/operacion" element={<Operacion />} />
+                        <Route path="/dispositivos" element={<Dispositivos />} />
+                        <Route path="/seguimiento" element={<Seguimiento />} />
+                        <Route path="/sos" element={<Sos />} />
+                        <Route path="/soporte" element={<Support />} />
+                        <Route path="/servicios-publicos" element={<PublicServices />} />
                         <Route path="/operacion/gestor/:id_usuario" element={<DetalleGestorOperacion />} />
                         <Route path="/operacion/descargas" element={<DescargasOperacion />} />
                         <Route path="/operacion/desempeno" element={<DesempenoOperacion />} />

@@ -1,5 +1,46 @@
 # Formularios móviles y WhatsApp
 
+## Sí muestra Contacto y un catálogo — 8/12/2026
+
+En preguntas Lista de opciones, Agregar selector de catálogo permite elegir una respuesta y
+un catálogo activo: crea otro campo y conserva los destinos existentes. El selector múltiple
+«Si se responde …, mostrar» también permite vincular campos y catálogos ya creados, sin ciclos.
+Mantener la pregunta como Sí/No. Traslado local autorizado agregó Trámites municipales294 y
+Reportes ciudadanos22 de Tlalnepantla/plaza8, conservando Prueba y los originales. No se
+guardó/publicó Atención ciudadana.15 pruebas web, regresión backend y prueba visual aislada
+aprobadas. [Contrato, uso y evidencia](../../ser0_android/docs/CATALOGOS_CONFIGURABLES.md).
+
+## Rediseño de catálogos y respuesta del editor — 8/12/2026
+
+Configuración/Columnas/Elementos separados, captura de elementos mediante diálogo y nombres
+de plazas autorizadas. Confirmaciones distintas al crear/actualizar. Sin copia de catálogos
+anteriores ni Configurar selectores en la UI; nuevos formularios usan motor3. Optimización de
+clonación y renderizado de campos cerrados, manteniendo reglas/captura al reabrir.12 pruebas
+web y ESLint del alcance aprobados; prueba visual aislada con40 campos, creación/captura y
+confirmación aprobada. Build candidato optimizado aprobado, sin desplegar. Uso, evidencia y
+compatibilidad en [guía compartida](../../ser0_android/docs/CATALOGOS_CONFIGURABLES.md).
+
+## Catálogos genéricos y Cancelar — 7/12/2026
+
+Nuevo módulo MANAGER → Catálogos de formularios: columnas y elementos configurables,
+activación y alcance. El editor vincula selectores a un catálogo activo con condiciones y
+cardinalidad. Conserva compatibilidad con trámites/reportes anteriores y Cancelar. SQL nuevo
+aplicado sólo localmente con autorización; sin formularios reales publicados ni despliegue.
+Uso, contrato motor3/v8, pruebas y límites en
+[CATALOGOS_CONFIGURABLES.md](../../ser0_android/docs/CATALOGOS_CONFIGURABLES.md).
+
+## Confirmación del cierre remoto — 7/12/2026
+
+El usuario confirmó el punto de cierre remoto web presentado en el chat: publicación con URLs
+públicas y acceso de Antonio al editor de formularios. Supera las reservas anteriores sobre esos
+dos puntos. Es confirmación funcional del usuario, sin nueva inspección remota del agente.
+El usuario pospuso el módulo de corrección de ubicación de gestiones y el reporte de cuentas
+con domicilio verificado para priorizar el desarrollo de la app móvil. V011 de plaza queda
+pendiente de comprobación/aplicación al retomar esos trabajos; corresponde al módulo de
+ubicaciones. WhatsApp producción continúa pendiente por decisión del usuario.
+
+> Entrada vigente (5/12/2026): [CONTEXTO_ACTUAL.md](CONTEXTO_ACTUAL.md). Guía técnica e historial del editor. Para cierre de sesión y pendientes actuales consultar el resumen; no leer toda la bitácora por defecto.
+
 ## Estado consolidado para continuar — 4 de diciembre de 2026
 
 Este resumen prevalece sobre los apartados históricos siguientes.
@@ -107,7 +148,8 @@ quedó libre para npm run dev del backend completo a cargo del usuario. No se ca
 contraseñas ni SQL; login real queda por comprobar con la sesión del usuario. Ver el apartado
 de traspaso del servidor en el contrato del backend antes de combinar web/móvil (SQL1433/1434).
 
-Módulo nuevo `/formularios-moviles`, con enlace por permiso en la barra superior. Requiere
+Módulo nuevo `/formularios-moviles`, con acceso por permiso dentro del menú MANAGER
+(reubicado desde la barra superior por solicitud del usuario el7/12/2026). Requiere
 sesión web y `formularios.publish.global`; la autoridad también se valida en backend. El
 permiso fue registrado únicamente en SQL local sin asignarlo a roles. Consultar
 [contrato y puesta en marcha](../../sero_web_backend/docs/FORM_ACTIONS_WHATSAPP.md).

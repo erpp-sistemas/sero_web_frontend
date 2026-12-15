@@ -1,6 +1,15 @@
-import { useEffect, useRef, useState } from "react";
+import { memo, useCallback, useEffect, useMemo, useRef, useState } from "react";
+import {
+  configureCatalogFields,
+  removeFormField,
+  conditionalTargets,
+  setConditionalFields,
+  addDependentCatalog,
+} from "./catalogFields";
+import { listMobileCatalogs } from "../../api/mobileCatalogs";
+import { placeLabel } from "../mobile-catalogs/model";
 import PropTypes from "prop-types";
-import { createTheme, ThemeProvider } from "@mui/material/styles";
+import TemaModulosSero from "../../tema/TemaModulosSero";
 import {
   Alert,
   Accordion,
@@ -40,7 +49,6 @@ import FormatListBulletedRounded from "@mui/icons-material/FormatListBulletedRou
 import PhotoCameraOutlined from "@mui/icons-material/PhotoCameraOutlined";
 import WhatsApp from "@mui/icons-material/WhatsApp";
 import "./mobileForms.css";
-import { seroTheme } from "../../tema/seroTheme";
 import AvisoCambiosSinGuardar from "../usuarios/componentes/AvisoCambiosSinGuardar";
 import useMisPermisos from "../../hooks/useMisPermisos";
 import {
@@ -50,13 +58,6 @@ import {
 } from "../../api/mobileForms";
 
 const requiredPermission = "formularios.publish.global";
-// El azul del logo se aplica sólo al editor, incluidos los diálogos y avisos.
-const mobileFormsTheme = createTheme(seroTheme, {
-  palette: {
-    primary: { ...seroTheme.palette.secondary },
-    success: { ...seroTheme.palette.secondary },
-  },
-});
 const fieldTypes = [
   "text",
   "number",
@@ -67,7 +68,7 @@ const fieldTypes = [
   "datetime-local",
 ];
 const messageVariables = (form, action) => [
-  ...form.fields.map((f) => f.name),
+  ...form.fields.filter((f) => f.control !== "catalog").map((f) => f.name),
   ...(action.requires.includes("appointment")
     ? ["folio_cita", "fecha_cita", "zona_cita"]
     : []),
@@ -87,7 +88,21 @@ const newField = (fields) => ({
   order: fields.length,
 });
 
-function FieldEditor({ field, onChange, onRemove, onMove, fields, index }) {
+const FieldEditor = memo(function FieldEditor({
+  field,
+  onEdit,
+  onRemove,
+  onMove,
+  onPendingChange,
+  onConditions,
+  onAddCatalog,
+  fields,
+  index,
+  catalogs,
+  places,
+}) {
+  const [expanded, setExpanded] = useState(index === 0);
+  const onChange = (next) => onEdit(field.id, next);
   const [advanced, setAdvanced] = useState(false);
   const [rules, setRules] = useState(
     JSON.stringify(
@@ -99,7 +114,8 @@ function FieldEditor({ field, onChange, onRemove, onMove, fields, index }) {
   const [ruleError, setRuleError] = useState(false);
   return (
     <Accordion
-      defaultExpanded={index === 0}
+      expanded={expanded}
+      onChange={(_, value) => setExpanded(value)}
       disableGutters
       className="mobile-field-card"
     >
@@ -121,11 +137,13 @@ function FieldEditor({ field, onChange, onRemove, onMove, fields, index }) {
               component="div"
               sx={{ overflowWrap: "anywhere" }}
             >
-              {field.control === "select"
-                ? "Lista de opciones"
-                : field.control === "text-area"
-                  ? "Texto largo"
-                  : "Entrada de datos"}{" "}
+              {field.control === "catalog"
+                ? "Selector de catálogo"
+                : field.control === "select"
+                  ? "Lista de opciones"
+                  : field.control === "text-area"
+                    ? "Texto largo"
+                    : "Entrada de datos"}{" "}
               · {field.name}
             </Typography>
           </Box>
@@ -139,255 +157,413 @@ function FieldEditor({ field, onChange, onRemove, onMove, fields, index }) {
         </Box>
       </AccordionSummary>
       <AccordionDetails>
-        <Stack spacing={2.5}>
-          <Box className="mobile-field-toolbar">
-            <Typography variant="body2" color="text.secondary">
-              Configuración del campo
-            </Typography>
-            <Stack direction="row" spacing={0.5}>
-              <Tooltip title="Subir campo">
-                <span>
-                  <IconButton
-                    size="small"
-                    disabled={index === 0}
-                    onClick={() => onMove(-1)}
-                    aria-label={`Subir ${field.label}`}
-                  >
-                    <ArrowUpwardRounded fontSize="small" />
-                  </IconButton>
-                </span>
-              </Tooltip>
-              <Tooltip title="Bajar campo">
-                <span>
-                  <IconButton
-                    size="small"
-                    disabled={index === fields.length - 1}
-                    onClick={() => onMove(1)}
-                    aria-label={`Bajar ${field.label}`}
-                  >
-                    <ArrowDownwardRounded fontSize="small" />
-                  </IconButton>
-                </span>
-              </Tooltip>
-              <Button
-                size="small"
-                color="error"
-                startIcon={<DeleteOutlineRounded />}
-                onClick={onRemove}
-              >
-                Quitar campo
-              </Button>
-            </Stack>
-          </Box>
-          <Box className="mobile-form-grid">
-            <TextField
-              label="Etiqueta"
-              value={field.label}
-              onChange={(e) => onChange({ ...field, label: e.target.value })}
-              fullWidth
-            />
-            <TextField
-              label="Clave del campo"
-              value={field.name}
-              onChange={(e) => onChange({ ...field, name: e.target.value })}
-              helperText="Las acciones y condiciones usan esta clave. Al renombrar, revisa sus referencias."
-              fullWidth
-            />
-            <TextField
-              select
-              label="Control"
-              value={field.control}
-              onChange={(e) => onChange({ ...field, control: e.target.value })}
-              fullWidth
-            >
-              <MenuItem value="input">Entrada</MenuItem>
-              <MenuItem value="select">Lista de opciones</MenuItem>
-              <MenuItem value="text-area">Texto largo</MenuItem>
-            </TextField>
-            <TextField
-              select
-              label="Tipo de dato"
-              value={field.inputType}
-              onChange={(e) =>
-                onChange({ ...field, inputType: e.target.value })
-              }
-              fullWidth
-            >
-              {fieldTypes.map((t) => (
-                <MenuItem key={t} value={t}>
-                  {
-                    {
-                      text: "Texto",
-                      number: "Número",
-                      email: "Correo",
-                      tel: "Teléfono",
-                      date: "Fecha",
-                      time: "Hora",
-                      "datetime-local": "Fecha y hora",
-                    }[t]
-                  }
-                </MenuItem>
-              ))}
-            </TextField>
-          </Box>
-          <FormControlLabel
-            control={
-              <Checkbox
-                checked={field.required}
-                onChange={(e) =>
-                  onChange({ ...field, required: e.target.checked })
-                }
-              />
-            }
-            label="Obligatorio"
-          />
-          {field.control === "select" && (
-            <>
+        {expanded && (
+          <Stack spacing={2.5}>
+            <Box className="mobile-field-toolbar">
+              <Typography variant="body2" color="text.secondary">
+                Configuración del campo
+              </Typography>
+              <Stack direction="row" spacing={0.5}>
+                <Tooltip title="Subir campo">
+                  <span>
+                    <IconButton
+                      size="small"
+                      disabled={index === 0}
+                      onClick={() => onMove(field.id, -1)}
+                      aria-label={`Subir ${field.label}`}
+                    >
+                      <ArrowUpwardRounded fontSize="small" />
+                    </IconButton>
+                  </span>
+                </Tooltip>
+                <Tooltip title="Bajar campo">
+                  <span>
+                    <IconButton
+                      size="small"
+                      disabled={index === fields.length - 1}
+                      onClick={() => onMove(field.id, 1)}
+                      aria-label={`Bajar ${field.label}`}
+                    >
+                      <ArrowDownwardRounded fontSize="small" />
+                    </IconButton>
+                  </span>
+                </Tooltip>
+                <Button
+                  size="small"
+                  color="error"
+                  startIcon={<DeleteOutlineRounded />}
+                  onClick={() => onRemove(field.id)}
+                >
+                  Quitar campo
+                </Button>
+              </Stack>
+            </Box>
+            <Box className="mobile-form-grid">
               <TextField
-                label="Opciones, una por línea"
-                multiline
-                minRows={2}
-                value={field.options.join("\n")}
-                onChange={(e) =>
-                  onChange({ ...field, options: e.target.value.split("\n") })
-                }
+                label="Etiqueta"
+                value={field.label}
+                onChange={(e) => onChange({ ...field, label: e.target.value })}
+                fullWidth
               />
-              <FormControlLabel
-                label="Permitir varias opciones"
-                control={
-                  <Checkbox
-                    checked={field.multiple}
-                    onChange={(e) =>
-                      onChange({ ...field, multiple: e.target.checked })
-                    }
-                  />
-                }
-              />
-            </>
-          )}
-          <TextField
-            select
-            label="Mostrar este campo"
-            value={
-              field.parentIds.length === 1 ? field.parentIds[0] : "advanced"
-            }
-            onChange={(e) => {
-              onChange({ ...field, parentIds: [Number(e.target.value)] });
-              setRules(
-                JSON.stringify(
-                  {
-                    parentIds: [Number(e.target.value)],
-                    conditions: field.conditions,
-                  },
-                  null,
-                  2,
-                ),
-              );
-            }}
-          >
-            <MenuItem value={0}>Siempre</MenuItem>
-            {fields
-              .filter((f) => f.id !== field.id && f.control === "select")
-              .map((f) => (
-                <MenuItem key={f.id} value={f.id}>
-                  Según respuesta de: {f.label} (ID {f.id})
-                </MenuItem>
-              ))}
-            {field.parentIds.length !== 1 && (
-              <MenuItem value="advanced" disabled>
-                Varias dependencias configuradas
-              </MenuItem>
-            )}
-          </TextField>
-          <Typography variant="body2" color="text.secondary">
-            Para un campo dependiente, indica en el campo padre qué respuestas
-            lo muestran.
-          </Typography>
-          {field.control === "select" &&
-            field.options.filter(Boolean).map((value) => (
               <TextField
-                key={value}
+                label="Clave del campo"
+                value={field.name}
+                onChange={(e) => onChange({ ...field, name: e.target.value })}
+                helperText="Las acciones y condiciones usan esta clave. Al renombrar, revisa sus referencias."
+                fullWidth
+              />
+              <TextField
                 select
-                label={`Si se responde «${value}», mostrar`}
-                SelectProps={{ multiple: true }}
-                value={field.conditions[value] || []}
-                onChange={(e) =>
-                  onChange({
-                    ...field,
-                    conditions: {
-                      ...field.conditions,
-                      [value]: e.target.value,
-                    },
-                  })
-                }
+                label="Control"
+                value={field.control}
+                onChange={(e) => {
+                  const plain = { ...field };
+                  delete plain.catalog;
+                  delete plain.catalogId;
+                  delete plain.minSelections;
+                  delete plain.maxSelections;
+                  onChange(
+                    e.target.value === "catalog"
+                      ? {
+                          ...field,
+                          control: "catalog",
+                          catalog: "custom",
+                          catalogId: undefined,
+                          inputType: "text",
+                          options: [],
+                          conditions: {},
+                          multiple: true,
+                          minSelections: 0,
+                          maxSelections: 200,
+                        }
+                      : { ...plain, control: e.target.value },
+                  );
+                }}
+                fullWidth
               >
-                {fields
-                  .filter((f) => f.parentIds.includes(field.id))
-                  .map((f) => (
-                    <MenuItem key={f.id} value={f.name}>
-                      {f.label}
-                    </MenuItem>
-                  ))}
+                <MenuItem value="input">Entrada</MenuItem>
+                <MenuItem value="select">Lista de opciones</MenuItem>
+                <MenuItem value="text-area">Texto largo</MenuItem>
+                <MenuItem value="catalog">Selector de catálogo</MenuItem>
               </TextField>
-            ))}
-          <Button
-            onClick={() => {
-              setRules(
-                JSON.stringify(
-                  { parentIds: field.parentIds, conditions: field.conditions },
-                  null,
-                  2,
-                ),
-              );
-              setAdvanced(!advanced);
-            }}
-          >
-            Reglas avanzadas
-          </Button>
-          {advanced && (
-            <Stack spacing={1}>
               <TextField
-                label="Dependencias y condiciones (JSON)"
-                multiline
-                minRows={4}
-                value={rules}
-                error={ruleError}
-                onChange={(e) => setRules(e.target.value)}
-              />
-              <Button
-                onClick={() => {
-                  try {
-                    const parsed = JSON.parse(rules);
-                    if (
-                      !Array.isArray(parsed.parentIds) ||
-                      !parsed.conditions ||
-                      typeof parsed.conditions !== "object"
-                    )
-                      throw Error();
+                select
+                label="Tipo de dato"
+                disabled={field.control === "catalog"}
+                value={field.inputType}
+                onChange={(e) =>
+                  onChange({ ...field, inputType: e.target.value })
+                }
+                fullWidth
+              >
+                {fieldTypes.map((t) => (
+                  <MenuItem key={t} value={t}>
+                    {
+                      {
+                        text: "Texto",
+                        number: "Número",
+                        email: "Correo",
+                        tel: "Teléfono",
+                        date: "Fecha",
+                        time: "Hora",
+                        "datetime-local": "Fecha y hora",
+                      }[t]
+                    }
+                  </MenuItem>
+                ))}
+              </TextField>
+            </Box>
+            <FormControlLabel
+              control={
+                <Checkbox
+                  checked={field.required}
+                  onChange={(e) =>
+                    onChange({ ...field, required: e.target.checked })
+                  }
+                />
+              }
+              label="Obligatorio"
+            />
+            <TextField
+              label="Texto de ayuda"
+              value={field.help || ""}
+              onChange={(e) => onChange({ ...field, help: e.target.value })}
+              multiline
+            />
+            {field.control === "catalog" && (
+              <Stack spacing={2}>
+                {field.catalog !== "custom" && (
+                  <Alert severity="warning">
+                    Este campo conserva una fuente anterior para mantener su
+                    funcionamiento. Elige un catálogo creado en la web para
+                    sustituirla en esta versión; revisa también sus avisos de
+                    WhatsApp antes de publicar.
+                  </Alert>
+                )}
+                <TextField
+                  select
+                  label="Catálogo"
+                  value={
+                    field.catalog === "custom" ? field.catalogId || "" : ""
+                  }
+                  helperText="Las opciones se administran en Catálogos de formularios."
+                  onChange={(e) =>
                     onChange({
                       ...field,
-                      parentIds: parsed.parentIds,
-                      conditions: parsed.conditions,
-                    });
-                    setRuleError(false);
-                  } catch {
-                    setRuleError(true);
+                      catalog: "custom",
+                      catalogId: Number(e.target.value),
+                    })
                   }
-                }}
+                >
+                  <MenuItem value="" disabled>
+                    Selecciona un catálogo creado en la web
+                  </MenuItem>
+                  {catalogs
+                    .filter((c) => c.active || c.id === field.catalogId)
+                    .map((c) => (
+                      <MenuItem key={c.id} value={c.id} disabled={!c.active}>
+                        {c.name}
+                        {!c.active ? " · Inactivo" : ""} ·{" "}
+                        {placeLabel(places, c.placeId)}
+                      </MenuItem>
+                    ))}
+                </TextField>
+                <FormControlLabel
+                  label="Permitir varias selecciones"
+                  control={
+                    <Checkbox
+                      checked={field.multiple}
+                      onChange={(e) =>
+                        onChange({
+                          ...field,
+                          multiple: e.target.checked,
+                          minSelections: Math.min(
+                            field.minSelections || 0,
+                            e.target.checked ? 200 : 1,
+                          ),
+                          maxSelections: e.target.checked ? 200 : 1,
+                        })
+                      }
+                    />
+                  }
+                />
+                <TextField
+                  type="number"
+                  label="Mínimo al seleccionar"
+                  value={field.minSelections ?? 0}
+                  inputProps={{ min: 0, max: field.multiple ? 200 : 1 }}
+                  helperText="Si es opcional, puede quedar vacío. Si es obligatorio, exige al menos uno."
+                  onChange={(e) =>
+                    onChange({
+                      ...field,
+                      minSelections: Number(e.target.value),
+                    })
+                  }
+                />
+                <TextField
+                  type="number"
+                  label="Máximo de selecciones"
+                  value={field.maxSelections ?? 200}
+                  disabled={!field.multiple}
+                  inputProps={{ min: 1, max: 200 }}
+                  onChange={(e) =>
+                    onChange({
+                      ...field,
+                      maxSelections: Number(e.target.value),
+                    })
+                  }
+                />
+                <Alert severity="info">
+                  Puedes mostrar este catálogo directamente o activarlo según la
+                  respuesta de otra pregunta. Las selecciones conservan una
+                  copia de su información en la gestión.
+                </Alert>
+              </Stack>
+            )}
+            {field.control === "select" && (
+              <>
+                <TextField
+                  label="Opciones, una por línea"
+                  multiline
+                  minRows={2}
+                  value={field.options.join("\n")}
+                  onChange={(e) =>
+                    onChange({ ...field, options: e.target.value.split("\n") })
+                  }
+                />
+                <FormControlLabel
+                  label="Permitir varias opciones"
+                  control={
+                    <Checkbox
+                      checked={field.multiple}
+                      onChange={(e) =>
+                        onChange({ ...field, multiple: e.target.checked })
+                      }
+                    />
+                  }
+                />
+              </>
+            )}
+            <TextField
+              select
+              label="Mostrar este campo"
+              value={
+                field.parentIds.length === 1 ? field.parentIds[0] : "advanced"
+              }
+              onChange={(e) => {
+                onChange({ ...field, parentIds: [Number(e.target.value)] });
+                setRules(
+                  JSON.stringify(
+                    {
+                      parentIds: [Number(e.target.value)],
+                      conditions: field.conditions,
+                    },
+                    null,
+                    2,
+                  ),
+                );
+              }}
+            >
+              <MenuItem value={0}>Siempre</MenuItem>
+              {fields
+                .filter((f) => f.id !== field.id && f.control === "select")
+                .map((f) => (
+                  <MenuItem key={f.id} value={f.id}>
+                    Según respuesta de: {f.label} (ID {f.id})
+                  </MenuItem>
+                ))}
+              {field.parentIds.length !== 1 && (
+                <MenuItem value="advanced" disabled>
+                  Varias dependencias configuradas
+                </MenuItem>
+              )}
+            </TextField>
+            <Typography variant="body2" color="text.secondary">
+              Para un campo dependiente, indica en el campo padre qué respuestas
+              lo muestran.
+            </Typography>
+            {field.control === "select" &&
+              field.options.filter(Boolean).map((value) => (
+                <TextField
+                  key={value}
+                  select
+                  label={`Si se responde «${value}», mostrar`}
+                  SelectProps={{
+                    multiple: true,
+                    renderValue: (selected) =>
+                      selected
+                        .map(
+                          (name) =>
+                            fields.find((f) => f.name === name)?.label || name,
+                        )
+                        .join(", "),
+                  }}
+                  value={field.conditions[value] || []}
+                  helperText="Selecciona todos los campos que debe mostrar esta respuesta. Puedes combinar preguntas y catálogos."
+                  onChange={(e) =>
+                    onConditions(field.id, value, e.target.value)
+                  }
+                >
+                  {conditionalTargets(fields, field.id).map((f) => (
+                    <MenuItem key={f.id} value={f.name}>
+                      <Checkbox
+                        size="small"
+                        checked={(field.conditions[value] || []).includes(
+                          f.name,
+                        )}
+                        tabIndex={-1}
+                        disableRipple
+                      />
+                      {f.label}
+                      {f.control === "catalog" ? " · Catálogo" : ""}
+                    </MenuItem>
+                  ))}
+                </TextField>
+              ))}
+            {field.control === "select" && (
+              <Alert
+                severity="info"
+                action={
+                  <Button onClick={() => onAddCatalog(field.id)}>
+                    Agregar selector de catálogo
+                  </Button>
+                }
               >
-                Aplicar reglas avanzadas
-              </Button>
-            </Stack>
-          )}
-        </Stack>
+                Conserva esta pregunta como lista de opciones. Una misma
+                respuesta puede mostrar Contacto, un catálogo y otros campos a
+                la vez.
+              </Alert>
+            )}
+            <Button
+              onClick={() => {
+                setRules(
+                  JSON.stringify(
+                    {
+                      parentIds: field.parentIds,
+                      conditions: field.conditions,
+                    },
+                    null,
+                    2,
+                  ),
+                );
+                setAdvanced(!advanced);
+              }}
+            >
+              Reglas avanzadas
+            </Button>
+            {advanced && (
+              <Stack spacing={1}>
+                <TextField
+                  label="Dependencias y condiciones (JSON)"
+                  multiline
+                  minRows={4}
+                  value={rules}
+                  error={ruleError}
+                  onChange={(e) => {
+                    setRules(e.target.value);
+                    onPendingChange();
+                  }}
+                />
+                <Button
+                  onClick={() => {
+                    try {
+                      const parsed = JSON.parse(rules);
+                      if (
+                        !Array.isArray(parsed.parentIds) ||
+                        !parsed.conditions ||
+                        typeof parsed.conditions !== "object"
+                      )
+                        throw Error();
+                      onChange({
+                        ...field,
+                        parentIds: parsed.parentIds,
+                        conditions: parsed.conditions,
+                      });
+                      setRuleError(false);
+                    } catch {
+                      setRuleError(true);
+                    }
+                  }}
+                >
+                  Aplicar reglas avanzadas
+                </Button>
+              </Stack>
+            )}
+          </Stack>
+        )}
       </AccordionDetails>
     </Accordion>
   );
-}
+});
 FieldEditor.propTypes = {
+  onPendingChange: PropTypes.func.isRequired,
+  onConditions: PropTypes.func.isRequired,
+  onAddCatalog: PropTypes.func.isRequired,
+  catalogs: PropTypes.array.isRequired,
+  places: PropTypes.array.isRequired,
   index: PropTypes.number.isRequired,
   field: PropTypes.object.isRequired,
-  onChange: PropTypes.func.isRequired,
+  onEdit: PropTypes.func.isRequired,
   onRemove: PropTypes.func.isRequired,
   onMove: PropTypes.func.isRequired,
   fields: PropTypes.array.isRequired,
@@ -487,7 +663,13 @@ function ActionEditor({ action, form, onChange, onRemove }) {
         <Typography variant="subtitle2">
           Datos adicionales necesarios
         </Typography>
-        {["appointment", "procedures"].map((kind) => (
+        {[
+          "appointment",
+          ...(action.requires.includes("procedures") ||
+          form.fields.some((f) => f.catalog === "procedures")
+            ? ["procedures"]
+            : []),
+        ].map((kind) => (
           <FormControlLabel
             key={kind}
             label={
@@ -617,6 +799,9 @@ ActionEditor.propTypes = {
 export default function MobileForms() {
   const access = useMisPermisos();
   const [processes, setProcesses] = useState([]);
+  const [catalogs, setCatalogs] = useState([]);
+  const [places, setPlaces] = useState([]);
+  const [catalogError, setCatalogError] = useState("");
   const [section, setSection] = useState(0);
   const [processId, setProcessId] = useState("");
   const [definition, setDefinition] = useState(null);
@@ -629,8 +814,42 @@ export default function MobileForms() {
   const [publishedResult, setPublishedResult] = useState(null);
   const [dirty, setDirty] = useState(false);
   const [publish, setPublish] = useState(false);
+  const [cancelOpen, setCancelOpen] = useState(false);
+  const [catalogLink, setCatalogLink] = useState(null);
+  const [editorEpoch, setEditorEpoch] = useState(0);
+  const baseline = useRef(null);
   const generation = useRef(0);
   const allowed = access.tiene(requiredPermission);
+  async function refreshCatalogs() {
+    try {
+      const { data } = await listMobileCatalogs();
+      setCatalogs(data.catalogs);
+      setPlaces(data.places ?? []);
+      setCatalogError(
+        data.truncated ? "Se muestran los primeros 500 catálogos." : "",
+      );
+    } catch {
+      setCatalogError(
+        "No pudimos consultar los catálogos administrados. Reintenta actualizar la lista.",
+      );
+    }
+  }
+  useEffect(() => {
+    if (!allowed) return undefined;
+    const controller = new AbortController();
+    listMobileCatalogs(controller.signal)
+      .then(({ data }) => {
+        setCatalogs(data.catalogs);
+        setPlaces(data.places ?? []);
+      })
+      .catch((e) => {
+        if (e.code !== "ERR_CANCELED")
+          setCatalogError(
+            "Los catálogos administrados aún no están disponibles.",
+          );
+      });
+    return () => controller.abort();
+  }, [allowed]);
   useEffect(() => {
     if (!allowed) return;
     let active = true;
@@ -656,12 +875,93 @@ export default function MobileForms() {
     [],
   );
 
-  function change(next) {
-    setDefinition(next);
+  const markDirty = useCallback(() => {
     setDirty(true);
     setNotice("");
     setSavedNoticeOpen(false);
+  }, []);
+  const change = useCallback(
+    (next) => {
+      setDefinition((previous) => {
+        const value = typeof next === "function" ? next(previous) : next;
+        return value.fields.some((f) => f.control === "catalog")
+          ? configureCatalogFields(value)
+          : value;
+      });
+      markDirty();
+    },
+    [markDirty],
+  );
+  const editField = useCallback(
+    (id, next) =>
+      change((current) => ({
+        ...current,
+        fields: current.fields.map((f) => (f.id === id ? next : f)),
+      })),
+    [change],
+  );
+  const editConditions = useCallback(
+    (id, response, names) =>
+      change((current) => setConditionalFields(current, id, response, names)),
+    [change],
+  );
+  const openCatalogLink = useCallback(
+    (parentId) => setCatalogLink({ parentId, response: "", catalogId: "" }),
+    [],
+  );
+  const catalogParent = definition?.fields.find(
+    (f) => f.id === catalogLink?.parentId,
+  );
+  const linkResponse =
+    catalogLink?.response ||
+    catalogParent?.options.find((value) => ["Si", "Sí"].includes(value)) ||
+    catalogParent?.options[0] ||
+    "";
+  function applyCatalogLink() {
+    const catalog = catalogs.find(
+      (c) => c.id === Number(catalogLink.catalogId) && c.active,
+    );
+    if (!catalog || !catalogParent || !linkResponse) return;
+    change((current) =>
+      addDependentCatalog(current, catalogParent.id, linkResponse, catalog),
+    );
+    setCatalogLink(null);
+    setNotice(
+      `Selector de «${catalog.name}» agregado para la respuesta «${linkResponse}». Los demás campos dependientes se conservaron. Guarda el borrador cuando termines.`,
+    );
   }
+  const removeField = useCallback(
+    (id) => change((current) => removeFormField(current, id)),
+    [change],
+  );
+  const moveField = useCallback(
+    (id, offset) =>
+      change((current) => {
+        const index = current.fields.findIndex((f) => f.id === id);
+        const target = index + offset;
+        if (index < 0 || target < 0 || target >= current.fields.length)
+          return current;
+        const fields = [...current.fields];
+        [fields[index], fields[target]] = [fields[target], fields[index]];
+        return {
+          ...current,
+          fields: fields.map((f, order) => ({ ...f, order })),
+        };
+      }),
+    [change],
+  );
+  // Sólo estos metadatos afectan los vínculos entre campos. Al escribir una respuesta,
+  // ayuda u opciones no se vuelven a dibujar los otros editores.
+  const fieldLinksKey = JSON.stringify(
+    definition?.fields.map(({ id, name, label, control, parentIds }) => ({
+      id,
+      name,
+      label,
+      control,
+      parentIds,
+    })) ?? [],
+  );
+  const fieldLinks = useMemo(() => JSON.parse(fieldLinksKey), [fieldLinksKey]);
   async function load(id) {
     if (
       dirty &&
@@ -683,6 +983,8 @@ export default function MobileForms() {
       if (read === generation.current) {
         setDefinition(data.definition);
         setVersion(data.version);
+        baseline.current = structuredClone(data.definition);
+        setEditorEpoch((value) => value + 1);
       }
     } catch {
       if (read === generation.current)
@@ -707,6 +1009,7 @@ export default function MobileForms() {
         shouldPublish,
       );
       setVersion(data.version);
+      baseline.current = structuredClone(definition);
       setDirty(false);
       setNotice(
         shouldPublish
@@ -726,6 +1029,19 @@ export default function MobileForms() {
     } finally {
       setSaving(false);
     }
+  }
+  function discardChanges() {
+    setDefinition(structuredClone(baseline.current));
+    setDirty(false);
+    setEditorEpoch((value) => value + 1);
+    setPublish(false);
+    setCancelOpen(false);
+    setPublishedResult(null);
+    setSavedNoticeOpen(false);
+    setError("");
+    setNotice(
+      "Cambios sin guardar descartados. Se conserva la última versión cargada o guardada.",
+    );
   }
   function addAction(kind) {
     const phone = definition.fields.find(
@@ -761,28 +1077,34 @@ export default function MobileForms() {
         message:
           "Tu cita tiene el folio {{folio_cita}} para {{fecha_cita}} ({{zona_cita}}).",
       });
-    if (kind === "procedures")
+    if (kind === "procedures") {
+      const selector = definition.fields.find(
+        (f) => f.control === "catalog" && f.catalog === "procedures",
+      );
       Object.assign(next, {
         id: `tramites_${Date.now()}`,
         label: "Enviar trámites por WhatsApp",
-        anchor: "tramite_municipal",
-        conditions: [
-          {
-            field: "tramite_municipal",
-            values: ["Si", "Sí"].filter((v) =>
-              definition.fields
-                .find((f) => f.name === "tramite_municipal")
-                ?.options.includes(v),
-            ),
-          },
-        ],
+        anchor: selector?.name || "tramite_municipal",
+        conditions: selector
+          ? []
+          : [
+              {
+                field: "tramite_municipal",
+                values: ["Si", "Sí"].filter((v) =>
+                  definition.fields
+                    .find((f) => f.name === "tramite_municipal")
+                    ?.options.includes(v),
+                ),
+              },
+            ],
         requires: ["procedures"],
         message: "Información de los trámites seleccionados:\n{{tramites}}",
       });
+    }
     change({ ...definition, actions: [...definition.actions, next] });
   }
   return (
-    <ThemeProvider theme={mobileFormsTheme}>
+    <TemaModulosSero>
       <Box className="mobile-forms-page">
         <Stack spacing={3}>
           <AvisoCambiosSinGuardar activo={dirty} />
@@ -899,38 +1221,86 @@ export default function MobileForms() {
                           change({ ...definition, name: e.target.value })
                         }
                       />
+                      {(definition.engineVersion ?? 1) >= 2 && (
+                        <Alert severity="info">
+                          Este formulario requiere la app con soporte de
+                          catálogos configurables. Las versiones anteriores
+                          conservarán sus datos y deberán actualizarse para
+                          descargarlo.
+                        </Alert>
+                      )}
                       <Accordion defaultExpanded>
                         <AccordionSummary expandIcon={<ExpandMoreRounded />}>
-                          <Typography component="h2" variant="h6">Herramientas del formulario</Typography>
+                          <Typography component="h2" variant="h6">
+                            Herramientas del formulario
+                          </Typography>
                         </AccordionSummary>
                         <AccordionDetails>
                           <Stack spacing={1}>
                             <Typography variant="body2" color="text.secondary">
-                              Activa sólo las opciones necesarias para este proceso. Habilitarlas no las hace obligatorias.
-                              Las nuevas descargas recibirán los cambios después de publicar; los borradores existentes conservan su versión.
+                              Activa sólo las opciones necesarias para este
+                              proceso. Habilitarlas no las hace obligatorias.
+                              Las nuevas descargas recibirán los cambios después
+                              de publicar; los borradores existentes conservan
+                              su versión.
                             </Typography>
                             {[
-                              ["addressUpdate", "Registrar actualización de domicilio"],
-                              ["addressVerification", "Marcar domicilio verificado"],
-                              ["taskChange", "Cambiar tarea (sólo Ejecución Fiscal)"],
+                              [
+                                "addressUpdate",
+                                "Registrar actualización de domicilio",
+                              ],
+                              [
+                                "addressVerification",
+                                "Marcar domicilio verificado",
+                              ],
+                              [
+                                "taskChange",
+                                "Cambiar tarea (sólo Ejecución Fiscal)",
+                              ],
                               ["seal", "Registrar colocación de sello"],
                               ["signature", "Firma de consentimiento dibujada"],
                             ].map(([key, label]) => (
-                              <FormControlLabel key={key} label={label} control={
-                                <Checkbox checked={Boolean(definition.capabilities[key])}
-                                  disabled={saving || (key === "taskChange" && definition.processId !== 6 && !definition.capabilities.taskChange)}
-                                  onChange={(event) => change({ ...definition, capabilities: {
-                                    ...definition.capabilities, [key]: event.target.checked,
-                                  } })} />
-                              } />
+                              <FormControlLabel
+                                key={key}
+                                label={label}
+                                control={
+                                  <Checkbox
+                                    checked={Boolean(
+                                      definition.capabilities[key],
+                                    )}
+                                    disabled={
+                                      saving ||
+                                      (key === "taskChange" &&
+                                        definition.processId !== 6 &&
+                                        !definition.capabilities.taskChange)
+                                    }
+                                    onChange={(event) =>
+                                      change({
+                                        ...definition,
+                                        capabilities: {
+                                          ...definition.capabilities,
+                                          [key]: event.target.checked,
+                                        },
+                                      })
+                                    }
+                                  />
+                                }
+                              />
                             ))}
                             <Alert severity="info">
-                              Las correcciones de domicilio se registran por separado. Verificar el domicilio conserva la ubicación
-                              de la gestión y su precisión; no cambia la dirección ni las coordenadas originales de la cuenta.
+                              Las correcciones de domicilio se registran por
+                              separado. Verificar el domicilio conserva la
+                              ubicación de la gestión y su precisión; no cambia
+                              la dirección ni las coordenadas originales de la
+                              cuenta.
                             </Alert>
-                            {definition.processId !== 6 && definition.capabilities.taskChange && (
-                              <Alert severity="warning">Desactiva el cambio de tarea: sólo está disponible para Ejecución Fiscal.</Alert>
-                            )}
+                            {definition.processId !== 6 &&
+                              definition.capabilities.taskChange && (
+                                <Alert severity="warning">
+                                  Desactiva el cambio de tarea: sólo está
+                                  disponible para Ejecución Fiscal.
+                                </Alert>
+                              )}
                           </Stack>
                         </AccordionDetails>
                       </Accordion>
@@ -981,6 +1351,22 @@ export default function MobileForms() {
                               cambiar su posición.
                             </Typography>
                           </Box>
+                          <Stack direction="row" spacing={1}>
+                            <Button
+                              component="a"
+                              href="/catalogos-formularios"
+                              target="_blank"
+                              rel="noopener noreferrer"
+                            >
+                              Administrar catálogos
+                            </Button>
+                            <Button disabled={saving} onClick={refreshCatalogs}>
+                              Actualizar catálogos
+                            </Button>
+                          </Stack>
+                          {catalogError && (
+                            <Alert severity="warning">{catalogError}</Alert>
+                          )}
                           {!definition.fields.length && (
                             <Alert severity="info">
                               Este formulario aún no tiene campos. Añade el
@@ -989,46 +1375,18 @@ export default function MobileForms() {
                           )}
                           {definition.fields.map((field, index) => (
                             <FieldEditor
-                              key={field.id}
+                              key={`${editorEpoch}:${field.id}`}
                               index={index}
                               field={field}
-                              fields={definition.fields}
-                              onChange={(next) =>
-                                change({
-                                  ...definition,
-                                  fields: definition.fields.map((f, i) =>
-                                    i === index ? next : f,
-                                  ),
-                                })
-                              }
-                              onRemove={() =>
-                                change({
-                                  ...definition,
-                                  fields: definition.fields.filter(
-                                    (_, i) => i !== index,
-                                  ),
-                                })
-                              }
-                              onMove={(offset) => {
-                                const target = index + offset;
-                                if (
-                                  target < 0 ||
-                                  target >= definition.fields.length
-                                )
-                                  return;
-                                const fields = [...definition.fields];
-                                [fields[index], fields[target]] = [
-                                  fields[target],
-                                  fields[index],
-                                ];
-                                change({
-                                  ...definition,
-                                  fields: fields.map((f, i) => ({
-                                    ...f,
-                                    order: i,
-                                  })),
-                                });
-                              }}
+                              fields={fieldLinks}
+                              catalogs={catalogs}
+                              places={places}
+                              onPendingChange={markDirty}
+                              onConditions={editConditions}
+                              onAddCatalog={openCatalogLink}
+                              onEdit={editField}
+                              onRemove={removeField}
+                              onMove={moveField}
                             />
                           ))}
                           <Button
@@ -1230,16 +1588,29 @@ export default function MobileForms() {
                             >
                               Usar ejemplo de cita
                             </Button>
-                            <Button
-                              disabled={
-                                !definition.fields.some(
-                                  (f) => f.name === "tramite_municipal",
-                                )
-                              }
-                              onClick={() => addAction("procedures")}
-                            >
-                              Usar ejemplo de trámites
-                            </Button>
+                            {definition.fields.some(
+                              (f) =>
+                                f.catalog === "procedures" ||
+                                ((definition.engineVersion ?? 1) === 1 &&
+                                  f.name === "tramite_municipal"),
+                            ) && (
+                              <>
+                                {" "}
+                                <Button
+                                  disabled={
+                                    !definition.fields.some(
+                                      (f) =>
+                                        f.name === "tramite_municipal" ||
+                                        (f.control === "catalog" &&
+                                          f.catalog === "procedures"),
+                                    )
+                                  }
+                                  onClick={() => addAction("procedures")}
+                                >
+                                  Usar ejemplo de trámites
+                                </Button>
+                              </>
+                            )}
                           </Stack>
                         </Stack>
                       </Box>
@@ -1258,6 +1629,12 @@ export default function MobileForms() {
                           </Typography>
                         </Box>
                         <Box className="mobile-save-actions">
+                          <Button
+                            disabled={saving || !dirty}
+                            onClick={() => setCancelOpen(true)}
+                          >
+                            Cancelar
+                          </Button>
                           <Button
                             startIcon={<SaveOutlined />}
                             variant="outlined"
@@ -1280,6 +1657,33 @@ export default function MobileForms() {
               )}
             </>
           )}
+          <Dialog
+            open={cancelOpen}
+            onClose={() => setCancelOpen(false)}
+            maxWidth="sm"
+            fullWidth
+            aria-labelledby="discard-form-title"
+          >
+            <DialogTitle id="discard-form-title">
+              ¿Descartar los cambios sin guardar?
+            </DialogTitle>
+            <DialogContent>
+              Se restaurará la última versión cargada o guardada. No se
+              eliminará el formulario ni se cambiará lo publicado.
+            </DialogContent>
+            <DialogActions>
+              <Button onClick={() => setCancelOpen(false)} autoFocus>
+                Seguir editando
+              </Button>
+              <Button
+                onClick={discardChanges}
+                disabled={saving}
+                variant="contained"
+              >
+                Descartar cambios
+              </Button>
+            </DialogActions>
+          </Dialog>
           <Dialog
             open={publish}
             onClose={() => setPublish(false)}
@@ -1336,12 +1740,13 @@ export default function MobileForms() {
               <Stack spacing={2}>
                 <Typography variant="h6">{publishedResult?.name}</Typography>
                 <Alert severity="success" variant="outlined">
-                  Los cambios se guardaron y la versión {publishedResult?.version}
-                  {" "}ya está publicada.
+                  Los cambios se guardaron y la versión{" "}
+                  {publishedResult?.version} ya está publicada.
                 </Alert>
                 <Typography>
-                  En la app móvil, ve a Inicio → Actualizar cuentas para descargar los cambios.
-                  Las gestiones que ya estaban abiertas conservan su versión anterior.
+                  En la app móvil, ve a Inicio → Actualizar cuentas para
+                  descargar los cambios. Las gestiones que ya estaban abiertas
+                  conservan su versión anterior.
                 </Typography>
               </Stack>
             </DialogContent>
@@ -1376,6 +1781,79 @@ export default function MobileForms() {
           </Snackbar>
         </Stack>
       </Box>
-    </ThemeProvider>
+      <Dialog
+        open={Boolean(catalogLink)}
+        onClose={() => setCatalogLink(null)}
+        fullWidth
+        maxWidth="sm"
+      >
+        <DialogTitle>Mostrar un catálogo según la respuesta</DialogTitle>
+        <DialogContent>
+          <Stack spacing={3} sx={{ pt: 1 }}>
+            <Typography>Pregunta: {catalogParent?.label}</Typography>
+            <Alert severity="info">
+              La pregunta conservará sus opciones y los campos que ya muestra.
+              El catálogo se agregará como otro campo dependiente.
+            </Alert>
+            <TextField
+              select
+              label="Cuando se responda"
+              value={linkResponse}
+              onChange={(e) =>
+                setCatalogLink({ ...catalogLink, response: e.target.value })
+              }
+            >
+              {catalogParent?.options.filter(Boolean).map((option) => (
+                <MenuItem key={option} value={option}>
+                  {option}
+                </MenuItem>
+              ))}
+            </TextField>
+            <TextField
+              select
+              label="Catálogo que se mostrará"
+              value={catalogLink?.catalogId || ""}
+              onChange={(e) =>
+                setCatalogLink({
+                  ...catalogLink,
+                  catalogId: Number(e.target.value),
+                })
+              }
+            >
+              <MenuItem value="" disabled>
+                Selecciona un catálogo activo
+              </MenuItem>
+              {catalogs
+                .filter((c) => c.active)
+                .map((c) => (
+                  <MenuItem key={c.id} value={c.id}>
+                    {c.name} · {placeLabel(places, c.placeId)}
+                  </MenuItem>
+                ))}
+            </TextField>
+            {!catalogs.some((c) => c.active) && (
+              <Alert severity="warning">
+                Crea un catálogo activo y pulsa Actualizar catálogos en el
+                editor para poder elegirlo.
+              </Alert>
+            )}
+            <Typography variant="body2" color="text.secondary">
+              Después podrás configurar la etiqueta, obligatoriedad y cantidad
+              de selecciones del nuevo campo.
+            </Typography>
+          </Stack>
+        </DialogContent>
+        <DialogActions>
+          <Button onClick={() => setCatalogLink(null)}>Cancelar</Button>
+          <Button
+            variant="contained"
+            disabled={!catalogLink?.catalogId || !linkResponse}
+            onClick={applyCatalogLink}
+          >
+            Agregar selector dependiente
+          </Button>
+        </DialogActions>
+      </Dialog>
+    </TemaModulosSero>
   );
 }

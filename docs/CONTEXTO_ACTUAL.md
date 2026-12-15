@@ -1,0 +1,103 @@
+# Frontend: estado vigente e índice
+
+Actualizado: 10/12/2026. Leer AGENTS.md del repositorio y luego sólo la guía del tema.
+
+## Decisiones y trabajo vigente
+
+Revisión visual del 12/12/2026: Formularios móviles, SOS, Soporte, Seguimiento,
+Servicios Públicos y Dispositivos usan el diseño del `DESIGN.md` de la raíz de
+erpp-ser0 mediante un tema local compartido. Correcciones, límites y comprobaciones
+en [Diseño de módulos web](DISENO_MODULOS_WEB.md). Sin cambios de contratos ni despliegue.
+
+El usuario reserva las validaciones funcionales/físicas e integrales para **cuando genere
+la APK**; los recorridos web/backend que acompañen a la app quedan en esa misma etapa.
+Conservar los escenarios y aceptaciones sin pedir ahora nuevas matrices como siguiente tarea.
+Las comprobaciones automatizadas de nuevos cambios siguen las reglas del repositorio.
+
+Corrección de ubicación de gestiones y reporte de domicilios verificados **no se realizarán
+en este proyecto**. No quedan pospuestos; no retomar desarrollo, V011 ni habilitación remota
+por notas antiguas. No retirar código/datos ni las herramientas actuales de domicilio/GPS.
+
+Pendientes activos: recuperación administrativa y reglas de operación/retención en módulos
+nuevos; preparación remota y alcance del piloto; deuda de calidad y build web con memoria
+suficiente. Detalle e IDs en el [índice compartido](../../sero_web_backend/docs/PENDIENTES_VERSION_ESTABLE.md).
+No es una autorización para desarrollar todo, migrar, otorgar roles, enviar o desplegar.
+
+## Revisión de pull — 11/12/2026
+
+Merge41bf877 integra origin/master89a4b86 sobre e43c89e sin conflictos pendientes. Se
+conservan rutas de dispositivos/tracking/SOS/Soporte/Servicios Públicos/catálogos, campana y
+retiro de Apps del topbar. Transformación de56 archivos entrantes e imports relativos
+comprobados, ESLint de BarraSuperior y pruebas de configuración de producción aprobados;
+sin build completo ni despliegue. Código de Operación recibido requiere revisar sus propias
+dependencias SQL con el otro desarrollador; no amplía por sí solo el alcance de la beta.
+[Nota de navegación](NAVEGACION_WEB.md).
+
+## Vinculación de dispositivos — 10/12/2026
+
+Nuevo menú/pantalla Dispositivos autorizados, con solicitudes, aprobación, reemplazo, rechazo,
+revocación e historial por permiso/rol/plaza. Fuente y comprobaciones por alcance listas;
+SQL/permisos preparados sólo local con autorización; vinculación apagada hasta APK compatible. [Contrato y evidencia](../../sero_web_backend/docs/MOBILE_DEVICES.md).
+
+## Implementado y aceptado en términos generales
+
+| Área | Estado y guía |
+| --- | --- |
+| Navegación | Apps retirado del topbar; Ser0 Space → Mapa de plazas abre /map-list y aparece en el buscador. ESLint/transformación de archivos aprobados; build global posterior falló al límite1024MiB. [Navegación](NAVEGACION_WEB.md). |
+| Formularios/catálogos | Editor por pasos, fuentes web, catálogos genéricos y condiciones/dependencias implementados; usuario confirmó funcionamiento local. No publicar definiciones reales por continuidad. [Formularios](FORMULARIOS_MOVILES.md), [Catálogos](../../ser0_android/docs/CATALOGOS_CONFIGURABLES.md). |
+| Seguimiento | Mapa/lista/recorrido por plaza y servicios; permiso seguimiento.read para Coordinador4/Superadmin1 con plaza asignada. Usuario confirmó resolución general del envío y ajustes web. [Seguimiento](SEGUIMIENTO.md). |
+| SOS | Nueva/En atención/Cerrada, permisos/plaza e indicadores de entrega en fuente. Usuario aceptó funcionamiento general; WhatsApp SOS desactivado y beta real diferida. [SOS](SOS.md). |
+| Servicios Públicos | Bandeja, detalle, atención/historial, foto/ubicación y catálogo implementados; preparación sólo plaza8 y aceptación web local del usuario. [Servicios](SERVICIOS_PUBLICOS.md). |
+| Soporte | FAQ, tickets, bandeja global por permiso y foto inicial/por comentario. Aceptación general del usuario; fuente y columna SQL local completas. [Soporte](SOPORTE.md). |
+| Notificaciones y diseño | Campana SOS/Soporte aceptada; SOS por plazas asignadas y Soporte global para Superadmin. Variantes locales azul Ser0 en Soporte/SOS/Servicios Públicos aceptadas. [Notificaciones](NOTIFICACIONES.md). |
+
+## Qué sigue por hacer
+
+- Definir recuperación de avisos inciertos y conflictos de seguimiento, gestión de rechazos,
+  responsables, escalamiento, retención y capacidad: EST-04–06, EST-14–15 del índice.
+- Preparación remota específica y compatibilidad de módulos: EST-12/16. Comprobar estado
+  real por plaza antes de cualquier incremento, sin duplicar lo ya aplicado.
+- Deuda de calidad y empaquetado web: EST-17. Lint global tiene incidencias heredadas;
+  comprobaciones por alcance aprobadas no equivalen a lint global. Warnings heredados
+  JSX/Lottie/Browserslist/chunks. El build posterior a Ser0 Space quedó sin completar por
+  heap1024MiB; no repetir compilaciones pesadas por continuidad ni declarar ese build aprobado.
+- Matrices de permisos/concurrencia/sesión/fotos/avisos, adaptación visual y candidato final
+  quedan reservadas para la etapa APK. No reabrir como pendiente genérica la aceptación local
+  ya recibida de Soporte, formularios/catálogos, Servicios Públicos o notificaciones.
+
+## Configuración, permisos y publicación
+
+- Web correcta: este repositorio, React/Vite/MUI; no la carpeta hermana ser0.
+- .env.local conserva desarrollo. .env.production versionado apunta a API
+  https://seroapi.store/sero-web/api, WS wss://seroapi.store/sero-web/ws y REST externo
+  https://pulso-democratico.fly.dev/api. VITE_* es público; nunca secretos.
+- Vite valida destinos públicos/TLS en producción. Variables del proceso o archivos locales
+  pueden afectar precedencia; comprobarlas al preparar el candidato, sin sobrescribir privadas.
+- Firebase Hosting predeploy recompila producción. Usuario publica con
+  firebase deploy --only hosting; no despliega el agente. El cierre remoto de URLs/editor
+  fue confirmado por usuario el7/12, no acredita despliegue de módulos añadidos después.
+- Editor exige formularios.publish.global, Soporte soporte.update.global y los demás módulos
+  su permiso/rol/plaza correspondientes. Superadmin no tiene bypass por nombre. Preparación
+  de Soporte sólo concedió atención a Superadmin1; no ampliar roles o destinatarios por iniciativa.
+- backend/migraciones/WhatsApp producción se consultan en su resumen. No repetir V001–V018
+  ni incremento central aplicado, ni recuperar ajustes antiguos sobre webhook permanente.
+- Código previo de ubicaciones queda como antecedente fuera del alcance; no es una tarea
+  de publicación de este proyecto. Se mantienen código, integridad y datos existentes.
+
+## Consultar según la tarea
+
+| Tema | Documento o código de entrada |
+| --- | --- |
+| Pendientes para versión estable | [Índice compartido](../../sero_web_backend/docs/PENDIENTES_VERSION_ESTABLE.md) |
+| Soporte y tickets web/móvil | [SOPORTE.md](SOPORTE.md) |
+| SOS | [SOS.md](SOS.md) |
+| Seguimiento de gestores (nuevo módulo) | [SEGUIMIENTO.md](SEGUIMIENTO.md) |
+| Editor/URLs/validaciones y evidencia | [FORMULARIOS_MOVILES.md](FORMULARIOS_MOVILES.md) |
+| Convenciones UI/API | [CLAUDE.md](../CLAUDE.md), src/api/axios.js, src/App.jsx |
+| Configuración producción | ../.env.production, ../vite.config.js, ../scripts/production-config.mjs |
+| Despliegue Firebase | ../firebase.json y ../package.json |
+| Roles/permiso editor | src/scenes/roles-permisos, src/scenes/mobile-forms; backend rolesAdmin.controller.js |
+| Fotos de pagos | [payment-validation-photo-test-plan.md](payment-validation-photo-test-plan.md) |
+| SQL/backend/WhatsApp producción | [Resumen backend](../../sero_web_backend/docs/CONTEXTO_ACTUAL.md) |
+
+No se solicita ninguna validación ni despliegue por esta actualización documental.
