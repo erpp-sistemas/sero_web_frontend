@@ -38,6 +38,7 @@ const estadoDe = (c) => {
 	if (c.estado === 'descartada') return { tipo: 'neutro', texto: 'Descartada' }
 	return { tipo: 'error', texto: 'Rechazada' }
 }
+const punto = (lat, lon) => (lat && lon ? `${lat.toFixed(6)}, ${lon.toFixed(6)}` : 'sin ubicación')
 const celdaNumero = { textAlign: 'right', fontFeatureSettings: '"tnum"', whiteSpace: 'nowrap' }
 const compacta = { '& td, & th': { height: 32, py: '6px', px: '12px', fontSize: 13 } }
 const mono = { fontFamily: "'JetBrains Mono', ui-monospace, monospace", fontSize: 12 }
@@ -230,7 +231,12 @@ export const PanelUbicaciones = () => {
 										<TableCell sx={{ whiteSpace: 'nowrap', fontFeatureSettings: '"tnum"' }}>{fechaCompleta(c.fecha_gestion)} {c.fecha_gestion.slice(11, 16)}</TableCell>
 										<TableCell sx={{ ...mono, whiteSpace: 'nowrap' }}>{c.cuenta}</TableCell>
 										<TableCell>{c.gestor ?? '—'}</TableCell>
-										<TableCell sx={{ minWidth: 200 }}>{textoCorreccion(c)}</TableCell>
+										<TableCell sx={{ minWidth: 200 }}>
+											{textoCorreccion(c)}
+											<Box sx={{ ...mono, color: colores.texto3 }}>Original: {punto(c.latitud_original, c.longitud_original)}</Box>
+											{c.accion === 'corregir' && <Box sx={{ ...mono, color: colores.texto3 }}>Corregida: {punto(c.latitud, c.longitud)}</Box>}
+											{c.asistencia && <ChipEstado tipo="advertencia">Cuenta para el reporte de asistencia</ChipEstado>}
+										</TableCell>
 										<TableCell>{c.hecho_por ?? '—'}</TableCell>
 										<TableCell sx={{ whiteSpace: 'nowrap', fontFeatureSettings: '"tnum"' }}>{fechaCompleta(c.aplicado_en ?? c.creado_en)} {(c.aplicado_en ?? c.creado_en ?? '').slice(11, 16)}</TableCell>
 										<TableCell><ChipEstado tipo={estadoDe(c).tipo}>{estadoDe(c).texto}</ChipEstado></TableCell>

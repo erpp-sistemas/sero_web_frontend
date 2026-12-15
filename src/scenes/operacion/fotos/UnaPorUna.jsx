@@ -22,14 +22,15 @@ import BarraSubir, { Avance } from './BarraSubir'
 import { ACEPTA, TIPO_TEXTO, claveVisita, diaConNombre, huella, mono, revisarArchivo } from './comun'
 
 // Las fotos de un tipo en una visita: las que ya están, las que están por subir y "Agregar".
-const FilaTipo = ({ visita, tipo, porSubir, puede, puedeAgregar, onVerFoto, onAjustar, onMover, onAgregar, onQuitar }) => {
+const FilaTipo = ({ visita, tipo, porSubir, puede, puedeAgregar, onVerFoto, onAjustar, onMover, onAgregar, onQuitar, onDeshacer }) => {
 	const fotos = visita.fotos.filter((f) => f.clase === tipo)
-	const filtrada = { ...visita, fotos, sin_fachada: false, sin_evidencia: false }
+	const filtrada = { ...visita, fotos, solo_tipo: tipo, sin_fachada: false, sin_evidencia: false }
+	const quitadas = (visita.cambios ?? []).some((c) => c.quitada && c.vigente && String(c.tipo_antes ?? '').toLowerCase().includes(tipo))
 	return (
 		<Box sx={{ display: 'flex', gap: 2, alignItems: 'flex-start', flexWrap: { xs: 'wrap', sm: 'nowrap' }, py: 1, borderTop: `1px solid ${colores.linea}` }}>
 			<Typography sx={{ width: 90, flexShrink: 0, fontSize: 14, color: colores.tinta, pt: 1 }}>{TIPO_TEXTO[tipo]}</Typography>
 			<Box sx={{ flex: 1, minWidth: 0, display: 'flex', gap: 1, flexWrap: 'wrap', alignItems: 'flex-start' }}>
-				{fotos.length > 0 && <FotosVisita visita={filtrada} puede={puede} onVerFoto={onVerFoto} onAjustar={onAjustar} onMover={onMover} />}
+				{(fotos.length > 0 || quitadas) && <FotosVisita visita={filtrada} puede={puede} onVerFoto={onVerFoto} onAjustar={onAjustar} onMover={onMover} onDeshacer={onDeshacer} />}
 				{porSubir.map((p) => (
 					<Box key={p.clave} sx={{ position: 'relative', mt: 1 }}>
 						<Box sx={{ width: 72, border: `1px dashed ${colores.marino}`, borderRadius: '4px', overflow: 'hidden' }}>
@@ -54,7 +55,7 @@ const FilaTipo = ({ visita, tipo, porSubir, puede, puedeAgregar, onVerFoto, onAj
 }
 FilaTipo.propTypes = {
 	visita: PropTypes.object.isRequired, tipo: PropTypes.string.isRequired, porSubir: PropTypes.array.isRequired, puede: PropTypes.object, puedeAgregar: PropTypes.bool,
-	onVerFoto: PropTypes.func.isRequired, onAjustar: PropTypes.func.isRequired, onMover: PropTypes.func, onAgregar: PropTypes.func.isRequired, onQuitar: PropTypes.func.isRequired,
+	onVerFoto: PropTypes.func.isRequired, onAjustar: PropTypes.func.isRequired, onMover: PropTypes.func, onAgregar: PropTypes.func.isRequired, onQuitar: PropTypes.func.isRequired, onDeshacer: PropTypes.func,
 }
 
 const UnaPorUna = ({ contexto, datosCargas, carga, cuenta, onCuenta }) => {
@@ -160,7 +161,7 @@ const UnaPorUna = ({ contexto, datosCargas, carga, cuenta, onCuenta }) => {
 	const mover = (visita) => async (foto, lugar, principal) => {
 		setAviso(null)
 		try {
-			await operacionOrdenFotoRequest(contextoDe(visita), { foto: foto.id, lugar })
+			await operacionOrdenFotoRequest(contextoDe(visita), { foto: foto.id, lugar, id_usuario: visita.id_gestor, fecha: visita.dia, cuenta: visita.cuenta, id_gestion: visita.id })
 			trasCambio(principal ? 'Listo: es la foto principal de su tipo en esta visita.' : 'Foto movida.')
 		} catch (e) {
 			setAviso({ tipo: 'error', texto: mensajeDeError(e, 'No se pudo mover la foto. Intenta de nuevo.') })
@@ -225,7 +226,7 @@ const UnaPorUna = ({ contexto, datosCargas, carga, cuenta, onCuenta }) => {
 					) : (
 						<>
 							<Typography sx={{ fontSize: 13, color: colores.texto2, mb: 1.5 }}>
-								La foto principal de cada tipo es la que se usa como evidencia de esta visita. “Hora asignada”: la foto no traía su hora y el sistema le puso una para ordenarla.
+								La foto principal de cada tipo es la que usan Pagos Válidos y las fichas nuevas. “Hora asignada”: la foto no traía su hora y el sistema le puso una para ordenarla.
 							</Typography>
 							{datos.visitas.map((v) => {
 								const enFecha = v.puede_fecha.ok
@@ -255,6 +256,7 @@ const UnaPorUna = ({ contexto, datosCargas, carga, cuenta, onCuenta }) => {
 												onMover={mover(v)}
 												onAgregar={agregar}
 												onQuitar={quitar}
+												onDeshacer={(c) => setDeshacer({ cambio: c, cuenta: v.cuenta, visita: v })}
 											/>
 										))}
 										{otras.length > 0 && <Typography sx={{ fontSize: 13, color: colores.texto3 }}>{otras.length} {otras.length === 1 ? 'foto de otro tipo' : 'fotos de otro tipo'} en esta visita.</Typography>}

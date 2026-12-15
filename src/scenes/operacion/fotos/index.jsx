@@ -22,7 +22,7 @@ import MisCargas from './MisCargas'
 import ArchivosNombre from './ArchivosNombre'
 import CapturaRapida from './CapturaRapida'
 import InstruccionesFotos from './InstruccionesFotos'
-import { ACEPTA, AVISO_ALCANCE } from './comun'
+import { ACEPTA } from './comun'
 
 const PESTANAS = [
 	{ clave: 'archivos', texto: 'Archivos con nombre', requiere: 'crear' },
@@ -153,10 +153,9 @@ const FotosVisitas = () => {
 				<EncabezadoPagina
 					eyebrow="Operación · beta"
 					titulo="Fotos de las visitas"
-					descripcion="Completa las fotos de las visitas. Cada foto cuenta al subirla y se puede deshacer."
+					descripcion="Completa las fotos de las visitas. Cada foto cuenta al subirla, también en Pagos Válidos y las fichas nuevas, y se puede deshacer."
 					acciones={puede('operacion', 'read') ? <Button variant="outlined" startIcon={<ArrowBackIcon />} onClick={() => navigate('/operacion')}>Hoy en campo</Button> : null}
 				/>
-				{puedeVer && <Alert severity="info" icon={false} sx={{ mb: 3 }}>{AVISO_ALCANCE}</Alert>}
 				{contenido}
 			</Box>
 		</TemaSero>

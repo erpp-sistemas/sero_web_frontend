@@ -1,6 +1,6 @@
-// S05-H5.3: cambiar una foto de una visita (agregar la que falta, reemplazar, cambiar tipo, ocultar o volver a mostrar).
+// S05-H5.3: cambiar una foto de una visita (agregar la que falta, reemplazar, cambiar tipo o quitar).
 // S05-H5.13: motivo de catálogo y comentario opcional; se aplica al guardar y se puede deshacer desde el historial de la
-// visita. No cambia la foto de la app: el cambio vive en Operación.
+// visita. S05-H5.17: el cambio se guarda en registro_foto_movil: lo ven también Pagos Válidos, fichas nuevas y la app.
 import { useEffect, useRef, useState } from 'react'
 import PropTypes from 'prop-types'
 import { Alert, Box, Button, Dialog, DialogActions, DialogContent, DialogTitle, FormControlLabel, IconButton, MenuItem, Radio, RadioGroup, TextField, Typography } from '@mui/material'
@@ -10,7 +10,7 @@ import { colores } from '../../../tema/seroTheme'
 import { mensajeDeError } from '../../../api/usuariosAdmin'
 import { operacionAjusteFotoRequest } from '../../../api/operacion'
 import { Campo } from '../../usuarios/componentes/comunes'
-import { ACCIONES_AJUSTE, MAX_BYTES, TIPOS_ACEPTADOS, horaSegundos, revisarMotivo } from './ajustesFotos'
+import { ACCIONES_AJUSTE, MAX_BYTES, RECORDATORIO_FOTOS, TIPOS_ACEPTADOS, horaSegundos, revisarMotivo } from './ajustesFotos'
 import { etiquetaFoto, hora } from './utilidades'
 import MotivoCambio from './MotivoCambio'
 
@@ -28,7 +28,7 @@ const DialogoAjusteFoto = ({ pedido, contexto, idUsuario, fecha, motivos, onCerr
 	const abierto = Boolean(pedido)
 	const def = pedido ? ACCIONES_AJUSTE[pedido.accion] : null
 	const [tipo, setTipo] = useState('')
-	const [lugar, setLugar] = useState('final') // S05-H5.16-a: 'final' | 'antes|campo-12' | 'despues|ajuste-4'
+	const [lugar, setLugar] = useState('final') // S05-H5.16-a: 'final' | 'antes|campo-12' | 'despues|campo-14'
 	const [imagen, setImagen] = useState(null) // { datos, nombre }
 	const [motivo, setMotivo] = useState('')
 	const [comentario, setComentario] = useState('')
@@ -81,6 +81,7 @@ const DialogoAjusteFoto = ({ pedido, contexto, idUsuario, fecha, motivos, onCerr
 				fecha,
 				cuenta: pedido.visita.cuenta,
 				accion: pedido.accion,
+				id_gestion: pedido.visita.id,
 				...(pedido.foto ? { origen: pedido.foto.origen, id_foto: pedido.foto.id_foto } : {}),
 				...(def.pideTipo ? { tipo } : {}),
 				...(def.pideImagen ? { imagenBase64: imagen.datos } : {}),
@@ -130,6 +131,8 @@ const DialogoAjusteFoto = ({ pedido, contexto, idUsuario, fecha, motivos, onCerr
 						</TextField>
 					</Campo>
 				)}
+				{def.pideImagen && <Typography sx={{ fontSize: 14, color: colores.tinta }}>{RECORDATORIO_FOTOS}</Typography>}
+				{def.nota && <Typography sx={{ fontSize: 14, color: colores.tinta }}>{def.nota}</Typography>}
 				{def.pideImagen && (
 					<Campo id="ajuste-imagen" etiqueta={pedido.accion === 'reemplazar' ? 'Foto nueva' : 'Foto'} error={errores.imagen} ayuda="JPEG, PNG o WEBP de hasta 8 MB." obligatorio>
 						<input ref={archivoRef} id="ajuste-imagen" type="file" accept={TIPOS_ACEPTADOS.join(',')} onChange={elegirArchivo} hidden />
@@ -148,14 +151,13 @@ const DialogoAjusteFoto = ({ pedido, contexto, idUsuario, fecha, motivos, onCerr
 				)}
 				<MotivoCambio id="ajuste" motivos={motivos} motivo={motivo} comentario={comentario} onMotivo={setMotivo} onComentario={setComentario} errores={errores} />
 				<Typography sx={{ fontSize: 13, color: colores.texto2 }}>
-					Se aplica al guardar, con tu nombre y la hora, y se puede deshacer.
-					{pedido.accion === 'ocultar' ? ' Ocultar no borra la foto.' : ''} Lo que guardó la app no cambia.
+					Se aplica al guardar, con tu nombre y la hora, y se puede deshacer.{def.nota ? '' : ' También lo verán Pagos Válidos, las fichas nuevas y la app.'}
 				</Typography>
 				{error && <Alert severity="error">{error}</Alert>}
 			</DialogContent>
 			<DialogActions sx={{ px: 3, py: 2 }}>
 				<Button variant="outlined" onClick={onCerrar} disabled={enviando}>Cancelar</Button>
-				<Button variant="contained" onClick={enviar} disabled={enviando}>{enviando ? 'Guardando…' : 'Guardar cambio'}</Button>
+				<Button variant="contained" onClick={enviar} disabled={enviando}>{enviando ? 'Guardando…' : def.boton ?? 'Guardar cambio'}</Button>
 			</DialogActions>
 		</Dialog>
 	)

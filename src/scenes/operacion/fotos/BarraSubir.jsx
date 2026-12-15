@@ -6,7 +6,7 @@ import { Alert, Box, Button, LinearProgress, Typography } from '@mui/material'
 import { colores } from '../../../tema/seroTheme'
 import { numero } from '../componentes/utilidades'
 import MotivoCambio from '../componentes/MotivoCambio'
-import { revisarMotivo } from '../componentes/ajustesFotos'
+import { RECORDATORIO_FOTOS, revisarMotivo } from '../componentes/ajustesFotos'
 import { mensajeDeError } from '../../../api/usuariosAdmin'
 import { mono } from './comun'
 
@@ -61,6 +61,7 @@ const BarraSubir = ({ cantidad, motivos, motivoPorDefecto, comentarioObligatorio
 	return (
 		<Box component="section" aria-label="Subir las fotos" sx={{ position: 'sticky', bottom: 0, zIndex: 2, bgcolor: colores.blanco, borderTop: `1px solid ${colores.borde}`, pt: 2, pb: 2, mt: 3 }}>
 			{children}
+			<Typography sx={{ fontSize: 13, color: colores.tinta, mb: 1.5 }}>{RECORDATORIO_FOTOS}</Typography>
 			{error && <Alert severity="error" sx={{ mb: 1.5 }} onClose={() => setError('')}>{error}</Alert>}
 			{bloqueo && <Typography sx={{ fontSize: 13, color: '#9A5B00', mb: 1 }}>{bloqueo}</Typography>}
 			{comentarioObligatorio && <Typography sx={{ fontSize: 13, color: colores.texto2, mb: 1 }}>{comentarioObligatorio}</Typography>}

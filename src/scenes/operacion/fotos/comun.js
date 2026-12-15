@@ -5,7 +5,6 @@ export const ES_HEIC = /\.(heic|heif)$/i
 export const ES_FOTO = /\.(jpe?g|png|webp|heic|heif)$/i
 export const TEXTO_HEIC = 'Es una foto de iPhone (HEIC). Pídela en JPG.'
 export const ACEPTA = 'image/jpeg,image/png,image/webp,.heic,.heif'
-export const AVISO_ALCANCE = 'Por ahora, estas fotos completan las visitas en Operación. Para la evidencia de Pagos Válidos y fichas, súbelas como siempre.'
 export const NOMBRE_FORMA = { una: 'Una por una', nombre: 'Archivos con nombre', captura: 'Captura rápida' }
 export const TIPO_TEXTO = { fachada: 'Fachada', evidencia: 'Evidencia' }
 export const mono = { fontFamily: "'JetBrains Mono', ui-monospace, monospace", fontSize: 13 }

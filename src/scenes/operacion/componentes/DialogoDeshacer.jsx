@@ -29,6 +29,7 @@ const DialogoDeshacer = ({ pedido, contexto, motivos, onCerrar, onHecho }) => {
 
 	const enviar = async () => {
 		const e = revisarMotivo(motivo, comentario)
+		if (c?.asistencia && comentario.trim().length < 10) e.comentario = 'Escribe por qué se deshace (al menos 10 caracteres).'
 		setErrores(e)
 		if (Object.keys(e).length) return
 		setEnviando(true)
@@ -65,7 +66,8 @@ const DialogoDeshacer = ({ pedido, contexto, motivos, onCerrar, onHecho }) => {
 						{c.que} <Typography component="span" sx={{ fontSize: 13, color: colores.texto2 }}>· {pedido.cuenta} · {c.hecho_por ?? '—'}</Typography>
 					</Typography>
 				)}
-				<MotivoCambio id="deshacer" motivos={motivos} motivo={motivo} comentario={comentario} onMotivo={setMotivo} onComentario={setComentario} errores={errores} />
+				{c?.asistencia && <Alert severity="info">Es la primera o la última visita del día de ese gestor: el reporte de asistencia usa su ubicación y va a cambiar.</Alert>}
+				<MotivoCambio id="deshacer" motivos={motivos} motivo={motivo} comentario={comentario} onMotivo={setMotivo} onComentario={setComentario} errores={errores} comentarioObligatorio={Boolean(c?.asistencia)} />
 				<Typography sx={{ fontSize: 13, color: colores.texto2 }}>Vuelve al valor anterior. El cambio original se queda en el historial.</Typography>
 				{error && <Alert severity="error">{error}</Alert>}
 			</DialogContent>

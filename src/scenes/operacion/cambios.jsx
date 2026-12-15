@@ -246,9 +246,9 @@ export const PanelCambios = () => {
 										</TableCell>
 										<TableCell sx={{ minWidth: 160 }}>
 											{c.que}
-											{c.tipo === 'posicion' && (c.antes || c.despues) && (
+											{['posicion', 'ubicacion'].includes(c.tipo) && (c.antes || c.despues) && (
 												<Box sx={{ ...mono, color: colores.texto3 }}>
-													{c.antes ? `${c.antes.latitud.toFixed(6)}, ${c.antes.longitud.toFixed(6)}` : 'sin posición'} →{' '}<wbr />{c.despues ? `${c.despues.latitud.toFixed(6)}, ${c.despues.longitud.toFixed(6)}` : 'sin posición'}
+													{c.antes ? `${c.antes.latitud.toFixed(6)}, ${c.antes.longitud.toFixed(6)}` : (c.tipo === 'ubicacion' ? 'sin ubicación' : 'sin posición')} →{' '}<wbr />{c.despues ? `${c.despues.latitud.toFixed(6)}, ${c.despues.longitud.toFixed(6)}` : (c.tipo === 'ubicacion' ? 'sin ubicación' : 'sin posición')}
 												</Box>
 											)}
 										</TableCell>

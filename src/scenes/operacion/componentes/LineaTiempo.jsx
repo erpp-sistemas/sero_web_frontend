@@ -36,10 +36,13 @@ const UbicacionVisita = ({ visita: v, puede, onPedir }) => {
 						<ChipEstado tipo="info">Ubicación corregida</ChipEstado>
 						{vigente && <Typography sx={{ fontSize: 12, color: colores.texto2 }}>{textoCorreccion(vigente)}{vigente.hecho_por ? ` · ${vigente.hecho_por}` : ''}</Typography>}
 					</Box>
-					<Typography sx={{ fontSize: 12, color: colores.texto3, mt: 0.25 }}>
-						Original de la app: <Box component="span" sx={mono}>{coord(v.ubicacion_original)}</Box>
-						{v.metros_original_domicilio !== null && v.metros_original_domicilio !== undefined ? ` (a ${distanciaTexto(v.metros_original_domicilio).replace('≈ ', '')} del domicilio)` : ''}. En el mapa: círculo gris unido a la visita.
-					</Typography>
+					{/* D5: solo con Auditoría de evidencia */}
+					{v.ubicacion_original && (
+						<Typography sx={{ fontSize: 12, color: colores.texto3, mt: 0.25 }}>
+							Original del teléfono: <Box component="span" sx={mono}>{coord(v.ubicacion_original)}</Box>
+							{v.metros_original_domicilio !== null && v.metros_original_domicilio !== undefined ? ` (a ${distanciaTexto(v.metros_original_domicilio).replace('≈ ', '')} del domicilio)` : ''}. En el mapa: círculo gris unido a la visita.
+						</Typography>
+					)}
 				</Box>
 			)}
 			{puede?.corregir && (
@@ -161,7 +164,7 @@ const LineaTiempo = ({ visitas, reglas, seleccionada, onElegir, onVerFoto, puede
 										Para revisar: {s}
 									</Typography>
 								))}
-								<FotosVisita visita={v} puede={puedeFotos} onVerFoto={onVerFoto} onAjustar={onAjustar} onMover={onMoverFoto} />
+								<FotosVisita visita={v} puede={puedeFotos} onVerFoto={onVerFoto} onAjustar={onAjustar} onMover={onMoverFoto} onDeshacer={(c) => onDeshacer({ cambio: c, cuenta: v.cuenta })} />
 								{v.domicilio && (
 									<Typography sx={{ fontSize: 12, color: colores.texto3, mt: 0.5 }}>
 										Domicilio: {v.domicilio}{v.metros_domicilio !== null && !v.lejos_domicilio && (v.posicion_predio ?? 'con_posicion') === 'con_posicion' ? ` (la visita quedó a ${distanciaTexto(v.metros_domicilio).replace('≈ ', '')})` : ''}
