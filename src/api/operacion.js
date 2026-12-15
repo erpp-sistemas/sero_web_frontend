@@ -53,7 +53,12 @@ export const operacionPagosPeriodoRequest = (ctx, desde, hasta) =>
 	axios.get('/operacion/desempeno/pagos', { params: { ...params(ctx), desde, hasta }, timeout: 300000 })
 
 // S05-H5.7: carga masiva de fotos (operacion_fotos.create; aprobar: operacion_fotos.approve).
-export const operacionRevisarCargaRequest = (ctx, archivos) => axios.post('/operacion/fotos/cargas/revisar', { archivos }, { params: params(ctx), timeout: 120000 })
+// S05-H5.16-b "Fotos de las visitas" › Una por una.
+export const operacionCuentasFotosRequest = (ctx, q, filtros = {}) => axios.get('/operacion/fotos/cuentas', { params: { ...params(ctx), q, ...filtros }, timeout: 60000 })
+export const operacionGestoresFotosRequest = (ctx) => axios.get('/operacion/fotos/gestores', { params: params(ctx) })
+// S05-H5.16-c/d: a qué visita va cada foto. archivos: [{ i, nombre, tamano, sha256, cuenta?, tipo?, dia?, id_gestion? }]
+export const operacionResolverFotosRequest = (ctx, archivos, extra = {}) => axios.post('/operacion/fotos/resolver', { archivos, ...extra }, { params: params(ctx), timeout: 180000 })
+export const operacionFotosCuentaRequest = (ctx, cuenta) => axios.get(`/operacion/fotos/cuenta/${encodeURIComponent(cuenta)}`, { params: params(ctx), timeout: 60000 })
 export const operacionCrearCargaRequest = (ctx, cuerpo) => axios.post('/operacion/fotos/cargas', cuerpo, { params: params(ctx), timeout: 120000 })
 export const operacionSubirFotoCargaRequest = (ctx, idCarga, n, blob) =>
 	axios.put(`/operacion/fotos/cargas/${encodeURIComponent(idCarga)}/archivos/${encodeURIComponent(n)}`, blob, {

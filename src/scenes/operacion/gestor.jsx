@@ -355,6 +355,7 @@ const DetalleGestor = () => {
 									onMoverFoto={moverFoto}
 									puedeUbicacion={d.puede_ubicacion}
 									puedeCorregirPosicion={puede('predio_posicion', 'update')}
+									onVerCuenta={puede('operacion_fotos', 'read') ? (c) => navigate(`/operacion/fotos?cuenta=${encodeURIComponent(c)}`) : undefined}
 									onUbicacion={(visita, accion) => setUbicacion({ visita, accion })}
 									onDeshacer={setDeshacer}
 								/>

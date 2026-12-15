@@ -267,9 +267,9 @@ const Operacion = () => {
 					Desempeño
 				</Button>
 			</Box>
-			{puede('operacion_fotos', 'create') && (
-				<Button variant="outlined" onClick={() => navigate('/operacion/fotos/carga')}>
-					Cargar fotos
+			{puede('operacion_fotos', 'read') && (
+				<Button variant="outlined" onClick={() => navigate('/operacion/fotos')}>
+					Fotos de las visitas
 				</Button>
 			)}
 			{puede('operacion', 'export') && (

@@ -95,7 +95,7 @@ const PosicionNoConfiable = ({ visita, puede }) => {
 }
 PosicionNoConfiable.propTypes = { visita: PropTypes.object.isRequired, puede: PropTypes.bool }
 
-const LineaTiempo = ({ visitas, reglas, seleccionada, onElegir, onVerFoto, puedeFotos, onAjustar, puedeUbicacion, onUbicacion, onDeshacer, puedeCorregirPosicion = false, onMoverFoto }) => {
+const LineaTiempo = ({ visitas, reglas, seleccionada, onElegir, onVerFoto, puedeFotos, onAjustar, puedeUbicacion, onUbicacion, onDeshacer, puedeCorregirPosicion = false, onMoverFoto, onVerCuenta }) => {
 	const filas = useRef(new Map())
 
 	// Al elegir un punto en el mapa, la fila se muestra.
@@ -141,6 +141,9 @@ const LineaTiempo = ({ visitas, reglas, seleccionada, onElegir, onVerFoto, puede
 								<Box sx={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: 1 }}>
 									<Typography sx={{ ...mono, color: colores.tinta }}>{v.cuenta}</Typography>
 									<ChipResultado visita={v} />
+									{onVerCuenta && (
+										<Button size="small" onClick={(e) => { e.stopPropagation(); onVerCuenta(v.cuenta) }} sx={{ height: 26, fontSize: 12, px: 0.75 }} aria-label={`Ver las fotos de la cuenta ${v.cuenta}`}>Fotos de la cuenta ›</Button>
+									)}
 									{v.metros_desde_anterior !== null && (
 										<Typography sx={{ fontSize: 12, color: colores.texto3 }}>
 											{tiempoCorto(v.segundos_desde_anterior)} después de la anterior, a {distanciaTexto(v.metros_desde_anterior).replace('≈ ', '')}
@@ -189,6 +192,7 @@ LineaTiempo.propTypes = {
 	onAjustar: PropTypes.func.isRequired,
 	puedeUbicacion: PropTypes.object,
 	puedeCorregirPosicion: PropTypes.bool,
+	onVerCuenta: PropTypes.func,
 	onMoverFoto: PropTypes.func,
 	onUbicacion: PropTypes.func,
 	onDeshacer: PropTypes.func.isRequired,
