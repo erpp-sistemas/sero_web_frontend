@@ -3,7 +3,7 @@
 // recupera al elegir los mismos archivos. Nada se sube hasta presionar "Subir N fotos".
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import PropTypes from 'prop-types'
-import { Alert, Box, Button, ButtonBase, FormControlLabel, IconButton, MenuItem, Radio, RadioGroup, Skeleton, TextField, Typography } from '@mui/material'
+import { Alert, Box, Button, ButtonBase, FormControlLabel, IconButton, LinearProgress, MenuItem, Radio, RadioGroup, Skeleton, TextField, Typography } from '@mui/material'
 import CloseIcon from '@mui/icons-material/Close'
 import IconoCarpeta from '@mui/icons-material/PhotoLibraryOutlined'
 import IconoZip from '@mui/icons-material/UploadFile'
@@ -13,7 +13,7 @@ import { operacionCuentasFotosRequest, operacionGestoresFotosRequest, operacionR
 import { Campo, ChipEstado, EstadoPantalla } from '../../usuarios/componentes/comunes'
 import { numero } from '../componentes/utilidades'
 import BarraSubir, { Avance } from './BarraSubir'
-import { leerArchivos } from './leerArchivos'
+import { archivosArrastrados, leerArchivos } from './leerArchivos'
 import { Miniatura } from './ArchivosNombre'
 import { horaDeCamara } from './horaCamara'
 import { ACEPTA, ES_HEIC, MAX_BYTES, TEXTO_HEIC, TIPO_TEXTO, diaConNombre, huella, mono } from './comun'
@@ -59,7 +59,8 @@ const CapturaRapida = ({ contexto, datosCargas, carga, entrega, activa }) => {
 	const [historial, setHistorial] = useState([]) // claves guardadas, para Ctrl+Z
 	const [gestores, setGestores] = useState([])
 	const [filtro, setFiltro] = useState({ gestor: '', desde: '', hasta: '' })
-	const [leyendo, setLeyendo] = useState(false)
+	const [leyendo, setLeyendo] = useState(null) // { paso, hechas, total }
+	const [arrastrando, setArrastrando] = useState(false)
 	const entradaCuenta = useRef(null)
 	const zona = useRef(null) // los atajos de una tecla solo valen aquí (no al escribir el comentario o los filtros)
 	const inputArchivos = useRef(null)
@@ -85,20 +86,54 @@ const CapturaRapida = ({ contexto, datosCargas, carga, entrega, activa }) => {
 		setMensaje(n ? { tipo: 'info', texto: n === 1 ? 'Se recuperó 1 foto que ya habías capturado.' : `Se recuperaron ${numero(n)} fotos que ya habías capturado.` } : null)
 	}, [contexto])
 
-	const tomar = async (e) => {
-		const lista = [...(e.target.files ?? [])]
-		e.target.value = ''
-		if (!lista.length) return
-		setLeyendo(true)
+	// Fotos sueltas, carpeta, ZIP o lo que se arrastra. Si el nombre cumple la nomenclatura ("CUENTA F 09-12"), la cuenta y el tipo
+	// vienen llenos: solo hay que confirmar con Enter.
+	const procesar = async (lista) => {
+		setMensaje(null)
+		setLeyendo({ paso: 'Leyendo los archivos…', hechas: 0, total: 0 })
 		try {
-			const { fotos: leidas } = await leerArchivos(lista)
-			if (leidas.length) cargar(leidas)
-			else setMensaje({ tipo: 'warning', texto: 'No encontré fotos en lo que elegiste.' })
+			const { fotos: leidas, ignorados } = await leerArchivos(lista)
+			if (!leidas.length) {
+				setMensaje({ tipo: 'warning', texto: 'No encontré fotos en lo que elegiste.' })
+				return
+			}
+			let conNombre = 0
+			for (let k = 0; k < leidas.length; k += 500) {
+				setLeyendo({ paso: 'Buscando la cuenta en los nombres', hechas: k, total: leidas.length })
+				const parte = leidas.slice(k, k + 500)
+				try {
+					const { data } = await operacionResolverFotosRequest(contexto, parte.map((f, i) => ({ i, nombre: f.nombre, tamano: f.tamano })))
+					for (const r of data.archivos) {
+						const f = parte[r.i]
+						if (r.cuenta) { f.cuenta = r.cuenta; conNombre++ }
+						if (r.tipo) f.tipo = r.tipo
+					}
+				} catch {
+					// sin leer los nombres: se captura a mano
+				}
+			}
+			cargar(leidas)
+			const notas = []
+			if (conNombre) notas.push(`${numero(conNombre)} ${conNombre === 1 ? 'foto trae' : 'fotos traen'} la cuenta en su nombre: solo confirma con Enter.`)
+			if (ignorados) notas.push(`${numero(ignorados)} ${ignorados === 1 ? 'archivo no es foto y se ignoró' : 'archivos no son fotos y se ignoraron'}.`)
+			if (notas.length) setMensaje((m) => ({ tipo: 'info', texto: [m?.texto, ...notas].filter(Boolean).join(' ') }))
 		} catch (err) {
 			setMensaje({ tipo: 'error', texto: err?.message || 'No se pudieron leer los archivos.' })
 		} finally {
-			setLeyendo(false)
+			setLeyendo(null)
 		}
+	}
+	const tomar = (e) => {
+		const lista = [...(e.target.files ?? [])]
+		e.target.value = ''
+		if (lista.length) procesar(lista)
+	}
+	const soltar = async (e) => {
+		e.preventDefault()
+		setArrastrando(false)
+		if (leyendo || carga.subida?.enCurso) return
+		const lista = await archivosArrastrados(e.dataTransfer)
+		if (lista.length) procesar(lista)
 	}
 
 	// Las que vienen "por revisar" de Archivos con nombre.
@@ -235,7 +270,7 @@ const CapturaRapida = ({ contexto, datosCargas, carga, entrega, activa }) => {
 		if (fila.estado === 'ya_subida' || fila.estado === 'formato' || fila.estado === 'grande') { setMensaje({ tipo: 'error', texto: fila.mensaje }); return }
 		const repetida = fotos.some((f) => f.clave !== foto.clave && hechas[f.clave]?.sha256 && hechas[f.clave].sha256 === dato.sha256 && hechas[f.clave].visita.id_gestion === fila.visita.id_gestion && hechas[f.clave].tipo === tipo)
 		if (repetida) { setMensaje({ tipo: 'error', texto: 'Ese mismo archivo ya está en tus fotos capturadas para esa visita.' }); return }
-		if (['ya_tiene', 'en_otra'].includes(fila.estado) && confirmar !== fila.estado) {
+		if (['ya_tiene', 'en_otra', 'en_esta_visita'].includes(fila.estado) && confirmar !== fila.estado) {
 			setConfirmar(fila.estado)
 			setMensaje({ tipo: 'warning', texto: `${fila.mensaje} Enter otra vez para subirla igual, o Esc para saltarla.` })
 			return
@@ -322,6 +357,7 @@ const CapturaRapida = ({ contexto, datosCargas, carga, entrega, activa }) => {
 
 	const listas = fotos.filter((f) => hechas[f.clave] && !hechas[f.clave].saltada)
 	const saltadas = fotos.filter((f) => hechas[f.clave]?.saltada).length
+	const porCapturar = fotos.filter((f) => !hechas[f.clave]).length
 	const terminado = fotos.length > 0 && fotos.every((f) => hechas[f.clave])
 
 	const subir = async (motivo, comentario) => {
@@ -346,13 +382,27 @@ const CapturaRapida = ({ contexto, datosCargas, carga, entrega, activa }) => {
 
 	return (
 		<Box onKeyDown={teclado}>
-			<Box sx={{ display: 'flex', gap: 1.5, flexWrap: 'wrap', alignItems: 'center', mb: 2 }}>
-				<Button variant={fotos.length ? 'outlined' : 'contained'} startIcon={<IconoZip />} disabled={leyendo || carga.subida?.enCurso} onClick={() => inputArchivos.current?.click()}>{leyendo ? 'Leyendo…' : 'Elegir fotos o ZIP'}</Button>
-				<Button variant="outlined" startIcon={<IconoCarpeta />} disabled={leyendo || carga.subida?.enCurso} onClick={() => inputCarpeta.current?.click()}>Elegir carpeta</Button>
+			<Box
+				onDragOver={(e) => { e.preventDefault(); setArrastrando(true) }}
+				onDragLeave={() => setArrastrando(false)}
+				onDrop={soltar}
+				sx={{ border: `1px dashed ${arrastrando ? colores.marino : colores.borde}`, bgcolor: arrastrando ? colores.seleccion : colores.blanco, borderRadius: '4px', p: 2, mb: 2 }}
+			>
+				<Typography sx={{ color: colores.tinta, mb: 1.5 }}>Arrastra aquí las fotos, una carpeta o un ZIP.</Typography>
+			<Box sx={{ display: 'flex', gap: 1.5, flexWrap: 'wrap', alignItems: 'center' }}>
+				<Button variant={fotos.length ? 'outlined' : 'contained'} startIcon={<IconoZip />} disabled={Boolean(leyendo) || carga.subida?.enCurso} onClick={() => inputArchivos.current?.click()}>{leyendo ? 'Leyendo…' : 'Elegir fotos o ZIP'}</Button>
+				<Button variant="outlined" startIcon={<IconoCarpeta />} disabled={Boolean(leyendo) || carga.subida?.enCurso} onClick={() => inputCarpeta.current?.click()}>Elegir carpeta</Button>
 				<input ref={inputArchivos} type="file" hidden multiple accept={`${ACEPTA},.zip,application/zip`} onChange={tomar} aria-label="Fotos para captura rápida" />
 				<input ref={inputCarpeta} type="file" hidden multiple webkitdirectory="" onChange={tomar} aria-label="Carpeta para captura rápida" />
 				<Typography sx={{ fontSize: 13, color: colores.texto2 }}>Para fotos sin nombre ni texto. Se usa solo con teclado.</Typography>
 			</Box>
+			</Box>
+			{leyendo && (
+				<Box sx={{ mb: 2 }} aria-live="polite">
+					<Typography sx={{ fontSize: 13, color: colores.texto2, mb: 0.5 }}>{leyendo.paso}{leyendo.total ? `: ${numero(leyendo.hechas)} de ${numero(leyendo.total)}` : ''}</Typography>
+					<LinearProgress variant={leyendo.total ? 'determinate' : 'indeterminate'} value={leyendo.total ? (leyendo.hechas / leyendo.total) * 100 : 0} sx={{ height: 6, borderRadius: 9999 }} />
+				</Box>
+			)}
 			<Box component="details" sx={{ mb: 2 }}>
 				<Box component="summary" sx={{ fontSize: 14, color: colores.marino, cursor: 'pointer' }}>Ayuda para encontrar la cuenta (opcional): gestor y días{conFiltro ? ' · activa' : ''}</Box>
 				<Box sx={{ display: 'flex', gap: 2, flexWrap: 'wrap', mt: 1.5 }}>
@@ -375,10 +425,11 @@ const CapturaRapida = ({ contexto, datosCargas, carga, entrega, activa }) => {
 				<>
 					<Box sx={{ display: 'flex', justifyContent: 'space-between', gap: 2, flexWrap: 'wrap', mb: 1 }}>
 						<Typography sx={{ fontSize: 14, color: colores.tinta }} aria-live="polite">
-							Foto {numero(indice + 1)} de {numero(fotos.length)} · {numero(listas.length)} {listas.length === 1 ? 'lista' : 'listas'}{saltadas ? ` · ${numero(saltadas)} ${saltadas === 1 ? 'saltada' : 'saltadas'}` : ''}
+							{numero(fotos.length)} {fotos.length === 1 ? 'foto' : 'fotos'} · {numero(listas.length)} {listas.length === 1 ? 'lista' : 'listas'} · {numero(porCapturar)} por capturar · {numero(saltadas)} {saltadas === 1 ? 'saltada' : 'saltadas'}
 						</Typography>
 						<Typography sx={{ fontSize: 12, color: colores.texto3 }}>Enter guardar · F / E tipo · Esc saltar · ← anterior · Ctrl+Z deshacer · R girar · Ctrl+Enter subir</Typography>
 					</Box>
+					<LinearProgress variant="determinate" value={fotos.length ? ((listas.length + saltadas) / fotos.length) * 100 : 0} aria-label="Avance de la captura" sx={{ height: 6, borderRadius: 9999, mb: 2, bgcolor: colores.seleccion, '& .MuiLinearProgress-bar': { bgcolor: colores.marino } }} />
 					{terminado && <Alert severity="success" sx={{ mb: 2 }}>Terminaste de capturar. Revisa abajo y presiona “Subir” (o Ctrl+Enter).</Alert>}
 					<Box ref={zona} sx={{ display: 'grid', gridTemplateColumns: { xs: '1fr', md: 'minmax(0, 1.2fr) minmax(0, 1fr)' }, gap: 3, alignItems: 'start' }}>
 						<Box sx={{ bgcolor: colores.banda, border: `1px solid ${colores.linea}`, borderRadius: '4px', height: 420, display: 'flex', alignItems: 'center', justifyContent: 'center', overflow: 'hidden' }}>
@@ -388,7 +439,7 @@ const CapturaRapida = ({ contexto, datosCargas, carga, entrega, activa }) => {
 						</Box>
 						<Box sx={{ display: 'flex', flexDirection: 'column', gap: 2 }}>
 							<Typography sx={{ ...mono, color: colores.texto3, fontSize: 12, wordBreak: 'break-all' }}>
-								{foto.nombre}{dato?.camara ? ` · cámara ${diaConNombre(dato.camara)} ${dato.camara.slice(11, 16)}` : ''}
+								Foto {numero(indice + 1)} de {numero(fotos.length)} · {foto.nombre}{dato?.camara ? ` · cámara ${diaConNombre(dato.camara)} ${dato.camara.slice(11, 16)}` : ''}
 							</Typography>
 							<Campo id="captura-cuenta" etiqueta="Cuenta (ej. 101-1-338080)">
 								<TextField
@@ -397,10 +448,10 @@ const CapturaRapida = ({ contexto, datosCargas, carga, entrega, activa }) => {
 									inputProps={{ role: 'combobox', 'aria-expanded': sugerencias.length > 0, 'aria-controls': 'captura-sugerencias', 'aria-activedescendant': sugerida >= 0 ? `captura-op-${sugerida}` : undefined, inputMode: 'numeric' }}
 								/>
 								{sugerencias.length > 0 && (
-									<Box id="captura-sugerencias" role="listbox" sx={{ border: `1px solid ${colores.borde}`, borderRadius: '4px', mt: 0.5, maxHeight: 220, overflowY: 'auto' }}>
+									<Box id="captura-sugerencias" role="listbox" sx={{ bgcolor: colores.blanco, border: `1px solid ${colores.borde}`, borderRadius: '4px', boxShadow: '0 8px 24px rgba(15, 35, 64, 0.16)', mt: 0.5, p: 0.5, maxHeight: 220, overflowY: 'auto' }}>
 										{sugerencias.map((s, i) => (
 											<ButtonBase key={s.cuenta} id={`captura-op-${i}`} role="option" aria-selected={i === sugerida} tabIndex={-1} onClick={() => elegirSugerencia(s)}
-												sx={{ display: 'block', width: '100%', textAlign: 'left', px: 1.5, py: 0.75, bgcolor: i === sugerida ? colores.seleccion : colores.blanco }}>
+												sx={{ display: 'block', width: '100%', textAlign: 'left', px: 1.5, py: 0.75, borderRadius: '4px', bgcolor: i === sugerida ? colores.seleccion : colores.blanco, '&:hover': { bgcolor: colores.seleccion } }}>
 												<Typography sx={{ ...mono, color: colores.tinta }}>{s.cuenta}{s.falta?.length ? ` · falta ${s.falta.map((t) => TIPO_TEXTO[t].toLowerCase()).join(' y ')}` : ''}</Typography>
 												<Typography sx={{ fontSize: 12, color: colores.texto3 }}>{s.direccion ?? 'Sin dirección'}</Typography>
 											</ButtonBase>
@@ -427,7 +478,7 @@ const CapturaRapida = ({ contexto, datosCargas, carga, entrega, activa }) => {
 													))}
 												</RadioGroup>
 											)}
-								{fila && ['ya_tiene', 'en_otra', 'ya_subida'].includes(fila.estado) && <Box sx={{ mt: 0.5 }}><ChipEstado tipo="advertencia">{fila.mensaje}</ChipEstado></Box>}
+								{fila && ['ya_tiene', 'en_otra', 'en_esta_visita', 'ya_subida'].includes(fila.estado) && <Box sx={{ mt: 0.5 }}><ChipEstado tipo="advertencia">{fila.mensaje}</ChipEstado></Box>}
 							</Box>
 							<Box sx={{ display: 'flex', gap: 1.5, flexWrap: 'wrap' }}>
 								<Button variant={listas.length ? 'outlined' : 'contained'} onClick={guardar} disabled={carga.subida?.enCurso}>Guardar y seguir (Enter)</Button>

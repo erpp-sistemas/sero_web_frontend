@@ -342,7 +342,7 @@ const DetalleGestor = () => {
 									Línea de tiempo{filtro === 'todas' ? '' : ` · ${definicion.texto.toLowerCase()} (${visitasFiltradas.length})`}
 								</Typography>
 								<Typography sx={{ fontSize: 13, color: colores.texto2, mb: 1.5 }}>
-									La foto principal de cada tipo es la que usan Pagos Válidos y las fichas nuevas. “Hora asignada”: la foto no traía su hora y el sistema le puso una para ordenarla.
+									Principal: la foto de cada tipo que usan Pagos Válidos y las fichas nuevas (la de hora más reciente del día). “Hora asignada”: la foto no traía su hora y el sistema le puso una para ordenarla.
 								</Typography>
 								<LineaTiempo
 									visitas={visitasFiltradas}
@@ -398,7 +398,8 @@ const DetalleGestor = () => {
 			/>
 			{contexto && d && (
 				<>
-					<DialogoAjusteFoto pedido={ajuste} contexto={contexto} idUsuario={idUsuario} fecha={d.fecha} motivos={d.motivos?.foto ?? []} onCerrar={() => setAjuste(null)} onHecho={trasCambio} />
+					<DialogoAjusteFoto pedido={ajuste} contexto={contexto} idUsuario={idUsuario} fecha={d.fecha} motivos={d.motivos?.foto ?? []} onCerrar={() => setAjuste(null)} onHecho={trasCambio}
+						pideComentario={Boolean(d.puede_fotos?.reglas) && Math.round((Date.parse(`${String(d.generado_en).slice(0, 10)}T00:00:00Z`) - Date.parse(`${d.fecha}T00:00:00Z`)) / 86400000) > d.puede_fotos.reglas.dias_maximo} />
 					<DialogoDeshacer pedido={deshacer} contexto={contexto} motivos={d.motivos?.deshacer ?? []} onCerrar={() => setDeshacer(null)} onHecho={trasCambio} />
 					<DialogoUbicacion pedido={ubicacion} contexto={contexto} onCerrar={() => setUbicacion(null)} onHecho={(t) => { setUbicacion(null); trasCambio(t) }} />
 				</>

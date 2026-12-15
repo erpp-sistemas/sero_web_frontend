@@ -140,7 +140,7 @@ const FotosVisitas = () => {
 					</Box>
 				)}
 				<Box hidden={pestana !== 'una'} key={`una-${clave}`}>
-					<UnaPorUna contexto={contexto} datosCargas={misCargas} carga={carga} cuenta={busqueda.get('cuenta') ?? ''} onCuenta={(c) => irA('una', { cuenta: c })} />
+					<UnaPorUna activa={pestana === 'una'} contexto={contexto} datosCargas={misCargas} carga={carga} cuenta={busqueda.get('cuenta') ?? ''} onCuenta={(c) => irA('una', { cuenta: c })} />
 				</Box>
 				{pestana === 'cargas' && <MisCargas datos={misCargas} contexto={contexto} onCambio={cargarMisCargas} />}
 			</>

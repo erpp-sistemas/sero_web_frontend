@@ -164,6 +164,11 @@ const LineaTiempo = ({ visitas, reglas, seleccionada, onElegir, onVerFoto, puede
 										Para revisar: {s}
 									</Typography>
 								))}
+								{v.comparten_fotos > 0 && (
+									<Typography sx={{ fontSize: 12, color: colores.texto2, mt: 0.5 }}>
+										Esta cuenta tiene {v.comparten_fotos} visitas este día: comparten las mismas fotos.
+									</Typography>
+								)}
 								<FotosVisita visita={v} puede={puedeFotos} onVerFoto={onVerFoto} onAjustar={onAjustar} onMover={onMoverFoto} onDeshacer={(c) => onDeshacer({ cambio: c, cuenta: v.cuenta })} />
 								{v.domicilio && (
 									<Typography sx={{ fontSize: 12, color: colores.texto3, mt: 0.5 }}>

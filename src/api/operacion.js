@@ -86,6 +86,10 @@ export const operacionReporteUbicacionRequest = (ctx, desde, hasta) => axios.get
 export const operacionDeshacerFotoRequest = (ctx, id, cuerpo) => axios.post(`/operacion/fotos/ajustes/${id}/deshacer`, cuerpo, { params: params(ctx) })
 export const operacionDeshacerUbicacionRequest = (ctx, id, cuerpo) => axios.post(`/operacion/ubicaciones/${id}/deshacer`, cuerpo, { params: params(ctx) })
 export const operacionDeshacerCargaRequest = (ctx, id, cuerpo) => axios.post(`/operacion/fotos/cargas/${id}/deshacer`, cuerpo, { params: params(ctx) })
+// S05-H5.17: qué pasaría al deshacer (sin cambiar nada). El cuerpo de deshacer acepta cascada (cambio) o resolver (carga): deshace antes lo que lo bloquea.
+export const operacionRevisarDeshacerFotoRequest = (ctx, id) => axios.get(`/operacion/fotos/ajustes/${id}/deshacer/revisar`, { params: params(ctx) })
+export const operacionRevisarDeshacerUbicacionRequest = (ctx, id) => axios.get(`/operacion/ubicaciones/${id}/deshacer/revisar`, { params: params(ctx) })
+export const operacionRevisarDeshacerCargaRequest = (ctx, id) => axios.get(`/operacion/fotos/cargas/${id}/deshacer/revisar`, { params: params(ctx) })
 
 // S05-H5.13-e: Operación › Cambios recientes. filtros: { desde, hasta, persona?, tipo?, origen?, revisar? }
 export const operacionCambiosRequest = (ctx, { desde, hasta, persona, tipo, origen, revisar }) =>

@@ -66,7 +66,7 @@ const BarraSubir = ({ cantidad, motivos, motivoPorDefecto, comentarioObligatorio
 			{bloqueo && <Typography sx={{ fontSize: 13, color: '#9A5B00', mb: 1 }}>{bloqueo}</Typography>}
 			{comentarioObligatorio && <Typography sx={{ fontSize: 13, color: colores.texto2, mb: 1 }}>{comentarioObligatorio}</Typography>}
 			<Box sx={{ display: 'grid', gridTemplateColumns: { xs: '1fr', md: 'minmax(220px, 280px) 1fr auto' }, gap: 2, alignItems: 'start' }}>
-				<MotivoCambio id="subir" motivos={motivos} motivo={motivo} comentario={comentario} onMotivo={setMotivo} onComentario={setComentario} errores={errores} ayudaComentario="" filasComentario={1} />
+				<MotivoCambio id="subir" motivos={motivos} motivo={motivo} comentario={comentario} onMotivo={setMotivo} onComentario={setComentario} errores={errores} ayudaComentario="" filasComentario={1} comentarioObligatorio={Boolean(comentarioObligatorio)} />
 				<Box sx={{ alignSelf: 'start', mt: { md: 3 } }}>
 					<Button variant="contained" onClick={subir} disabled={ocupado || Boolean(bloqueo)} data-atajo={atajo}>
 						{ocupado ? 'Subiendo…' : `Subir ${numero(cantidad)} ${cantidad === 1 ? 'foto' : 'fotos'}`}

@@ -22,6 +22,9 @@ import BarraSubir, { Avance } from './BarraSubir'
 import { ACEPTA, TIPO_TEXTO, claveVisita, diaConNombre, huella, mono, revisarArchivo } from './comun'
 
 // Las fotos de un tipo en una visita: las que ya están, las que están por subir y "Agregar".
+// Pagos Válidos y las fichas toman las fotos por cuenta y día, no por visita.
+const avisoCompartidas = (n) => `Esta cuenta tiene ${n} visitas este día: comparten las mismas fotos. La principal de cada tipo es la misma para todas.`
+
 const FilaTipo = ({ visita, tipo, porSubir, puede, puedeAgregar, onVerFoto, onAjustar, onMover, onAgregar, onQuitar, onDeshacer }) => {
 	const fotos = visita.fotos.filter((f) => f.clase === tipo)
 	const filtrada = { ...visita, fotos, solo_tipo: tipo, sin_fachada: false, sin_evidencia: false }
@@ -58,7 +61,8 @@ FilaTipo.propTypes = {
 	onVerFoto: PropTypes.func.isRequired, onAjustar: PropTypes.func.isRequired, onMover: PropTypes.func, onAgregar: PropTypes.func.isRequired, onQuitar: PropTypes.func.isRequired, onDeshacer: PropTypes.func,
 }
 
-const UnaPorUna = ({ contexto, datosCargas, carga, cuenta, onCuenta }) => {
+const UnaPorUna = ({ contexto, datosCargas, carga, cuenta, onCuenta, activa = true }) => {
+	const [menuAbierto, setMenuAbierto] = useState(false) // la lista de cuentas no se queda abierta al cambiar de pestaña
 	const [texto, setTexto] = useState(cuenta)
 	const [opciones, setOpciones] = useState([])
 	const [datos, setDatos] = useState(null)
@@ -177,6 +181,9 @@ const UnaPorUna = ({ contexto, datosCargas, carga, cuenta, onCuenta }) => {
 			<Box component="form" onSubmit={(e) => { e.preventDefault(); elegir(texto) }} sx={{ display: 'flex', gap: 1.5, alignItems: 'flex-end', flexWrap: 'wrap', mb: 2 }}>
 				<Autocomplete
 					freeSolo
+					open={menuAbierto && activa && opciones.length > 0}
+					onOpen={() => setMenuAbierto(true)}
+					onClose={() => setMenuAbierto(false)}
 					autoHighlight={false}
 					options={opciones}
 					filterOptions={(x) => x}
@@ -226,7 +233,7 @@ const UnaPorUna = ({ contexto, datosCargas, carga, cuenta, onCuenta }) => {
 					) : (
 						<>
 							<Typography sx={{ fontSize: 13, color: colores.texto2, mb: 1.5 }}>
-								La foto principal de cada tipo es la que usan Pagos Válidos y las fichas nuevas. “Hora asignada”: la foto no traía su hora y el sistema le puso una para ordenarla.
+								Principal: la foto de cada tipo que usan Pagos Válidos y las fichas nuevas (la de hora más reciente del día). “Hora asignada”: la foto no traía su hora y el sistema le puso una para ordenarla.
 							</Typography>
 							{datos.visitas.map((v) => {
 								const enFecha = v.puede_fecha.ok
@@ -241,6 +248,7 @@ const UnaPorUna = ({ contexto, datosCargas, carga, cuenta, onCuenta }) => {
 											<ChipEstado tipo={v.estado === 'completa' ? 'exito' : 'advertencia'}>{v.estado === 'completa' ? 'Completa' : 'Incompleta'}</ChipEstado>
 											{v.faltan.length > 0 && <Typography sx={{ fontSize: 13, color: colores.texto2 }}>{v.faltan.join(' · ')}</Typography>}
 										</Box>
+										{v.comparten_fotos > 0 && <Alert severity="info" icon={false} sx={{ mb: 1 }}>{avisoCompartidas(v.comparten_fotos)}</Alert>}
 										{v.es_de_hoy && <Typography sx={{ fontSize: 13, color: colores.texto3, mb: 1 }}>Es de hoy: la app todavía puede mandar sus fotos.</Typography>}
 										{!enFecha && <Alert severity="info" sx={{ mb: 1 }}>{v.puede_fecha.mensaje}</Alert>}
 										{['fachada', 'evidencia'].map((tipo) => (
@@ -296,6 +304,7 @@ const UnaPorUna = ({ contexto, datosCargas, carga, cuenta, onCuenta }) => {
 				contexto={ajuste ? contextoDe(ajuste.visita) : contexto}
 				idUsuario={ajuste?.visita.id_gestor}
 				fecha={ajuste?.visita.dia}
+				pideComentario={Boolean(ajuste?.visita.puede_fecha?.pide_comentario)}
 				motivos={datos?.motivos?.foto ?? []}
 				onCerrar={() => setAjuste(null)}
 				onHecho={trasCambio}
@@ -317,6 +326,7 @@ UnaPorUna.propTypes = {
 	carga: PropTypes.object.isRequired,
 	cuenta: PropTypes.string,
 	onCuenta: PropTypes.func.isRequired,
+	activa: PropTypes.bool,
 }
 
 export default UnaPorUna

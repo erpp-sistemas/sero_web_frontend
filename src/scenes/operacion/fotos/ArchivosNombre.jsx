@@ -27,6 +27,7 @@ const VISTA = {
 	ok: ['exito', 'Lista'],
 	ya_tiene: ['advertencia', 'Ya tiene esa foto'],
 	en_otra: ['advertencia', 'Usada en otra visita'],
+	en_esta_visita: ['advertencia', 'Ya está en esta visita'],
 	revisar_fecha: ['advertencia', 'Confirma la fecha'],
 	varias_visitas: ['advertencia', 'Elige la visita'],
 	sin_visita_dia: ['advertencia', 'Sin visita ese día'],
@@ -42,7 +43,7 @@ const VISTA = {
 	ya_subida: ['neutro', 'Ya subida'],
 	repetida: ['neutro', 'Repetida'],
 }
-const REVISAR = new Set(['ya_tiene', 'en_otra', 'revisar_fecha', 'varias_visitas', 'sin_visita_dia', 'sin_tipo', 'sin_cuenta', 'cuenta_no_existe', 'fecha_mala'])
+const REVISAR = new Set(['ya_tiene', 'en_otra', 'en_esta_visita', 'revisar_fecha', 'varias_visitas', 'sin_visita_dia', 'sin_tipo', 'sin_cuenta', 'cuenta_no_existe', 'fecha_mala'])
 const NO_SE_PUEDE = new Set(['formato', 'grande', 'muy_atras', 'otro_proceso', 'sin_visita'])
 const FILTROS = [
 	{ clave: 'todas', texto: 'Todas', aplica: () => true, explica: 'Todo lo que elegiste.' },
@@ -164,6 +165,16 @@ const ArchivosNombre = ({ contexto, datosCargas, carga, onCapturar }) => {
 		if (lista.length) procesar(lista)
 	}
 
+	// Empezar de nuevo: limpia todo lo elegido (lo ya subido no se toca).
+	const empezarDeNuevo = () => {
+		setFilas([])
+		setAviso(null)
+		setFiltro('todas')
+		setPagina(0)
+		setCorregir(null)
+	}
+	const quitarFila = (clave) => setFilas((l) => l.filter((f) => f.clave !== clave))
+
 	const cambiar = (clave, cambios) => setFilas((l) => l.map((f) => (f.clave === clave ? { ...f, ...cambios } : f)))
 	// Vuelve a preguntar por una fila con lo que la persona corrigió.
 	const resolverDeNuevo = async (fila, cambios) => {
@@ -243,6 +254,7 @@ const ArchivosNombre = ({ contexto, datosCargas, carga, onCapturar }) => {
 					</Box>
 					<Box sx={{ display: 'flex', gap: 2, alignItems: 'center', flexWrap: 'wrap', mb: 1.5 }}>
 						<Typography sx={{ fontSize: 13, color: colores.texto2 }}>{definicion.explica}</Typography>
+						<Button size="small" variant="outlined" sx={{ height: 32, ml: 'auto' }} disabled={Boolean(leyendo) || carga.subida?.enCurso} onClick={empezarDeNuevo}>Empezar de nuevo</Button>
 						{porRevisar.length > 0 && onCapturar && (
 							<Button size="small" onClick={() => onCapturar(porRevisar)}>Terminar las {numero(porRevisar.length)} por revisar en captura rápida ›</Button>
 						)}
@@ -290,6 +302,7 @@ const ArchivosNombre = ({ contexto, datosCargas, carga, onCapturar }) => {
 												<Box sx={{ display: 'flex', gap: 0.5, flexWrap: 'wrap' }}>
 													{(f.sugerencias ?? []).map((s) => <Button key={s} size="small" sx={{ height: 28, fontSize: 12 }} onClick={() => resolverDeNuevo(f, { cuenta: s })}>Usar {s}</Button>)}
 													{REVISAR.has(f.estado) && !f.subida && <Button size="small" sx={{ height: 28, fontSize: 12 }} onClick={() => setCorregir(f)}>Corregir ›</Button>}
+													{!carga.subida?.enCurso && <Button size="small" sx={{ height: 28, fontSize: 12 }} onClick={() => quitarFila(f.clave)} aria-label={`Quitar ${f.nombre} de la lista`}>Quitar de la lista</Button>}
 												</Box>
 											</TableCell>
 										</TableRow>

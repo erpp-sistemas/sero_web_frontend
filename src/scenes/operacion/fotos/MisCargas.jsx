@@ -14,6 +14,11 @@ const ESTADO_CARGA = {
 	subiendo: { tipo: 'info', texto: 'Sin terminar' },
 	por_aprobar: { tipo: 'advertencia', texto: 'Por aprobar (modelo anterior)' },
 	terminada: { tipo: 'exito', texto: 'Aplicada' },
+	// S05-H5.17: el estado real de una carga terminada, según lo que sigue en sus visitas
+	aplicada: { tipo: 'exito', texto: 'Aplicada' },
+	deshecha: { tipo: 'neutro', texto: 'Deshecha' },
+	deshecha_en_parte: { tipo: 'advertencia', texto: 'Deshecha en parte' },
+	sin_fotos: { tipo: 'neutro', texto: 'Sin fotos' },
 	descartada: { tipo: 'neutro', texto: 'Descartada' },
 	cancelado: { tipo: 'neutro', texto: 'Cancelada' },
 }
@@ -38,7 +43,7 @@ const MisCargas = ({ datos, contexto, onCambio }) => {
 							<TableCell>Estado</TableCell>
 							<TableCell sx={{ textAlign: 'right' }}>Subidas</TableCell>
 							<TableCell sx={{ textAlign: 'right' }}>Aplicadas</TableCell>
-							<TableCell sx={{ textAlign: 'right' }}>Deshechas</TableCell>
+							<TableCell sx={{ textAlign: 'right' }}>Deshechas o quitadas</TableCell>
 							<TableCell><Box component="span" sx={{ position: 'absolute', width: 1, height: 1, overflow: 'hidden', clip: 'rect(0 0 0 0)' }}>Acciones</Box></TableCell>
 						</TableRow>
 					</TableHead>
@@ -51,10 +56,10 @@ const MisCargas = ({ datos, contexto, onCambio }) => {
 									<Typography sx={{ fontSize: 13, color: colores.tinta }}>{NOMBRE_FORMA[l.forma] ?? 'Carga anterior'}</Typography>
 									<Typography sx={{ fontSize: 12, color: colores.texto3 }}>{l.motivo}</Typography>
 								</TableCell>
-								<TableCell><ChipEstado tipo={ESTADO_CARGA[l.estado]?.tipo ?? 'neutro'}>{ESTADO_CARGA[l.estado]?.texto ?? l.estado}</ChipEstado></TableCell>
+								<TableCell><ChipEstado tipo={ESTADO_CARGA[l.estado_real ?? l.estado]?.tipo ?? 'neutro'}>{l.estado_texto ?? ESTADO_CARGA[l.estado_real ?? l.estado]?.texto ?? l.estado}</ChipEstado></TableCell>
 								<TableCell sx={{ textAlign: 'right', fontFeatureSettings: '"tnum"' }}>{numero(l.subidas)} / {numero(l.total)}</TableCell>
 								<TableCell sx={{ textAlign: 'right', fontFeatureSettings: '"tnum"' }}>{numero(l.aplicadas)}</TableCell>
-								<TableCell sx={{ textAlign: 'right', fontFeatureSettings: '"tnum"' }}>{numero(l.deshechas)}</TableCell>
+								<TableCell sx={{ textAlign: 'right', fontFeatureSettings: '"tnum"' }}>{numero(l.estado === 'terminada' ? l.quitadas_o_deshechas : l.deshechas)}</TableCell>
 								<TableCell sx={{ textAlign: 'right', whiteSpace: 'nowrap' }}>
 									{l.puede_deshacer && <Button size="small" sx={{ height: 32, fontSize: 13 }} onClick={() => setDeshacer({ carga: { id: l.id, aplicadas: l.aplicadas } })}>Deshacer carga</Button>}
 								</TableCell>
@@ -69,7 +74,7 @@ const MisCargas = ({ datos, contexto, onCambio }) => {
 	return (
 		<Box>
 			{aviso && <Alert severity={aviso.tipo} onClose={() => setAviso(null)} sx={{ mb: 2 }}>{aviso.texto}</Alert>}
-			<Typography sx={{ color: colores.texto2, mb: 2 }}>“Deshacer carga” regresa sus fotos; las que tuvieron un cambio después se quedan y se te avisa. Tus últimas 10 cargas de este servicio.</Typography>
+			<Typography sx={{ color: colores.texto2, mb: 2 }}>“Deshacer carga” regresa sus fotos. Antes de confirmar verás cuáles se deshacen y cuáles no, y por qué. Tus últimas 10 cargas de este servicio.</Typography>
 			{contenido}
 			<DialogoDeshacer
 				pedido={deshacer}

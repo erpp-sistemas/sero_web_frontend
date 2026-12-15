@@ -24,7 +24,8 @@ const leerArchivo = (archivo) => new Promise((resolve, reject) => {
 })
 
 // pedido: { accion, visita, foto?, tipoSugerido? }
-const DialogoAjusteFoto = ({ pedido, contexto, idUsuario, fecha, motivos, onCerrar, onHecho }) => {
+// pideComentario: la visita es de más de 90 días (solo un Superadmin): el comentario es obligatorio.
+const DialogoAjusteFoto = ({ pedido, contexto, idUsuario, fecha, motivos, onCerrar, onHecho, pideComentario = false }) => {
 	const abierto = Boolean(pedido)
 	const def = pedido ? ACCIONES_AJUSTE[pedido.accion] : null
 	const [tipo, setTipo] = useState('')
@@ -69,6 +70,7 @@ const DialogoAjusteFoto = ({ pedido, contexto, idUsuario, fecha, motivos, onCerr
 
 	const enviar = async () => {
 		const nuevos = revisarMotivo(motivo, comentario)
+		if (pideComentario && comentario.trim().length < 10) nuevos.comentario = 'Esta visita es de hace más de 90 días: explica por qué se cambia (al menos 10 caracteres).'
 		if (def.pideTipo && !tipo) nuevos.tipo = 'Elige fachada o evidencia.'
 		if (def.pideImagen && !imagen) nuevos.imagen = 'Elige la foto.'
 		setErrores(nuevos)
@@ -149,7 +151,7 @@ const DialogoAjusteFoto = ({ pedido, contexto, idUsuario, fecha, motivos, onCerr
 						)}
 					</Campo>
 				)}
-				<MotivoCambio id="ajuste" motivos={motivos} motivo={motivo} comentario={comentario} onMotivo={setMotivo} onComentario={setComentario} errores={errores} />
+				<MotivoCambio id="ajuste" motivos={motivos} motivo={motivo} comentario={comentario} onMotivo={setMotivo} onComentario={setComentario} errores={errores} comentarioObligatorio={pideComentario} />
 				<Typography sx={{ fontSize: 13, color: colores.texto2 }}>
 					Se aplica al guardar, con tu nombre y la hora, y se puede deshacer.{def.nota ? '' : ' También lo verán Pagos Válidos, las fichas nuevas y la app.'}
 				</Typography>
@@ -171,6 +173,7 @@ DialogoAjusteFoto.propTypes = {
 	motivos: PropTypes.array.isRequired,
 	onCerrar: PropTypes.func.isRequired,
 	onHecho: PropTypes.func.isRequired,
+	pideComentario: PropTypes.bool,
 }
 
 export default DialogoAjusteFoto
