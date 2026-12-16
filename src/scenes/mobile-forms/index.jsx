@@ -3,6 +3,7 @@ import ScienceOutlined from "@mui/icons-material/ScienceOutlined";
 import { memo, useCallback, useEffect, useMemo, useRef, useState } from "react";
 import {
   configureCatalogFields,
+  legacyCatalogTriggers,
   removeFormField,
   conditionalTargets,
   setConditionalFields,
@@ -945,9 +946,7 @@ export default function MobileForms() {
     (next) => {
       setDefinition((previous) => {
         const value = typeof next === "function" ? next(previous) : next;
-        return value.fields.some((f) => f.control === "catalog")
-          ? configureCatalogFields(value)
-          : value;
+        return configureCatalogFields(value);
       });
       markDirty();
     },
@@ -1070,6 +1069,11 @@ export default function MobileForms() {
       setSection(0);
       return;
     }
+    const preparedDefinition = configureCatalogFields(definition);
+    if (preparedDefinition !== definition) {
+      setDefinition(preparedDefinition);
+      markDirty();
+    }
     setSaving(true);
     setError("");
     setNotice("");
@@ -1078,12 +1082,13 @@ export default function MobileForms() {
     try {
       const { data } = await saveMobileForm(
         processId,
-        definition,
+        preparedDefinition,
         version,
         shouldPublish,
       );
       setVersion(data.version);
-      baseline.current = structuredClone(definition);
+      setDefinition(preparedDefinition);
+      baseline.current = structuredClone(preparedDefinition);
       setDirty(false);
       setNotice(
         shouldPublish
@@ -1299,6 +1304,27 @@ export default function MobileForms() {
                           Probar formulario
                         </Button>
                       </Stack>
+                      {legacyCatalogTriggers(definition).length > 0 && (
+                        <Alert
+                          severity="warning"
+                          action={
+                            <Button
+                              onClick={() =>
+                                change(configureCatalogFields(definition))
+                              }
+                            >
+                              Preparar relaciones explícitas
+                            </Button>
+                          }
+                        >
+                          Esta versión heredada abre selectores de trámites o
+                          reportes al responder Sí, aunque no estén en las
+                          condiciones. Las nuevas versiones usarán sólo los
+                          campos y relaciones configurados. Prepara y prueba esa
+                          versión antes de publicarla. Los borradores anteriores
+                          conservan su funcionamiento.
+                        </Alert>
+                      )}
                       <TextField
                         label="Nombre del formulario"
                         value={definition.name}
@@ -1308,7 +1334,9 @@ export default function MobileForms() {
                       />
                       {(definition.engineVersion ?? 1) >= 2 && (
                         <Alert severity="info">
-                          Este formulario requiere la app con soporte de
+                          Sólo aparecen los catálogos que agregues y relaciones
+                          expresamente; una pregunta Sí/No no los activa por su
+                          nombre. Este formulario requiere la app con soporte de
                           catálogos configurables. Las versiones anteriores
                           conservarán sus datos y deberán actualizarse para
                           descargarlo.
@@ -1812,6 +1840,15 @@ export default function MobileForms() {
                   {definition?.photos.length} tipos de foto ·{" "}
                   {definition?.actions.length} acciones de WhatsApp
                 </Typography>
+                {legacyCatalogTriggers(definition ?? { fields: [] }).length >
+                  0 && (
+                  <Alert severity="warning">
+                    Esta publicación retirará los selectores automáticos
+                    heredados. Sólo aparecerán los catálogos que hayas agregado
+                    y relacionado expresamente. Los borradores abiertos
+                    conservan su versión anterior.
+                  </Alert>
+                )}
                 <Alert severity="info">
                   El servidor comprobará condiciones y variables. Las nuevas
                   descargas usarán esta versión. Los borradores existentes

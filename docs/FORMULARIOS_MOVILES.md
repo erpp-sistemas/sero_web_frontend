@@ -1,5 +1,53 @@
 # Formularios móviles y WhatsApp
 
+## Catálogos sólo mediante relaciones explícitas — 16/12/2026
+
+Usuario aportó consulta de producción de Atención ciudadana: form11/proceso17, draft_version1,
+revisión be7ef253c3534d1d144f6028e0e3f2bc92689a61ea4ab971d4a5cf0c5d5c3daf, sin engineVersion
+(motor1).24 campos y ningún control catalog. tramite_municipal, id50, tiene Si→contacto;
+reporte_ciudadano, id54, tiene Si→numero_whatsapp. El selector no figuraba en la relación:
+Android/backend motor1 lo infieren por nombre por compatibilidad. Usuario confirmó que ocurrió
+en una gestión nueva después de actualizar cuentas, no sólo en un borrador anterior.
+
+Corregida preparación de la copia editable: configureCatalogFields sólo establece engineVersion3,
+sin generar campos procedures/reports, reasignar órdenes ni modificar condiciones existentes.
+Cualquier edición o guardado prepara el modo explícito; guardar envía la misma definición que
+queda en pantalla, también ante errores, para que Probar no valide una copia heredada distinta.
+Se conservan identidad,24 campos, IDs, opciones, tipos, fotos, herramientas y avisos originales.
+Agregar selector de catálogo sigue siendo una acción explícita y agrega sólo el selector elegido
+con su vínculo; asociar uno a No no crea otro para Sí. Quitar uno no lo regenera por nombre.
+
+La definición cargada no se cambia sólo por abrirla. Si es heredada, muestra **Preparar relaciones
+explícitas**, que modifica únicamente su copia local y marca cambios pendientes. Probar advierte
+el comportamiento heredado y, cuando se responde Sí, muestra por qué la app abre ese selector.
+La preparación elimina el aviso y deja sólo los campos declarados. Publicar directamente una
+versión heredada también informa la retirada de selectores automáticos. Cancelar conserva su
+función de recuperar la última copia cargada/guardada; no altera publicaciones existentes.
+
+### Aplicación a Atención ciudadana
+
+1. Desplegar la web actualizada. No requiere SQL de corrección ni una APK nueva: el backend y
+   Android vigentes ya soportan motor3 con relaciones explícitas; no se modificó su runtime.
+2. Abrir Atención ciudadana y pulsar Preparar relaciones explícitas. Probar el recorrido hasta
+   ¿Requiere un trámite municipal? → Sí: sólo aparece Contacto y sus dependientes declarados.
+3. Revisar y publicar esa versión. Publicación por el usuario, mediante CAS y permiso vigente;
+   el agente no guardó/publicó un formulario real ni accedió a producción.
+4. En Android actualizar cuentas y abrir una gestión nueva. Borradores anteriores conservan
+   su revisión y comportamiento; no borrarlos, reinterpretarlos ni reescribir sus cuerpos.
+
+Ensayo con la definición aportada, sólo en memoria: cambiar únicamente engineVersion a3 pasa
+validateDefinition, desactiva la inferencia de ambos catálogos y genera revisión candidata
+88f8ec9b1471ea88cd17d8344d00c47d4e4aa89dd4d99d5d9e3578fb08a90539; no es una publicación.
+
+18 pruebas web/56 backend aprobadas: relaciones Si/No, integridad de la copia y contrato previo,
+no inferencia, selector explícito y ausencia de snapshots fantasma. ESLint del alcance/formato
+backend y build optimizado aprobados; avisos heredados de compilación conservados. Navegador
+con editor real/API ficticia confirma advertencia heredada, preparación, Contacto sin selector,
+guardado preparado y guardado directo: engine3, campos/fotos/herramientas intactos,0 selectores,
+publish=false y versión optimista1. Sin errores de consola ni llamadas reales de publicación.
+Prueba física tras publicación/descarga queda a cargo del usuario. Esto supera la conversión
+histórica que materializaba automáticamente selectores por nombres reservados.
+
 ## Espacio para probar el formulario — 16/12/2026
 
 Nueva pestaña **Probar** y botón **Probar formulario** en el editor. Diseño de escritorio de

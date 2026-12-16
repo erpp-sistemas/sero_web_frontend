@@ -18,6 +18,7 @@ import {
 import RestartAltRounded from "@mui/icons-material/RestartAltRounded";
 import FactCheckOutlined from "@mui/icons-material/FactCheckOutlined";
 import { validateMobileForm } from "../../api/mobileForms";
+import { legacyCatalogTriggers } from "./catalogFields";
 import { getMobileCatalog } from "../../api/mobileCatalogs";
 import {
   previewActions,
@@ -156,6 +157,14 @@ export default function FormPlayground({
     (photo) => photo.required && !photos[photo.name],
   );
   const tools = previewTools.filter(([key]) => definition.capabilities[key]);
+  const legacyTriggers = legacyCatalogTriggers(definition);
+  const visibleLegacy = legacyTriggers.filter(
+    ({ field }) =>
+      visibleNames.has(field.name) &&
+      [answers[field.name]]
+        .flat()
+        .some((answer) => ["Si", "Sí"].includes(answer)),
+  );
   function updateAnswer(field, value) {
     // Una respuesta guardada en un campo que se ocultó no puede reactivar descendientes ni avisos.
     setAnswers((old) => ({ ...old, [field.name]: value }));
@@ -193,6 +202,15 @@ export default function FormPlayground({
           Hay reglas avanzadas sin aplicar. Aplica esas reglas en sus campos
           para probar la versión completa; este recorrido muestra la última
           configuración aplicada.
+        </Alert>
+      )}
+      {legacyTriggers.length > 0 && (
+        <Alert severity="warning">
+          Estás probando una versión heredada. En la app, responder Sí a{" "}
+          {legacyTriggers.map(({ field }) => `«${field.label}»`).join(" o ")}{" "}
+          también activa un catálogo automático. Usa Preparar relaciones
+          explícitas en el editor para probar y publicar sólo las relaciones
+          configuradas.
         </Alert>
       )}
       <Box className="form-playground-layout">
@@ -362,6 +380,14 @@ export default function FormPlayground({
                 </Box>
               );
             })}
+            {visibleLegacy.map(({ field, kind, label }) => (
+              <Alert key={kind} severity="warning">
+                Al responder Sí a «{field.label}», la versión actual de la app
+                también muestra el selector de {label} por compatibilidad
+                heredada. Este selector no es un campo relacionado
+                explícitamente; prepara la nueva versión para retirarlo.
+              </Alert>
+            ))}
             <Divider />
             <Box>
               <Typography component="h3" variant="subtitle1">

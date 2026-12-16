@@ -1,68 +1,33 @@
-// Converts only the editable copy; published versions and mobile drafts remain intact.
+// Sólo prepara la copia editable: ningún nombre de pregunta crea un selector implícito.
+// Las revisiones publicadas y los borradores móviles anteriores conservan su contrato.
 export function configureCatalogFields(definition) {
-  const engine = definition.engineVersion ?? 1;
-  const custom = definition.fields.some((f) => f.catalog === "custom");
-  if (engine >= 2)
-    return custom && engine < 3
-      ? { ...definition, engineVersion: 3 }
-      : definition;
-  const next = structuredClone(definition);
-  for (const [trigger, catalog, label] of [
-    ["tramite_municipal", "procedures", "Seleccionar trámites"],
-    ["reporte_ciudadano", "reports", "Seleccionar reportes ciudadanos"],
-  ]) {
-    const parent = next.fields.find(
-      (f) => f.name === trigger && f.control !== "catalog",
-    );
-    if (
-      !parent ||
-      next.fields.some(
-        (f) =>
-          f.control === "catalog" &&
-          (f.catalog === catalog ||
-            (f.catalog === "custom" &&
-              f.parentIds.includes(parent.id) &&
-              parent.options
-                .filter((value) => ["Si", "Sí"].includes(value))
-                .some((value) =>
-                  (parent.conditions[value] ?? []).includes(f.name),
-                ))),
-      )
-    )
-      continue;
-    const id = Math.max(0, ...next.fields.map((f) => f.id)) + 1;
-    let name = `catalogo_${catalog}_${id}`;
-    while (next.fields.some((f) => f.name === name)) name += "_nuevo";
-    const field = {
-      id,
-      name,
-      label,
-      control: "catalog",
-      catalog,
-      help: "",
-      inputType: "text",
-      required: true,
-      options: [],
-      multiple: true,
-      minSelections: 1,
-      maxSelections: 200,
-      parentIds: [parent.id],
-      conditions: {},
-      order: 0,
-    };
-    const index = next.fields.indexOf(parent);
-    next.fields.splice(index + 1, 0, field);
-    for (const value of parent.options.filter((v) =>
-      ["Si", "Sí"].includes(v),
-    )) {
-      parent.conditions[value] = [
-        ...new Set([...(parent.conditions[value] || []), name]),
-      ];
-    }
-  }
-  next.fields = next.fields.map((f, order) => ({ ...f, order }));
-  next.engineVersion = next.fields.some((f) => f.catalog === "custom") ? 3 : 2;
-  return next;
+  return definition.engineVersion === 3
+    ? definition
+    : { ...definition, engineVersion: 3 };
+}
+
+export function legacyCatalogTriggers(definition) {
+  if ((definition.engineVersion ?? 1) >= 2) return [];
+  return definition.fields.flatMap((field) => {
+    const kind =
+      field.name === "tramite_municipal"
+        ? "procedures"
+        : field.name === "reporte_ciudadano"
+          ? "reports"
+          : null;
+    return kind
+      ? [
+          {
+            field,
+            kind,
+            label:
+              kind === "procedures"
+                ? "trámites municipales"
+                : "reportes ciudadanos",
+          },
+        ]
+      : [];
+  });
 }
 
 export function removeFormField(definition, id) {

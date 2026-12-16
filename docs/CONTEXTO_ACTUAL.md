@@ -2,6 +2,15 @@
 
 Actualizado: 10/12/2026. Leer AGENTS.md del repositorio y luego sólo la guía del tema.
 
+## Relaciones explícitas de catálogos — 16/12/2026
+
+Consulta aportada confirma Atención ciudadana publicada como motor1, sin selectores explícitos;
+la app infería trámites/reportes por nombre. Editor corregido: nuevas ediciones/guardados usan
+motor3 sin generar selectores, aviso heredado y Preparar relaciones explícitas.18 web/56 backend,
+lint, build y prueba visual sintética aprobados. Cambios funcionales sólo web; usuario debe
+publicar formulario y actualizar cuentas. Revisiones/borradores previos intactos; sin SQL/APK.
+[Diagnóstico, alcance y aplicación](FORMULARIOS_MOVILES.md#catálogos-sólo-mediante-relaciones-explícitas--16122026).
+
 ## Probar formularios antes de guardar — 16/12/2026
 
 Implementada pestaña Probar: recorrido con respuestas ficticias, condiciones y campos ocultos,

@@ -3,6 +3,7 @@ import assert from "node:assert/strict";
 import {
   configureCatalogFields,
   removeFormField,
+  legacyCatalogTriggers,
 } from "../src/scenes/mobile-forms/catalogFields.js";
 const question = (id, name) => ({
   id,
@@ -17,7 +18,7 @@ const question = (id, name) => ({
   parentIds: [0],
   order: id,
 });
-test("conversion preserves original version and contact conditions while adding editable dependent catalogs", () => {
+test("preparing a legacy form preserves every field and condition without creating inferred selectors", () => {
   const original = {
     fields: [
       question(1, "tramite_municipal"),
@@ -27,18 +28,13 @@ test("conversion preserves original version and contact conditions while adding 
   const before = structuredClone(original);
   const result = configureCatalogFields(original);
   assert.deepEqual(original, before);
-  assert.equal(result.engineVersion, 2);
-  const fields = result.fields.filter((f) => f.control === "catalog");
+  assert.equal(result.engineVersion, 3);
+  assert.equal(result.fields, original.fields);
   assert.deepEqual(
-    fields.map((f) => f.catalog),
-    ["procedures", "reports"],
+    result.fields.map((f) => f.conditions.Si),
+    [["contacto"], ["contacto"]],
   );
-  for (const field of fields) {
-    const parent = result.fields.find((f) => f.id === field.parentIds[0]);
-    assert.deepEqual(parent.conditions.Si, ["contacto", field.name]);
-    assert.equal(field.required, true);
-    assert.equal(field.multiple, true);
-  }
+  assert.equal(result.fields.filter((f) => f.control === "catalog").length, 0);
 });
 test("conversion is repeatable and deleting a configured selector does not recreate it", () => {
   const result = configureCatalogFields({
@@ -48,7 +44,7 @@ test("conversion is repeatable and deleting a configured selector does not recre
   result.fields = result.fields.filter((f) => f.control !== "catalog");
   assert.equal(configureCatalogFields(result).fields.length, 1);
 });
-test("a directly configured selector is retained and other legacy catalog is converted", () => {
+test("a directly configured selector is retained without inferring another catalog", () => {
   const direct = {
     id: 3,
     name: "mi_lista",
@@ -71,17 +67,34 @@ test("a directly configured selector is retained and other legacy catalog is con
     result.fields.find((f) => f.name === "mi_lista").parentIds[0],
     0,
   );
-  assert.equal(result.fields.filter((f) => f.catalog === "reports").length, 1);
+  assert.equal(result.fields.filter((f) => f.catalog === "reports").length, 0);
 });
-test("removing a selector removes its trigger reference and does not alter remaining conditions", () => {
-  const configured = configureCatalogFields({
-    fields: [question(1, "tramite_municipal")],
-  });
+test("removing an explicitly linked selector never creates a replacement or changes Contacto", async () => {
+  const { addDependentCatalog } =
+    await import("../src/scenes/mobile-forms/catalogFields.js");
+  const configured = addDependentCatalog(
+    {
+      fields: [
+        question(1, "tramite_municipal"),
+        {
+          id: 2,
+          name: "contacto",
+          parentIds: [1],
+          conditions: {},
+          control: "input",
+        },
+      ],
+    },
+    1,
+    "Si",
+    { id: 7, name: "Trámites", active: true },
+  );
   const selector = configured.fields.find((f) => f.control === "catalog");
   const removed = removeFormField(configured, selector.id);
   assert.deepEqual(removed.fields[0].conditions.Si, ["contacto"]);
-  assert.equal(removed.engineVersion, 2);
-  assert.equal(configured.fields.length, 2);
+  assert.equal(removed.engineVersion, 3);
+  assert.equal(configureCatalogFields(removed).fields.length, 2);
+  assert.equal(configured.fields.length, 3);
 });
 
 test("editing a compatible form preserves untouched objects without cloning the full definition", () => {
@@ -174,7 +187,7 @@ test("linking an existing catalog and question adds dependencies together and pr
   assert.throws(() => setConditionalFields(next, 1, "Si", ["necesita"]));
 });
 
-test("a catalog linked to No does not remove the older Si selector during compatibility conversion", async () => {
+test("linking a catalog to No does not create or relate any catalog to Si", async () => {
   const { addDependentCatalog } =
     await import("../src/scenes/mobile-forms/catalogFields.js");
   const next = addDependentCatalog(
@@ -184,15 +197,51 @@ test("a catalog linked to No does not remove the older Si selector during compat
     { id: 7, name: "Alternativas", active: true },
   );
   const parent = next.fields.find((f) => f.id === 1);
-  assert.ok(
-    next.fields.some(
-      (f) =>
-        f.catalog === "procedures" && parent.conditions.Si.includes(f.name),
-    ),
-  );
+  assert.deepEqual(parent.conditions.Si, ["contacto"]);
+  assert.equal(next.fields.filter((f) => f.control === "catalog").length, 1);
   assert.ok(
     next.fields.some(
       (f) => f.catalog === "custom" && parent.conditions.No.includes(f.name),
     ),
   );
+});
+
+test("legacy warnings identify only old name-based triggers and disappear on explicit preparation", () => {
+  const original = {
+    fields: [
+      question(1, "tramite_municipal"),
+      question(2, "reporte_ciudadano"),
+      question(3, "otra_pregunta"),
+    ],
+  };
+  assert.deepEqual(
+    legacyCatalogTriggers(original).map((t) => t.kind),
+    ["procedures", "reports"],
+  );
+  assert.equal(
+    legacyCatalogTriggers(configureCatalogFields(original)).length,
+    0,
+  );
+  assert.equal(
+    legacyCatalogTriggers({ ...original, engineVersion: 2 }).length,
+    0,
+  );
+  assert.equal(original.engineVersion, undefined);
+});
+
+test("an ordinary edit can prepare explicit mode without changing identity, photos or actions", () => {
+  const original = {
+    formId: 11,
+    processId: 17,
+    fields: [question(50, "tramite_municipal")],
+    photos: [{ name: "Evidencia", required: true }],
+    actions: [],
+  };
+  const next = configureCatalogFields({ ...original, name: "Nombre editado" });
+  assert.equal(next.formId, original.formId);
+  assert.equal(next.processId, original.processId);
+  assert.equal(next.fields, original.fields);
+  assert.equal(next.photos, original.photos);
+  assert.equal(next.actions, original.actions);
+  assert.equal(next.engineVersion, 3);
 });
