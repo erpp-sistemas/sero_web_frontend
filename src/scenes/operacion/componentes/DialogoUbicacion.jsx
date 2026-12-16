@@ -1,4 +1,6 @@
-// S05-H5.9: corregir la ubicación de una visita (o volver a la original); la ubicación original de la app nunca se cambia.
+// S05-H5.9: corregir la ubicación de una visita (o volver a la original). S05-H5.17: la corrección se guarda en la gestión y
+// solo es para errores del teléfono; el original queda en la bitácora y solo lo ve quien tiene Auditoría de evidencia (D5).
+// La primera y la última visita del día (reporte de asistencia) solo las corrige un Superadmin, con comentario (D6).
 // Fuentes: un punto marcado en el mapa o el domicilio de la cuenta (no si ese punto lo comparten muchas cuentas).
 // S05-H5.13: se aplica al guardar y se puede deshacer; motivo de catálogo (también para volver a la original) y
 // comentario opcional (obligatorio con "Otro").
@@ -50,10 +52,11 @@ const DialogoUbicacion = ({ pedido, contexto, onCerrar, onHecho }) => {
 
 	const domicilio = datos?.domicilio ?? null
 	const domicilioUsable = Boolean(domicilio && !domicilio.compartido)
-	const actual = datos?.vigente ?? datos?.original ?? null
-	const punto = pedido?.accion === 'restaurar' ? datos?.original : fuente === 'domicilio' ? (domicilioUsable ? { lat: domicilio.lat, lon: domicilio.lon } : null) : nuevo
-	const restringido = fuente === 'domicilio' && Boolean(datos?.original)
-	const motivosPermitidos = useMemo(() => (datos?.motivos ?? []).filter((m) => !restringido || datos.motivos_domicilio_con_gps.includes(m.clave)), [datos, restringido])
+	const actual = datos?.actual ?? null
+	const punto = pedido?.accion === 'restaurar' ? null : fuente === 'domicilio' ? (domicilioUsable ? { lat: domicilio.lat, lon: domicilio.lon } : null) : nuevo
+	const restaurando = pedido?.accion === 'restaurar'
+	const restringido = !restaurando && fuente === 'domicilio' && Boolean(datos?.tiene_original)
+	const motivosPermitidos = useMemo(() => (restaurando ? datos?.motivos_restaurar ?? [] : (datos?.motivos ?? []).filter((m) => !restringido || datos.motivos_domicilio_con_gps.includes(m.clave))), [datos, restringido, restaurando])
 	useEffect(() => {
 		if (motivo && !motivosPermitidos.some((m) => m.clave === motivo)) setMotivo('')
 	}, [motivosPermitidos, motivo])
@@ -63,7 +66,8 @@ const DialogoUbicacion = ({ pedido, contexto, onCerrar, onHecho }) => {
 
 	const enviar = async () => {
 		const e = revisarMotivo(motivo, comentario)
-		if (!restaurar && !punto) e.punto = fuente === 'mapa' ? 'Haz clic en el mapa donde está el predio.' : 'El domicilio no se puede usar.'
+		if (!restaurar && !punto) e.punto = fuente === 'mapa' ? 'Haz clic en el mapa donde fue la visita.' : 'El domicilio no se puede usar.'
+		if (datos?.asistencia && comentario.trim().length < 10) e.comentario = 'Escribe por qué se cambia (al menos 10 caracteres).'
 		setErrores(e)
 		if (Object.keys(e).length) return
 		setEnviando(true)
@@ -91,7 +95,8 @@ const DialogoUbicacion = ({ pedido, contexto, onCerrar, onHecho }) => {
 	}
 
 	const ofrecerPosicion = !restaurar && datos?.estatus_predio === 'Predio localizado' && puede('predio_posicion', 'update')
-	const desdeOriginal = metrosEntre(datos?.original, punto)
+	const desdeActual = metrosEntre(actual, punto)
+	const bloqueada = datos ? !datos.puede_corregir : false
 	const alDomicilio = metrosEntre(domicilio, punto)
 
 	return (
@@ -101,13 +106,24 @@ const DialogoUbicacion = ({ pedido, contexto, onCerrar, onHecho }) => {
 					{restaurar ? 'Volver a la ubicación original' : 'Corregir la ubicación de la visita'}
 				</Typography>
 				<Typography component="span" sx={{ fontSize: 13, color: colores.texto2, display: 'block', mt: 0.5 }}>
-					Cuenta <Box component="span" sx={mono}>{pedido.visita.cuenta}</Box> · visita de las {hora(pedido.visita.hora)}. La ubicación que mandó la app no se borra: la corrección se guarda aparte, cuenta al guardarla y se puede deshacer.
+					Cuenta <Box component="span" sx={mono}>{pedido.visita.cuenta}</Box> · visita de las {hora(pedido.visita.hora)}
 				</Typography>
 			</DialogTitle>
 			<DialogContent dividers sx={{ display: 'flex', flexDirection: 'column', gap: 2 }}>
 				{errorCarga && <Alert severity="error">{errorCarga}</Alert>}
 				{!datos && !errorCarga && <Skeleton variant="rectangular" height={300} />}
-				{datos && (
+				{!restaurar && (
+					<Typography sx={{ fontSize: 14, color: colores.tinta }}>
+						Corrige la ubicación solo si el GPS del teléfono falló: brincó a otro lugar o marca un punto imposible. Si el predio está mal ubicado, corrige la posición del predio.
+					</Typography>
+				)}
+				{datos?.asistencia && (
+					<Alert severity={bloqueada ? 'warning' : 'info'}>
+						Es {datos.asistencia_texto} de este gestor. El reporte de asistencia mide con ella la distancia a su entrada o salida, así que solo un Superadmin puede cambiarla, con comentario.
+						{bloqueada ? ' Pídeselo a un Superadmin.' : ' El reporte cambiará y quedará marcado en Auditoría de evidencia.'}
+					</Alert>
+				)}
+				{datos && !bloqueada && (
 					<>
 						{!restaurar && (
 							<Campo id="ubicacion-fuente" etiqueta="¿De dónde sale la ubicación correcta?" obligatorio>
@@ -126,7 +142,8 @@ const DialogoUbicacion = ({ pedido, contexto, onCerrar, onHecho }) => {
 						)}
 						<LimiteMapa alto={300}>
 							<MapaPunto
-								original={datos.original}
+								original={datos.corregida ? datos.original : null}
+								actual={actual}
 								domicilio={domicilio}
 								sugerencia={datos.predio}
 								nuevo={restaurar ? null : punto}
@@ -134,21 +151,21 @@ const DialogoUbicacion = ({ pedido, contexto, onCerrar, onHecho }) => {
 							/>
 						</LimiteMapa>
 						<Typography sx={{ fontSize: 12, color: colores.texto3 }}>
-							O = ubicación original de la app{datos.vigente ? ' · la visita hoy usa una corrección' : ''} · D = posición del predio (domicilio, la que ve la app){datos.predio ? ` · S = posición sugerida (${datos.predio.verificada ? 'confiable' : 'de una visita'})` : ''}{!restaurar ? ' · N = nueva' : ''}
-							{!restaurar && fuente === 'mapa' ? '. Haz clic donde está el predio.' : '.'}
+							V = la visita hoy{datos.corregida ? ' (corregida)' : ''}{datos.original && datos.corregida ? ' · O = original del teléfono' : ''} · D = posición del predio (domicilio, la que ve la app){datos.predio ? ` · S = posición sugerida (${datos.predio.verificada ? 'confiable' : 'de una visita'})` : ''}{!restaurar ? ' · N = nueva' : ''}
+							{!restaurar && fuente === 'mapa' ? '. Haz clic donde fue la visita.' : '.'}
 						</Typography>
 						{errores.punto && <Typography sx={{ fontSize: 12, color: '#B42318' }}>{errores.punto}</Typography>}
 						<Box sx={{ display: 'flex', gap: 3, flexWrap: 'wrap', fontSize: 13, color: colores.texto2 }} aria-live="polite">
-							{!datos.original && <span>La visita no tiene ubicación original.</span>}
-							{restaurar && datos.vigente && <span>Corrección vigente: {datos.vigente.motivo_texto} · {datos.vigente.fuente_texto}; a {distanciaTexto(metrosEntre(datos.original, datos.vigente)).replace('≈ ', '')} de la original.</span>}
-							{!restaurar && punto && desdeOriginal !== null && <span>A {distanciaTexto(desdeOriginal).replace('≈ ', '')} de la ubicación original</span>}
+							{!datos.tiene_original && <span>El teléfono no mandó ubicación.</span>}
+							{restaurar && datos.vigente && <span>Corrección de hoy: {datos.vigente.motivo_texto} · {datos.vigente.fuente_texto}{datos.vigente.metros_desde_original !== null ? `; a ${distanciaTexto(datos.vigente.metros_desde_original).replace('≈ ', '')} de la original` : ''}.</span>}
+							{!restaurar && punto && desdeActual !== null && <span>A {distanciaTexto(desdeActual).replace('≈ ', '')} de donde está hoy</span>}
 							{!restaurar && punto && alDomicilio !== null && <span>A {distanciaTexto(alDomicilio).replace('≈ ', '')} del domicilio</span>}
 							{!restaurar && actual && punto && metrosEntre(actual, punto) > 5000 && <Box component="span" sx={{ color: '#9A5B00' }}>Más de 5 km: revisa que el punto sea correcto.</Box>}
 						</Box>
 						{restringido && (
-							<Typography sx={{ fontSize: 12, color: colores.texto3 }}>La visita sí tiene ubicación: para usar el domicilio el motivo debe ser “Predio localizado después” o “Falla del GPS del teléfono”.</Typography>
+							<Typography sx={{ fontSize: 12, color: colores.texto3 }}>La visita sí tiene ubicación: para usar el domicilio el motivo debe ser que el GPS brincó o que la ubicación es imposible.</Typography>
 						)}
-						<MotivoCambio id="ubicacion" motivos={motivosPermitidos} motivo={motivo} comentario={comentario} onMotivo={setMotivo} onComentario={setComentario} errores={errores} ayudaComentario="Qué revisaste y por qué. Queda en el historial." />
+						<MotivoCambio id="ubicacion" motivos={motivosPermitidos} motivo={motivo} comentario={comentario} onMotivo={setMotivo} onComentario={setComentario} errores={errores} comentarioObligatorio={Boolean(datos.asistencia)} ayudaComentario="Qué revisaste y por qué. Queda en el historial." />
 						{ofrecerPosicion && (
 							<Box sx={{ bgcolor: colores.banda, border: `1px solid ${colores.linea}`, borderRadius: '4px', px: 2, py: 1 }}>
 								<FormControlLabel
@@ -160,14 +177,14 @@ const DialogoUbicacion = ({ pedido, contexto, onCerrar, onHecho }) => {
 								</Typography>
 							</Box>
 						)}
-						<Typography sx={{ fontSize: 13, color: colores.texto2 }}>Se aplica al guardar, con tu nombre y la hora, y se puede deshacer.</Typography>
+						<Typography sx={{ fontSize: 13, color: colores.texto2 }}>Se aplica al guardar, con tu nombre y la hora, y se puede deshacer. La original queda guardada para Auditoría.</Typography>
 						{error && <Alert severity="error">{error}</Alert>}
 					</>
 				)}
 			</DialogContent>
 			<DialogActions sx={{ px: 3, py: 2 }}>
 				<Button variant="outlined" onClick={onCerrar} disabled={enviando}>Cancelar</Button>
-				<Button variant="contained" onClick={enviar} disabled={enviando || !datos}>{enviando ? 'Guardando…' : restaurar ? 'Volver a la original' : 'Guardar ubicación'}</Button>
+				{!bloqueada && <Button variant="contained" onClick={enviar} disabled={enviando || !datos}>{enviando ? 'Guardando…' : restaurar ? 'Volver a la original' : 'Guardar ubicación'}</Button>}
 			</DialogActions>
 		</Dialog>
 	)

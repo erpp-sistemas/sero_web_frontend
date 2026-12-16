@@ -1,5 +1,7 @@
 // S05-H5.14-d Posiciones de predios › Carga masiva. Plantilla completa: se descarga aquí mismo (ajustes del 2026-12-10).
-// Subir Excel o CSV (cuenta, latitud, longitud, motivo, comentario) → vista previa (válidas, con error, sin cambio, más
+// S05-H5.18-c: la plantilla trae columnas verdes para llenar (Latitud nueva, Longitud nueva, Usar sugerencia, Motivo, Comentario)
+// y grises de referencia; la vista previa dice por fila qué se hará.
+// Subir Excel o CSV → vista previa (válidas, con error, sin cambio, más
 // de 500 m; vence a las 24 h) → aplicar las válidas (las que cambiaron desde la vista previa se saltan) → deshacer carga
 // (solo las cuentas cuyo cambio sigue siendo el más reciente). También lista los lotes de "usar sugerencia en varias".
 import { useCallback, useEffect, useRef, useState } from 'react'
@@ -203,6 +205,7 @@ const DetalleCarga = ({ idCarga, contexto, puedeCargar, puedeDeshacer, puedeExpo
 							<TableRow>
 								<TableCell align="right">Fila</TableCell>
 								<TableCell>Cuenta</TableCell>
+								<TableCell>Qué se hará</TableCell>
 								<TableCell>Antes</TableCell>
 								<TableCell>Nueva</TableCell>
 								<TableCell align="right">Metros</TableCell>
@@ -218,12 +221,13 @@ const DetalleCarga = ({ idCarga, contexto, puedeCargar, puedeDeshacer, puedeExpo
 									<TableRow key={f.fila} hover>
 										<TableCell align="right" sx={{ fontFeatureSettings: '"tnum"' }}>{f.fila}</TableCell>
 										<TableCell sx={{ ...mono, whiteSpace: 'nowrap' }}>{f.cuenta || '—'}</TableCell>
+										<TableCell sx={{ whiteSpace: 'nowrap', color: f.estado === 'sin_cambio' ? colores.texto3 : colores.tinta }}>{f.que_pasa}</TableCell>
 										<TableCell sx={{ ...mono, whiteSpace: 'nowrap' }}>{f.latitud_vista === null ? '—' : coordenadas(f.latitud_vista, f.longitud_vista)}</TableCell>
 										<TableCell sx={{ ...mono, whiteSpace: 'nowrap' }}>{f.latitud === null ? '—' : coordenadas(f.latitud, f.longitud)}</TableCell>
 										<TableCell align="right" sx={{ fontFeatureSettings: '"tnum"', color: f.mas_de_500 ? '#9A5B00' : undefined }}>{metrosTexto(f.metros)}</TableCell>
 										<TableCell>{f.motivo_texto}</TableCell>
 										<TableCell><ChipEstado tipo={e.tipo}>{e.texto}</ChipEstado></TableCell>
-										<TableCell sx={{ maxWidth: 320 }}>{f.error ?? ''}</TableCell>
+										<TableCell sx={{ maxWidth: 320 }}>{f.estado === 'sin_cambio' ? '' : f.error ?? ''}</TableCell>
 									</TableRow>
 								)
 							})}
@@ -339,7 +343,10 @@ const CargaPosiciones = ({ contexto, motivos, puedeCargar, puedeCorregir, puedeE
 					<Box component="section" aria-labelledby="titulo-plantilla" sx={{ border: `1px solid ${colores.linea}`, borderRadius: '4px', p: 3 }}>
 						<Typography id="titulo-plantilla" component="h3" sx={{ fontSize: 16, fontWeight: 500, color: colores.tinta, mb: 0.5 }}>1. Plantilla</Typography>
 						<Typography sx={{ fontSize: 13, color: colores.texto2, mb: 2 }}>
-							Todas las cuentas del servicio, una por fila, con su posición actual, si tiene posición y la posición sugerida con sus metros. Edita latitud, longitud, motivo y comentario de las que quieras cambiar; las demás puedes dejarlas o borrarlas. También sirve “Descargar esta lista” de las otras pestañas.
+							Llena solo las columnas verdes (LLENA ESTO): Latitud nueva y Longitud nueva, o “Sí” en Usar sugerencia. Las grises son solo referencia.
+						</Typography>
+						<Typography sx={{ fontSize: 13, color: colores.texto2, mb: 2 }}>
+							Las filas sin cambios se ignoran; si una trae las dos cosas, gana la coordenada escrita. La plantilla anterior aún se acepta.
 						</Typography>
 						{puedeExportar ? (
 							<Box sx={{ display: 'flex', gap: 1, flexWrap: 'wrap' }}>
@@ -356,7 +363,7 @@ const CargaPosiciones = ({ contexto, motivos, puedeCargar, puedeCorregir, puedeE
 					<Box component="section" aria-labelledby="titulo-subir" sx={{ border: `1px solid ${colores.linea}`, borderRadius: '4px', p: 3 }}>
 						<Typography id="titulo-subir" component="h3" sx={{ fontSize: 16, fontWeight: 500, color: colores.tinta, mb: 0.5 }}>{puedeExportar ? '2. ' : ''}Subir el archivo</Typography>
 						<Typography sx={{ fontSize: 13, color: colores.texto2, mb: 2 }}>
-							Excel (.xlsx) o CSV de hasta {MAX_MB} MB y 60,000 filas, con las columnas cuenta, latitud y longitud (y, si quieres, motivo y comentario por fila). Primero ves una vista previa; nada cambia hasta aplicar.
+							Excel (.xlsx) o CSV de hasta {MAX_MB} MB y 60,000 filas, con la plantilla de la izquierda. Primero ves una vista previa que dice qué se hará con cada fila; nada cambia hasta aplicar.
 						</Typography>
 						<Box sx={{ display: 'flex', gap: 1.5, alignItems: 'center', flexWrap: 'wrap', mb: 1.5 }}>
 							<Button variant="outlined" component="label">

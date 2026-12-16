@@ -26,9 +26,9 @@ export const operacionPagosMesRequest = (ctx) => axios.get('/operacion/pagos-mes
 
 export const operacionExportarRequest = (ctx) => axios.get('/operacion/hoy/exportar', { params: params(ctx) })
 
-// S05-H5.3: ajustes de fotos desde el detalle del gestor (cada uno queda pendiente hasta que otra persona lo apruebe).
-// cuerpo: { id_usuario, fecha, cuenta, accion, origen?, id_foto?, tipo?, imagenBase64?, motivo }
-// S05-H5.16-a: mover una foto de Operación antes o después de otra de su visita. { foto, lugar: { foto, lado } }
+// S05-H5.3: cambios de fotos de una visita; se aplican al guardar, en registro_foto_movil (S05-H5.17).
+// cuerpo: { id_usuario, fecha, cuenta, id_gestion?, accion, id_foto?, tipo?, imagenBase64?, motivo }
+// S05-H5.16-a: ordenar. { foto, id_usuario, fecha, cuenta, id_gestion?, lugar: { foto, lado } | { lado: 'principal' } }
 export const operacionOrdenFotoRequest = (ctx, cuerpo) => axios.post('/operacion/fotos/orden', cuerpo, { params: params(ctx) })
 export const operacionAjusteFotoRequest = (ctx, cuerpo) => axios.post('/operacion/fotos/ajustes', cuerpo, { params: params(ctx) })
 // Sin uso desde S05-H5.13 (ya no hay aprobación): se borran junto con DialogoPorAprobar, DialogoResolverAjuste,
@@ -53,7 +53,12 @@ export const operacionPagosPeriodoRequest = (ctx, desde, hasta) =>
 	axios.get('/operacion/desempeno/pagos', { params: { ...params(ctx), desde, hasta }, timeout: 300000 })
 
 // S05-H5.7: carga masiva de fotos (operacion_fotos.create; aprobar: operacion_fotos.approve).
-export const operacionRevisarCargaRequest = (ctx, archivos) => axios.post('/operacion/fotos/cargas/revisar', { archivos }, { params: params(ctx), timeout: 120000 })
+// S05-H5.16-b "Fotos de las visitas" › Una por una.
+export const operacionCuentasFotosRequest = (ctx, q, filtros = {}) => axios.get('/operacion/fotos/cuentas', { params: { ...params(ctx), q, ...filtros }, timeout: 60000 })
+export const operacionGestoresFotosRequest = (ctx) => axios.get('/operacion/fotos/gestores', { params: params(ctx) })
+// S05-H5.16-c/d: a qué visita va cada foto. archivos: [{ i, nombre, tamano, sha256, cuenta?, tipo?, dia?, id_gestion? }]
+export const operacionResolverFotosRequest = (ctx, archivos, extra = {}) => axios.post('/operacion/fotos/resolver', { archivos, ...extra }, { params: params(ctx), timeout: 180000 })
+export const operacionFotosCuentaRequest = (ctx, cuenta) => axios.get(`/operacion/fotos/cuenta/${encodeURIComponent(cuenta)}`, { params: params(ctx), timeout: 60000 })
 export const operacionCrearCargaRequest = (ctx, cuerpo) => axios.post('/operacion/fotos/cargas', cuerpo, { params: params(ctx), timeout: 120000 })
 export const operacionSubirFotoCargaRequest = (ctx, idCarga, n, blob) =>
 	axios.put(`/operacion/fotos/cargas/${encodeURIComponent(idCarga)}/archivos/${encodeURIComponent(n)}`, blob, {
@@ -81,6 +86,10 @@ export const operacionReporteUbicacionRequest = (ctx, desde, hasta) => axios.get
 export const operacionDeshacerFotoRequest = (ctx, id, cuerpo) => axios.post(`/operacion/fotos/ajustes/${id}/deshacer`, cuerpo, { params: params(ctx) })
 export const operacionDeshacerUbicacionRequest = (ctx, id, cuerpo) => axios.post(`/operacion/ubicaciones/${id}/deshacer`, cuerpo, { params: params(ctx) })
 export const operacionDeshacerCargaRequest = (ctx, id, cuerpo) => axios.post(`/operacion/fotos/cargas/${id}/deshacer`, cuerpo, { params: params(ctx) })
+// S05-H5.17: qué pasaría al deshacer (sin cambiar nada). El cuerpo de deshacer acepta cascada (cambio) o resolver (carga): deshace antes lo que lo bloquea.
+export const operacionRevisarDeshacerFotoRequest = (ctx, id) => axios.get(`/operacion/fotos/ajustes/${id}/deshacer/revisar`, { params: params(ctx) })
+export const operacionRevisarDeshacerUbicacionRequest = (ctx, id) => axios.get(`/operacion/ubicaciones/${id}/deshacer/revisar`, { params: params(ctx) })
+export const operacionRevisarDeshacerCargaRequest = (ctx, id) => axios.get(`/operacion/fotos/cargas/${id}/deshacer/revisar`, { params: params(ctx) })
 
 // S05-H5.13-e: Operación › Cambios recientes. filtros: { desde, hasta, persona?, tipo?, origen?, revisar? }
 export const operacionCambiosRequest = (ctx, { desde, hasta, persona, tipo, origen, revisar }) =>

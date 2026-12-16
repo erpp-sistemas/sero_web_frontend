@@ -44,7 +44,7 @@ import DetalleGestorOperacion from './scenes/operacion/gestor' // S05-H5.2
 import DescargasOperacion from './scenes/operacion/descargas' // S05-H5.5
 import DesempenoOperacion from './scenes/operacion/desempeno' // S05-H5.6
 import DesempenoGestorOperacion from './scenes/operacion/desempenoGestor' // S05-H5.6
-import CargaFotosOperacion from './scenes/operacion/cargaFotos' // S05-H5.7
+import FotosVisitasOperacion from './scenes/operacion/fotos' // S05-H5.16
 import UbicacionesControlOperacion from './scenes/operacion/ubicacionesControl' // S05-H5.9
 import CambiosOperacion from './scenes/operacion/cambios' // S05-H5.13 (desde 2026-12-10 redirige a la Auditoría de evidencia)
 import AuditoriaEvidencia from './scenes/administracion/auditoriaEvidencia' // 2026-12-10
@@ -219,7 +219,8 @@ function App() {
                         <Route path="/operacion/descargas" element={<DescargasOperacion />} />
                         <Route path="/operacion/desempeno" element={<DesempenoOperacion />} />
                         <Route path="/operacion/desempeno/gestor/:id_usuario" element={<DesempenoGestorOperacion />} />
-                        <Route path="/operacion/fotos/carga" element={<CargaFotosOperacion />} />
+                        <Route path="/operacion/fotos" element={<FotosVisitasOperacion />} />
+                        <Route path="/operacion/fotos/carga" element={<Navigate to="/operacion/fotos?pestana=archivos" replace />} />
                         <Route path="/operacion/ubicaciones/control" element={<UbicacionesControlOperacion />} />
                         <Route path="/operacion/cambios" element={<CambiosOperacion />} />
                         <Route path="/administracion/auditoria-evidencia" element={<AuditoriaEvidencia />} />

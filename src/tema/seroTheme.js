@@ -80,6 +80,25 @@ export const seroTheme = createTheme({
 		},
 		MuiTabs: { styleOverrides: { indicator: { backgroundColor: '#254061', height: 2 } } },
 		MuiPaper: { defaultProps: { elevation: 0 }, styleOverrides: { root: { border: '1px solid #E5EDF5', borderRadius: 4 } } },
+		// Menús que se abren sobre la pantalla (autocompletados y listas desplegables): fondo blanco, borde y sombra para que no se
+		// confundan con lo que hay detrás; la opción resaltada al pasar el mouse o con las flechas (2026-12-15).
+		MuiAutocomplete: {
+			styleOverrides: {
+				paper: { backgroundColor: '#FFFFFF', border: '1px solid #C9D6E8', boxShadow: '0 8px 24px rgba(15, 35, 64, 0.16)', marginTop: 4 },
+				listbox: { padding: 4 },
+				option: {
+					borderRadius: 4,
+					minHeight: 40,
+					'&:hover': { backgroundColor: '#EAF0F8' },
+					'&.Mui-focused': { backgroundColor: '#EAF0F8' },
+					'&[aria-selected="true"]': { backgroundColor: '#DCE5F1' },
+					'&[aria-selected="true"].Mui-focused': { backgroundColor: '#DCE5F1' },
+				},
+				noOptions: { color: '#50617A' },
+			},
+		},
+		MuiMenu: { styleOverrides: { paper: { backgroundColor: '#FFFFFF', border: '1px solid #C9D6E8', boxShadow: '0 8px 24px rgba(15, 35, 64, 0.16)' } } },
+		MuiMenuItem: { styleOverrides: { root: { minHeight: 40, '&:hover': { backgroundColor: '#EAF0F8' }, '&.Mui-focusVisible': { backgroundColor: '#EAF0F8' }, '&.Mui-selected': { backgroundColor: '#DCE5F1' } } } },
 		MuiButton: {
 			defaultProps: { disableElevation: true },
 			styleOverrides: {

@@ -179,7 +179,7 @@ const ListaPosiciones = ({ tipo, contexto, motivos, puedeCorregir, puedeExportar
 				...(filtros.colonia ? { colonia: filtros.colonia } : {}), ...(filtros.cp ? { cp: filtros.cp } : {}), ...(filtros.cuenta ? { cuenta: filtros.cuenta } : {}),
 				...(filtros.sugerencia ? { sugerencia: filtros.sugerencia } : {}), ...(tipo === 'aproximadas' ? { minimo: filtros.minimo } : {}), exportar: '1',
 			})
-			await descargarPlantilla(data.filas, `posiciones-${tipo.replace(/_/g, '-')}`)
+			await descargarPlantilla(data.filas, `posiciones-${tipo.replace(/_/g, '-')}`, motivos)
 		} catch (e) {
 			setError(mensajeDeError(e, 'No se pudo descargar la lista.'))
 		} finally {
@@ -303,6 +303,7 @@ const ListaPosiciones = ({ tipo, contexto, motivos, puedeCorregir, puedeExportar
 												<ChipSugerida verificada={f.sugerencia.verificada} />
 												<Box component="span" sx={{ fontSize: 12, fontFeatureSettings: '"tnum"', color: f.sugerencia.metros > 500 ? '#9A5B00' : colores.texto3 }}>a {metrosTexto(f.sugerencia.metros)}</Box>
 											</Box>
+											{f.sugerencia.texto_origen && <Typography sx={{ fontSize: 12, color: colores.texto2, mt: 0.25, whiteSpace: 'normal', maxWidth: 300 }}>{f.sugerencia.texto_origen}</Typography>}
 										</>
 									) : <Box component="span" sx={{ color: colores.texto3 }}>Sin sugerencia</Box>}
 								</TableCell>
@@ -324,6 +325,7 @@ const ListaPosiciones = ({ tipo, contexto, motivos, puedeCorregir, puedeExportar
 										/>
 										<Typography sx={{ fontSize: 12, color: colores.texto3, mt: 0.75 }}>
 											D = posición actual (la que ve la app){f.sugerencia ? ` · S = posición sugerida, a ${metrosTexto(f.sugerencia.metros)}` : ' · Sin posición sugerida'}{!f.posicion ? ' · La cuenta no tiene punto' : ''}
+											{f.sugerencia?.texto_origen && <Box component="span" sx={{ display: 'block', color: colores.texto2 }}>S: {f.sugerencia.texto_origen}{f.sugerencia.detalle_origen ? `. ${f.sugerencia.detalle_origen}` : ''}</Box>}
 										</Typography>
 										</Box>
 									</TableCell>

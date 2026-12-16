@@ -4,7 +4,7 @@ import PropTypes from 'prop-types'
 import { MenuItem, TextField } from '@mui/material'
 import { Campo } from '../../usuarios/componentes/comunes'
 
-const MotivoCambio = ({ id, motivos, motivo, comentario, onMotivo, onComentario, errores, ayudaComentario }) => (
+const MotivoCambio = ({ id, motivos, motivo, comentario, onMotivo, onComentario, errores, ayudaComentario, filasComentario = 2, comentarioObligatorio = false }) => (
 	<>
 		<Campo id={`${id}-motivo`} etiqueta="Motivo" error={errores.motivo} obligatorio>
 			<TextField id={`${id}-motivo`} select fullWidth value={motivo} onChange={(e) => onMotivo(e.target.value)} SelectProps={{ displayEmpty: true }}>
@@ -14,12 +14,12 @@ const MotivoCambio = ({ id, motivos, motivo, comentario, onMotivo, onComentario,
 		</Campo>
 		<Campo
 			id={`${id}-comentario`}
-			etiqueta={motivo === 'otro' ? 'Comentario' : 'Comentario (opcional)'}
-			obligatorio={motivo === 'otro'}
+			etiqueta={motivo === 'otro' || comentarioObligatorio ? 'Comentario' : 'Comentario (opcional)'}
+			obligatorio={motivo === 'otro' || comentarioObligatorio}
 			error={errores.comentario}
 			ayuda={ayudaComentario ?? `${comentario.trim().length}/300 · Queda en el historial.`}
 		>
-			<TextField id={`${id}-comentario`} multiline minRows={2} fullWidth value={comentario} onChange={(e) => onComentario(e.target.value.slice(0, 300))} />
+			<TextField id={`${id}-comentario`} multiline minRows={filasComentario} fullWidth value={comentario} onChange={(e) => onComentario(e.target.value.slice(0, 300))} />
 		</Campo>
 	</>
 )
@@ -33,6 +33,8 @@ MotivoCambio.propTypes = {
 	onComentario: PropTypes.func.isRequired,
 	errores: PropTypes.object.isRequired,
 	ayudaComentario: PropTypes.string,
+	filasComentario: PropTypes.number,
+	comentarioObligatorio: PropTypes.bool,
 }
 
 export default MotivoCambio

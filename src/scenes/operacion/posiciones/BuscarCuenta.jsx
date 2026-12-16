@@ -2,7 +2,7 @@
 // corregir (mapa o latitud/longitud, motivo y comentario; se aplica al guardar), historial y "Deshacer" del más reciente.
 import { useCallback, useEffect, useRef, useState } from 'react'
 import PropTypes from 'prop-types'
-import { useSearchParams } from 'react-router-dom'
+import { useNavigate, useSearchParams } from 'react-router-dom'
 import {
 	Alert, Box, Button, Dialog, DialogActions, DialogContent, DialogTitle, MenuItem, Skeleton, Table, TableBody, TableCell,
 	TableContainer, TableHead, TableRow, TextField, Typography,
@@ -14,6 +14,7 @@ import { colores } from '../../../tema/seroTheme'
 import { mensajeDeError } from '../../../api/usuariosAdmin'
 import { posicionCorregirRequest, posicionCuentaRequest, posicionDeshacerRequest } from '../../../api/posiciones'
 import { Campo, ChipEstado, EstadoPantalla } from '../../usuarios/componentes/comunes'
+import useMisPermisos from '../../../hooks/useMisPermisos'
 import MapaPunto from '../componentes/MapaPunto'
 import { ESTADOS_POSICION, compacta, coordenadas, cuando, metrosEntre, metrosTexto, mono, revisarCoordenada } from './comun'
 
@@ -59,6 +60,8 @@ const DialogoDeshacerPosicion = ({ cambio, contexto, onCerrar, onHecho }) => {
 DialogoDeshacerPosicion.propTypes = { cambio: PropTypes.object, contexto: PropTypes.object, onCerrar: PropTypes.func, onHecho: PropTypes.func }
 
 const BuscarCuenta = ({ contexto, motivos, puedeCorregir, onCambio }) => {
+	const navigate = useNavigate()
+	const { puede } = useMisPermisos()
 	const [busqueda, setBusqueda] = useSearchParams()
 	const cuentaUrl = busqueda.get('cuenta') ?? ''
 	const [texto, setTexto] = useState(cuentaUrl)
@@ -182,6 +185,9 @@ const BuscarCuenta = ({ contexto, motivos, puedeCorregir, onCambio }) => {
 				<Box sx={{ display: 'flex', gap: 1.5, alignItems: 'center', flexWrap: 'wrap', mb: 0.5 }}>
 					<Typography component="h2" sx={{ fontSize: 16, fontWeight: 500, color: colores.tinta, ...mono }}>{d.cuenta}</Typography>
 					<ChipEstado tipo={est.tipo}>{est.texto}</ChipEstado>
+					{puede('operacion_fotos', 'read') && (
+						<Button size="small" sx={{ height: 32 }} onClick={() => navigate(`/operacion/fotos?cuenta=${encodeURIComponent(d.cuenta)}`)}>Ver visitas y fotos ›</Button>
+					)}
 				</Box>
 				<Typography sx={{ fontSize: 14, color: colores.texto2 }}>{d.domicilio || 'Sin domicilio en texto'}</Typography>
 				<Typography sx={{ fontSize: 13, color: colores.texto3, mt: 0.5 }}>
@@ -202,6 +208,7 @@ const BuscarCuenta = ({ contexto, motivos, puedeCorregir, onCambio }) => {
 						/>
 						<Typography sx={{ fontSize: 12, color: colores.texto3, mt: 1 }}>
 							D = posición actual (la que ve la app) · S = posición sugerida · N = nueva.{puedeCorregir ? ' Haz clic en el mapa o arrastra N para marcar la nueva.' : ''}
+							{d.sugerencia?.texto_origen && <Box component="span" sx={{ display: 'block', color: colores.texto2 }}>S: {d.sugerencia.texto_origen}</Box>}
 						</Typography>
 					</Box>
 					<Box>
@@ -215,6 +222,8 @@ const BuscarCuenta = ({ contexto, motivos, puedeCorregir, onCambio }) => {
 									{d.sugerencia.verificada ? 'Confiable' : 'De una visita: revisa el mapa antes de usarla'}
 									{d.sugerencia.metros !== null && ` · a ${metrosTexto(d.sugerencia.metros)} de la actual`}
 								</Typography>
+								{d.sugerencia.texto_origen && <Typography sx={{ fontSize: 13, color: colores.tinta, mt: 0.5 }}>{d.sugerencia.texto_origen}</Typography>}
+								{d.sugerencia.detalle_origen && <Typography sx={{ fontSize: 12, color: colores.texto2 }}>{d.sugerencia.detalle_origen}</Typography>}
 								<Typography sx={{ fontSize: 12, color: colores.texto3, mt: 0.5 }}>Dónde estaba el gestor cuando encontró el predio, en una visita completa con foto de fachada.</Typography>
 								{puedeCorregir && (
 									<Button size="small" sx={{ mt: 1, height: 32, ml: -1 }} onClick={() => { setLat(String(d.sugerencia.latitud)); setLon(String(d.sugerencia.longitud)); if (!motivo) setMotivo('visitas_coinciden') }}>

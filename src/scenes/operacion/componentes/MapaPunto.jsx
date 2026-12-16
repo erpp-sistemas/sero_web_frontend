@@ -1,5 +1,5 @@
 // S05-H5.9: mapa pequeño para corregir la ubicación de una visita. Muestra la ubicación original (círculo gris con
-// número "O"), el domicilio de la cuenta (cuadro marino "D") y el punto nuevo (verde con borde tinta). Si `alHacerClic`
+// número "O"), la de hoy de la visita ("V", S05-H5.17), el domicilio de la cuenta (cuadro marino "D") y el punto nuevo (verde con borde tinta). Si `alHacerClic`
 // existe, un clic en el mapa marca el punto nuevo. Forma y letra además del color (DESIGN.md: nunca solo color).
 import { useEffect, useRef, useState } from 'react'
 import PropTypes from 'prop-types'
@@ -21,7 +21,7 @@ const marca = (texto, { fondo, borde, color, forma }) => {
 	return el
 }
 
-const MapaPunto = ({ original, domicilio, sugerencia, nuevo, alHacerClic, alto = 300, etiquetaMapa = 'Mapa para marcar la ubicación' }) => {
+const MapaPunto = ({ original, actual, domicilio, sugerencia, nuevo, alHacerClic, alto = 300, etiquetaMapa = 'Mapa para marcar la ubicación' }) => {
 	const contenedor = useRef(null)
 	const mapa = useRef(null)
 	const marcas = useRef([])
@@ -34,7 +34,7 @@ const MapaPunto = ({ original, domicilio, sugerencia, nuevo, alHacerClic, alto =
 	useEffect(() => {
 		if (!MAPBOX_TOKEN || !contenedor.current) return undefined
 		mapboxgl.accessToken = MAPBOX_TOKEN
-		const centro = nuevo ?? original ?? domicilio ?? sugerencia ?? { lat: 19.7, lon: -101.19 }
+		const centro = nuevo ?? actual ?? original ?? domicilio ?? sugerencia ?? { lat: 19.7, lon: -101.19 }
 		const m = crearMapa({ container: contenedor.current, style: 'mapbox://styles/mapbox/light-v11', center: [centro.lon, centro.lat], zoom: 16 }, { onFalla: setFalla })
 		if (!m) return undefined
 		mapa.current = m
@@ -75,6 +75,7 @@ const MapaPunto = ({ original, domicilio, sugerencia, nuevo, alHacerClic, alto =
 		// S05-H5.14: sugerencia de visitas ("S", predio_ubicacion de H5.12).
 		poner(sugerencia, marca('S', { fondo: colores.blanco, borde: colores.texto3, color: colores.texto2, forma: 'circulo' }))
 		poner(original, marca('O', { fondo: '#FFFFFF', borde: '#9AA8BD', color: colores.texto2, forma: 'circulo' }))
+		poner(actual, marca('V', { fondo: colores.blanco, borde: colores.marino, color: colores.marino, forma: 'circulo' }))
 		poner(nuevo, marca('N', { fondo: colores.accion, borde: colores.tinta, color: colores.blanco, forma: 'circulo' }), Boolean(clic.current))
 		if (m.getCanvas()) m.getCanvas().style.cursor = clic.current ? 'crosshair' : ''
 		if (puntos.length > 1) {
@@ -84,7 +85,7 @@ const MapaPunto = ({ original, domicilio, sugerencia, nuevo, alHacerClic, alto =
 		} else if (puntos.length === 1) {
 			m.jumpTo({ center: puntos[0], zoom: Math.max(m.getZoom(), 16) })
 		}
-	}, [listo, original, domicilio, sugerencia, nuevo])
+	}, [listo, original, actual, domicilio, sugerencia, nuevo])
 
 	if (falla) {
 		return (
@@ -99,6 +100,6 @@ const MapaPunto = ({ original, domicilio, sugerencia, nuevo, alHacerClic, alto =
 }
 
 const puntoProp = PropTypes.shape({ lat: PropTypes.number, lon: PropTypes.number })
-MapaPunto.propTypes = { original: puntoProp, domicilio: puntoProp, sugerencia: puntoProp, nuevo: puntoProp, alHacerClic: PropTypes.func, alto: PropTypes.number, etiquetaMapa: PropTypes.string }
+MapaPunto.propTypes = { original: puntoProp, actual: puntoProp, domicilio: puntoProp, sugerencia: puntoProp, nuevo: puntoProp, alHacerClic: PropTypes.func, alto: PropTypes.number, etiquetaMapa: PropTypes.string }
 
 export default MapaPunto

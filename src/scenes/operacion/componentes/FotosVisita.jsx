@@ -1,6 +1,6 @@
-// S05-H5.3: fotos de una visita en la línea de tiempo: miniaturas con su tipo y su origen (campo / subida desde la web /
-// agregada desde Operación), menú para cambiar una foto (con permiso) y fotos ocultas. S05-H5.13: los cambios se aplican
-// al guardar; su historial (y "Deshacer") está en HistorialCambios.
+// S05-H5.3: fotos de una visita en la línea de tiempo: miniaturas con su tipo y su origen (de la app / subida desde la web),
+// menú para cambiar una foto (con permiso) y fotos quitadas. S05-H5.17: todas viven en registro_foto_movil; una foto quitada
+// ya no existe ahí y se regresa deshaciendo ese cambio. El historial (y "Deshacer") está en HistorialCambios.
 import { useState } from 'react'
 import PropTypes from 'prop-types'
 import { Box, Button, ButtonBase, IconButton, Menu, MenuItem, Tooltip, Typography } from '@mui/material'
@@ -8,30 +8,39 @@ import MoreVertIcon from '@mui/icons-material/MoreVert'
 import AddPhotoAlternateOutlinedIcon from '@mui/icons-material/AddPhotoAlternateOutlined'
 import { colores } from '../../../tema/seroTheme'
 import { horaSegundos, origenFoto, textoHoraFoto } from './ajustesFotos'
-import { etiquetaFoto, hora } from './utilidades'
+import { cuandoTexto, etiquetaFoto, hora } from './utilidades'
 
 const esFachada = (tipo) => String(tipo ?? '').toLowerCase().includes('fachada')
 
-const FotosVisita = ({ visita, puede, onVerFoto, onAjustar, onMover }) => {
+// Solo se ordenan las fotos subidas desde la web con hora asignada; la hora de campo y la de la cámara no se cambian (D4).
+const seMueve = (f) => f.subida_web && f.hora_fuente === 'asignada' && f.origen !== 'ajuste'
+
+const FotosVisita = ({ visita, puede, onVerFoto, onAjustar, onMover, onDeshacer }) => {
 	const [menu, setMenu] = useState(null) // { ancla, foto }
 	const visibles = visita.fotos.filter((f) => !f.oculta)
-	const ocultas = visita.fotos.filter((f) => f.oculta)
+	const quitadas = (visita.cambios ?? []).filter((c) => c.quitada && c.vigente && (!visita.solo_tipo || String(c.tipo_antes ?? '').toLowerCase().includes(visita.solo_tipo)))
 	const puedeCambiar = puede && (puede.editar || puede.ocultar)
 	const sinFotoQueFalta = visita.sin_fachada || visita.sin_evidencia
 	const parar = (e) => e.stopPropagation()
 
-	// S05-H5.16-a: solo se mueven las fotos de Operación con hora asignada, entre las de su mismo tipo.
+	// Entre las de su mismo tipo.
 	const vecina = (f, paso) => {
-		if (!onMover || !puede?.editar || f.origen !== 'ajuste' || f.hora_fuente !== 'asignada') return null
+		if (!onMover || !puede?.editar || !seMueve(f)) return null
 		const iguales = visibles.filter((x) => x.clase === f.clase)
 		return iguales[iguales.findIndex((x) => x.id === f.id) + paso] ?? null
 	}
 	const mover = (f, junto, lado, principal = false) => {
 		setMenu(null)
-		onMover(f, { foto: junto.id, lado }, principal)
+		onMover(f, principal ? { lado: 'principal' } : { foto: junto.id, lado }, principal, visita)
 	}
-	// "Hacer principal" la lleva después de la última de su tipo (la principal de hoy).
-	const ultima = (f) => (vecina(f, 1) ? visibles.filter((x) => x.clase === f.clase).at(-1) : null)
+	// "Hacer principal": la más reciente de su tipo. Si la foto es de campo, se acomodan las de la web que van después; si
+	// después hay otra de campo, no se puede (su hora no se cambia).
+	const principalDe = (f) => {
+		if (!onMover || !puede?.editar || f.principal || !['fachada', 'evidencia'].includes(f.clase)) return null
+		const iguales = visibles.filter((x) => x.clase === f.clase)
+		const despues = iguales.slice(iguales.findIndex((x) => x.id === f.id) + 1)
+		return { sePuede: seMueve(f) || despues.every(seMueve) }
+	}
 
 	const pedir = (accion, foto, extra = {}) => {
 		setMenu(null)
@@ -92,14 +101,14 @@ const FotosVisita = ({ visita, puede, onVerFoto, onAjustar, onMover }) => {
 					)}
 				</Box>
 			)}
-			{ocultas.length > 0 && (
+			{quitadas.length > 0 && (
 				<Box sx={{ mt: 0.75 }}>
-					{ocultas.map((f) => (
-						<Typography key={f.id} sx={{ fontSize: 12, color: colores.texto3 }}>
-							{f.reemplazada ? 'Reemplazada' : 'Oculta'}: {etiquetaFoto(f.tipo).toLowerCase()} de las {hora(f.hora)} ({f.origen === 'ajuste' ? 'agregada desde Operación' : f.subida_web ? 'subida desde la web' : 'de campo'}). No se borró.
-							{puede?.ocultar && !f.reemplazada && (
-								<ButtonBase onClick={() => pedir('mostrar', f)} sx={{ ml: 1, fontSize: 12, color: colores.marino, textDecoration: 'underline', verticalAlign: 'baseline' }}>
-									Volver a mostrar
+					{quitadas.map((c) => (
+						<Typography key={c.id} sx={{ fontSize: 12, color: colores.texto3 }}>
+							Se quitó una foto de {etiquetaFoto(c.tipo_antes).toLowerCase()} · {c.hecho_por ?? '—'} · {cuandoTexto(c.cuando)}
+							{onDeshacer && c.puede_deshacer && (
+								<ButtonBase onClick={() => onDeshacer(c)} sx={{ ml: 1, minHeight: 24, fontSize: 12, color: colores.marino, textDecoration: 'underline', verticalAlign: 'baseline' }}>
+									Regresarla
 								</ButtonBase>
 							)}
 						</Typography>
@@ -114,10 +123,15 @@ const FotosVisita = ({ visita, puede, onVerFoto, onAjustar, onMover }) => {
 							Cambiar a {esFachada(menu.foto.tipo) ? 'evidencia' : 'fachada'}
 						</MenuItem>
 					),
-					ultima(menu.foto) && <MenuItem key="principal" onClick={() => mover(menu.foto, ultima(menu.foto), 'despues', true)}>Hacer principal</MenuItem>,
+					principalDe(menu.foto)?.sePuede && <MenuItem key="principal" onClick={() => mover(menu.foto, null, null, true)}>Hacer principal</MenuItem>,
+					principalDe(menu.foto)?.sePuede === false && (
+						<MenuItem key="principal" disabled sx={{ whiteSpace: 'normal', maxWidth: 280, '&.Mui-disabled': { opacity: 1, color: colores.texto3 } }}>
+							Para hacerla principal, quita primero la foto de campo más reciente
+						</MenuItem>
+					),
 					vecina(menu.foto, -1) && <MenuItem key="antes" onClick={() => mover(menu.foto, vecina(menu.foto, -1), 'antes')}>Mover antes</MenuItem>,
 					vecina(menu.foto, 2) && <MenuItem key="despues" onClick={() => mover(menu.foto, vecina(menu.foto, 1), 'despues')}>Mover después</MenuItem>,
-					puede?.ocultar && <MenuItem key="ocultar" onClick={() => pedir('ocultar', menu.foto)}>Ocultar (no se borra)</MenuItem>,
+					puede?.ocultar && <MenuItem key="ocultar" onClick={() => pedir('ocultar', menu.foto)}>Quitar de la visita</MenuItem>,
 				].filter(Boolean)}
 			</Menu>
 		</Box>
@@ -130,6 +144,7 @@ FotosVisita.propTypes = {
 	onVerFoto: PropTypes.func.isRequired,
 	onAjustar: PropTypes.func.isRequired,
 	onMover: PropTypes.func,
+	onDeshacer: PropTypes.func,
 }
 
 export default FotosVisita

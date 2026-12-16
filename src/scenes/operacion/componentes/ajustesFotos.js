@@ -1,4 +1,4 @@
-// S05-H5.3: textos de los ajustes de fotos hechos desde Operación (agregar, reemplazar, cambiar tipo, ocultar, mostrar).
+// S05-H5.3: textos de los cambios de fotos hechos desde Operación (agregar, reemplazar, cambiar tipo, quitar).
 import { etiquetaFoto, hora } from './utilidades'
 
 const minuscula = (tipo) => etiquetaFoto(tipo).toLowerCase()
@@ -9,7 +9,7 @@ export const textoAjuste = (a) => {
 		case 'agregar': return `Agregar foto de ${minuscula(a.tipo_despues)}`
 		case 'reemplazar': return `Reemplazar foto de ${minuscula(a.tipo_antes)} por otra de ${minuscula(a.tipo_despues)}`
 		case 'cambiar_tipo': return `Cambiar ${minuscula(a.tipo_antes)} a ${minuscula(a.tipo_despues)}`
-		case 'ocultar': return `Ocultar foto de ${minuscula(a.tipo_antes)}`
+		case 'ocultar': return `Quitar foto de ${minuscula(a.tipo_antes)}`
 		case 'mostrar': return `Volver a mostrar foto de ${minuscula(a.tipo_antes)}`
 		default: return a.accion
 	}
@@ -40,9 +40,11 @@ export const ACCIONES_AJUSTE = {
 	agregar: { titulo: 'Agregar la foto que falta', pideTipo: true, pideImagen: true },
 	reemplazar: { titulo: 'Reemplazar foto', pideTipo: true, pideImagen: true },
 	cambiar_tipo: { titulo: 'Cambiar el tipo de foto', pideTipo: true, pideImagen: false },
-	ocultar: { titulo: 'Ocultar foto', pideTipo: false, pideImagen: false },
-	mostrar: { titulo: 'Volver a mostrar foto', pideTipo: false, pideImagen: false },
+	ocultar: { titulo: 'Quitar foto de la visita', pideTipo: false, pideImagen: false, boton: 'Quitar de la visita', nota: 'Deja de verse en Pagos Válidos, fichas nuevas y la app. Puedes deshacerlo.' },
 }
+
+// S05-H5.17 (regla de uso b): se completa la evidencia, no se sustituye.
+export const RECORDATORIO_FOTOS = 'Sube solo fotos que el gestor tomó en esta visita. Son para completar la evidencia, no para sustituirla.'
 
 export const MAX_BYTES = 8 * 1024 * 1024
 export const TIPOS_ACEPTADOS = ['image/jpeg', 'image/png', 'image/webp']
