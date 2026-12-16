@@ -9,15 +9,15 @@ import { mono } from './comun'
 const TEXTO = `Cómo mandar las fotos:
 Una foto por mensaje. En el pie de foto escribe: CUENTA TIPO FECHA
 
-101-1-338080 F 09/12     (F = fachada)
-101-1-338080 E 09/12     (E = evidencia)
+101-1-338080 F 09-12     (F = fachada)
+101-1-338080 E 09-12     (E = evidencia)
 
-La fecha es el día de la visita, no el día en que la mandas.
+La fecha (día-mes) es el día de la visita, no el día en que la mandas.
 
 Si todas las fotos son de las visitas de un mismo día, puedes omitir la fecha:
 101-1-338080 F
 101-1-338080 E
-Y avisa en el mensaje qué día fueron las visitas (por ejemplo: "Fotos del 14/12"); quien las sube elige esa fecha en la pantalla.
+Y avisa en el mensaje qué día fueron las visitas (por ejemplo: "Fotos del 14-12"); quien las sube elige esa fecha en la pantalla.
 
 Evita:
 - Varias fotos juntas con un solo texto.
@@ -48,11 +48,10 @@ const InstruccionesFotos = () => {
 			{abierta && (
 				<Box sx={{ px: 2, pb: 2, display: 'flex', gap: 2, flexWrap: 'wrap', alignItems: 'flex-end', justifyContent: 'space-between' }}>
 					<Box>
-						<Typography sx={{ color: colores.texto2, mb: 0.5 }}>Una foto por mensaje. En el pie de foto: <b>CUENTA TIPO FECHA</b> (la fecha es el día de la visita).</Typography>
-						<Typography sx={{ ...mono, color: colores.tinta }}>101-1-338080 F 09/12 &nbsp;&nbsp;F = fachada</Typography>
-						<Typography sx={{ ...mono, color: colores.tinta }}>101-1-338080 E 09/12 &nbsp;&nbsp;E = evidencia</Typography>
-						<Typography sx={{ fontSize: 12, color: colores.texto3, mt: 0.5 }}>En un nombre de archivo la fecha lleva guion: <Box component="span" sx={mono}>101-1-338080 F 09-12.jpg</Box>.</Typography>
-						<Typography sx={{ fontSize: 12, color: colores.texto3 }}>Si todas son del mismo día, elige abajo la “Fecha de las visitas” y los archivos pueden llamarse solo <Box component="span" sx={mono}>101-1-338080 F.jpg</Box>.</Typography>
+						<Typography sx={{ color: colores.texto2, mb: 0.5 }}>Una foto por mensaje. En el pie de foto: <b>CUENTA TIPO FECHA</b> (la fecha, día-mes, es el día de la visita).</Typography>
+						<Typography sx={{ ...mono, color: colores.tinta }}>101-1-338080 F 09-12 &nbsp;&nbsp;F = fachada</Typography>
+						<Typography sx={{ ...mono, color: colores.tinta }}>101-1-338080 E 09-12 &nbsp;&nbsp;E = evidencia</Typography>
+						<Typography sx={{ fontSize: 12, color: colores.texto3, mt: 0.5 }}>Si todas son del mismo día, elige abajo la “Fecha de las visitas” y los archivos pueden llamarse solo <Box component="span" sx={mono}>101-1-338080 F.jpg</Box>.</Typography>
 					</Box>
 					<Box sx={{ textAlign: 'right' }}>
 						<Button variant="outlined" onClick={copiar}>Copiar instrucciones</Button>
