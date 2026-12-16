@@ -15,6 +15,7 @@ import { numero } from '../componentes/utilidades'
 import BarraSubir, { Avance } from './BarraSubir'
 import { archivosArrastrados, leerArchivos } from './leerArchivos'
 import { Miniatura } from './ArchivosNombre'
+import FechaVisitas from './FechaVisitas'
 import { horaDeCamara } from './horaCamara'
 import { ACEPTA, ES_HEIC, MAX_BYTES, TEXTO_HEIC, TIPO_TEXTO, diaConNombre, huella, mono } from './comun'
 
@@ -41,7 +42,7 @@ const porOmision = (opciones, tipo, camara) => {
 }
 const textoVisita = (o) => `${diaConNombre(o.dia)} ${o.hora} · ${o.gestor} · ${o.proceso}`
 
-const CapturaRapida = ({ contexto, datosCargas, carga, entrega, activa }) => {
+const CapturaRapida = ({ contexto, datosCargas, carga, entrega, activa, fechaVisitas, onFecha }) => {
 	const [fotos, setFotos] = useState([])
 	const [indice, setIndice] = useState(0)
 	const [hechas, setHechas] = useState({}) // clave -> { cuenta, tipo, visita, pide_comentario } | { saltada: true }
@@ -107,6 +108,7 @@ const CapturaRapida = ({ contexto, datosCargas, carga, entrega, activa }) => {
 						const f = parte[r.i]
 						if (r.cuenta) { f.cuenta = r.cuenta; conNombre++ }
 						if (r.tipo) f.tipo = r.tipo
+						if (r.fecha_origen === 'nombre') f.fecha = r.fecha // la fecha propia del nombre gana sobre la de toda la carga
 					}
 				} catch {
 					// sin leer los nombres: se captura a mano
@@ -199,14 +201,18 @@ const CapturaRapida = ({ contexto, datosCargas, carga, entrega, activa }) => {
 	const resolver = useCallback(async (c, t, idGestion) => {
 		const { data } = await operacionResolverFotosRequest(contexto, [{
 			i: 0, nombre: foto.nombre, tamano: foto.tamano, sha256: dato?.sha256 ?? null, cuenta: c, tipo: t || undefined, id_gestion: idGestion ?? undefined,
-		}], { todas_las_opciones: true })
+			dia: foto.fecha || undefined,
+		}], { todas_las_opciones: true, fecha_global: fechaVisitas || undefined })
 		const fila = data.archivos[0]
 		const opciones = ordenar(fila.opciones, dato?.camara)
-		const visita = opciones.find((o) => o.id_gestion === idGestion) ?? porOmision(opciones, t, dato?.camara)
+		// Con fecha (la del nombre o la de toda la carga) solo vale la visita de ese día: si no hay, el servidor dice por qué.
+		const dia = fila.fecha
+		const delDia = dia ? opciones.filter((o) => o.dia === dia) : null
+		const visita = opciones.find((o) => o.id_gestion === idGestion) ?? (delDia ? porOmision(delDia, t, dato?.camara) : porOmision(opciones, t, dato?.camara))
 		// El estado ("ya tiene", "ya subida") es de la visita que revisó el servidor: si se propone otra, se pregunta por ella.
 		const otraVisita = Boolean(t && visita && visita.id_gestion !== fila.visita?.id_gestion)
 		return { cuenta: c, tipo: t, idGestion: visita?.id_gestion ?? null, otraVisita, fila: { ...fila, opciones, visita } }
-	}, [contexto, foto, dato])
+	}, [contexto, foto, dato, fechaVisitas])
 
 	useEffect(() => {
 		const c = cuenta.trim()
@@ -382,6 +388,7 @@ const CapturaRapida = ({ contexto, datosCargas, carga, entrega, activa }) => {
 
 	return (
 		<Box onKeyDown={teclado}>
+			<FechaVisitas id="fecha-visitas-captura" valor={fechaVisitas} onCambio={onFecha} deshabilitado={Boolean(leyendo) || Boolean(carga.subida?.enCurso)} />
 			<Box
 				onDragOver={(e) => { e.preventDefault(); setArrastrando(true) }}
 				onDragLeave={() => setArrastrando(false)}
@@ -471,13 +478,17 @@ const CapturaRapida = ({ contexto, datosCargas, carga, entrega, activa }) => {
 									: !fila ? <Skeleton height={40} />
 										: !fila.opciones.length ? <Typography sx={{ fontSize: 13, color: '#9A5B00' }}>{fila.mensaje}</Typography>
 											: (
+												<>
+												{!fila.visita && fila.mensaje && <Typography sx={{ fontSize: 13, color: '#9A5B00', mb: 0.5 }}>{fila.mensaje}</Typography>}
 												<RadioGroup aria-labelledby="captura-visita" value={fila.visita?.id_gestion ?? ''} onChange={(e) => setElegida(Number(e.target.value))}>
 													{fila.opciones.map((o) => (
 														<FormControlLabel key={o.id_gestion} value={o.id_gestion} disabled={!o.puede} control={<Radio size="small" />}
 															label={<Box component="span" sx={{ fontSize: 13 }}>{textoVisita(o)}{o.tiene && !o.tiene.fachada ? ' · sin fachada' : ''}{o.tiene && !o.tiene.evidencia ? ' · sin evidencia' : ''}{o.puede ? '' : ` · ${o.motivo}`}</Box>} />
 													))}
 												</RadioGroup>
+												</>
 											)}
+								{fila?.nota && <Typography sx={{ fontSize: 12, color: colores.texto3, mt: 0.5 }}>{fila.nota}</Typography>}
 								{fila && ['ya_tiene', 'en_otra', 'en_esta_visita', 'ya_subida'].includes(fila.estado) && <Box sx={{ mt: 0.5 }}><ChipEstado tipo="advertencia">{fila.mensaje}</ChipEstado></Box>}
 							</Box>
 							<Box sx={{ display: 'flex', gap: 1.5, flexWrap: 'wrap' }}>
@@ -527,6 +538,8 @@ CapturaRapida.propTypes = {
 	carga: PropTypes.object.isRequired,
 	entrega: PropTypes.object,
 	activa: PropTypes.bool,
+	fechaVisitas: PropTypes.string,
+	onFecha: PropTypes.func.isRequired,
 }
 
 export default CapturaRapida

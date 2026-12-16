@@ -21,6 +21,7 @@ import UnaPorUna from './UnaPorUna'
 import MisCargas from './MisCargas'
 import ArchivosNombre from './ArchivosNombre'
 import CapturaRapida from './CapturaRapida'
+import FechaVisitas from './FechaVisitas'
 import InstruccionesFotos from './InstruccionesFotos'
 import { ACEPTA } from './comun'
 
@@ -48,6 +49,7 @@ const FotosVisitas = () => {
 	const [aviso, setAviso] = useState(null)
 	const inputContinuar = useRef(null)
 	const [entrega, setEntrega] = useState(null) // fotos "por revisar" que pasan de Archivos a Captura rápida
+	const [fechaVisitas, setFechaVisitas] = useState(null) // S05-H5.18-a: fecha de toda la carga (opcional), la misma en Archivos y Captura
 
 	const cargarMisCargas = useCallback(async () => {
 		if (!contexto || !puedeCrear) return
@@ -127,8 +129,10 @@ const FotosVisitas = () => {
 							contexto={contexto}
 							datosCargas={misCargas}
 							carga={carga}
+							fechaVisitas={fechaVisitas}
+							onFecha={setFechaVisitas}
 							onCapturar={(filas) => {
-								setEntrega({ id: Date.now(), fotos: filas.map((f) => ({ clave: f.clave, nombre: f.nombre, tamano: f.tamano, leer: f.leer, cuenta: f.cuenta ?? undefined, tipo: f.tipo ?? undefined })) })
+								setEntrega({ id: Date.now(), fotos: filas.map((f) => ({ clave: f.clave, nombre: f.nombre, tamano: f.tamano, leer: f.leer, cuenta: f.cuenta ?? undefined, tipo: f.tipo ?? undefined, fecha: f.fecha_origen === 'nombre' ? f.fecha : undefined })) })
 								irA('captura')
 							}}
 						/>
@@ -136,7 +140,7 @@ const FotosVisitas = () => {
 				)}
 				{puedeCrear && (
 					<Box hidden={pestana !== 'captura'} key={`captura-${clave}`}>
-						<CapturaRapida contexto={contexto} datosCargas={misCargas} carga={carga} entrega={entrega} activa={pestana === 'captura'} />
+						<CapturaRapida contexto={contexto} datosCargas={misCargas} carga={carga} entrega={entrega} activa={pestana === 'captura'} fechaVisitas={fechaVisitas} onFecha={setFechaVisitas} />
 					</Box>
 				)}
 				<Box hidden={pestana !== 'una'} key={`una-${clave}`}>

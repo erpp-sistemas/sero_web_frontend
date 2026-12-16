@@ -15,6 +15,7 @@ import { operacionResolverFotosRequest } from '../../../api/operacion'
 import { Campo, ChipEstado } from '../../usuarios/componentes/comunes'
 import { numero } from '../componentes/utilidades'
 import BarraSubir, { Avance } from './BarraSubir'
+import FechaVisitas from './FechaVisitas'
 import { archivosArrastrados, leerArchivos } from './leerArchivos'
 import { ACEPTA, MAX_BYTES, ES_HEIC, TIPO_TEXTO, diaConNombre, huella, mono } from './comun'
 
@@ -103,7 +104,7 @@ const DialogoCorregir = ({ fila, onCerrar, onAplicar }) => {
 }
 DialogoCorregir.propTypes = { fila: PropTypes.object, onCerrar: PropTypes.func.isRequired, onAplicar: PropTypes.func.isRequired }
 
-const ArchivosNombre = ({ contexto, datosCargas, carga, onCapturar }) => {
+const ArchivosNombre = ({ contexto, datosCargas, carga, onCapturar, fechaVisitas, onFecha }) => {
 	const [filas, setFilas] = useState([])
 	const [leyendo, setLeyendo] = useState(null) // { hechas, total, paso }
 	const [aviso, setAviso] = useState(null)
@@ -113,6 +114,9 @@ const ArchivosNombre = ({ contexto, datosCargas, carga, onCapturar }) => {
 	const [arrastrando, setArrastrando] = useState(false)
 	const inputArchivos = useRef(null)
 	const inputCarpeta = useRef(null)
+
+	const fechaRef = useRef(fechaVisitas)
+	fechaRef.current = fechaVisitas
 
 	const procesar = useCallback(async (lista) => {
 		setAviso(null)
@@ -135,7 +139,7 @@ const ArchivosNombre = ({ contexto, datosCargas, carga, onCapturar }) => {
 			for (let k = 0; k < conHuella.length; k += POR_LOTE_RESOLVER) {
 				setLeyendo({ hechas: k, total: conHuella.length, paso: 'Buscando las visitas' })
 				const parte = conHuella.slice(k, k + POR_LOTE_RESOLVER)
-				const { data } = await operacionResolverFotosRequest(contexto, parte.map((f, i) => ({ i, nombre: f.nombre, tamano: f.tamano, sha256: f.sha256 })))
+				const { data } = await operacionResolverFotosRequest(contexto, parte.map((f, i) => ({ i, nombre: f.nombre, tamano: f.tamano, sha256: f.sha256 })), { fecha_global: fechaRef.current || undefined })
 				data.archivos.forEach((r) => resueltas.push({ ...r, ...parte[r.i], estado: r.estado, incluir: r.incluir }))
 			}
 			setFilas(resueltas)
@@ -183,13 +187,36 @@ const ArchivosNombre = ({ contexto, datosCargas, carga, onCapturar }) => {
 		try {
 			const { data } = await operacionResolverFotosRequest(contexto, [{
 				i: 0, nombre: fila.nombre, tamano: fila.tamano, sha256: fila.sha256, cuenta: cambios.cuenta ?? fila.cuenta, tipo: cambios.tipo ?? fila.tipo,
-				dia: fila.fecha, id_gestion: cuentaNueva ? undefined : cambios.id_gestion ?? fila.visita?.id_gestion,
-			}])
+				dia: fila.fecha_origen === 'nombre' ? fila.fecha : undefined, id_gestion: cuentaNueva ? undefined : cambios.id_gestion ?? fila.visita?.id_gestion,
+			}], { fecha_global: fechaVisitas || undefined })
 			const r = data.archivos[0]
 			// Si la persona eligió o corrigió y quedó lista, se marca para subir.
 			cambiar(fila.clave, { ...r, clave: fila.clave, i: undefined, incluir: r.estado === 'ok', nombre: fila.nombre })
 		} catch (e) {
 			setAviso({ tipo: 'error', texto: mensajeDeError(e, 'No se pudo revisar esa foto.') })
+		}
+	}
+
+	// Al cambiar la fecha de las visitas se vuelve a buscar la visita de lo que aún no se sube.
+	const cambiarFecha = async (nueva) => {
+		onFecha(nueva)
+		const pendientes = filas.filter((f) => !f.subida && !['formato', 'grande'].includes(f.estado))
+		if (!pendientes.length) return
+		setAviso(null)
+		try {
+			const rehechas = new Map()
+			for (let k = 0; k < pendientes.length; k += POR_LOTE_RESOLVER) {
+				const parte = pendientes.slice(k, k + POR_LOTE_RESOLVER)
+				const { data } = await operacionResolverFotosRequest(contexto, parte.map((f, i) => ({
+					i, nombre: f.nombre, tamano: f.tamano, sha256: f.sha256, cuenta: f.cuenta ?? undefined, tipo: f.tipo ?? undefined,
+					dia: f.fecha_origen === 'nombre' ? f.fecha : undefined,
+				})), { fecha_global: nueva || undefined })
+				data.archivos.forEach((r) => rehechas.set(parte[r.i].clave, r))
+			}
+			setFilas((l) => l.map((f) => (rehechas.has(f.clave) ? { ...f, ...rehechas.get(f.clave), i: f.i, incluir: rehechas.get(f.clave).incluir } : f)))
+			setAviso({ tipo: 'info', texto: `Se buscó de nuevo la visita de ${numero(pendientes.length)} ${pendientes.length === 1 ? 'foto' : 'fotos'}${nueva ? ' con la fecha elegida' : ' sin fecha para toda la carga'}.` })
+		} catch (e) {
+			setAviso({ tipo: 'error', texto: mensajeDeError(e, 'No se pudieron revisar de nuevo las fotos.') })
 		}
 	}
 
@@ -213,6 +240,7 @@ const ArchivosNombre = ({ contexto, datosCargas, carga, onCapturar }) => {
 
 	return (
 		<Box>
+			<FechaVisitas id="fecha-visitas-archivos" valor={fechaVisitas} onCambio={cambiarFecha} deshabilitado={Boolean(leyendo) || Boolean(carga.subida?.enCurso)} />
 			<Box
 				onDragOver={(e) => { e.preventDefault(); setArrastrando(true) }}
 				onDragLeave={() => setArrastrando(false)}
@@ -220,7 +248,7 @@ const ArchivosNombre = ({ contexto, datosCargas, carga, onCapturar }) => {
 				sx={{ border: `1px dashed ${arrastrando ? colores.marino : colores.borde}`, bgcolor: arrastrando ? colores.seleccion : colores.blanco, borderRadius: '4px', p: 2.5, mb: 2 }}
 			>
 				<Typography sx={{ color: colores.tinta, mb: 0.5 }}>Arrastra aquí las fotos, una carpeta o un ZIP.</Typography>
-				<Typography sx={{ fontSize: 13, color: colores.texto2, mb: 1.5 }}>El nombre de cada foto debe decir la cuenta, F o E y, si puedes, la fecha: <Box component="span" sx={mono}>101-1-338080 F 09-12.jpg</Box>.</Typography>
+				<Typography sx={{ fontSize: 13, color: colores.texto2, mb: 1.5 }}>El nombre de cada foto debe decir la cuenta, F o E y la fecha: <Box component="span" sx={mono}>101-1-338080 F 09-12.jpg</Box>. Sin fecha en el nombre, elige arriba la fecha de las visitas.</Typography>
 				<Box sx={{ display: 'flex', gap: 1.5, flexWrap: 'wrap', alignItems: 'center' }}>
 					<Button variant={elegidas.length ? 'outlined' : 'contained'} startIcon={<IconoZip />} disabled={Boolean(leyendo) || carga.subida?.enCurso} onClick={() => inputArchivos.current?.click()}>Elegir fotos o ZIP</Button>
 					<Button variant="outlined" startIcon={<IconoCarpeta />} disabled={Boolean(leyendo) || carga.subida?.enCurso} onClick={() => inputCarpeta.current?.click()}>Elegir carpeta</Button>
@@ -298,6 +326,7 @@ const ArchivosNombre = ({ contexto, datosCargas, carga, onCapturar }) => {
 											<TableCell sx={{ verticalAlign: 'top' }}>
 												<ChipEstado tipo={tono}>{corto}</ChipEstado>
 												{!f.subida && f.estado !== 'ok' && <Typography sx={{ fontSize: 12, color: colores.texto2, mt: 0.25 }}>{f.mensaje}</Typography>}
+												{f.nota && !f.subida && <Typography sx={{ fontSize: 12, color: colores.texto3 }}>{f.nota}</Typography>}
 												{f.pide_comentario && !f.subida && <Typography sx={{ fontSize: 12, color: colores.texto3 }}>Más de 90 días: pide comentario.</Typography>}
 												<Box sx={{ display: 'flex', gap: 0.5, flexWrap: 'wrap' }}>
 													{(f.sugerencias ?? []).map((s) => <Button key={s} size="small" sx={{ height: 28, fontSize: 12 }} onClick={() => resolverDeNuevo(f, { cuenta: s })}>Usar {s}</Button>)}
@@ -340,6 +369,8 @@ ArchivosNombre.propTypes = {
 	datosCargas: PropTypes.object,
 	carga: PropTypes.object.isRequired,
 	onCapturar: PropTypes.func,
+	fechaVisitas: PropTypes.string,
+	onFecha: PropTypes.func.isRequired,
 }
 
 export default ArchivosNombre

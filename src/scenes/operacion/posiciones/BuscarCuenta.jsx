@@ -208,6 +208,7 @@ const BuscarCuenta = ({ contexto, motivos, puedeCorregir, onCambio }) => {
 						/>
 						<Typography sx={{ fontSize: 12, color: colores.texto3, mt: 1 }}>
 							D = posición actual (la que ve la app) · S = posición sugerida · N = nueva.{puedeCorregir ? ' Haz clic en el mapa o arrastra N para marcar la nueva.' : ''}
+							{d.sugerencia?.texto_origen && <Box component="span" sx={{ display: 'block', color: colores.texto2 }}>S: {d.sugerencia.texto_origen}</Box>}
 						</Typography>
 					</Box>
 					<Box>
@@ -221,6 +222,8 @@ const BuscarCuenta = ({ contexto, motivos, puedeCorregir, onCambio }) => {
 									{d.sugerencia.verificada ? 'Confiable' : 'De una visita: revisa el mapa antes de usarla'}
 									{d.sugerencia.metros !== null && ` · a ${metrosTexto(d.sugerencia.metros)} de la actual`}
 								</Typography>
+								{d.sugerencia.texto_origen && <Typography sx={{ fontSize: 13, color: colores.tinta, mt: 0.5 }}>{d.sugerencia.texto_origen}</Typography>}
+								{d.sugerencia.detalle_origen && <Typography sx={{ fontSize: 12, color: colores.texto2 }}>{d.sugerencia.detalle_origen}</Typography>}
 								<Typography sx={{ fontSize: 12, color: colores.texto3, mt: 0.5 }}>Dónde estaba el gestor cuando encontró el predio, en una visita completa con foto de fachada.</Typography>
 								{puedeCorregir && (
 									<Button size="small" sx={{ mt: 1, height: 32, ml: -1 }} onClick={() => { setLat(String(d.sugerencia.latitud)); setLon(String(d.sugerencia.longitud)); if (!motivo) setMotivo('visitas_coinciden') }}>
