@@ -2,6 +2,14 @@
 
 Actualizado: 10/12/2026. Leer AGENTS.md del repositorio y luego sólo la guía del tema.
 
+## Probar formularios antes de guardar — 16/12/2026
+
+Implementada pestaña Probar: recorrido con respuestas ficticias, condiciones y campos ocultos,
+resumen de fotos/herramientas/avisos y diagnóstico autenticado de la definición sin guardarla.
+Hallazgos abren el campo y se advierten reglas sin aplicar.16 pruebas web/53 backend, lint del
+alcance, build optimizado y prueba visual sintética aprobados; sin publicación/despliegue/SQL.
+Publicar backend antes de web; no requiere APK. [Uso y límites](FORMULARIOS_MOVILES.md#espacio-para-probar-el-formulario--16122026).
+
 ## Decisiones y trabajo vigente
 
 Revisión visual del 12/12/2026: Formularios móviles, SOS, Soporte, Seguimiento,

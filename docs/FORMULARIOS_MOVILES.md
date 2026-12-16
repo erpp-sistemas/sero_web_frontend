@@ -1,5 +1,58 @@
 # Formularios móviles y WhatsApp
 
+## Espacio para probar el formulario — 16/12/2026
+
+Nueva pestaña **Probar** y botón **Probar formulario** en el editor. Diseño de escritorio de
+recorrido de captura + revisión de configuración, con una columna en pantallas estrechas;
+sin marco de teléfono, MUI/tema marino del DESIGN.md raíz y sin estilos globales nuevos.
+Trabaja con la definición editable, incluidos cambios sin guardar; no copia ni modifica la
+publicada. Las respuestas de ejemplo quedan sólo en memoria y no marcan el editor como editado.
+
+- Preguntas normales, listas simples/múltiples y condiciones: padres alternativos y todas
+  las respuestas seleccionadas deben habilitar al descendiente; un padre oculto con valores
+  retenidos no habilita otros campos ni avisos. Se muestran aparte los campos aún ocultos.
+- Selectores explícitos: catálogos personalizados consultan elementos activos autorizados
+  mediante la API administrativa existente; selectores municipales usan elementos ficticios.
+  No se ejecutan citas, trámites ni solicitudes reales. Flujos municipales implícitos heredados,
+  GPS y herramientas del dispositivo siguen requiriendo validación en Android.
+- Fotografías se representan con marcas de ejemplo; no abre cámara ni carga archivos. Las
+  herramientas habilitadas se enumeran sin ejecutar firma, sello o cambios de domicilio.
+  Los avisos muestran texto con respuestas visibles y extras ficticios, sin botones de envío.
+- **Comprobar este recorrido** revisa respuestas visibles y marcas de fotografías obligatorias.
+  Es independiente del diagnóstico de configuración: completar ejemplos no acredita publicación
+  ni sustituye permisos, GPS, datos del municipio o la validación real de una gestión.
+- Revisión automática al abrir Probar y cambiar la definición aplicada: endpoint autenticado
+  de sólo lectura POST /admin/mobile-forms/:processId/validate. Mismas reglas de guardado,
+  hallazgos localizados por campo/sección y enlaces para editar; no se corrige a ciegas.
+  Detección de ciclos, referencias, opciones, variables, herramientas y catálogos. Máximo100
+  hallazgos visibles con total/truncamiento explícitos; códigos/errores internos no se exponen.
+- Estado de carga, error de red/acceso/backend pendiente de actualizar, comprobación fechada
+  y reintento. Cancelación descarta respuestas de una definición/proceso anteriores. Una respuesta
+  HTTP incompleta no se presenta como éxito. Cambios locales y respuestas ficticias se conservan
+  ante un fallo temporal. **Reiniciar prueba** sólo vacía ejemplos y marcas de foto.
+- Las reglas avanzadas escritas pero sin aplicar se advierten; no se declara válida esa edición
+  ni se guarda/publica la definición anterior inadvertidamente. Aplicar reglas en cada campo
+  permite comprobar de nuevo. El servidor conserva su autoridad al guardar/publicar y su CAS.
+
+### Verificación y despliegue
+
+16 pruebas web de simulación/catálogos aprobadas;53 Node de revisión/acciones/catálogos en
+backend aprobadas. ESLint del alcance y formato backend aprobados. Build optimizado de web
+en carpeta temporal aprobado; persisten avisos heredados de claves duplicadas, dependencias
+compartidas y tamaño de paquetes, sin atribuir aprobación al lint global.
+
+Navegador con editor real y API sintética: diagnóstico2→1→0 al corregir vínculos/condición,
+abrir/enfocar campo desde hallazgo, reglas pendientes conservadas al cambiar de pestaña,
+campos condicionados, datos y foto ficticios completos, aviso de conexión conservando respuestas,
+reinicio sin alterar definición y cero peticiones de guardado/publicación. Sin errores de consola.
+Anchos1280 y390: dos/una columnas y sin desbordamiento horizontal del documento. La API visual
+fue simulada; las reglas/autoridad reales se comprobaron en los tests HTTP separados.
+
+Desplegar **backend primero** y después publicar la web. No requiere SQL nuevo ni una APK.
+No se publicaron formularios, se modificó producción, se enviaron mensajes o se instalaron apps.
+El diagnóstico anterior de Carta invitación sigue pendiente de corrección en su definición real
+por el usuario; esta sección permite localizarlo antes de guardar o publicar.
+
 ## Sí muestra Contacto y un catálogo — 8/12/2026
 
 En preguntas Lista de opciones, Agregar selector de catálogo permite elegir una respuesta y

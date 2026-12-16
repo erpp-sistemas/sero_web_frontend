@@ -330,3 +330,28 @@
 }
 
 .mobile-forms-page .mobile-required-chip { border-radius: 9999px; }
+
+.form-playground { padding-top: 12px; }
+.form-playground-heading { display: flex; align-items: flex-start; justify-content: space-between; gap: 20px; flex-wrap: wrap; }
+.form-playground-heading h2 { margin: 4px 0 8px; font-weight: 300; letter-spacing: -0.02em; }
+.form-playground-layout { display: grid; grid-template-columns: minmax(0, 1.55fr) minmax(280px, 1fr); align-items: start; gap: 24px; }
+.mobile-forms-page .form-playground-capture { border-radius: 4px; overflow: hidden; }
+.form-playground-capture-heading { padding: 24px; background: #F8FAFD; border-bottom: 1px solid #E5EDF5; }
+.form-playground-capture-heading h3 { margin: 4px 0 8px; }
+.form-playground-question { padding-bottom: 16px; border-bottom: 1px solid #E5EDF5; }
+.form-playground-question-label { display: flex; align-items: baseline; gap: 12px; margin-bottom: 12px; }
+.form-playground-question-label > .MuiTypography-caption { min-width: 20px; font-variant-numeric: tabular-nums; }
+.mobile-forms-page .form-playground-review-card { padding: 24px; border-radius: 4px; }
+.form-playground-review-card > h3 { margin: 4px 0 12px; }
+.form-playground-issue { padding: 16px 0; border-bottom: 1px solid #E5EDF5; overflow-wrap: anywhere; }
+.form-playground-issue:last-of-type { border-bottom: 0; }
+.form-playground-issue .MuiButton-root { padding-left: 0; }
+.form-playground-message { margin-top: 20px; padding-top: 20px; border-top: 1px solid #E5EDF5; }
+@media (max-width: 1000px) {
+  .form-playground-layout { grid-template-columns: minmax(0, 1fr); }
+  .form-playground-review { order: -1; }
+}
+@media (max-width: 600px) {
+  .form-playground-capture-heading, .mobile-forms-page .form-playground-review-card { padding: 16px; }
+  .form-playground-layout { gap: 16px; }
+}

@@ -1,3 +1,5 @@
+import FormPlayground from "./FormPlayground";
+import ScienceOutlined from "@mui/icons-material/ScienceOutlined";
 import { memo, useCallback, useEffect, useMemo, useRef, useState } from "react";
 import {
   configureCatalogFields,
@@ -94,6 +96,8 @@ const FieldEditor = memo(function FieldEditor({
   onRemove,
   onMove,
   onPendingChange,
+  onRulesPending,
+  focusRequest,
   onConditions,
   onAddCatalog,
   fields,
@@ -112,6 +116,16 @@ const FieldEditor = memo(function FieldEditor({
     ),
   );
   const [ruleError, setRuleError] = useState(false);
+  const heading = useRef(null);
+  useEffect(() => {
+    if (focusRequest?.index !== index) return undefined;
+    setExpanded(true);
+    const frame = requestAnimationFrame(() => {
+      heading.current?.scrollIntoView({ behavior: "smooth", block: "center" });
+      heading.current?.focus({ preventScroll: true });
+    });
+    return () => cancelAnimationFrame(frame);
+  }, [focusRequest, index]);
   return (
     <Accordion
       expanded={expanded}
@@ -120,6 +134,7 @@ const FieldEditor = memo(function FieldEditor({
       className="mobile-field-card"
     >
       <AccordionSummary
+        ref={heading}
         expandIcon={<ExpandMoreRounded />}
         aria-controls={`field-${field.id}-content`}
         id={`field-${field.id}-heading`}
@@ -506,6 +521,7 @@ const FieldEditor = memo(function FieldEditor({
                     2,
                   ),
                 );
+                onRulesPending(field.id, false);
                 setAdvanced(!advanced);
               }}
             >
@@ -521,6 +537,7 @@ const FieldEditor = memo(function FieldEditor({
                   error={ruleError}
                   onChange={(e) => {
                     setRules(e.target.value);
+                    onRulesPending(field.id, true);
                     onPendingChange();
                   }}
                 />
@@ -539,6 +556,7 @@ const FieldEditor = memo(function FieldEditor({
                         parentIds: parsed.parentIds,
                         conditions: parsed.conditions,
                       });
+                      onRulesPending(field.id, false);
                       setRuleError(false);
                     } catch {
                       setRuleError(true);
@@ -557,6 +575,8 @@ const FieldEditor = memo(function FieldEditor({
 });
 FieldEditor.propTypes = {
   onPendingChange: PropTypes.func.isRequired,
+  onRulesPending: PropTypes.func.isRequired,
+  focusRequest: PropTypes.object,
   onConditions: PropTypes.func.isRequired,
   onAddCatalog: PropTypes.func.isRequired,
   catalogs: PropTypes.array.isRequired,
@@ -803,6 +823,18 @@ export default function MobileForms() {
   const [places, setPlaces] = useState([]);
   const [catalogError, setCatalogError] = useState("");
   const [section, setSection] = useState(0);
+  const [focusRequest, setFocusRequest] = useState(null);
+  const [toolsExpanded, setToolsExpanded] = useState(true);
+  const [pendingRules, setPendingRules] = useState([]);
+  const onRulesPending = useCallback(
+    (id, pending) =>
+      setPendingRules((old) =>
+        pending
+          ? [...new Set([...old, id])]
+          : old.filter((value) => value !== id),
+      ),
+    [],
+  );
   const [processId, setProcessId] = useState("");
   const [definition, setDefinition] = useState(null);
   const [version, setVersion] = useState(0);
@@ -820,6 +852,35 @@ export default function MobileForms() {
   const baseline = useRef(null);
   const generation = useRef(0);
   const allowed = access.tiene(requiredPermission);
+  const hasPendingRules = pendingRules.some((id) =>
+    definition?.fields.some((field) => field.id === id),
+  );
+  function openPlayground() {
+    setSection(3);
+    requestAnimationFrame(() =>
+      document
+        .getElementById("mobile-panel-3")
+        ?.scrollIntoView({ behavior: "smooth", block: "start" }),
+    );
+  }
+  function editReviewIssue(issue) {
+    if (issue.section === "fields" && Number.isInteger(issue.index)) {
+      setSection(0);
+      setFocusRequest({ index: issue.index, token: Date.now() });
+      return;
+    }
+    const target =
+      issue.section === "actions" ? 2 : issue.section === "photos" ? 1 : 0;
+    setSection(target);
+    if (issue.section === "tools") setToolsExpanded(true);
+    requestAnimationFrame(() => {
+      document
+        .getElementById(
+          issue.section === "tools" ? "mobile-tools" : `mobile-panel-${target}`,
+        )
+        ?.scrollIntoView({ behavior: "smooth", block: "start" });
+    });
+  }
   async function refreshCatalogs() {
     try {
       const { data } = await listMobileCatalogs();
@@ -931,8 +992,11 @@ export default function MobileForms() {
     );
   }
   const removeField = useCallback(
-    (id) => change((current) => removeFormField(current, id)),
-    [change],
+    (id) => {
+      onRulesPending(id, false);
+      change((current) => removeFormField(current, id));
+    },
+    [change, onRulesPending],
   );
   const moveField = useCallback(
     (id, offset) =>
@@ -982,6 +1046,8 @@ export default function MobileForms() {
       const { data } = await getMobileForm(id);
       if (read === generation.current) {
         setDefinition(data.definition);
+        setPendingRules([]);
+        setFocusRequest(null);
         setVersion(data.version);
         baseline.current = structuredClone(data.definition);
         setEditorEpoch((value) => value + 1);
@@ -996,6 +1062,14 @@ export default function MobileForms() {
     }
   }
   async function save(shouldPublish) {
+    if (hasPendingRules) {
+      setError(
+        "Hay reglas avanzadas sin aplicar. Aplícalas en sus campos antes de comprobar, guardar o publicar.",
+      );
+      setPublish(false);
+      setSection(0);
+      return;
+    }
     setSaving(true);
     setError("");
     setNotice("");
@@ -1022,6 +1096,7 @@ export default function MobileForms() {
         setSavedNoticeOpen(true);
       }
     } catch (e) {
+      if (e.response?.data?.issues?.length) setSection(3);
       setError(
         e.response?.data?.message ||
           "No pudimos guardar. Tus cambios siguen en pantalla.",
@@ -1032,6 +1107,8 @@ export default function MobileForms() {
   }
   function discardChanges() {
     setDefinition(structuredClone(baseline.current));
+    setPendingRules([]);
+    setFocusRequest(null);
     setDirty(false);
     setEditorEpoch((value) => value + 1);
     setPublish(false);
@@ -1213,6 +1290,14 @@ export default function MobileForms() {
                           }
                         />
                         <Chip label={`Revisión de borrador ${version}`} />
+                        <Button
+                          startIcon={<ScienceOutlined />}
+                          variant="outlined"
+                          onClick={openPlayground}
+                          sx={{ ml: "auto" }}
+                        >
+                          Probar formulario
+                        </Button>
                       </Stack>
                       <TextField
                         label="Nombre del formulario"
@@ -1229,7 +1314,11 @@ export default function MobileForms() {
                           descargarlo.
                         </Alert>
                       )}
-                      <Accordion defaultExpanded>
+                      <Accordion
+                        id="mobile-tools"
+                        expanded={toolsExpanded}
+                        onChange={(_, expanded) => setToolsExpanded(expanded)}
+                      >
                         <AccordionSummary expandIcon={<ExpandMoreRounded />}>
                           <Typography component="h2" variant="h6">
                             Herramientas del formulario
@@ -1334,6 +1423,13 @@ export default function MobileForms() {
                           iconPosition="start"
                           label={`WhatsApp (${definition.actions.length})`}
                         />
+                        <Tab
+                          id="mobile-tab-3"
+                          aria-controls="mobile-panel-3"
+                          icon={<ScienceOutlined />}
+                          iconPosition="start"
+                          label="Probar"
+                        />
                       </Tabs>
                       <Box
                         role="tabpanel"
@@ -1382,6 +1478,8 @@ export default function MobileForms() {
                               catalogs={catalogs}
                               places={places}
                               onPendingChange={markDirty}
+                              onRulesPending={onRulesPending}
+                              focusRequest={focusRequest}
                               onConditions={editConditions}
                               onAddCatalog={openCatalogLink}
                               onEdit={editField}
@@ -1613,6 +1711,21 @@ export default function MobileForms() {
                             )}
                           </Stack>
                         </Stack>
+                      </Box>
+                      <Box
+                        role="tabpanel"
+                        id="mobile-panel-3"
+                        aria-labelledby="mobile-tab-3"
+                        hidden={section !== 3}
+                      >
+                        <FormPlayground
+                          key={`${processId}:${editorEpoch}`}
+                          definition={definition}
+                          processId={processId}
+                          active={section === 3}
+                          hasPendingRules={hasPendingRules}
+                          onEditIssue={editReviewIssue}
+                        />
                       </Box>
                       <Paper variant="outlined" className="mobile-save-bar">
                         <Box className="mobile-save-status">
