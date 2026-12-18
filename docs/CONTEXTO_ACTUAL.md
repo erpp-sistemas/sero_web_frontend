@@ -11,6 +11,11 @@ Diseño/CSS conservados.113 pruebas backend y73 web, integración simulada y com
 final aprobadas. Catálogo local de GeoServer ajustado a `https://geo.erpp.shop`:
 consulta limitada de Morelia con proxy estricto aprobada; seis capas no publicadas pendientes. [Detalle y comprobaciones finales](SER0_SPACE_CORRECCIONES.md).
 
+Ajuste posterior solicitado antes de nuevos commits: visor alineado a los56px del topbar,
+sin margen inferior en mapa; Buscar por cuenta completa sólo con botón/Enter, sin escaneo
+al escribir. Botón «Volver a Ser0 Space» en el topbar antes del título del mapa,
+para regresar a `/map-list`. [Detalle](SER0_SPACE_CORRECCIONES.md#ajuste-de-topbar-y-búsqueda-por-cuenta--17122026).
+
 ## Ventanas de herramientas del mapa — 17/12/2026
 
 Unificadas las ventanas internas de rutas, seguimiento, notificación, filtros,

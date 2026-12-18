@@ -3,10 +3,11 @@
 // Tema claro; campana autenticada para SOS y tickets según permisos vigentes.
 import PropTypes from 'prop-types'
 import { useSelector } from 'react-redux'
-import { useLocation } from 'react-router-dom'
-import { Box, IconButton, Typography } from '@mui/material'
+import { Link, useLocation } from 'react-router-dom'
+import { Box, Button, IconButton, Typography } from '@mui/material'
 import MenuIcon from '@mui/icons-material/Menu'
 import LayersIcon from '@mui/icons-material/Layers'
+import ArrowBackIcon from '@mui/icons-material/ArrowBack'
 import Profile from '../Topbar/Profile'
 import Notifications from '../notifications/Notifications'
 import SelectorContexto from './SelectorContexto'
@@ -36,13 +37,24 @@ const BarraSuperior = ({ pantallas, esMovil, onAbrirMenu }) => {
 				px: { xs: 2, md: 3 },
 				backgroundColor: colores.blanco,
 				borderBottom: `1px solid ${colores.linea}`,
-				mb: 2,
+				mb: enMapa ? 0 : 2,
 			}}
 		>
 			{esMovil && !enMapa && (
 				<IconButton onClick={onAbrirMenu} aria-label="Abrir menú" sx={{ ml: -1, color: colores.tinta }}>
 					<MenuIcon />
 				</IconButton>
+			)}
+
+			{enMapa && (
+				<Button component={Link} to="/map-list" variant="outlined"
+					aria-label="Volver a Ser0 Space" title="Volver a Ser0 Space"
+					sx={{ flexShrink: 0, minWidth: 40, minHeight: 40, px: 1, gap: 1 }}>
+					<ArrowBackIcon fontSize="small" />
+					<Box component="span" sx={{ display: { xs: 'none', md: 'inline' } }}>
+						Volver a Ser0 Space
+					</Box>
+				</Button>
 			)}
 
 			<Box sx={{ flex: 1, minWidth: 0, display: 'flex', alignItems: 'center' }}>

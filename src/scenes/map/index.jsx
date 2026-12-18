@@ -29,14 +29,15 @@ import * as turf from '@turf/turf'
 import Tooltip from '@mui/material/Tooltip';
 import { Alert, Button } from '@mui/material';
 import TemaModulosSero from '../../tema/TemaModulosSero';
+import { medidas } from '../../tema/seroTheme';
 import './mapa-plaza.css';
 
 
 const stylesMap = {
-    height: 'calc(100vh - 64px)',
+    height: `calc(100vh - ${medidas.barra}px)`,
     width: '100vw',
     position: 'fixed',
-    top: '64px',
+    top: `${medidas.barra}px`,
     left: 0,
 }
 

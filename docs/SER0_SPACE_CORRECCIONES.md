@@ -47,8 +47,9 @@ el proveedor, el bucket anterior y la configuración privada, sin envíos reales
   la plaza y sólo el propietario puede conceder edición de su proyecto.
 - Calor valida capa, mantiene su referencia propia al cambiar de herramienta, conserva
   puntos aislados y elimina recursos parciales si falla. Quitar restaura la capa original.
-- Buscar ya tiene recorrido sobre información visible de una capa cargada, con hasta100
-  resultados y selección en el mapa, sin consultas globales. Exportar proyecto descarga
+- Buscar usa la cuenta completa y coincidencia exacta, sólo al presionar Buscar o Enter.
+  No recorre datos al escribir; procesa por bloques al confirmar y permite hasta100
+  resultados de la capa visible con selección en el mapa. Exportar proyecto descarga
   GeoJSON local; ya no ejecuta Guardar ni escribe SQL.
 
 ## Aislamiento y comprobaciones
@@ -89,3 +90,59 @@ push, despliegue, grants ni envíos reales durante estas correcciones.
 Cierre para commits (17/12): usuario autorizó commits separados de backend y frontend
 con estas correcciones, pruebas y documentación. Comprobaciones de diferencias aprobadas;
 se conserva la evidencia de validación anterior, sin repetir el build al registrar los commits.
+
+## Ajuste de topbar y búsqueda por cuenta — 17/12/2026
+
+Antes de los commits del paquete SQL, el usuario solicitó quitar la franja inferior del
+encabezado y evitar que Buscar procese mientras escribe. El mapa usaba un inicio fijo de64px
+frente a los56px reales del topbar, que además conservaba margen inferior. El visor ahora
+usa `medidas.barra` y el encabezado elimina el margen únicamente cuando está en el mapa;
+las otras pantallas conservan el margen anterior.
+
+Buscar conserva la cuenta como texto (incluidos ceros iniciales), compara exactamente el
+campo `cuenta` y se ejecuta mediante botón o Enter. Al editar o cambiar de capa se limpian
+resultados anteriores; una búsqueda en curso se invalida también al desmontar o cambiar de
+fuente/mapa. El recorrido cede al navegador cada2000 entidades y termina a los100 resultados,
+sin recorrer todos los campos ni buscar durante cada render. La selección conserva la
+información lateral y el acercamiento al punto. No cambian backend, SQL, filtros ni permisos.
+
+Comprobaciones del ajuste: integración con componentes/Redux reales y API/Mapbox simulados
+aprobada. Se comprobó cero lecturas de cuentas al teclear, coincidencia exacta con ceros
+iniciales (sin aceptar prefijos), envío con Buscar y Enter, limpieza al editar, selección
+del punto y ausencia de errores React. Encabezado termina en56px y mapa inicia en56px,
+con margen0. Revisión visual a1280px/375px sin desbordamiento del formulario; las regresiones
+de filtros, proyectos y exportación del mismo recorrido siguen pasando. Runtime de Space
+aprobado; ESLint de Buscar/topbar sin incidencias y visor con0 errores/2 avisos heredados
+de hooks. Sin consultas GeoServer reales, envíos ni SQL. No se hicieron nuevos commits.
+
+Compilación optimizada del ajuste aprobada en2m43s, salida temporal
+`/tmp/space-search-topbar-build`; conserva los avisos heredados de Browserslist, claves JSX
+duplicadas, Lottie, importación mixta de ExcelJS y tamaño de chunks. Diff check aprobado.
+
+## Regreso a Ser0 Space — 17/12/2026
+
+Botón «Volver a Ser0 Space» en el topbar antes del título del mapa, movido desde el
+panel lateral por indicación posterior del usuario. Flecha y enlace interno a `/map-list`,
+con texto en escritorio y sólo flecha en pantallas pequeñas; nombre accesible y título
+conservados, altura mínima40px. No aparece en otros módulos ni se duplica en el sidebar.
+Disponible aunque el catálogo esté cargando o falle. Usa navegación
+React Router y la limpieza/recuperación de borradores existente; no recarga toda la web ni
+cambia el resto de módulos. Sin backend, SQL, commits ni despliegue.
+
+Validación: integración local con API/Mapbox simulados para regreso desde panel expandido
+y contraído, liberación del mapa y recuperación del borrador. Contraste marino conservado,
+sin errores React; capturas a1280px/375px. ESLint:0 errores y1 aviso previo de hooks.
+
+Compilación optimizada final aprobada, salida temporal `/tmp/space-return-button-build`;
+persisten los avisos heredados de compilación ya documentados. Diff check aprobado.
+
+Tras mover el botón al topbar: integración simulada y revisión visual en escritorio/móvil
+aprobadas; botón único dentro de header, antes del título, con regreso correcto a la lista.
+Compilación optimizada aprobada en `/tmp/space-topbar-return-build`, con los avisos heredados
+ya documentados. Lint sin errores nuevos y diff check aprobado; sin nuevos commits.
+
+Cierre para commit (17/12): usuario autorizó registrar estos ajustes y el paquete SQL
+en commits separados. Build e integración finales aprobados; lint de Buscar/topbar sin
+incidencias, visor con2 avisos heredados. `npm run lint` global repetido:4073 incidencias
+(3926 errores y147 avisos); no aprobado, sin ampliar cambios a módulos ajenos.
+Se conserva esa deuda, sin aplicar fixes globales. Sin push, despliegue ni ejecución SQL.

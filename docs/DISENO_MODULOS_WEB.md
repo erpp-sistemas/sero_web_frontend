@@ -165,3 +165,7 @@ No se modifican módulos ajenos ni se silencian reglas para resolver deuda globa
 Las correcciones funcionales posteriores autorizadas por el usuario se documentan en
 [SER0_SPACE_CORRECCIONES.md](SER0_SPACE_CORRECCIONES.md). Conservan los estilos de esta
 revisión y retiran Seguimiento/Ruta de gestor sólo de las herramientas de Ser0 Space.
+
+Ajuste posterior (17/12): la unión entre topbar y mapa usa la altura compartida de56px,
+sin margen inferior en esa ruta; evita la franja de fondo anterior.
+[Alcance y comprobaciones](SER0_SPACE_CORRECCIONES.md#ajuste-de-topbar-y-búsqueda-por-cuenta--17122026).
