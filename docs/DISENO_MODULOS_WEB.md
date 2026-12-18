@@ -50,3 +50,55 @@ El usuario aceptó los ajustes y solicitó el commit el 12/12/2026. Antes del co
 se ejecutó lint global: 4194 incidencias (4044 errores y 150 avisos) en el legado,
 sin incidencias en los archivos de este cambio. No se corrigieron módulos ajenos.
 Esta aceptación general no acredita un recorrido autenticado adicional ni despliegue.
+
+
+## Visor de mapa de plaza — 17/12/2026
+
+Por instrucción del usuario, esta revisión se limita a presentación, sin cambios de
+lógica. Alcance: SidebarMap, InformacionSidebar, escena map, Tools y ListTools, con
+estilos locales en `src/scenes/map/mapa-plaza.css` y TemaModulosSero alrededor del
+visor/panel. No se modifica el armazón de otras pantallas.
+
+- Panel lateral en banda clara, secciones blancas con bordes finos y títulos ligeros.
+- Servicios con iconos marinos y nombre accesible; Layers se presenta como Capas.
+- Botones de capas legibles, foco visible y selección en marino suave.
+- Información alineada a la izquierda, con texto que admite nombres/valores largos.
+- Controles flotantes blancos sin sombras, iconos marinos y peligro rojo semántico.
+- Diálogo de herramientas claro, con opciones de 3 columnas en escritorio y 2 en móvil.
+- Tipografía Inter Tight con respaldo del sistema, pesos 300/400/500 y radios de 4px.
+
+Se conservan manejadores, estados, efectos, cargas, fechas, filtros, geometrías,
+exportación, guardado y permisos. Los cambios dentro de manejadores son únicamente
+referencias de color para iconos, resaltado de botones y marcador seleccionado.
+Los colores del catálogo, mapa base, polígonos de dibujo y mapa de calor no cambian,
+para preservar su significado actual. No se reestructura la lógica de los diálogos
+ni se alteran sus formularios. Sin backend, SQL, configuración privada o despliegue.
+
+Comprobaciones:
+
+- Comparación de AST de los cinco componentes contra HEAD: cuerpos anteriores al
+  JSX retornado idénticos, normalizando sólo tokens de color y lecturas del tema
+  retiradas de presentación. Los 18 manejadores de eventos del JSX son idénticos.
+- Lint comparado contra HEAD: 16 incidencias actuales frente a 17 previas, sin nuevas
+  reglas infringidas. SidebarMap conserva 3 avisos (el del marcador ya no menciona
+  colors); map 5, Tools 6, ListTools 1 e InformacionSidebar 1. Son deuda heredada;
+  no se declara lint del alcance aprobado ni se silencian reglas.
+- Revisión visual sintética con panel, información y herramientas reales, datos
+  simulados y sin servicios geográficos externos: fondo claro, tarjetas sin sombras,
+  resaltado de capa, herramientas en 3/2 columnas y diálogo sin desbordamiento a 375px.
+  Sin errores de React. Capturas en `/tmp/ser0-map-design-desktop.png`,
+  `/tmp/ser0-map-design-tools.png` y `/tmp/ser0-map-design-mobile-tools.png`.
+- Build optimizado aprobado en 2m28s, heap de 3072MiB y salida temporal en
+  `/tmp/ser0-map-visual-design-build`. Persisten los avisos heredados de Browserslist,
+  claves JSX duplicadas, Lottie, importación mixta de ExcelJS y tamaño de chunks.
+  `git diff --check` aprobado. Sin despliegue.
+
+La revisión simulada no acredita el recorrido autenticado ni la carga real de
+geometrías/GeoServer. No se ejecutan nuevas validaciones físicas ni se modifica
+el funcionamiento actual por incidencias ajenas de los componentes heredados.
+
+
+Cierre para commit (17/12): el usuario aceptó la mejora visual y solicitó el commit.
+`npm run lint` global ejecutado: 4194 incidencias (4044 errores y 150 avisos).
+No aprobado; se conserva la comparación del alcance descrita arriba. No se modifican
+módulos ajenos ni se silencian reglas para resolver deuda global.

@@ -1,13 +1,10 @@
 
-import { useState } from 'react';
 import { useSelector } from 'react-redux';
-import { tokens } from "../../theme";
-import { useTheme, Button } from "@mui/material"
+import { colores } from "../../tema/seroTheme";
+import { Button } from "@mui/material"
 
 const InformacionSidebar = () => {
 
-    const theme = useTheme();
-    const colors = tokens(theme.palette.mode);
 
     const features = useSelector((state) => state.features);
     const feat = features.features_layer;
@@ -25,20 +22,15 @@ const InformacionSidebar = () => {
 
 
     return (
-        <div className="w-[90%]">
-            <div className="h-8 flex items-center px-3"
-                style={{ backgroundColor: theme.palette.mode === "dark" ? colors.primary[600] : colors.grey[700], color: theme.palette.mode === "dark" ? colors.grey[100] : 'white' }}
-            >
-                <h1 className="text-base">Información</h1>
+        <div className="sero-map-section sero-map-information">
+            <div className="sero-map-section-title">
+                <h2>Información</h2>
             </div>
-            <div key={1}
-                style={{ backgroundColor: theme.palette.mode === 'dark' ? colors.primary[500] : colors.primary[400] }}
-            >
-
+            <div key={1} className="sero-map-section-body">
 
                 {data_json && Object.keys(data_json).length > 0 && Object.keys(data_json).sort().map((item, index) => (
                     <Button key={index}
-                        sx={{ width: '100%', backgroundColor: theme.palette.mode === 'dark' ? colors.primary[500] : colors.primary[400], color: colors.grey[100] }}
+                        sx={{ width: '100%', justifyContent: 'flex-start', textAlign: 'left', color: colores.tinta, bgcolor: colores.blanco, px: 0, py: 1, fontWeight: 400, overflowWrap: 'anywhere', borderBottom: `1px solid ${colores.linea}`, borderRadius: 0 }}
                     >
                         {`${item.replaceAll('_', ' ')} : ${data_json[item]}`}
                     </Button>
@@ -47,7 +39,7 @@ const InformacionSidebar = () => {
                 {Object.keys(feat).length > 0 && (feat.cuenta || feat.municipio || feat.ide || feat.id) && !feat.data_json ? Object.keys(feat).map((f, index) => (
                     <>
                         {f !== 'fecha_filter' && f !== 'latitud' && f !== 'longitud' && f !== 'ide' && f !== 'coordenadas' && f !== 'id' && (
-                            <Button key={index} sx={{ width: '100%', backgroundColor: theme.palette.mode === 'dark' ? colors.primary[500] : colors.primary[400], color: colors.grey[100] }}>
+                            <Button key={index} sx={{ width: '100%', justifyContent: 'flex-start', textAlign: 'left', color: colores.tinta, bgcolor: colores.blanco, px: 0, py: 1, fontWeight: 400, overflowWrap: 'anywhere', borderBottom: `1px solid ${colores.linea}`, borderRadius: 0 }}>
                                 {`${f.replaceAll('_', ' ')} : ${feat[f]}`}
                             </Button>
                         )}

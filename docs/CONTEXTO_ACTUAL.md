@@ -2,6 +2,13 @@
 
 Actualizado: 10/12/2026. Leer AGENTS.md del repositorio y luego sólo la guía del tema.
 
+## Diseño del visor de plaza — 17/12/2026
+
+Ajuste sólo visual del mapa: panel claro, secciones Servicios/Capas/Información,
+controles marinos y diálogo de herramientas adaptable. Conserva lógica, efectos,
+eventos, contratos, mapa base y colores configurados de las capas.
+[Alcance y comprobaciones](DISENO_MODULOS_WEB.md#visor-de-mapa-de-plaza--17122026).
+
 ## Ser0 Space en lista y errores de mapas — 17/12/2026
 
 La entrada `/map-list` ahora muestra filas adaptables con logotipo, nombre y enlace.

@@ -1,15 +1,16 @@
 import { useEffect, useState } from "react"
 import { ProSidebar, Menu, MenuItem } from "react-pro-sidebar"
-import { Box, IconButton, useTheme, Alert, Button, Skeleton } from "@mui/material"
+import { Box, IconButton, Alert, Button, Skeleton } from "@mui/material"
 import "react-pro-sidebar/dist/css/styles.css"
 import { getServicesMapByIdPlaza, getLayersMapByIdPlaza } from '../../services/map.service'
-import { tokens } from "../../theme"
+import { colores } from "../../tema/seroTheme"
+import TemaModulosSero from "../../tema/TemaModulosSero"
+import "../map/mapa-plaza.css"
 import { useSelector } from 'react-redux'
 import { useDispatch } from 'react-redux'
 import { setDialog } from '../../redux/dialogSlice'
 import { setLayersActivos, setCargarLayer } from '../../redux/featuresSlice'
 import MenuOutlinedIcon from "@mui/icons-material/MenuOutlined"
-import SeroClaro from '../../assets/ser0_space_fondooscuro.png'
 import SeroOscuro from '../../assets/ser0_space_fondoclaro.png'
 import { Marker } from "mapbox-gl";
 
@@ -23,8 +24,6 @@ import { getDataGeoserver } from '../../api/geoserver';
 
 const SidebarMap = () => {
 
-    const theme = useTheme();
-    const colors = tokens(theme.palette.mode);
     const dispatch = useDispatch();
     const mapa_seleccionado = useSelector((state) => state.plaza_mapa);
     const messages = useSelector((state) => state.webSocket.messages);
@@ -51,7 +50,7 @@ const SidebarMap = () => {
         if (!servicio) return;
         const id = document.getElementById(servicio.service_id.toString());
         if (id) {
-            id.style.color = colors.greenAccent[600]
+            id.style.color = colores.marino
             setNombreServicioActivo(servicio.etiqueta)
             putLayersByIdServicio(servicio.service_id)
         }
@@ -179,7 +178,7 @@ const SidebarMap = () => {
             if (marker !== null) marker.remove()
 
             setMarker(new Marker({
-                color: colors.greenAccent[400],
+                color: colores.marino,
             }).setLngLat(features.coordinates).addTo(mapa_activo.mapa));
         } else {
             if (marker !== null) marker.remove()
@@ -209,10 +208,10 @@ const SidebarMap = () => {
 
     const changeColorServicioIcon = (id_servicio) => {
         const id = document.getElementById(id_servicio.toString())
-        id.style.color = colors.greenAccent[600]
+        id.style.color = colores.marino
         serviciosMapa.forEach(servicio => {
             if (servicio.service_id !== id_servicio) {
-                document.getElementById(servicio.service_id.toString()).style.color = colors.grey[100]
+                document.getElementById(servicio.service_id.toString()).style.color = colores.texto2
             }
         })
     }
@@ -232,13 +231,13 @@ const SidebarMap = () => {
             if (mapa_activo.mapa.getLayoutProperty(layer.layer_id, 'visibility') === 'visible' || mapa_activo.mapa.getLayoutProperty(layer.layer_id, 'visibility') === undefined) {
                 mapa_activo.mapa.setLayoutProperty(layer.layer_id, 'visibility', 'none')
                 mapa_activo.mapa.setFilter(layer.layer_id, null)
-                changeColorLayer(layer.name_layer, colors.grey[100])
+                changeColorLayer(layer.name_layer, colores.blanco)
             } else {
                 const find_cluster = handleCheckClusterInMap(layer);
                 if (find_cluster) return alert("Desactiva el mapa de calor para apagar este layer");
 
                 mapa_activo.mapa.setLayoutProperty(layer.layer_id, 'visibility', 'visible')
-                changeColorLayer(layer.name_layer, colors.greenAccent[600])
+                changeColorLayer(layer.name_layer, colores.seleccion)
             }
         }
     }
@@ -289,7 +288,7 @@ const SidebarMap = () => {
     const processLoadLayerMap = async (layer, dates_filter = null) => {
         await cargarLayerMap(layer, dates_filter);
         dispatch(setDialog({ title: '', status: false }));
-        changeColorLayer(layer.name_layer, colors.greenAccent[600]);
+        changeColorLayer(layer.name_layer, colores.seleccion);
     }
 
     const isLayerInMap = (layer) => {
@@ -382,37 +381,19 @@ const SidebarMap = () => {
 
 
     return (
-        <Box
-            sx={{
-                "& .pro-sidebar-inner": {
-                    background: `${colors.primary[400]} !important`,
-                },
-                "& .pro-icon-wrapper": {
-                    backgroundColor: "transparent !important",
-                },
-                "& .pro-inner-item": {
-                    padding: "5px 35px 5px 20px !important",
-                },
-                "& .pro-inner-item:hover": {
-                    color: "#a4a9fc !important",
-                },
-                "& .pro-menu-item.active": {
-                    color: "#6EBE71 !important",
-                },
-                "height": "100%"
-            }}
-        >
+        <TemaModulosSero>
+        <Box className="sero-map-sidebar" sx={{ height: '100%' }}>
             {showModalDate && (<ModalDate handleRespuesta={handleRespModalQuestion} title={'El layer que desea mostrar contiene mucha información, se recomienda que utilice un rango de fechas para filtrar los datos'} />)}
             <ProSidebar collapsed={isCollapsed} >
                 <Menu iconShape="square">
                     {/* LOGO AND MENU ICON */}
                     <MenuItem
                         onClick={handleToggleMenu} icon={isCollapsed ? <MenuOutlinedIcon /> : undefined}
-                        style={{ margin: "10px 0 20px 0", color: colors.grey[100], }} >
+                        style={{ margin: "0 0 24px", color: colores.marino }} >
                         {!isCollapsed && (
                             <div className="flex justify-between items-center">
-                                <img src={theme.palette.mode === "dark" ? SeroClaro : SeroOscuro} style={{ width: '169px' }} alt="" />
-                                <IconButton onClick={handleToggleMenu}>
+                                <img src={SeroOscuro} style={{ width: '156px', height: 'auto' }} alt="Ser0 Space" />
+                                <IconButton aria-label="Contraer panel del mapa" onClick={handleToggleMenu}>
                                     <MenuOutlinedIcon />
                                 </IconButton>
                             </div>
@@ -435,26 +416,26 @@ const SidebarMap = () => {
                             )}
                         </Alert>
                     )}
-                    <Box paddingLeft={isCollapsed ? undefined : "10%"}>
+                    <Box sx={{ px: isCollapsed ? 0 : 2 }}>
 
                         {!isCollapsed && (
-                            <div className="font-mono">
+                            <div className="sero-map-sidebar-content">
                                 {/* SERVICIOS */}
-                                <div className="w-[90%] mb-4" >
-                                    <div className="h-8 flex items-center px-3" style={{ backgroundColor: theme.palette.mode === "dark" ? colors.primary[600] : colors.grey[700], color: theme.palette.mode === "dark" ? colors.grey[100] : 'white' }} >
-                                        <h1 className="text-base">Servicios</h1>
+                                <div className="sero-map-section" >
+                                    <div className="sero-map-section-title" >
+                                        <h2>Servicios</h2>
                                     </div>
-                                    <div style={{ backgroundColor: theme.palette.mode === 'dark' ? colors.primary[500] : colors.primary[400], padding: '10px 0' }} >
-                                        <div className="flex justify-evenly w-full rounded-md flex-wrap p-2" >
+                                    <div className="sero-map-section-body" >
+                                        <div className="sero-map-services" >
                                             {serviciosMapa.length > 0 && serviciosMapa.map((servicio) => (
-                                                <IconButton sx={{ width: '25%' }} key={servicio.service_id} aria-label="delete" size="large" onClick={() => handleServicioIcon(servicio)}>
-                                                    <i id={servicio.service_id.toString()} style={{ color: colors.grey[100] }} className={servicio.icono}></i>
+                                                <IconButton sx={{ width: 44, height: 44, border: `1px solid ${colores.linea}`, borderRadius: 1 }} key={servicio.service_id} aria-label={servicio.etiqueta} title={servicio.etiqueta} size="large" onClick={() => handleServicioIcon(servicio)}>
+                                                    <i id={servicio.service_id.toString()} style={{ color: colores.texto2 }} className={servicio.icono}></i>
                                                 </IconButton>
                                             ))}
                                         </div>
-                                        {nombreServicioActivo && <Alert severity="success" variant="outlined" sx={{
-                                            height: '30px', borderRadius: '7px', display: 'flex', justifyContent: 'flex-start', alignItems: 'center', width: '90%', margin: '5px auto',
-                                            backgroundColor: colors.greenAccent[400], color: '#000000', fontWeight: 'bold'
+                                        {nombreServicioActivo && <Alert severity="info" variant="standard" icon={false} sx={{
+                                            mt: 2, py: 0.5, color: colores.marino, bgcolor: colores.seleccion,
+                                            fontWeight: 500, borderRadius: 1, fontSize: 13
                                         }}>
                                             {nombreServicioActivo}
                                         </Alert>}
@@ -464,13 +445,13 @@ const SidebarMap = () => {
                                     </div>
                                 </div>
                                 {/* LAYERS */}
-                                <div className="w-[90%] max-h-[200px] overflow-y-scroll mb-4 :-webkit-scrollbar" >
-                                    <div className="h-8 flex items-center px-3" style={{ backgroundColor: theme.palette.mode === "dark" ? colors.primary[600] : colors.grey[700], color: theme.palette.mode === "dark" ? colors.grey[100] : 'white' }} >
-                                        <h1 className="text-base">Layers</h1>
+                                <div className="sero-map-section sero-map-layers" >
+                                    <div className="sero-map-section-title" >
+                                        <h2>Capas</h2>
                                     </div>
-                                    <div className="flex justify-center flex-wrap p-2" style={{ backgroundColor: theme.palette.mode === 'dark' ? colors.primary[500] : colors.primary[400] }} >
+                                    <div className="sero-map-layer-list" >
                                         {layersMapa.length > 0 && layersMapa.map((layer, index) => (
-                                            <button className="w-full bg-gray-300 my-1 py-1 rounded-md text-gray-900 text-sm px-1" id={layer.name_layer} key={index} onClick={() => handleLayer(layer)}>
+                                            <button className="sero-map-layer-button" id={layer.name_layer} key={index} onClick={() => handleLayer(layer)}>
                                                 {layer.etiqueta}
                                             </button>
                                         ))}
@@ -489,6 +470,7 @@ const SidebarMap = () => {
                 </Menu>
             </ProSidebar>
         </Box>
+        </TemaModulosSero>
     )
 }
 

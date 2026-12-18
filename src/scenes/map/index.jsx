@@ -26,6 +26,8 @@ import * as turf from '@turf/turf'
 
 // MATERIAL UI
 import Tooltip from '@mui/material/Tooltip';
+import TemaModulosSero from '../../tema/TemaModulosSero';
+import './mapa-plaza.css';
 
 
 const stylesMap = {
@@ -593,7 +595,8 @@ const Mapa = () => {
 
     return (
 
-        <div ref={mapDiv} style={stylesMap}>
+        <TemaModulosSero>
+        <div ref={mapDiv} style={stylesMap} className="sero-plaza-map">
 
             {showModalQuestion && <ModalQuestion
                 title="¿Deseas guardar el proyecto?"
@@ -629,43 +632,43 @@ const Mapa = () => {
             />}
 
             {polygonsCreated && polygonsCreated.length > 0 && (
-                <div className="z-[100] absolute right-[20px] bottom-[75px] p-2 flex flex-col justify-center gap-3 bg-gray-600 shadow-xl shadow-slate-600 rounded-md">
+                <div className="sero-map-polygon-toolbar">
                     {showToolPolygons && (
                         <>
                             <Tooltip placement="left-start" title="Nombrar polígono seleccionado">
-                                <button className="py-2 px-2 rounded bg-cyan-600 hover:bg-cyan-500"
+                                <button className="sero-map-toolbar-button"
                                     onClick={() => setShowModalInfoPolygon(true)} >
                                     {getIcon('AccountCircleIcon', {})}
                                 </button>
                             </Tooltip>
                             <Tooltip placement="left-start" title="Lista de polígonos">
-                                <button className="py-2 px-2 rounded bg-cyan-600 hover:bg-cyan-500"
+                                <button className="sero-map-toolbar-button"
                                     onClick={() => setShowModalInfoPolygons(true)} >
                                     {getIcon('TimelineIcon', {})}
                                 </button>
                             </Tooltip>
                             <Tooltip placement="left-start" title="Guardar proyecto nuevo">
-                                <button className="py-2 px-2 rounded bg-cyan-600 hover:bg-cyan-500"
+                                <button className="sero-map-toolbar-button"
                                     onClick={() => setShowModalQuestion(true)} >
                                     {getIcon('SaveIcon', {})}
                                 </button>
                             </Tooltip>
                             <Tooltip placement="left-start" title="Exportar proyecto">
-                                <button className="py-2 px-2 rounded bg-cyan-600 hover:bg-cyan-500"
+                                <button className="sero-map-toolbar-button"
                                     onClick={() => setShowModalQuestion(true)} >
                                     {getIcon('BrowserUpdatedIcon', {})}
                                 </button>
                             </Tooltip>
                             <Tooltip placement="left-start" title="Borrar todos los poligonos">
-                                <button className="py-2 px-2 rounded bg-cyan-600 hover:bg-cyan-500"
+                                <button className="sero-map-toolbar-button"
                                     onClick={() => setShowModalCleanPolygons(true)} >
-                                    {getIcon('DeleteIcon', { color: 'red' })}
+                                    {getIcon('DeleteIcon', { color: '#B42318' })}
                                 </button>
                             </Tooltip>
                         </>
                     )}
                     <Tooltip placement="left-start" title="Herramientas de polígonos">
-                        <button className="py-2 px-2 rounded bg-cyan-600 hover:bg-cyan-500"
+                        <button className="sero-map-toolbar-button"
                             onClick={() => { setShowToolPolygons(!showToolPolygons) }} >
                             {getIcon('DiscountIcon', {})}
                         </button>
@@ -673,12 +676,13 @@ const Mapa = () => {
                 </div>
             )}
 
-            <div className="z-[100] absolute right-[20px] bottom-4 bg-neutral-700 rounded-md">
+            <div className="sero-map-tools-launcher">
                 <Tools data={{ polygonsStorage, setShowModalInfoPolygons }} />
             </div>
 
 
         </div>
+        </TemaModulosSero>
 
     )
 

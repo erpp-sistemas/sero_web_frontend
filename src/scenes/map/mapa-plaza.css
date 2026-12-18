@@ -1,0 +1,282 @@
+/* DESIGN.md. Alcance visual del visor de plaza; no modifica el estilo de sus capas. */
+.sero-map-sidebar,
+.sero-plaza-map,
+.sero-map-tools-dialog {
+    color: #0F2340;
+    font-family: 'Inter Tight', ui-sans-serif, system-ui, sans-serif;
+    font-feature-settings: 'tnum';
+}
+
+.sero-map-sidebar {
+    position: relative;
+    z-index: 1000;
+    background: #F8FAFD;
+    border-right: 1px solid #E5EDF5;
+}
+
+.sero-map-sidebar .pro-sidebar {
+    color: #50617A;
+    font-size: 14px;
+}
+
+.sero-map-sidebar .pro-sidebar-inner,
+.sero-map-sidebar .pro-sidebar-layout {
+    background: #F8FAFD !important;
+}
+
+.sero-map-sidebar .pro-sidebar-layout {
+    padding-bottom: 24px;
+}
+
+.sero-map-sidebar .pro-menu .pro-menu-item > .pro-inner-item {
+    padding: 16px !important;
+    color: #254061;
+}
+
+.sero-map-sidebar .pro-menu .pro-menu-item > .pro-inner-item:hover {
+    color: #0F2340;
+    background: #EAF0F8;
+}
+
+.sero-map-sidebar .pro-icon-wrapper {
+    background: transparent !important;
+    color: #254061;
+}
+
+.sero-map-sidebar .pro-item-content {
+    overflow: visible;
+}
+
+.sero-map-section {
+    margin-bottom: 24px;
+    border: 1px solid #E5EDF5;
+    border-radius: 4px;
+    background: #FFFFFF;
+}
+
+.sero-map-section-title {
+    padding: 12px 16px;
+    color: #58687F;
+    background: #F8FAFD;
+    border-bottom: 1px solid #E5EDF5;
+}
+
+.sero-map-section-title h2 {
+    margin: 0;
+    font-size: 12px;
+    line-height: 1.45;
+    font-weight: 400;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+}
+
+.sero-map-section-body {
+    padding: 16px;
+}
+
+.sero-map-services {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+}
+
+.sero-map-services .MuiIconButton-root:hover {
+    background: #EAF0F8;
+    border-color: #C9D6E8;
+}
+
+.sero-map-layers {
+    max-height: 280px;
+    overflow-y: auto;
+}
+
+.sero-map-layers .sero-map-section-title {
+    position: sticky;
+    top: 0;
+    z-index: 1;
+}
+
+.sero-map-layer-list {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    padding: 12px;
+}
+
+.sero-map-layer-button {
+    width: 100%;
+    min-height: 40px;
+    padding: 10px 12px;
+    border: 1px solid #C9D6E8;
+    border-radius: 4px;
+    background: #FFFFFF;
+    color: #254061;
+    font: inherit;
+    font-size: 13px;
+    line-height: 1.45;
+    text-align: left;
+    overflow-wrap: anywhere;
+    cursor: pointer;
+}
+
+.sero-map-layer-button:hover {
+    border-color: #254061;
+}
+
+.sero-map-sidebar .MuiAlert-root {
+    font-size: 13px;
+    line-height: 1.5;
+}
+
+.sero-map-sidebar ::-webkit-scrollbar-thumb {
+    background: #C9D6E8;
+    border-radius: 4px;
+}
+
+.sero-map-sidebar ::-webkit-scrollbar-thumb:hover {
+    background: #58687F;
+}
+
+.sero-plaza-map {
+    background: #F8FAFD;
+}
+
+.sero-map-polygon-toolbar,
+.sero-map-tools-launcher {
+    position: absolute;
+    right: 20px;
+    z-index: 100;
+    border: 1px solid #C9D6E8;
+    border-radius: 4px;
+    background: #FFFFFF;
+    color: #254061;
+}
+
+.sero-map-polygon-toolbar {
+    bottom: 75px;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    padding: 8px;
+}
+
+.sero-map-tools-launcher {
+    bottom: 16px;
+}
+
+.sero-map-tools-launcher .MuiIconButton-root {
+    width: 44px;
+    height: 44px;
+    border-radius: 4px;
+}
+
+.sero-map-toolbar-button {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 40px;
+    height: 40px;
+    padding: 8px;
+    border: 0;
+    border-radius: 4px;
+    background: #FFFFFF;
+    color: #254061;
+    cursor: pointer;
+}
+
+.sero-map-toolbar-button:hover,
+.sero-map-tools-launcher .MuiIconButton-root:hover {
+    background: #EAF0F8;
+}
+
+.sero-map-tools-dialog .MuiDialog-paper {
+    border: 1px solid #E5EDF5;
+    border-radius: 4px;
+    box-shadow: 0 8px 24px rgba(15, 35, 64, .10);
+}
+
+.sero-map-tools-grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 16px;
+}
+
+.sero-map-tool-option {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    justify-content: flex-start;
+    gap: 16px;
+    min-height: 112px;
+    padding: 16px;
+    border: 1px solid #E5EDF5;
+    border-radius: 4px;
+    background: #FFFFFF;
+    color: #254061;
+    font: inherit;
+    font-size: 14px;
+    line-height: 1.45;
+    text-align: left;
+    cursor: pointer;
+}
+
+.sero-map-tool-option:hover {
+    background: #F8FAFD;
+    border-color: #254061;
+}
+
+.sero-map-tools-divider {
+    height: 1px;
+    margin-top: 16px;
+    background: #E5EDF5;
+}
+
+.sero-map-dialog-primary,
+.sero-map-dialog-danger {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    min-height: 40px;
+    margin-top: 16px;
+    padding: 8px 20px;
+    border: 1px solid #254061;
+    border-radius: 4px;
+    background: #254061;
+    color: #FFFFFF;
+    font: inherit;
+    cursor: pointer;
+}
+
+.sero-map-dialog-primary:hover {
+    background: #1B324F;
+}
+
+.sero-map-dialog-danger {
+    color: #B42318;
+    background: #FFFFFF;
+    border-color: #F3C5C1;
+}
+
+.sero-map-dialog-danger:hover {
+    background: #FEECEB;
+}
+
+.sero-map-sidebar button:focus-visible,
+.sero-plaza-map button:focus-visible,
+.sero-map-tools-dialog button:focus-visible,
+.sero-map-tools-dialog select:focus-visible {
+    outline: 2px solid #254061;
+    outline-offset: 2px;
+}
+
+@media (max-width: 600px) {
+    .sero-map-tools-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 8px;
+    }
+
+    .sero-map-tool-option {
+        min-height: 104px;
+        gap: 12px;
+    }
+}

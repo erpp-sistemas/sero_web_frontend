@@ -12,6 +12,7 @@ import Modal from '../MaterialUI/Modal'
 
 // COMPONENTS
 import { getIcon } from '../../data/Icons';
+import { colores } from '../../tema/seroTheme';
 import SelectLayer from './SelectLayer';
 import TrackingGestor from './TrackingGestor';
 import RouteGestor from './RouteGestor';
@@ -195,10 +196,11 @@ export default function AlertDialogSlide( { data } ) {
     return (
         <>
             {showModalCluster && (<Modal title={'Generando mapa de calor'.toUpperCase()} />)}
-            <IconButton  onClick={handleClickOpen}>
-                {getIcon('GridViewIcon', { color: '#FFFFFF', fontSize: '36px' })}
+            <IconButton aria-label="Herramientas del mapa" title="Herramientas del mapa" onClick={handleClickOpen}>
+                {getIcon('GridViewIcon', { color: colores.marino, fontSize: '24px' })}
             </IconButton>
             <Dialog
+                className="sero-map-tools-dialog"
                 open={open}
                 TransitionComponent={Transition}
                 keepMounted
@@ -208,23 +210,23 @@ export default function AlertDialogSlide( { data } ) {
                 fullWidth={true}
                 maxWidth={'sm'}
             >
-                <DialogTitle sx={{ backgroundColor: '#F4F3F2', color: 'black', textAlign: 'center', borderTop: '1px solid black' }}>
-                    {showButtonsHerramientas && <div>HERRAMIENTAS DEL MAPA</div>}
+                <DialogTitle sx={{ backgroundColor: colores.blanco, color: colores.tinta, p: 3, fontSize: 22, fontWeight: 300, borderBottom: `1px solid ${colores.linea}` }}>
+                    {showButtonsHerramientas && <div>Herramientas del mapa</div>}
                     {!showButtonsHerramientas && (
                         <>
-                            <div className="flex items-center gap-10">
+                            <div className="flex items-center gap-4">
                                 <button onClick={handleBackTools}>
                                     {getIcon('ArrowBackIcon', {})}
                                 </button>
-                                <h1 className="font-semibold">{nombreHerramientaSeleccionada.toUpperCase()}</h1>
+                                <h1 className="font-normal">{nombreHerramientaSeleccionada.toUpperCase()}</h1>
                             </div>
-                            <div className="w-11/12 mx-auto bg-gray-900 h-1 rounded-md mt-4 opacity-50"></div>
+                            <div className="sero-map-tools-divider"></div>
                         </>
                     )}
                 </DialogTitle>
 
 
-                <DialogContent sx={{ backgroundColor: '#F4F3F2', borderBottom: '2px solid black', padding: '40px 0', minHeight: '300px' }}>
+                <DialogContent sx={{ backgroundColor: colores.blanco, color: colores.tinta, p: { xs: 2, sm: 3 }, minHeight: 300 }}>
                     {showButtonsHerramientas && <ListTools handleCheckTool={handleButtonHerramienta} />}
 
                     {nombreHerramientaSeleccionada === 'Cambio de color' && (
@@ -250,7 +252,7 @@ export default function AlertDialogSlide( { data } ) {
 
                             {mapaCalorCreado === false && showButtonsHerramientas === false && (
                                 <button
-                                    className="bg-emerald-600 mt-3 py-2 px-6 rounded-md flex items-center gap-1 hover:bg-emerald-500"
+                                    className="sero-map-dialog-primary"
                                     onClick={handleActivaCluster}
                                 >
                                     {getIcon('BlurLinearIcon', {})}
@@ -259,7 +261,7 @@ export default function AlertDialogSlide( { data } ) {
                             )}
 
                             {mapaCalorCreado === true && showButtonsHerramientas === false && (
-                                <button className="bg-red-700 mt-3 py-2 text-base px-6 rounded-md flex items-center gap-1 hover:bg-red-600" onClick={handleDisableCluster} >
+                                <button className="sero-map-dialog-danger" onClick={handleDisableCluster} >
                                     {getIcon('DeleteIcon', {})}
                                     Quitar
                                 </button>
