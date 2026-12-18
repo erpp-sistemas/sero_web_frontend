@@ -49,6 +49,7 @@ import UbicacionesControlOperacion from './scenes/operacion/ubicacionesControl' 
 import CambiosOperacion from './scenes/operacion/cambios' // S05-H5.13 (desde 2026-12-10 redirige a la Auditoría de evidencia)
 import AuditoriaEvidencia from './scenes/administracion/auditoriaEvidencia' // 2026-12-10
 import PosicionesPredios from './scenes/operacion/posiciones' // S05-H5.14
+import PagosValidosBeta from './scenes/pagos-validos-beta' // S06
 import WorkAttendance from './scenes/work-attendance'
 import AccountHistory from "./scenes/account-history"
 import ValidPayment from './scenes/valid-payment'
@@ -225,6 +226,7 @@ function App() {
                         <Route path="/operacion/cambios" element={<CambiosOperacion />} />
                         <Route path="/administracion/auditoria-evidencia" element={<AuditoriaEvidencia />} />
                         <Route path="/operacion/posiciones" element={<PosicionesPredios />} />
+                        <Route path="/pagos-validos-beta" element={<PagosValidosBeta />} />
                         <Route path="/task" element={<Navigate to="/plazas-servicios" replace />} />
                         <Route path="/service" element={<Navigate to="/plazas-servicios" replace />} />
                         <Route path="/process" element={<Navigate to="/plazas-servicios" replace />} />

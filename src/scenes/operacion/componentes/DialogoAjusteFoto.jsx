@@ -23,7 +23,7 @@ const leerArchivo = (archivo) => new Promise((resolve, reject) => {
 	lector.readAsDataURL(archivo)
 })
 
-// pedido: { accion, visita, foto?, tipoSugerido? }
+// pedido: { accion, visita, foto?, tipoSugerido?, archivo? (File ya elegido, S06-d) }
 // pideComentario: la visita es de más de 90 días (solo un Superadmin): el comentario es obligatorio.
 const DialogoAjusteFoto = ({ pedido, contexto, idUsuario, fecha, motivos, onCerrar, onHecho, pideComentario = false }) => {
 	const abierto = Boolean(pedido)
@@ -48,6 +48,13 @@ const DialogoAjusteFoto = ({ pedido, contexto, idUsuario, fecha, motivos, onCerr
 		setComentario('')
 		setErrores({})
 		setError('')
+		// S06-d: la foto puede venir ya elegida (arrastrada al hueco que falta en Pagos válidos beta).
+		const archivo = pedido.archivo
+		if (archivo) {
+			if (!TIPOS_ACEPTADOS.includes(archivo.type)) setErrores({ imagen: 'Solo fotos JPEG, PNG o WEBP.' })
+			else if (archivo.size > MAX_BYTES) setErrores({ imagen: 'La foto pasa de 8 MB.' })
+			else leerArchivo(archivo).then((datos) => setImagen({ datos, nombre: archivo.name })).catch((err) => setErrores({ imagen: err.message }))
+		}
 	}, [pedido])
 
 	if (!pedido) return null

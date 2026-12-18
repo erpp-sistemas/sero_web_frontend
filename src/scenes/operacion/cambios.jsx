@@ -35,8 +35,8 @@ const atajos = () => {
 const TIPOS = [{ clave: '', texto: 'Todo' }, { clave: 'foto', texto: 'Fotos de la visita' }, { clave: 'ubicacion', texto: 'Ubicación de la visita' }, { clave: 'posicion', texto: 'Posición del predio' }]
 const AYUDA_TIPOS = 'La ubicación de la visita es dónde estaba el gestor al registrarla; la posición del predio es dónde está la casa (la que ve la app).'
 // S05-H5.14: las posiciones de predios agregan los orígenes sugerencia, corrección desde una visita y fuera de la web.
-const ORIGENES = [{ clave: '', texto: 'Todos' }, { clave: 'individual', texto: 'Individual' }, { clave: 'carga', texto: 'Carga masiva' }, { clave: 'deshacer', texto: 'Deshacer' }, { clave: 'sugerencia', texto: 'Sugerencia', tipo: 'posicion' }, { clave: 'visita', texto: 'Desde una visita', tipo: 'posicion' }, { clave: 'externo', texto: 'Fuera de la web', tipo: 'posicion' }]
-const TEXTO_ORIGEN = { individual: 'Individual', carga: 'Carga masiva', deshacer: 'Deshacer', sugerencia: 'Posición sugerida', visita: 'Desde una visita', externo: 'Fuera de la web' }
+const ORIGENES = [{ clave: '', texto: 'Todos' }, { clave: 'individual', texto: 'Individual' }, { clave: 'carga', texto: 'Carga masiva' }, { clave: 'copia', texto: 'Fachada de otra visita' }, { clave: 'deshacer', texto: 'Deshacer' }, { clave: 'sugerencia', texto: 'Sugerencia', tipo: 'posicion' }, { clave: 'visita', texto: 'Desde una visita', tipo: 'posicion' }, { clave: 'externo', texto: 'Fuera de la web', tipo: 'posicion' }]
+const TEXTO_ORIGEN = { individual: 'Individual', carga: 'Carga masiva', copia: 'Fachada de otra visita', deshacer: 'Deshacer', sugerencia: 'Posición sugerida', visita: 'Desde una visita', externo: 'Fuera de la web' }
 const mono = { fontFamily: "'JetBrains Mono', ui-monospace, monospace", fontSize: 12 }
 const compacta = { '& td, & th': { height: 32, py: '6px', px: '12px', fontSize: 13 } }
 
