@@ -425,3 +425,27 @@
 .sero-tool-shared-modal .sero-tool-shared-panel:focus { outline: none; }
 .sero-tool-shared-modal button:hover { background: #F8FAFD; }
 .sero-tool-shared-modal button[class*='bg-green-']:hover { background: #1B324F; }
+
+/* Selección de filtros: etiquetas persistentes y entrada integrada al control MUI. */
+.sero-tool-window .sero-tool-filter-values {
+    margin-top: 16px;
+}
+
+.sero-tool-window .sero-tool-filter-values .MuiOutlinedInput-root .MuiAutocomplete-input {
+    flex-grow: 1;
+    width: 0;
+    min-width: 30px;
+    min-height: 24px;
+    padding: 4px 6px;
+    border: 0;
+    border-radius: 0;
+    background: transparent;
+    box-shadow: none;
+    outline: none; /* El foco lo muestra el borde exterior de MUI. */
+}
+
+.sero-tool-filter-values .MuiChip-root {
+    color: #254061;
+    background: #EAF0F8;
+    border: 1px solid #C9D6E8;
+}

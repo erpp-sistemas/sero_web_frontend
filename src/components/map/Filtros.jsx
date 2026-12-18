@@ -1,10 +1,13 @@
 import PropTypes from 'prop-types';
 import { useState } from 'react';
+import { Autocomplete, Checkbox, TextField, createFilterOptions } from '@mui/material';
 import { getIcon } from '../../data/Icons';
 import { useSelector, useDispatch } from 'react-redux';
 import { setFiltrosActivos } from '../../redux/featuresSlice';
 import Spinner from './Spinner';
 import { featureProperties, sourceData, applySpaceFilter, clearSpaceFilter, spaceRuntime } from './space-runtime';
+
+const filterOptions = createFilterOptions({ limit: 100 });
 
 const Filtros = ({ data }) => {
 
@@ -76,30 +79,10 @@ const Filtros = ({ data }) => {
     };
 
     const handleField = (field) => {
-        if (fieldsSelected.length === 0) {
-            setFieldsSelected([field]);
-            changeColor(field, '#EAF0F8')
-            return;
-        }
-
-        if (fieldsSelected.length > 0) {
-            const find = fieldsSelected.find(f => f === field);
-            if (!find) {
-                setFieldsSelected([...fieldsSelected, field]);
-                changeColor(field, '#EAF0F8');
-                return;
-            }
-            if (find) {
-                setFieldsSelected(fieldsSelected.filter(f => f !== field))
-                changeColor(field, '#FFFFFF');
-                return;
-            }
-        }
-    }
-
-    const changeColor = (field, color) => {
-        document.getElementById(field).style.background = color
-    }
+        setFieldsSelected(previous => previous.includes(field)
+            ? previous.filter(value => value !== field)
+            : [...previous, field]);
+    };
 
     const handleAcceptFilters = async () => {
         setShowSpinner(true);
@@ -114,7 +97,7 @@ const Filtros = ({ data }) => {
     }
 
     const handleCleanSelection = () => {
-        fields.forEach(field => changeColor(field, '#FFFFFF'))
+        setFiltersSelected({});
         setFilters([]);
         setShowFilters(false);
         setFieldsSelected([]);
@@ -123,15 +106,12 @@ const Filtros = ({ data }) => {
 
     const getValueUniqueByFieldBySource = (field) => {
         const features = sourceData(mapa_activo.mapa,sourceId)?.features || [];
-        return [...new Set(features.map(feature => featureProperties(feature)[field]).filter(value => value !== undefined))];
+        return [...new Set(features.map(feature => featureProperties(feature)[field])
+            .filter(value => value !== undefined).map(value => String(value)))];
     };
 
-    const handleChangeFilterValue = (e, field) => {
-        const selectedOptions = Array.from(e.target.selectedOptions, option => option.value);
-        setFiltersSelected({
-            ...filtersSelected,
-            [field]: selectedOptions
-        });
+    const handleChangeFilterValue = (field, values) => {
+        setFiltersSelected(previous => ({ ...previous, [field]: values }));
     };
 
     const handleApplyFilters = () => {
@@ -190,8 +170,10 @@ const Filtros = ({ data }) => {
                     )}
 
                     <div className="flex flex-wrap justify-center items-center gap-2 w-full">
-                        {fields.length > 0 && fields.sort().map((field, index) => (
-                            <button key={index} disabled={showFilters} style={{ background: '#FFFFFF' }} id={field}
+                        {fields.length > 0 && [...fields].sort().map((field, index) => (
+                            <button key={index} disabled={showFilters}
+                                aria-pressed={fieldsSelected.includes(field)}
+                                style={{ background: fieldsSelected.includes(field) ? '#EAF0F8' : '#FFFFFF' }} id={field}
                                 onClick={() => handleField(field)} className="sero-tool-filter-field">
                                 {field.replaceAll('_', ' ')}
                             </button>
@@ -217,28 +199,43 @@ const Filtros = ({ data }) => {
 
                 {showFilters && (
                     <div className='sero-tool-group'>
-                        {filters.length > 0 && filters.map((filter, index) => (
-                            <div key={index} className="mb-2 w-full">
-                                <p className="text-gray-900 ml-2">
-                                    {Object.keys(filter)[0].replaceAll('_', ' ').toUpperCase()}
-                                    <span className='text-emerald-600 text-sm ml-2'>
-                                        ( Puedes seleccionar varios valores utilizando Ctrl + click )
-                                    </span>
-                                </p>
-                                <select
-                                    multiple
-                                    className="text-gray-900 w-full h-32 px-2 py-1 rounded-md"
-                                    value={filtersSelected[Object.keys(filter)[0]] || []}
-                                    onChange={e => handleChangeFilterValue(e, Object.keys(filter)[0])}
-                                >
-                                    <option value="0">-------</option>
-                                    {filter[Object.keys(filter)].length > 0 && filter[Object.keys(filter)].map(value => (
-                                        <option key={value} value={value}>{value}</option>
-                                    ))}
-                                </select>
-
-                            </div>
-                        ))}
+                        {filters.map(filter => {
+                            const field = Object.keys(filter)[0];
+                            const selected = filtersSelected[field] || [];
+                            return (
+                                <div key={field} className="mb-4 w-full">
+                                    <Autocomplete
+                                        className="sero-tool-filter-values"
+                                        multiple
+                                        disableCloseOnSelect
+                                        fullWidth
+                                        options={filter[field]}
+                                        filterOptions={filterOptions}
+                                        value={selected}
+                                        onChange={(_event, values) => handleChangeFilterValue(field, values)}
+                                        getOptionLabel={value => value === '' ? '(Vacío)' : value}
+                                        noOptionsText="No hay coincidencias"
+                                        clearText="Quitar valores de este campo"
+                                        openText="Mostrar valores"
+                                        closeText="Cerrar valores"
+                                        renderOption={(props, option, { selected: checked }) => (
+                                            <li {...props}>
+                                                <Checkbox checked={checked} tabIndex={-1}
+                                                    disableRipple sx={{ mr: 1 }} />
+                                                {option === '' ? '(Vacío)' : option}
+                                            </li>
+                                        )}
+                                        renderInput={params => (
+                                            <TextField {...params}
+                                                label={field.replaceAll('_', ' ').toUpperCase()}
+                                                placeholder="Selecciona o busca valores"
+                                                helperText={`${selected.length} seleccionado(s). Puedes elegir varios sin usar Ctrl.`}
+                                            />
+                                        )}
+                                    />
+                                </div>
+                            );
+                        })}
                         {filters.length > 0 && (
                             <div className='w-6/12 mt-4 flex justify-center items-center'>
                                 <button onClick={handleApplyFilters} className="sero-tool-button sero-tool-primary">

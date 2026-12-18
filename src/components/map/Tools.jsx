@@ -1,5 +1,5 @@
 import PropTypes from 'prop-types';
-import { useState, forwardRef } from 'react';
+import { useEffect, useState, forwardRef } from 'react';
 
 // LIBRERIES
 import { useSelector } from 'react-redux'
@@ -42,6 +42,22 @@ export default function AlertDialogSlide( { data } ) {
     const mapa_activo = useSelector((state) => state.mapa)
     const features = useSelector((state) => state.features)
 
+    const [readyMap, setReadyMap] = useState(null);
+    useEffect(() => {
+        const map = mapa_activo.mapa;
+        if (!map) return;
+        const markReady = () => {
+            if (map.isStyleLoaded?.() !== false) setReadyMap(map);
+        };
+        map.on('load', markReady);
+        map.on('idle', markReady);
+        markReady();
+        return () => {
+            map.off('load', markReady);
+            map.off('idle', markReady);
+        };
+    }, [mapa_activo.mapa]);
+    // Actualizar una fuente no vuelve a bloquear herramientas de un mapa ya inicializado.
     const [open, setOpen] = useState(false);
     const [showButtonsHerramientas, setShowButtonsHerramientas] = useState(true)
     const [nombreHerramientaSeleccionada, setNombreHerramientaSeleccionada] = useState('')
@@ -131,7 +147,7 @@ export default function AlertDialogSlide( { data } ) {
     return (
         <>
             {showModalCluster && (<Modal className="sero-tool-shared-modal" title={'Generando mapa de calor'.toUpperCase()} />)}
-            <IconButton disabled={!mapa_activo.mapa || mapa_activo.mapa.isStyleLoaded?.() === false} aria-label="Herramientas del mapa" title="Herramientas del mapa" onClick={handleClickOpen}>
+            <IconButton disabled={!mapa_activo.mapa || readyMap !== mapa_activo.mapa} aria-label="Herramientas del mapa" title="Herramientas del mapa" onClick={handleClickOpen}>
                 {getIcon('GridViewIcon', { color: colores.marino, fontSize: '24px' })}
             </IconButton>
             <Dialog

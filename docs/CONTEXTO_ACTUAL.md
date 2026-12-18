@@ -16,6 +16,14 @@ sin margen inferior en mapa; Buscar por cuenta completa sólo con botón/Enter, 
 al escribir. Botón «Volver a Ser0 Space» en el topbar antes del título del mapa,
 para regresar a `/map-list`. [Detalle](SER0_SPACE_CORRECCIONES.md#ajuste-de-topbar-y-búsqueda-por-cuenta--17122026).
 
+## Filtros y acceso a herramientas — 17/12/2026
+
+Corregido el bloqueo del botón de herramientas después de aplicar/quitar filtros:
+la carga temporal de una fuente no invalida la inicialización del mapa. Filtros usa
+selectores MUI con casillas, búsqueda y etiquetas persistentes por campo, sin Ctrl;
+selecciones independientes y retiro individual de valores.
+[Alcance y comprobaciones](SER0_SPACE_CORRECCIONES.md#filtros-y-botón-de-herramientas--17122026).
+
 ## Ventanas de herramientas del mapa — 17/12/2026
 
 Unificadas las ventanas internas de rutas, seguimiento, notificación, filtros,

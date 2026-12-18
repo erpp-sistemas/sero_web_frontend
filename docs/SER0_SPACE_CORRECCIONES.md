@@ -146,3 +146,46 @@ en commits separados. Build e integración finales aprobados; lint de Buscar/top
 incidencias, visor con2 avisos heredados. `npm run lint` global repetido:4073 incidencias
 (3926 errores y147 avisos); no aprobado, sin ampliar cambios a módulos ajenos.
 Se conserva esa deuda, sin aplicar fixes globales. Sin push, despliegue ni ejecución SQL.
+
+## Filtros y botón de herramientas — 17/12/2026
+
+El usuario reportó que, tras aplicar/quitar filtros, el acceso a herramientas se veía
+bloqueado hasta hacer clic en el mapa. `isStyleLoaded()` cambia temporalmente al actualizar
+fuentes; evaluarlo como prop disabled durante el render dejaba esa prop desactualizada al
+terminar la carga, sin un nuevo estado React. Tools ahora conserva qué instancia terminó
+su inicialización, sincroniza eventos load/idle y retira sus listeners al cambiar de mapa
+o desmontarse. Una actualización de datos no vuelve a deshabilitar el acceso ya listo;
+un mapa inexistente/nuevo aún no inicializado sigue protegido.
+
+Los valores múltiples nativos podían perder el resaltado al cambiar de foco, aunque el
+estado de filtros conservara su selección. Se sustituyeron por Autocomplete MUI múltiple
+con casillas y etiquetas persistentes; cada campo mantiene sus valores por separado,
+permite buscar opciones, elegir sin Ctrl y quitar un valor individual o vaciar sólo ese
+campo. Se muestran hasta100 opciones coincidentes por búsqueda para acotar el desplegable;
+las etiquetas seleccionadas se conservan. Actualizaciones funcionales de estado evitan
+sobrescribir campos anteriores. La selección de campos ahora usa aria-pressed y color
+calculado desde estado, sin modificar elementos DOM por ID; limpiar selección retira
+los valores anteriores. Se conserva combinación OR dentro de un campo y AND entre campos,
+y restauración de los datos originales al quitar filtros. CSS nuevo aislado a los selectores
+de filtros, sin diseño global, backend, SQL, otros módulos, commits ni despliegue.
+
+Comprobaciones: lint de Filtros/Tools sin errores ni avisos; runtime aprobado. Integración
+con componentes/Redux reales, API/Mapbox simulados y CSS de utilidades: selección de dos
+campos conservada al cambiar el foco, varios valores sin Ctrl, retiro individual sin alterar
+el otro campo y filtros combinados correctos. Fuente simulada invalida temporalmente
+isStyleLoaded al hacer setData; acceso a herramientas permanece habilitado y abre al primer
+clic tras aplicar/quitar, sin clic previo en mapa. Se restaura el conjunto original al quitar.
+Regresiones de borradores/plazas, búsqueda, proyectos, exportación y navegación aprobadas;
+sin errores React. Revisión visual a1280px/375px sin desbordamiento del formulario.
+No acredita validación funcional en producción ni usa datos/envíos reales.
+
+Cierre de comprobaciones:11 entradas de la suite web aprobadas (`tests/*.test.mjs`),
+compilación optimizada final aprobada en2min, salida temporal `/tmp/space-filter-ux-build`.
+Conserva los avisos heredados de Browserslist, claves JSX duplicadas, Lottie, importación
+mixta de ExcelJS y chunks. Diff check aprobado. Sin nuevos commits.
+
+Cierre para commit de filtros (17/12): usuario autorizó registrar estas correcciones.
+Filtros/Tools vuelven a pasar lint sin incidencias; se conserva build/integración/suite web
+aprobados. Lint global repetido:4073 incidencias heredadas (3926 errores/147 avisos),
+sin variación respecto al cierre anterior; no aprobado y sin cambios fuera del alcance.
+Sin push, ejecución SQL ni despliegue.
