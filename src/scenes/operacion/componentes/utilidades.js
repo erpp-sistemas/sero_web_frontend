@@ -1,5 +1,6 @@
 // S05-H5.1 Operación (beta): textos y formatos de la pantalla "Hoy en campo".
 // Las horas llegan del backend como texto 'AAAA-MM-DDTHH:MM:SS' en hora de México (sin zona): se leen como texto.
+import { pesos } from '../../../utils/dinero'
 
 export const ESTADOS_GESTOR = {
 	sin_entrada: { tipo: 'error', texto: 'Sin entrada' },
@@ -39,13 +40,9 @@ export const fechaLarga = (fecha) => {
 
 export const numero = (n) => (n === null || n === undefined ? '—' : new Intl.NumberFormat('es-MX').format(n))
 
-// Montos de tablero: $2.75 M, $812 mil, $9,500 (DESIGN.md: separador de miles; en tableros abreviado).
-export const montoTablero = (monto) => {
-	if (monto === null || monto === undefined) return '—'
-	if (monto >= 1_000_000) return `$${new Intl.NumberFormat('es-MX', { maximumFractionDigits: 2 }).format(monto / 1_000_000)} M`
-	if (monto >= 10_000) return `$${new Intl.NumberFormat('es-MX', { maximumFractionDigits: 0 }).format(monto / 1000)} mil`
-	return new Intl.NumberFormat('es-MX', { style: 'currency', currency: 'MXN', maximumFractionDigits: 0 }).format(monto)
-}
+// Montos de tablero: completos, con separador de miles y 2 decimales (DESIGN.md › "Dinero siempre completo", 2026-12-17).
+// Antes se abreviaban ($2.75 M, $812 mil).
+export const montoTablero = (monto) => pesos(monto)
 
 // Filtros de la tabla: estados + los que llegan desde "Requiere tu atención". Cada uno lleva su explicación visible
 // (DESIGN.md, regla e) con el criterio REAL de services/operacion.service.js y sp_operacion_hoy: si cambia allá, cambia aquí.

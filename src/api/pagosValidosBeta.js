@@ -14,3 +14,15 @@ export const pagosBetaCuentaRequest = (filtros, cuenta) =>
 // tipo: 'fichas' (el Excel de siempre para Fichas) o 'foco' con foco: clave del foco.
 export const pagosBetaExcelRequest = (filtros, tipo, foco) =>
 	axios.get('/pagos-validos-beta/excel', { params: { ...params(filtros), tipo, ...(foco ? { foco } : {}) }, responseType: 'blob', timeout: 180000 })
+
+// S06-d,e: revisión de una cuenta + gestión (gestion vacía = pago sin gestión), marcas de revisión y fachada de una visita pasada.
+export const pagosBetaRevisionRequest = (filtros, cuenta, gestion) =>
+	axios.get('/pagos-validos-beta/revision', { params: { ...params(filtros), cuenta, gestion: gestion ?? '' }, timeout: 60000 })
+
+// cuerpo: { id_foto, resultado: 'sirve' | 'no_sirve', motivo?: 'dedo' | 'suelo' | 'equivocada' | 'otro', comentario? }
+export const pagosBetaMarcaRequest = (filtros, cuenta, gestion, cuerpo) =>
+	axios.post('/pagos-validos-beta/revision/marca', cuerpo, { params: { ...params(filtros), cuenta, gestion: gestion ?? '' }, timeout: 60000 })
+
+// cuerpo: { id_foto_origen, comentario? }
+export const pagosBetaCopiarFachadaRequest = (filtros, cuenta, gestion, cuerpo) =>
+	axios.post('/pagos-validos-beta/revision/copiar-fachada', cuerpo, { params: { ...params(filtros), cuenta, gestion: gestion ?? '' }, timeout: 60000 })

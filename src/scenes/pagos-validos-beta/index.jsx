@@ -1,9 +1,12 @@
-// S06 Pagos válidos (beta) (/pagos-validos-beta). Plan: docs/sprints/S06-pagos-validos-beta-plan.md (parte c).
-// Módulo nuevo en paralelo: Reportes › Pagos válidos (el actual) no se toca (regla 12). Mismo cálculo que el actual,
-// comparado campo por campo; aquí se ve como lista de trabajo: focos con contador y monto, válidos incompletos con lo que
-// les falta y "Descargar Excel para Fichas" con el formato de siempre. Plaza y servicio del selector de arriba.
-import { useEffect, useMemo, useState } from 'react'
-import { Link as LinkRouter } from 'react-router-dom'
+// S06 Pagos válidos (beta) (/pagos-validos-beta). Plan: docs/sprints/S06-pagos-validos-beta-plan.md (partes c, d y e).
+// Módulo nuevo en paralelo: Reportes › Pagos válidos (el actual) no se toca (regla 12). Mismo cálculo que el actual, comparado
+// campo por campo; aquí se ve como lista de trabajo: focos con contador y monto, válidos incompletos con lo que les falta, la
+// revisión de cada cuenta DENTRO del módulo y "Descargar Excel para Fichas" con el formato de siempre.
+// Filtros, foco, búsqueda, página y la fila abierta viven en la URL (se puede recargar o compartir el enlace). Al volver de la
+// revisión (botón o "Atrás" del navegador) la lista conserva el cálculo y la posición; solo se recalcula la cuenta que cambió.
+import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
+import { useLocation, useNavigate, useSearchParams } from 'react-router-dom'
+import { useDispatch } from 'react-redux'
 import {
 	Alert, Box, Button, ButtonBase, Checkbox, Collapse, Dialog, DialogActions, DialogContent, DialogTitle, FormControlLabel, Link,
 	Table, TableBody, TableCell, TableContainer, TableHead, TablePagination, TableRow, TextField, Typography,
@@ -18,30 +21,15 @@ import TemaSero from '../../tema/TemaSero'
 import { colores } from '../../tema/seroTheme'
 import useMisPermisos from '../../hooks/useMisPermisos'
 import useContexto from '../../hooks/useContexto'
+import { setContexto } from '../../features/contexto/contextoSlice'
 import { mensajeDeError } from '../../api/usuariosAdmin'
-import { pagosBetaExcelRequest, pagosBetaTableroRequest } from '../../api/pagosValidosBeta'
+import { pagosBetaCuentaRequest, pagosBetaExcelRequest, pagosBetaTableroRequest } from '../../api/pagosValidosBeta'
 import { ChipEstado, EncabezadoPagina, EsqueletoTabla, EstadoPantalla } from '../usuarios/componentes/comunes'
+import Revision from './Revision'
+import { ESTADO_FOCO, FALTA_TEXTO, claveFila, fechaCorta, fechaHora, focosDe, hoyMexico, mono, numero, pesos, tnum } from './comun'
 
-const numero = (n) => new Intl.NumberFormat('es-MX').format(n ?? 0)
-const pesos = (n) => new Intl.NumberFormat('es-MX', { style: 'currency', currency: 'MXN', maximumFractionDigits: 0 }).format(n ?? 0)
-const pesosCortos = (n) => (n >= 1e6 ? `$${(n / 1e6).toLocaleString('es-MX', { maximumFractionDigits: 2 })} M` : n >= 1e4 ? `$${Math.round(n / 1e3).toLocaleString('es-MX')} k` : pesos(n))
-const tnum = { fontFeatureSettings: '"tnum"' }
-// Hoy en México (regla 11): nunca toISOString().
-const hoyMexico = () => new Intl.DateTimeFormat('en-CA', { timeZone: 'America/Mexico_City', year: 'numeric', month: '2-digit', day: '2-digit' }).format(new Date())
-const fechaHora = (t) => (t ? `${t.slice(8, 10)}/${t.slice(5, 7)}/${t.slice(0, 4)} ${t.slice(11, 16)}` : '—')
-const fechaCorta = (t) => (t ? `${t.slice(8, 10)}/${t.slice(5, 7)}` : '')
 const DIAS = [60, 90, 120]
 const POR_PAGINA = 50
-const FALTA_TEXTO = { fachada: 'Falta fachada', evidencia: 'Falta evidencia', ubicacion: 'Falta ubicación' }
-const ESTADO_FOCO = {
-	listos: ['exito', 'Lista para ficha'],
-	incompletos: ['advertencia', 'Incompleta'],
-	fuera_de_rango: ['neutro', 'Fuera de rango'],
-	posterior: ['neutro', 'Gestión posterior'],
-	sin_gestion: ['neutro', 'Nunca gestionado'],
-	no_cartera: ['error', 'No existe en cartera'],
-	periodo_no_valido: ['neutro', 'Periodo no válido'],
-}
 
 // El nombre se arma aquí (el navegador no deja leer Content-Disposition entre dominios): el mismo que pone el servidor.
 const descargarBlob = (data, nombre) => {
@@ -62,37 +50,115 @@ const mensajeDeBlob = async (e, porDefecto) => {
 	}
 	return mensajeDeError(e, porDefecto)
 }
+const ordenGrupos = (a, b) => (a.cuenta < b.cuenta ? -1 : a.cuenta > b.cuenta ? 1 : String(a.fecha_gestion ?? '').localeCompare(String(b.fecha_gestion ?? '')))
+const contenedor = () => document.querySelector('main.content') ?? document.scrollingElement
 
 const PagosValidosBeta = () => {
 	const { puede, cargando: cargandoPermisos, error: errorPermisos } = useMisPermisos()
 	const { plaza, servicio } = useContexto()
+	const dispatch = useDispatch()
+	const navigate = useNavigate()
+	const location = useLocation()
+	const [busqueda, setBusqueda] = useSearchParams()
 	const procesosServicio = useMemo(() => servicio?.procesos ?? [], [servicio])
 	const puedeVer = puede('pagos_validos_beta', 'read')
 	const puedeExportar = puede('pagos_validos_beta', 'export')
 
+	// --- Lo que dice la URL
+	const url = {
+		plaza: Number(busqueda.get('plaza')) || null,
+		servicio: Number(busqueda.get('servicio')) || null,
+		desde: busqueda.get('desde'),
+		hasta: busqueda.get('hasta'),
+		dias: Number(busqueda.get('dias')) || null,
+		procesos: (busqueda.get('procesos') ?? '').split(',').map(Number).filter((x) => Number.isInteger(x) && x > 0),
+		foco: busqueda.get('foco'),
+		falta: busqueda.get('falta') ?? '',
+		q: busqueda.get('q') ?? '',
+		p: Math.max(0, Number(busqueda.get('p')) || 0),
+		cuenta: busqueda.get('cuenta'),
+		g: busqueda.get('g') ?? '',
+	}
+	const hayCalculo = Boolean(url.plaza && url.servicio && url.desde && url.hasta && url.dias && url.procesos.length)
+	const claveUrl = hayCalculo ? `${url.plaza}|${url.servicio}|${url.procesos.join(',')}|${url.dias}|${url.desde}|${url.hasta}` : null
+	const cambiarUrl = useCallback((cambios, opciones = { replace: true }) => {
+		setBusqueda((previa) => {
+			const n = new URLSearchParams(previa)
+			for (const [k, v] of Object.entries(cambios)) {
+				if (v === null || v === undefined || v === '' || (k === 'p' && v === 0)) n.delete(k)
+				else n.set(k, String(v))
+			}
+			return n
+		}, opciones)
+	}, [setBusqueda])
+
+	// --- Formulario (borrador): se llena con la URL y se aplica con "Calcular"
 	const hoy = hoyMexico()
-	const [desde, setDesde] = useState(`${hoy.slice(0, 8)}01`)
-	const [hasta, setHasta] = useState(hoy)
-	const [dias, setDias] = useState(60)
-	const [otroDias, setOtroDias] = useState('')
-	const [procesos, setProcesos] = useState([])
-	const [datos, setDatos] = useState(null)
+	const [desde, setDesde] = useState(url.desde ?? `${hoy.slice(0, 8)}01`)
+	const [hasta, setHasta] = useState(url.hasta ?? hoy)
+	const [dias, setDias] = useState(url.dias && !DIAS.includes(url.dias) ? 'otro' : url.dias ?? 60)
+	const [otroDias, setOtroDias] = useState(url.dias && !DIAS.includes(url.dias) ? String(url.dias) : '')
+	const [procesos, setProcesos] = useState(url.procesos)
+
+	const [datos, setDatos] = useState(null) // { clave, parametros, focosServidor, grupos, ms }
 	const [cargando, setCargando] = useState(false)
 	const [error, setError] = useState(null)
-	const [foco, setFoco] = useState('incompletos')
-	const [falta, setFalta] = useState('')
-	const [buscar, setBuscar] = useState('')
-	const [pagina, setPagina] = useState(0)
 	const [ayuda, setAyuda] = useState(false)
-	const [descarga, setDescarga] = useState(null) // { estado, texto }
+	const [descarga, setDescarga] = useState(null) // { estado, tipo, texto }
 	const [confirmarExcel, setConfirmarExcel] = useState(false)
+	const scrollLista = useRef(null)
+	const indiceRevision = useRef(0)
 
-	// Al cambiar de servicio: todos sus procesos marcados y sin resultados viejos.
+	// Plaza y servicio: un enlace compartido trae los suyos y se ponen en el selector; si después la persona cambia el selector,
+	// el cálculo anterior ya no aplica.
+	const primera = useRef(true)
 	useEffect(() => {
-		setProcesos(procesosServicio.map((p) => p.id_proceso))
-		setDatos(null)
+		if (!plaza || !servicio) return
+		if (primera.current) {
+			primera.current = false
+			if (url.plaza && url.servicio && (url.plaza !== plaza.id_plaza || url.servicio !== servicio.id_servicio)) {
+				dispatch(setContexto({ id_plaza: url.plaza, id_servicio: url.servicio, id_proceso: null }))
+				return
+			}
+			if (!url.procesos.length) setProcesos(procesosServicio.map((p) => p.id_proceso))
+			return
+		}
+		if (url.plaza !== plaza.id_plaza || url.servicio !== servicio.id_servicio) {
+			setDatos(null)
+			setError(null)
+			setProcesos(procesosServicio.map((p) => p.id_proceso))
+			if (hayCalculo) setBusqueda(new URLSearchParams(), { replace: true })
+		}
+	}, [plaza?.id_plaza, servicio?.id_servicio]) // eslint-disable-line react-hooks/exhaustive-deps
+
+	const filtrosDe = (u) => ({ idPlaza: u.plaza, idServicio: u.servicio, procesos: u.procesos, dias: u.dias, desde: u.desde, hasta: u.hasta })
+	const filtros = useMemo(() => (hayCalculo ? filtrosDe(url) : null), [claveUrl]) // eslint-disable-line react-hooks/exhaustive-deps
+
+	// Calcula lo que dice la URL (al presionar Calcular, al recargar o al abrir un enlace). Si ya está calculado, no repite.
+	const pedida = useRef(null)
+	useEffect(() => {
+		if (!claveUrl || !puedeVer || !plaza || url.plaza !== plaza.id_plaza || url.servicio !== servicio?.id_servicio) return
+		if (datos?.clave === claveUrl || pedida.current === claveUrl) return
+		pedida.current = claveUrl
+		setCargando(true)
 		setError(null)
-	}, [procesosServicio, plaza?.id_plaza])
+		setDescarga(null)
+		pagosBetaTableroRequest(filtros)
+			.then(({ data }) => {
+				if (pedida.current !== claveUrl) return
+				setDatos({ clave: claveUrl, parametros: data.parametros, focosServidor: data.focos, grupos: data.grupos, ms: data.ms })
+				if (!url.foco) {
+					const n = Object.fromEntries(data.focos.map((f) => [f.clave, f.n]))
+					cambiarUrl({ foco: n.incompletos ? 'incompletos' : n.listos ? 'listos' : 'todos' })
+				}
+			})
+			.catch((e) => {
+				if (pedida.current !== claveUrl) return
+				setDatos(null)
+				setError({ status: e?.response?.status ?? 0, mensaje: mensajeDeError(e, 'No se pudo calcular. Intenta de nuevo.') })
+			})
+			.finally(() => { if (pedida.current === claveUrl) { setCargando(false); pedida.current = null } })
+	}, [claveUrl, puedeVer, plaza?.id_plaza, servicio?.id_servicio]) // eslint-disable-line react-hooks/exhaustive-deps
 
 	const diasElegidos = dias === 'otro' ? Number(otroDias) : dias
 	const errorFiltros = (() => {
@@ -103,36 +169,31 @@ const PagosValidosBeta = () => {
 		if (!procesos.length) return 'Elige al menos un proceso.'
 		return null
 	})()
-	const filtros = plaza && servicio ? { idPlaza: plaza.id_plaza, idServicio: servicio.id_servicio, procesos, dias: diasElegidos, desde, hasta } : null
-
-	const calcular = async () => {
-		if (!filtros || errorFiltros) return
-		setCargando(true)
-		setError(null)
-		setDescarga(null)
-		try {
-			const { data } = await pagosBetaTableroRequest(filtros)
-			setDatos(data)
-			const n = Object.fromEntries(data.focos.map((f) => [f.clave, f.n]))
-			setFoco(n.incompletos ? 'incompletos' : n.listos ? 'listos' : 'todos')
-			setFalta('')
-			setBuscar('')
-			setPagina(0)
-		} catch (e) {
-			setDatos(null)
-			setError({ status: e?.response?.status ?? 0, mensaje: mensajeDeError(e, 'No se pudo calcular. Intenta de nuevo.') })
-		} finally {
-			setCargando(false)
-		}
+	const calcular = () => {
+		if (!plaza || !servicio || errorFiltros) return
+		const nueva = { plaza: plaza.id_plaza, servicio: servicio.id_servicio, desde, hasta, dias: diasElegidos, procesos: [...procesos].sort((a, b) => a - b).join(',') }
+		const clave = `${nueva.plaza}|${nueva.servicio}|${nueva.procesos}|${nueva.dias}|${nueva.desde}|${nueva.hasta}`
+		if (clave === datos?.clave) { setDatos(null); pedida.current = null } // "Calcular" otra vez: vuelve a pedir
+		setBusqueda(new URLSearchParams(Object.entries(nueva).map(([k, v]) => [k, String(v)])), { replace: false })
 	}
 
+	// Recalcula solo una cuenta (tras arreglar sus fotos, su ubicación o su posición) y la pone en la lista.
+	const recalcularCuenta = useCallback(async (cuenta) => {
+		if (!filtros) return
+		try {
+			const { data } = await pagosBetaCuentaRequest(filtros, cuenta)
+			setDatos((d) => (d ? { ...d, grupos: [...d.grupos.filter((g) => g.cuenta !== cuenta), ...data.grupos].sort(ordenGrupos) } : d))
+		} catch {
+			// la lista se queda como estaba; la revisión ya muestra el cambio
+		}
+	}, [filtros])
+
 	const bajar = async (tipo, clave) => {
-		if (!datos) return
+		if (!filtros) return
 		setConfirmarExcel(false)
 		setDescarga({ estado: 'bajando', tipo })
-		const p = datos.parametros
 		try {
-			const r = await pagosBetaExcelRequest({ idPlaza: p.place_id, idServicio: p.service_id, procesos: p.procesos, dias: p.dias, desde: p.desde, hasta: p.hasta }, tipo, clave)
+			const r = await pagosBetaExcelRequest(filtros, tipo, clave)
 			descargarBlob(r.data, tipo === 'fichas' ? `pagos-validos-${hoyMexico()}.xlsx` : `pagos-${String(clave).replace(/_/g, '-')}-${hoyMexico()}.xlsx`)
 			setDescarga(null)
 		} catch (e) {
@@ -140,22 +201,79 @@ const PagosValidosBeta = () => {
 		}
 	}
 
-	const focoActual = datos?.focos.find((f) => f.clave === foco)
-	const delFoco = useMemo(() => (datos ? datos.grupos.filter((g) => foco === 'todos' || g.foco === foco) : []), [datos, foco])
+	// --- Lista del foco actual (con lo que falta y la búsqueda)
+	const listo = datos && datos.clave === claveUrl
+	const focos = useMemo(() => (listo ? focosDe(datos.focosServidor, datos.grupos) : []), [listo, datos])
+	const foco = focos.some((f) => f.clave === url.foco) ? url.foco : 'todos'
+	const focoActual = focos.find((f) => f.clave === foco)
+	const delFoco = useMemo(() => (listo ? datos.grupos.filter((g) => foco === 'todos' || g.foco === foco) : []), [listo, datos, foco])
 	const conteoFalta = useMemo(() => Object.fromEntries(Object.keys(FALTA_TEXTO).map((k) => [k, delFoco.filter((g) => g.falta.includes(k)).length])), [delFoco])
 	const visibles = useMemo(() => {
-		const q = buscar.trim().toUpperCase()
-		return delFoco.filter((g) => (!falta || g.falta.includes(falta)) && (!q || g.cuenta.toUpperCase().includes(q) || String(g.propietario ?? '').toUpperCase().includes(q)))
-	}, [delFoco, falta, buscar])
-	const pagina0 = visibles.slice(pagina * POR_PAGINA, (pagina + 1) * POR_PAGINA)
-	const incompletos = datos?.focos.find((f) => f.clave === 'incompletos')?.n ?? 0
+		const q = url.q.trim().toUpperCase()
+		return delFoco.filter((g) => (!url.falta || g.falta.includes(url.falta)) && (!q || g.cuenta.toUpperCase().includes(q) || String(g.propietario ?? '').toUpperCase().includes(q)))
+	}, [delFoco, url.falta, url.q])
+	const pagina = Math.min(url.p, Math.max(0, Math.ceil(visibles.length / POR_PAGINA) - 1))
+	const paginaFilas = visibles.slice(pagina * POR_PAGINA, (pagina + 1) * POR_PAGINA)
+	const incompletos = focos.find((f) => f.clave === 'incompletos')?.n ?? 0
+
+	// --- Revisión: abrir (guarda la posición), volver (Atrás si se llegó desde la lista) y recorrer el foco
+	const abrir = (g) => {
+		scrollLista.current = contenedor()?.scrollTop ?? 0
+		cambiarUrl({ cuenta: g.cuenta, g: g.fecha_gestion ?? '' }, { replace: false, state: { desdeLista: true } })
+		requestAnimationFrame(() => { const c = contenedor(); if (c) c.scrollTop = 0 })
+	}
+	const volver = () => {
+		if (location.state?.desdeLista) navigate(-1)
+		else cambiarUrl({ cuenta: null, g: null })
+	}
+	useLayoutEffect(() => {
+		if (!url.cuenta && scrollLista.current !== null && listo) {
+			const y = scrollLista.current
+			scrollLista.current = null
+			requestAnimationFrame(() => { const c = contenedor(); if (c) c.scrollTop = y })
+		}
+	}, [url.cuenta, listo])
+
+	const claveAbierta = url.cuenta ? `${url.cuenta}|${url.g}` : null
+	const filaAbierta = listo && claveAbierta ? datos.grupos.find((g) => claveFila(g) === claveAbierta) ?? null : null
+	const indiceEnFoco = claveAbierta ? visibles.findIndex((g) => claveFila(g) === claveAbierta) : -1
+	if (indiceEnFoco >= 0) indiceRevision.current = indiceEnFoco
+	// Si la fila salió del foco (p. ej. ya quedó lista), "Siguiente" es la que ahora ocupa su lugar.
+	const anterior = indiceEnFoco >= 0 ? visibles[indiceEnFoco - 1] : visibles[indiceRevision.current - 1]
+	const siguiente = indiceEnFoco >= 0 ? visibles[indiceEnFoco + 1] : visibles[indiceRevision.current]
+	const irA = (g) => cambiarUrl({ cuenta: g.cuenta, g: g.fecha_gestion ?? '' })
 
 	let contenido
 	if (cargandoPermisos) contenido = <EsqueletoTabla columnas={5} />
 	else if (errorPermisos) contenido = <EstadoPantalla icono={ErrorOutlineIcon} titulo="No se pudieron revisar tus permisos" descripcion="Vuelve a cargar la página." />
 	else if (!puedeVer) contenido = <EstadoPantalla icono={LockOutlinedIcon} titulo="No tienes acceso a Pagos válidos (beta)" descripcion="Pide a un administrador el permiso “Pagos válidos (beta) · Ver”." />
 	else if (!plaza || !servicio) contenido = <EstadoPantalla icono={PlaceOutlinedIcon} titulo="Elige plaza y servicio" descripcion="Usa el selector de la barra superior. Los procesos se eligen aquí." />
-	else {
+	else if (url.cuenta) {
+		// Revisión dentro del módulo
+		if (cargando || (!listo && !error)) contenido = <EsqueletoTabla columnas={4} filas={6} />
+		else if (error) contenido = <EstadoPantalla icono={ErrorOutlineIcon} titulo="No se pudo calcular" descripcion={error.mensaje} />
+		else if (!filaAbierta) {
+			contenido = <EstadoPantalla icono={PaidOutlinedIcon} titulo="Esa cuenta ya no está en la lista" descripcion="Con el cálculo actual no tiene pagos con esa gestión." accion={<Button variant="outlined" onClick={volver}>Volver a la lista</Button>} />
+		} else {
+			contenido = (
+				<>
+					{filaAbierta.foco !== foco && foco !== 'todos' && (
+						<Alert severity="success" sx={{ mb: 2 }}>Esta cuenta pasó a “{focos.find((f) => f.clave === filaAbierta.foco)?.texto}”. Ya no está en “{focoActual?.texto}”.</Alert>
+					)}
+					<Revision
+						key={claveAbierta}
+						filtros={filtros}
+						fila={filaAbierta}
+						posicion={{ i: indiceEnFoco >= 0 ? indiceEnFoco : indiceRevision.current, total: visibles.length }}
+						onAnterior={anterior ? () => irA(anterior) : undefined}
+						onSiguiente={siguiente ? () => irA(siguiente) : undefined}
+						onVolver={volver}
+						onCambio={recalcularCuenta}
+					/>
+				</>
+			)
+		}
+	} else {
 		contenido = (
 			<>
 				{/* Filtros: periodo (un mes), días válidos y procesos. "Calcular" es la acción de esta sección. */}
@@ -168,16 +286,12 @@ const PagosValidosBeta = () => {
 						<Box role="group" aria-labelledby="pv-dias-titulo">
 							<Typography id="pv-dias-titulo" sx={{ fontSize: 13, color: colores.texto2, mb: 0.5 }}>Días válidos</Typography>
 							<Box sx={{ display: 'flex', gap: 1, alignItems: 'center' }}>
-								{DIAS.map((d) => (
+								{[...DIAS, 'otro'].map((d) => (
 									<ButtonBase key={d} aria-pressed={dias === d} onClick={() => setDias(d)}
 										sx={{ height: 32, px: 1.5, borderRadius: 9999, fontSize: 13, border: `1px solid ${dias === d ? colores.marino : colores.borde}`, bgcolor: dias === d ? colores.seleccion : colores.blanco, color: dias === d ? colores.tinta : colores.texto2 }}>
-										{d}
+										{d === 'otro' ? 'Otro' : d}
 									</ButtonBase>
 								))}
-								<ButtonBase aria-pressed={dias === 'otro'} onClick={() => setDias('otro')}
-									sx={{ height: 32, px: 1.5, borderRadius: 9999, fontSize: 13, border: `1px solid ${dias === 'otro' ? colores.marino : colores.borde}`, bgcolor: dias === 'otro' ? colores.seleccion : colores.blanco, color: dias === 'otro' ? colores.tinta : colores.texto2 }}>
-									Otro
-								</ButtonBase>
 								{dias === 'otro' && <TextField size="small" value={otroDias} onChange={(e) => setOtroDias(e.target.value.replace(/\D/g, ''))} inputProps={{ 'aria-label': 'Otro número de días', inputMode: 'numeric', style: { width: 56 } }} autoFocus />}
 							</Box>
 						</Box>
@@ -194,7 +308,7 @@ const PagosValidosBeta = () => {
 					<Box sx={{ display: 'flex', gap: 2, alignItems: 'center', flexWrap: 'wrap' }}>
 						<Button variant="contained" onClick={calcular} disabled={cargando || Boolean(errorFiltros)}>{cargando ? 'Calculando…' : 'Calcular'}</Button>
 						{errorFiltros && <Typography sx={{ fontSize: 13, color: '#9A5B00' }}>{errorFiltros}</Typography>}
-						{datos && !cargando && <Typography sx={{ fontSize: 12, color: colores.texto3, ...tnum }}>Calculado en {(datos.ms / 1000).toLocaleString('es-MX', { maximumFractionDigits: 1 })} s</Typography>}
+						{listo && !cargando && <Typography sx={{ fontSize: 12, color: colores.texto3, ...tnum }}>Calculado en {(datos.ms / 1000).toLocaleString('es-MX', { maximumFractionDigits: 1 })} s</Typography>}
 					</Box>
 				</Box>
 
@@ -204,27 +318,27 @@ const PagosValidosBeta = () => {
 						icono={error.status === 403 ? LockOutlinedIcon : ErrorOutlineIcon}
 						titulo={error.status === 409 ? 'Pagos válidos (beta) aún no está disponible en esta plaza' : 'No se pudo calcular'}
 						descripcion={error.status === 409 ? 'Por ahora funciona solo en las plazas donde ya está Operación. Elige otra plaza en el selector de arriba.' : error.mensaje}
-						accion={error.status >= 500 || error.status === 0 ? <Button variant="outlined" onClick={calcular}>Reintentar</Button> : null}
+						accion={error.status >= 500 || error.status === 0 ? <Button variant="outlined" onClick={() => { pedida.current = null; setError(null); setDatos(null) }}>Reintentar</Button> : null}
 					/>
 				)}
-				{!cargando && !error && !datos && (
+				{!cargando && !error && !listo && (
 					<EstadoPantalla icono={PaidOutlinedIcon} titulo="Elige el periodo y presiona Calcular" descripcion="Verás cuántos pagos hay en cada estado, con su monto, y la lista de los válidos a los que les falta algo para la ficha." />
 				)}
-				{!cargando && datos && datos.focos[0].n === 0 && (
+				{!cargando && listo && focos[0].n === 0 && (
 					<EstadoPantalla icono={PaidOutlinedIcon} titulo="No hay pagos en ese periodo" descripcion="El municipio no reportó pagos entre esas fechas. Prueba con otro periodo." />
 				)}
-				{!cargando && datos && datos.focos[0].n > 0 && (
+				{!cargando && listo && focos[0].n > 0 && (
 					<>
-						{/* Focos: botones con contador y monto (regla e). */}
-						<Box role="group" aria-label="Focos" sx={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(150px, 1fr))', gap: 1.5, mb: 1.5 }}>
-							{datos.focos.filter((f) => f.clave !== 'periodo_no_valido' || f.n > 0).map((f) => {
+						{/* Focos: botones con contador y monto completo (reglas e y f). */}
+						<Box role="group" aria-label="Focos" sx={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(190px, 1fr))', gap: 1.5, mb: 1.5 }}>
+							{focos.filter((f) => f.clave !== 'periodo_no_valido' || f.n > 0).map((f) => {
 								const activo = foco === f.clave
 								return (
-									<ButtonBase key={f.clave} aria-pressed={activo} onClick={() => { setFoco(f.clave); setFalta(''); setPagina(0) }}
+									<ButtonBase key={f.clave} aria-pressed={activo} onClick={() => cambiarUrl({ foco: f.clave, falta: null, p: null })}
 										sx={{ display: 'block', textAlign: 'left', p: 1.5, borderRadius: '4px', border: `1px solid ${activo ? colores.marino : colores.linea}`, bgcolor: activo ? colores.seleccion : colores.blanco, '&:hover': { borderColor: colores.borde } }}>
 										<Typography sx={{ fontSize: 12.5, color: colores.texto2, minHeight: 34, lineHeight: 1.35 }}>{f.texto}</Typography>
 										<Typography sx={{ fontSize: 22, fontWeight: 300, color: colores.tinta, ...tnum }}>{numero(f.n)}</Typography>
-										<Typography sx={{ fontSize: 12.5, color: colores.texto3, ...tnum }}>{pesosCortos(f.monto)}</Typography>
+										<Typography sx={{ fontSize: 13, color: colores.texto2, ...tnum }}>{pesos(f.monto)}</Typography>
 									</ButtonBase>
 								)
 							})}
@@ -247,19 +361,19 @@ const PagosValidosBeta = () => {
 
 						<Box sx={{ display: 'flex', gap: 1.5, alignItems: 'center', flexWrap: 'wrap', mt: 2.5, mb: 1.5 }}>
 							<Typography variant="h2" component="h2" sx={{ color: colores.tinta, mr: 1 }}>{focoActual?.texto} ({numero(delFoco.length)})</Typography>
-							{(foco === 'incompletos' || foco === 'listos' || foco === 'todos') && Object.values(conteoFalta).some(Boolean) && (
+							{['incompletos', 'listos', 'todos'].includes(foco) && Object.values(conteoFalta).some(Boolean) && (
 								<Box role="group" aria-label="Qué falta" sx={{ display: 'flex', gap: 1, alignItems: 'center', flexWrap: 'wrap' }}>
 									<Typography sx={{ fontSize: 13, color: colores.texto2 }}>Falta:</Typography>
 									{Object.entries(FALTA_TEXTO).filter(([k]) => conteoFalta[k] > 0).map(([k, t]) => (
-										<ButtonBase key={k} aria-pressed={falta === k} onClick={() => { setFalta(falta === k ? '' : k); setPagina(0) }}
-											sx={{ height: 28, px: 1.25, borderRadius: 9999, fontSize: 13, border: `1px solid ${falta === k ? colores.marino : colores.borde}`, bgcolor: falta === k ? colores.seleccion : colores.blanco, color: falta === k ? colores.tinta : colores.texto2, ...tnum }}>
+										<ButtonBase key={k} aria-pressed={url.falta === k} onClick={() => cambiarUrl({ falta: url.falta === k ? null : k, p: null })}
+											sx={{ height: 28, px: 1.25, borderRadius: 9999, fontSize: 13, border: `1px solid ${url.falta === k ? colores.marino : colores.borde}`, bgcolor: url.falta === k ? colores.seleccion : colores.blanco, color: url.falta === k ? colores.tinta : colores.texto2, ...tnum }}>
 											{t.replace('Falta ', '').replace(/^./, (c) => c.toUpperCase())} ({numero(conteoFalta[k])})
 										</ButtonBase>
 									))}
 								</Box>
 							)}
 							<Box sx={{ flex: 1 }} />
-							<TextField size="small" placeholder="Buscar cuenta o propietario" value={buscar} onChange={(e) => { setBuscar(e.target.value); setPagina(0) }} inputProps={{ 'aria-label': 'Buscar cuenta o propietario' }} sx={{ width: 240 }} />
+							<TextField size="small" placeholder="Buscar cuenta o propietario" value={url.q} onChange={(e) => cambiarUrl({ q: e.target.value, p: null })} inputProps={{ 'aria-label': 'Buscar cuenta o propietario' }} sx={{ width: 240 }} />
 							{puedeExportar && (
 								<Button variant="outlined" startIcon={<FileDownloadOutlinedIcon />} disabled={descarga?.estado === 'bajando' || !delFoco.length} onClick={() => bajar('foco', foco)}>
 									{descarga?.estado === 'bajando' && descarga.tipo === 'foco' ? 'Descargando…' : 'Descargar esta lista'}
@@ -272,7 +386,7 @@ const PagosValidosBeta = () => {
 							<EstadoPantalla icono={PaidOutlinedIcon} titulo={delFoco.length ? 'Nada con ese filtro' : 'Nada en este foco'} descripcion={delFoco.length ? 'Quita la búsqueda o el filtro de lo que falta.' : 'No hay pagos en este estado para el periodo elegido.'} />
 						) : (
 							<TableContainer sx={{ border: `1px solid ${colores.linea}`, borderRadius: '4px', overflowX: 'auto' }}>
-								<Table size="small" aria-label={focoActual?.texto} sx={{ minWidth: 860, '& td, & th': { py: '8px', px: '12px', fontSize: 13, verticalAlign: 'top' } }}>
+								<Table size="small" aria-label={focoActual?.texto} sx={{ minWidth: 900, '& td, & th': { py: '8px', px: '12px', fontSize: 13, verticalAlign: 'top' } }}>
 									<TableHead>
 										<TableRow>
 											<TableCell>Cuenta</TableCell>
@@ -284,12 +398,12 @@ const PagosValidosBeta = () => {
 										</TableRow>
 									</TableHead>
 									<TableBody>
-										{pagina0.map((g) => {
+										{paginaFilas.map((g) => {
 											const [tono, texto] = ESTADO_FOCO[g.foco] ?? ['neutro', g.estatus]
 											return (
 												<TableRow key={g.clave} hover>
 													<TableCell>
-														<Typography sx={{ fontFamily: "'JetBrains Mono', ui-monospace, monospace", fontSize: 13, color: colores.tinta }}>{g.cuenta}</Typography>
+														<Typography sx={{ ...mono, color: colores.tinta }}>{g.cuenta}</Typography>
 														<Typography sx={{ fontSize: 12, color: colores.texto3, maxWidth: 240 }}>{g.propietario}</Typography>
 													</TableCell>
 													<TableCell>
@@ -301,7 +415,7 @@ const PagosValidosBeta = () => {
 														) : <Typography sx={{ fontSize: 13, color: colores.texto3 }}>Sin gestión</Typography>}
 													</TableCell>
 													<TableCell align="right" sx={{ whiteSpace: 'nowrap', ...tnum }}>
-														<Typography sx={{ fontSize: 13 }}>{g.pagos.length === 1 ? pesos(g.monto) : `${g.pagos.length} pagos · ${pesos(g.monto)}`}</Typography>
+														<Typography sx={{ fontSize: 13 }}>{g.pagos.length === 1 ? pesos(g.monto) : `${numero(g.pagos.length)} pagos · ${pesos(g.monto)}`}</Typography>
 														<Typography sx={{ fontSize: 12, color: colores.texto3 }}>{g.pagos.length === 1 ? `${fechaCorta(g.pagos[0].fecha)} · recibo ${g.pagos[0].recibo}` : `del ${fechaCorta(g.pagos[0].fecha)} al ${fechaCorta(g.pagos.at(-1).fecha)}`}</Typography>
 													</TableCell>
 													<TableCell>{g.estatus_predio ?? '—'}</TableCell>
@@ -315,9 +429,7 @@ const PagosValidosBeta = () => {
 														{g.foco === 'posterior' && <Typography sx={{ fontSize: 12, color: colores.texto3, mt: 0.25 }}>La visita fue después del pago</Typography>}
 													</TableCell>
 													<TableCell align="right" sx={{ whiteSpace: 'nowrap' }}>
-														{g.fecha_gestion && (
-															<Link component={LinkRouter} to={`/operacion/fotos?cuenta=${encodeURIComponent(g.cuenta)}`} sx={{ fontSize: 13 }}>Ver fotos ›</Link>
-														)}
+														{g.fecha_gestion && <Link component="button" type="button" onClick={() => abrir(g)} sx={{ fontSize: 13 }}>{g.foco === 'incompletos' ? 'Revisar ›' : 'Ver fotos ›'}</Link>}
 													</TableCell>
 												</TableRow>
 											)
@@ -325,7 +437,7 @@ const PagosValidosBeta = () => {
 									</TableBody>
 								</Table>
 								{visibles.length > POR_PAGINA && (
-									<TablePagination component="div" count={visibles.length} page={pagina} rowsPerPage={POR_PAGINA} rowsPerPageOptions={[POR_PAGINA]} onPageChange={(_, p) => setPagina(p)}
+									<TablePagination component="div" count={visibles.length} page={pagina} rowsPerPage={POR_PAGINA} rowsPerPageOptions={[POR_PAGINA]} onPageChange={(_, p) => cambiarUrl({ p })}
 										labelDisplayedRows={({ from, to, count }) => `${numero(from)}–${numero(to)} de ${numero(count)}`} />
 								)}
 							</TableContainer>
@@ -341,9 +453,11 @@ const PagosValidosBeta = () => {
 			<Box sx={{ px: { xs: 2, md: 4 }, py: { xs: 3, md: 4 }, maxWidth: 1320, mx: 'auto', bgcolor: colores.blanco, minHeight: '100%' }}>
 				<EncabezadoPagina
 					eyebrow="Reportes · beta"
-					titulo="Pagos válidos"
-					descripcion={`Pagos del municipio${servicio ? ` de ${servicio.nombre_servicio}` : ''} contra las visitas: cuáles son válidos, cuáles ya están listos para ficha y qué les falta a los demás.`}
-					acciones={puedeExportar && datos && datos.focos[0].n > 0 ? (
+					titulo={url.cuenta ? 'Revisión de la cuenta' : 'Pagos válidos'}
+					descripcion={url.cuenta
+						? `Pagos válidos (beta) · ${focoActual?.texto ?? ''} · del ${listo ? `${fechaCorta(datos.parametros.desde)} al ${fechaCorta(datos.parametros.hasta)} · ${datos.parametros.dias} días` : ''}`
+						: `Pagos del municipio${servicio ? ` de ${servicio.nombre_servicio}` : ''} contra las visitas: cuáles son válidos, cuáles ya están listos para ficha y qué les falta a los demás.`}
+					acciones={!url.cuenta && puedeExportar && listo && focos[0].n > 0 ? (
 						<Button variant="contained" startIcon={<FileDownloadOutlinedIcon />} disabled={descarga?.estado === 'bajando'} onClick={() => (incompletos ? setConfirmarExcel(true) : bajar('fichas'))}>
 							{descarga?.estado === 'bajando' && descarga.tipo === 'fichas' ? 'Descargando…' : 'Descargar Excel para Fichas'}
 						</Button>
@@ -358,7 +472,7 @@ const PagosValidosBeta = () => {
 						</Typography>
 					</DialogContent>
 					<DialogActions sx={{ px: 3, pb: 2 }}>
-						<Button onClick={() => { setConfirmarExcel(false); setFoco('incompletos'); setFalta(''); setPagina(0) }}>Ver incompletos</Button>
+						<Button onClick={() => { setConfirmarExcel(false); cambiarUrl({ foco: 'incompletos', falta: null, p: null }) }}>Ver incompletos</Button>
 						<Button variant="contained" onClick={() => bajar('fichas')}>Descargar igual</Button>
 					</DialogActions>
 				</Dialog>

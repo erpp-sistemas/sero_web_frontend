@@ -7,10 +7,10 @@ import { colores } from '../../../tema/seroTheme'
 import { ChipEstado } from '../../usuarios/componentes/comunes'
 import { cuandoTexto } from './utilidades'
 
-const ORIGEN = { carga: 'Carga masiva', deshacer: 'Deshacer' }
+const ORIGEN = { carga: 'Carga masiva', deshacer: 'Deshacer', copia: 'Fachada de otra visita' } // copia: S06-e
 
-const HistorialCambios = ({ cambios, onDeshacer }) => {
-	const [abierto, setAbierto] = useState(false)
+const HistorialCambios = ({ cambios, onDeshacer, abiertoInicial = false }) => {
+	const [abierto, setAbierto] = useState(abiertoInicial)
 	if (!cambios?.length) return null
 	const parar = (fn) => (e) => { e.stopPropagation(); fn() }
 	return (
@@ -42,6 +42,6 @@ const HistorialCambios = ({ cambios, onDeshacer }) => {
 	)
 }
 
-HistorialCambios.propTypes = { cambios: PropTypes.array, onDeshacer: PropTypes.func.isRequired }
+HistorialCambios.propTypes = { cambios: PropTypes.array, onDeshacer: PropTypes.func.isRequired, abiertoInicial: PropTypes.bool }
 
 export default HistorialCambios

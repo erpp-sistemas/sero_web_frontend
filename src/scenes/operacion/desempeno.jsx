@@ -21,6 +21,7 @@ import { operacionDesempenoRequest, operacionPagosPeriodoRequest } from '../../a
 import { ChipEstado, EncabezadoPagina, EstadoPantalla } from '../usuarios/componentes/comunes'
 import GraficaBarras from './componentes/GraficaBarras'
 import { montoTablero, numero, tiempoCorto } from './componentes/utilidades'
+import { pesos } from '../../utils/dinero'
 
 const DIAS_MAXIMO = 92
 const dos = (n) => String(n).padStart(2, '0')
@@ -29,7 +30,7 @@ const fechaCorta = (f) => (f ? `${f.slice(8, 10)}/${f.slice(5, 7)}` : '')
 const fechaCompleta = (f) => (f ? `${f.slice(8, 10)}/${f.slice(5, 7)}/${f.slice(0, 4)}` : '')
 const diasEntre = (a, b) => Math.round((Date.parse(`${b}T00:00:00Z`) - Date.parse(`${a}T00:00:00Z`)) / 86400000) + 1
 const pctTexto = (v) => (v === null || v === undefined ? '—' : `${new Intl.NumberFormat('es-MX', { maximumFractionDigits: 1 }).format(v)}%`)
-const montoCompleto = (m) => new Intl.NumberFormat('es-MX', { style: 'currency', currency: 'MXN', maximumFractionDigits: 0 }).format(m ?? 0)
+const montoCompleto = (m) => pesos(m ?? 0) // DESIGN.md › "Dinero siempre completo"
 // Mismo criterio que el backend para emparejar el nombre del gestor que trae el SP de pagos.
 const normalizar = (t) => String(t ?? '').normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/\s+/g, ' ').trim().toLowerCase()
 
@@ -459,7 +460,7 @@ const Contenido = ({ d, pagos, pagosDe, verGestor, verTodos, setVerTodos }) => {
 											)}
 										</TableCell>
 										<TableCell sx={celdaNumero}>
-											{pagos?.data ? (pg ? <Tooltip title={`${numero(pg.pagos)} pagos · ${numero(pg.cuentas)} cuentas`}><span>{montoCompleto(pg.monto)}</span></Tooltip> : tenue('$0')) : pagos?.error ? tenue() : tenue('Calculando…')}
+											{pagos?.data ? (pg ? <Tooltip title={`${numero(pg.pagos)} pagos · ${numero(pg.cuentas)} cuentas`}><span>{montoCompleto(pg.monto)}</span></Tooltip> : tenue(pesos(0))) : pagos?.error ? tenue() : tenue('Calculando…')}
 										</TableCell>
 										<TableCell sx={{ ...celdaNumero, color: a.pct !== null && g.asignado && a.pct < d.umbrales.asistencia_pct ? '#9A5B00' : colores.tinta }}>
 											<Tooltip title={`Entrada en ${a.con_entrada} de ${a.dias_habiles} días hábiles · ${a.sin_salida} sin salida · ${a.sin_entrada} con visitas sin entrada`}>
