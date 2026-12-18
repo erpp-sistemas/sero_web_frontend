@@ -7,7 +7,7 @@ import { setFiltrosActivos } from '../../redux/featuresSlice';
 import Spinner from './Spinner';
 import { featureProperties, sourceData, applySpaceFilter, clearSpaceFilter, spaceRuntime } from './space-runtime';
 
-const filterOptions = createFilterOptions({ limit: 100 });
+const filterOptions = createFilterOptions();
 
 const Filtros = ({ data }) => {
 
@@ -229,7 +229,7 @@ const Filtros = ({ data }) => {
                                             <TextField {...params}
                                                 label={field.replaceAll('_', ' ').toUpperCase()}
                                                 placeholder="Selecciona o busca valores"
-                                                helperText={`${selected.length} seleccionado(s). Puedes elegir varios sin usar Ctrl.`}
+                                                helperText={`${selected.length} seleccionado(s) de ${filter[field].length} valores disponibles en la capa cargada. Puedes escribir para buscar.`}
                                             />
                                         )}
                                     />

@@ -56,13 +56,10 @@ const SidebarMap = () => {
 
     const fillCartografia = (servicio) => {
         if (!servicio) return;
-        const id = document.getElementById(servicio.service_id.toString());
-        if (id) {
-            if (id) id.style.color = colores.marino
-            setNombreServicioActivo(servicio.etiqueta)
-            putLayersByIdServicio(servicio.service_id)
-        }
-    }
+        setNombreServicioActivo(servicio.etiqueta);
+        setIdServicioActivo(servicio.service_id);
+        putLayersByIdServicio(servicio.service_id);
+    };
 
     useEffect(() => {
         const map = mapa_activo.mapa;
@@ -144,22 +141,8 @@ const SidebarMap = () => {
     }
 
     const handleServicioIcon = (servicio) => {
-        putLayersByIdServicio(servicio.service_id)
-        setNombreServicioActivo(servicio.etiqueta)
-        setIdServicioActivo(servicio.service_id)
-        changeColorServicioIcon(servicio.service_id)
-    }
-
-    const changeColorServicioIcon = (id_servicio) => {
-        const id = document.getElementById(id_servicio.toString())
-        if (id) id.style.color = colores.marino
-        serviciosMapa.forEach(servicio => {
-            if (servicio.service_id !== id_servicio) {
-                const element = document.getElementById(servicio.service_id.toString());
-                if (element) element.style.color = colores.texto2
-            }
-        })
-    }
+        fillCartografia(servicio);
+    };
 
     const handleLayer = async (layer) => {
         const existsLayerInMap = isLayerInMap(layer);
@@ -320,8 +303,8 @@ const SidebarMap = () => {
                                     <div className="sero-map-section-body" >
                                         <div className="sero-map-services" >
                                             {serviciosMapa.length > 0 && serviciosMapa.map((servicio) => (
-                                                <IconButton sx={{ width: 44, height: 44, border: `1px solid ${colores.linea}`, borderRadius: 1 }} key={servicio.service_id} aria-label={servicio.etiqueta} title={servicio.etiqueta} size="large" onClick={() => handleServicioIcon(servicio)}>
-                                                    <i id={servicio.service_id.toString()} style={{ color: colores.texto2 }} className={servicio.icono}></i>
+                                                <IconButton sx={{ width: 44, height: 44, border: `1px solid ${colores.linea}`, borderRadius: 1 }} className="sero-map-service-button" aria-pressed={String(idServicioActivo) === String(servicio.service_id)} key={servicio.service_id} aria-label={servicio.etiqueta} title={servicio.etiqueta} size="large" onClick={() => handleServicioIcon(servicio)}>
+                                                    <i id={servicio.service_id.toString()} style={{ color: 'inherit' }} className={servicio.icono}></i>
                                                 </IconButton>
                                             ))}
                                         </div>

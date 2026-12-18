@@ -282,3 +282,21 @@
         gap: 12px;
     }
 }
+
+/* El servicio activo conserva contraste incluso al pasar el cursor. */
+.sero-map-services .sero-map-service-button {
+    color: #50617A;
+    background: #FFFFFF;
+}
+
+.sero-map-services .sero-map-service-button[aria-pressed='true'] {
+    color: #FFFFFF;
+    background: #254061;
+    border-color: #254061;
+}
+
+.sero-map-services .sero-map-service-button[aria-pressed='true']:hover {
+    color: #FFFFFF;
+    background: #1B324F;
+    border-color: #1B324F;
+}

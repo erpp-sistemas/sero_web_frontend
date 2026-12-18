@@ -1,6 +1,14 @@
 # Frontend: estado vigente e índice
 
-Actualizado: 17/12/2026. Leer AGENTS.md del repositorio y luego sólo la guía del tema.
+Actualizado: 18/12/2026. Leer AGENTS.md del repositorio y luego sólo la guía del tema.
+
+## Valores completos de filtros y servicio activo — 18/12/2026
+
+Retirado el límite de100 opciones del selector: todos los valores únicos de la capa
+cargada quedan disponibles, conservando búsqueda y selecciones por campo. El servicio
+activo muestra fondo marino e icono blanco, también en la selección inicial; estado
+visual declarativo con aria-pressed, conservado al pasar el cursor.
+[Alcance y comprobaciones](SER0_SPACE_CORRECCIONES.md#valores-completos-y-servicio-activo--18122026).
 
 ## Correcciones funcionales de Ser0 Space — 17/12/2026
 

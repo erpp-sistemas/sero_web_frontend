@@ -161,8 +161,8 @@ Los valores múltiples nativos podían perder el resaltado al cambiar de foco, a
 estado de filtros conservara su selección. Se sustituyeron por Autocomplete MUI múltiple
 con casillas y etiquetas persistentes; cada campo mantiene sus valores por separado,
 permite buscar opciones, elegir sin Ctrl y quitar un valor individual o vaciar sólo ese
-campo. Se muestran hasta100 opciones coincidentes por búsqueda para acotar el desplegable;
-las etiquetas seleccionadas se conservan. Actualizaciones funcionales de estado evitan
+campo. En esta etapa se limitaban a100 las opciones coincidentes; ese límite quedó
+superado el18/12 por la corrección documentada abajo. Las etiquetas se conservan. Actualizaciones funcionales de estado evitan
 sobrescribir campos anteriores. La selección de campos ahora usa aria-pressed y color
 calculado desde estado, sin modificar elementos DOM por ID; limpiar selección retira
 los valores anteriores. Se conserva combinación OR dentro de un campo y AND entre campos,
@@ -189,3 +189,40 @@ Filtros/Tools vuelven a pasar lint sin incidencias; se conserva build/integraci�
 aprobados. Lint global repetido:4073 incidencias heredadas (3926 errores/147 avisos),
 sin variación respecto al cierre anterior; no aprobado y sin cambios fuera del alcance.
 Sin push, ejecución SQL ni despliegue.
+
+## Valores completos y servicio activo — 18/12/2026
+
+Usuario reportó opciones faltantes al filtrar colonia de Recaudación predial vencida y
+otros campos. El catálogo de valores se construía completo desde `sourceData`, pero
+`createFilterOptions({ limit: 100 })` recortaba el desplegable a las primeras100 opciones
+coincidentes. Se retiró ese límite: todos los valores únicos de los datos originales
+cargados están disponibles para recorrer/seleccionar, y la búsqueda sigue actuando sobre
+el catálogo completo. El texto de ayuda muestra seleccionados/total disponible. No se
+cambian consultas GeoServer, fechas, maxFeatures del catálogo ni protecciones; esto no
+promete valores de entidades que no forman parte de la capa cargada.
+
+Servicio activo: fondo marino e icono blanco con borde marino, hover más oscuro y
+aria-pressed para expresar selección. Los inactivos conservan fondo blanco e icono gris.
+Se sustituyó la modificación manual del color del icono por presentación derivada de
+`idServicioActivo`; la selección inicial de Cartografía también registra ese estado.
+Al contraer/abrir el panel se conserva el servicio vigente. No cambian servicios ni capas
+asignados, visibilidad propia de geometrías, permisos, backend u otros módulos.
+
+Comprobaciones:11 pruebas web aprobadas; Filtros sin incidencias ESLint y SidebarMap con
+0 errores/1 aviso heredado de hooks. Integración de componentes/Redux reales con API/mapa
+simulados:251 opciones de colonia y251 de cuenta, selección de la última opción, búsqueda
+sin perder el otro campo, opciones completas incluso con fuente filtrada y restauración
+al quitar filtro. Servicio inicial marcado, cambio de activo y contraste del hover
+comprobados; sin errores React. No acredita recorrido con datos productivos. Sin SQL,
+envíos, commits ni despliegue.
+
+Compilación final aprobada en2m17s, salida temporal `/tmp/space-all-values-build`, después
+de una primera compilación interrumpida con SIGTERM143 (sin afirmar causa). Evidencia final:
+`/tmp/space-all-values-build-retry.log`. Conserva avisos heredados de Browserslist, claves
+JSX duplicadas, Lottie, ExcelJS mixto y chunks. Diff check aprobado.
+
+Cierre para commit (18/12): usuario autorizó registrar valores completos de filtros y
+servicio activo. Se conservan build, integración y11 pruebas aprobadas. Lint del alcance
+repetido:0 errores,1 aviso heredado en SidebarMap; global:4073 incidencias heredadas
+(3926 errores/147 avisos), sin variación respecto al cierre anterior y no aprobado.
+Backend sin cambios pendientes; no requiere nuevo commit. Sin push ni despliegue.
