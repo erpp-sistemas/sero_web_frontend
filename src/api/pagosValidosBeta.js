@@ -26,3 +26,7 @@ export const pagosBetaMarcaRequest = (filtros, cuenta, gestion, cuerpo) =>
 // cuerpo: { id_foto_origen, comentario? }
 export const pagosBetaCopiarFachadaRequest = (filtros, cuenta, gestion, cuerpo) =>
 	axios.post('/pagos-validos-beta/revision/copiar-fachada', cuerpo, { params: { ...params(filtros), cuenta, gestion: gestion ?? '' }, timeout: 60000 })
+
+// S06-f: miniatura de una foto (token que da el servidor en la lista y en la revisión). Se pide con la sesión.
+export const pagosBetaMiniaturaRequest = (token, signal) =>
+	axios.get(`/pagos-validos-beta/miniatura/${token}`, { responseType: 'blob', timeout: 60000, signal })

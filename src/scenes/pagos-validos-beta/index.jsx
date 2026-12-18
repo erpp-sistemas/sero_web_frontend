@@ -4,6 +4,8 @@
 // revisión de cada cuenta DENTRO del módulo y "Descargar Excel para Fichas" con el formato de siempre.
 // Filtros, foco, búsqueda, página y la fila abierta viven en la URL (se puede recargar o compartir el enlace). Al volver de la
 // revisión (botón o "Atrás" del navegador) la lista conserva el cálculo y la posición; solo se recalcula la cuenta que cambió.
+// S06-f: miniaturas de la fachada y la evidencia principales en cada fila (perezosas), filtro "Sin revisar", recorrido fijo de
+// Anterior/Siguiente (la lista con la que se entró, aunque la cuenta cambie de foco) y aviso al volver de qué cuentas cambiaron.
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
 import { useLocation, useNavigate, useSearchParams } from 'react-router-dom'
 import { useDispatch } from 'react-redux'
@@ -26,6 +28,7 @@ import { mensajeDeError } from '../../api/usuariosAdmin'
 import { pagosBetaCuentaRequest, pagosBetaExcelRequest, pagosBetaTableroRequest } from '../../api/pagosValidosBeta'
 import { ChipEstado, EncabezadoPagina, EsqueletoTabla, EstadoPantalla } from '../usuarios/componentes/comunes'
 import Revision from './Revision'
+import Miniatura from './Miniatura'
 import { ESTADO_FOCO, FALTA_TEXTO, claveFila, fechaCorta, fechaHora, focosDe, hoyMexico, mono, numero, pesos, tnum } from './comun'
 
 const DIAS = [60, 90, 120]
@@ -78,6 +81,8 @@ const PagosValidosBeta = () => {
 		p: Math.max(0, Number(busqueda.get('p')) || 0),
 		cuenta: busqueda.get('cuenta'),
 		g: busqueda.get('g') ?? '',
+		rev: ['sin', 'si'].includes(busqueda.get('rev')) ? busqueda.get('rev') : '',
+		foto: ['fachada', 'evidencia'].includes(busqueda.get('foto')) ? busqueda.get('foto') : null,
 	}
 	const hayCalculo = Boolean(url.plaza && url.servicio && url.desde && url.hasta && url.dias && url.procesos.length)
 	const claveUrl = hayCalculo ? `${url.plaza}|${url.servicio}|${url.procesos.join(',')}|${url.dias}|${url.desde}|${url.hasta}` : null
@@ -107,7 +112,14 @@ const PagosValidosBeta = () => {
 	const [descarga, setDescarga] = useState(null) // { estado, tipo, texto }
 	const [confirmarExcel, setConfirmarExcel] = useState(false)
 	const scrollLista = useRef(null)
-	const indiceRevision = useRef(0)
+	// Recorrido de la revisión: las filas (cuenta|gestión) de la lista con la que se entró, en su orden. Se guarda también en la
+	// sesión del navegador para que recargar la revisión no lo pierda.
+	const [recorrido, setRecorrido] = useState(() => {
+		try { return JSON.parse(sessionStorage.getItem('pvb-recorrido') ?? 'null') } catch { return null }
+	})
+	// Cambios de foco por cuenta mientras se revisa: clave -> { de, a }. Al volver a la lista se avisa y se limpia.
+	const cambiosFoco = useRef(new Map())
+	const [avisoCambios, setAvisoCambios] = useState(null)
 
 	// Plaza y servicio: un enlace compartido trae los suyos y se ponen en el selector; si después la persona cambia el selector,
 	// el cálculo anterior ya no aplica.
@@ -182,7 +194,17 @@ const PagosValidosBeta = () => {
 		if (!filtros) return
 		try {
 			const { data } = await pagosBetaCuentaRequest(filtros, cuenta)
-			setDatos((d) => (d ? { ...d, grupos: [...d.grupos.filter((g) => g.cuenta !== cuenta), ...data.grupos].sort(ordenGrupos) } : d))
+			setDatos((d) => {
+				if (!d) return d
+				const antes = new Map(d.grupos.filter((g) => g.cuenta === cuenta).map((g) => [claveFila(g), g.foco]))
+				for (const g of data.grupos) {
+					const k = claveFila(g)
+					const previo = cambiosFoco.current.get(k)?.de ?? antes.get(k)
+					if (previo === undefined || previo === g.foco) cambiosFoco.current.delete(k)
+					else cambiosFoco.current.set(k, { de: previo, a: g.foco })
+				}
+				return { ...d, grupos: [...d.grupos.filter((g) => g.cuenta !== cuenta), ...data.grupos].sort(ordenGrupos) }
+			})
 		} catch {
 			// la lista se queda como estaba; la revisión ya muestra el cambio
 		}
@@ -208,23 +230,31 @@ const PagosValidosBeta = () => {
 	const focoActual = focos.find((f) => f.clave === foco)
 	const delFoco = useMemo(() => (listo ? datos.grupos.filter((g) => foco === 'todos' || g.foco === foco) : []), [listo, datos, foco])
 	const conteoFalta = useMemo(() => Object.fromEntries(Object.keys(FALTA_TEXTO).map((k) => [k, delFoco.filter((g) => g.falta.includes(k)).length])), [delFoco])
+	const conteoRevision = useMemo(() => ({ sin: delFoco.filter((g) => g.revision === 'sin_revisar').length, si: delFoco.filter((g) => g.revision === 'revisada').length }), [delFoco])
 	const visibles = useMemo(() => {
 		const q = url.q.trim().toUpperCase()
-		return delFoco.filter((g) => (!url.falta || g.falta.includes(url.falta)) && (!q || g.cuenta.toUpperCase().includes(q) || String(g.propietario ?? '').toUpperCase().includes(q)))
-	}, [delFoco, url.falta, url.q])
+		const rev = { sin: 'sin_revisar', si: 'revisada' }[url.rev]
+		return delFoco.filter((g) => (!url.falta || g.falta.includes(url.falta)) && (!rev || g.revision === rev)
+			&& (!q || g.cuenta.toUpperCase().includes(q) || String(g.propietario ?? '').toUpperCase().includes(q)))
+	}, [delFoco, url.falta, url.rev, url.q])
 	const pagina = Math.min(url.p, Math.max(0, Math.ceil(visibles.length / POR_PAGINA) - 1))
 	const paginaFilas = visibles.slice(pagina * POR_PAGINA, (pagina + 1) * POR_PAGINA)
 	const incompletos = focos.find((f) => f.clave === 'incompletos')?.n ?? 0
 
 	// --- Revisión: abrir (guarda la posición), volver (Atrás si se llegó desde la lista) y recorrer el foco
-	const abrir = (g) => {
+	const abrir = (g, foto = null) => {
 		scrollLista.current = contenedor()?.scrollTop ?? 0
-		cambiarUrl({ cuenta: g.cuenta, g: g.fecha_gestion ?? '' }, { replace: false, state: { desdeLista: true } })
+		const nuevo = { clave: claveUrl, foco, lista: visibles.filter((x) => x.fecha_gestion).map(claveFila) }
+		setRecorrido(nuevo)
+		try { sessionStorage.setItem('pvb-recorrido', JSON.stringify(nuevo)) } catch { /* sin espacio: solo en memoria */ }
+		cambiosFoco.current = new Map()
+		setAvisoCambios(null)
+		cambiarUrl({ cuenta: g.cuenta, g: g.fecha_gestion ?? '', foto }, { replace: false, state: { desdeLista: true } })
 		requestAnimationFrame(() => { const c = contenedor(); if (c) c.scrollTop = 0 })
 	}
 	const volver = () => {
 		if (location.state?.desdeLista) navigate(-1)
-		else cambiarUrl({ cuenta: null, g: null })
+		else cambiarUrl({ cuenta: null, g: null, foto: null })
 	}
 	useLayoutEffect(() => {
 		if (!url.cuenta && scrollLista.current !== null && listo) {
@@ -233,15 +263,38 @@ const PagosValidosBeta = () => {
 			requestAnimationFrame(() => { const c = contenedor(); if (c) c.scrollTop = y })
 		}
 	}, [url.cuenta, listo])
+	// Al volver a la lista: aviso breve de cuántas cuentas cambiaron de foco y hacia cuál.
+	useEffect(() => {
+		if (url.cuenta || !listo || cambiosFoco.current.size === 0) return undefined
+		const porFoco = new Map()
+		for (const { a } of cambiosFoco.current.values()) porFoco.set(a, (porFoco.get(a) ?? 0) + 1)
+		const total = cambiosFoco.current.size
+		cambiosFoco.current = new Map()
+		const texto = [...porFoco.entries()].map(([a, n]) => `${numero(n)} a “${datos.focosServidor.find((f) => f.clave === a)?.texto ?? a}”`).join(', ')
+		setAvisoCambios(`${total === 1 ? '1 cuenta cambió' : `${numero(total)} cuentas cambiaron`} de foco: ${texto}. Los contadores y montos ya están al día.`)
+		const t = setTimeout(() => setAvisoCambios(null), 12000)
+		return () => clearTimeout(t)
+	}, [url.cuenta, listo]) // eslint-disable-line react-hooks/exhaustive-deps
 
 	const claveAbierta = url.cuenta ? `${url.cuenta}|${url.g}` : null
 	const filaAbierta = listo && claveAbierta ? datos.grupos.find((g) => claveFila(g) === claveAbierta) ?? null : null
-	const indiceEnFoco = claveAbierta ? visibles.findIndex((g) => claveFila(g) === claveAbierta) : -1
-	if (indiceEnFoco >= 0) indiceRevision.current = indiceEnFoco
-	// Si la fila salió del foco (p. ej. ya quedó lista), "Siguiente" es la que ahora ocupa su lugar.
-	const anterior = indiceEnFoco >= 0 ? visibles[indiceEnFoco - 1] : visibles[indiceRevision.current - 1]
-	const siguiente = indiceEnFoco >= 0 ? visibles[indiceEnFoco + 1] : visibles[indiceRevision.current]
-	const irA = (g) => cambiarUrl({ cuenta: g.cuenta, g: g.fecha_gestion ?? '' })
+	// Anterior/Siguiente recorren la lista con la que se entró (no saltan aunque la cuenta cambie de foco). Si se abrió por un
+	// enlace o se recargó sin recorrido guardado, la lista actual del foco.
+	const filaDe = useMemo(() => (listo ? new Map(datos.grupos.map((g) => [claveFila(g), g])) : new Map()), [listo, datos])
+	const listaRecorrido = recorrido?.clave === claveUrl && recorrido.lista.includes(claveAbierta) ? recorrido.lista : visibles.filter((x) => x.fecha_gestion).map(claveFila)
+	const indiceRecorrido = claveAbierta ? listaRecorrido.indexOf(claveAbierta) : -1
+	const buscar = (desde, paso, condicion = () => true) => {
+		for (let i = desde; i >= 0 && i < listaRecorrido.length; i += paso) {
+			const g = filaDe.get(listaRecorrido[i])
+			if (g && condicion(g)) return g
+		}
+		return null
+	}
+	const anterior = indiceRecorrido > 0 ? buscar(indiceRecorrido - 1, -1) : null
+	const siguiente = indiceRecorrido >= 0 ? buscar(indiceRecorrido + 1, 1) : null
+	const siguienteIncompleta = indiceRecorrido >= 0 ? (buscar(indiceRecorrido + 1, 1, (g) => g.foco === 'incompletos') ?? buscar(0, 1, (g) => g.foco === 'incompletos' && claveFila(g) !== claveAbierta)) : null
+	const irA = (g) => cambiarUrl({ cuenta: g.cuenta, g: g.fecha_gestion ?? '', foto: null })
+	const focoDeRecorrido = recorrido?.clave === claveUrl ? recorrido.foco : foco
 
 	let contenido
 	if (cargandoPermisos) contenido = <EsqueletoTabla columnas={5} />
@@ -256,21 +309,20 @@ const PagosValidosBeta = () => {
 			contenido = <EstadoPantalla icono={PaidOutlinedIcon} titulo="Esa cuenta ya no está en la lista" descripcion="Con el cálculo actual no tiene pagos con esa gestión." accion={<Button variant="outlined" onClick={volver}>Volver a la lista</Button>} />
 		} else {
 			contenido = (
-				<>
-					{filaAbierta.foco !== foco && foco !== 'todos' && (
-						<Alert severity="success" sx={{ mb: 2 }}>Esta cuenta pasó a “{focos.find((f) => f.clave === filaAbierta.foco)?.texto}”. Ya no está en “{focoActual?.texto}”.</Alert>
-					)}
-					<Revision
-						key={claveAbierta}
-						filtros={filtros}
-						fila={filaAbierta}
-						posicion={{ i: indiceEnFoco >= 0 ? indiceEnFoco : indiceRevision.current, total: visibles.length }}
-						onAnterior={anterior ? () => irA(anterior) : undefined}
-						onSiguiente={siguiente ? () => irA(siguiente) : undefined}
-						onVolver={volver}
-						onCambio={recalcularCuenta}
-					/>
-				</>
+				<Revision
+					key={claveAbierta}
+					filtros={filtros}
+					fila={filaAbierta}
+					focos={focos}
+					focoLista={focos.find((f) => f.clave === focoDeRecorrido)?.texto ?? ''}
+					fotoInicial={url.foto}
+					posicion={{ i: Math.max(0, indiceRecorrido), total: listaRecorrido.length }}
+					onAnterior={anterior ? () => irA(anterior) : undefined}
+					onSiguiente={siguiente ? () => irA(siguiente) : undefined}
+					onSiguienteIncompleta={siguienteIncompleta ? () => irA(siguienteIncompleta) : undefined}
+					onVolver={volver}
+					onCambio={recalcularCuenta}
+				/>
 			)
 		}
 	} else {
@@ -372,6 +424,17 @@ const PagosValidosBeta = () => {
 									))}
 								</Box>
 							)}
+							{(conteoRevision.sin > 0 || conteoRevision.si > 0) && (
+								<Box role="group" aria-label="Revisión de fotos" sx={{ display: 'flex', gap: 1, alignItems: 'center', flexWrap: 'wrap' }}>
+									<Typography sx={{ fontSize: 13, color: colores.texto2 }}>Fotos:</Typography>
+									{[['sin', 'Sin revisar'], ['si', 'Revisadas']].filter(([k]) => conteoRevision[k] > 0).map(([k, t]) => (
+										<ButtonBase key={k} aria-pressed={url.rev === k} onClick={() => cambiarUrl({ rev: url.rev === k ? null : k, p: null })}
+											sx={{ height: 28, px: 1.25, borderRadius: 9999, fontSize: 13, border: `1px solid ${url.rev === k ? colores.marino : colores.borde}`, bgcolor: url.rev === k ? colores.seleccion : colores.blanco, color: url.rev === k ? colores.tinta : colores.texto2, ...tnum }}>
+											{t} ({numero(conteoRevision[k])})
+										</ButtonBase>
+									))}
+								</Box>
+							)}
 							<Box sx={{ flex: 1 }} />
 							<TextField size="small" placeholder="Buscar cuenta o propietario" value={url.q} onChange={(e) => cambiarUrl({ q: e.target.value, p: null })} inputProps={{ 'aria-label': 'Buscar cuenta o propietario' }} sx={{ width: 240 }} />
 							{puedeExportar && (
@@ -381,15 +444,17 @@ const PagosValidosBeta = () => {
 							)}
 						</Box>
 						{descarga?.estado === 'error' && <Alert severity="error" onClose={() => setDescarga(null)} sx={{ mb: 1.5 }}>{descarga.texto}</Alert>}
+						{avisoCambios && <Alert severity="info" onClose={() => setAvisoCambios(null)} sx={{ mb: 1.5 }} role="status">{avisoCambios}</Alert>}
 
 						{visibles.length === 0 ? (
-							<EstadoPantalla icono={PaidOutlinedIcon} titulo={delFoco.length ? 'Nada con ese filtro' : 'Nada en este foco'} descripcion={delFoco.length ? 'Quita la búsqueda o el filtro de lo que falta.' : 'No hay pagos en este estado para el periodo elegido.'} />
+							<EstadoPantalla icono={PaidOutlinedIcon} titulo={delFoco.length ? 'Nada con ese filtro' : 'Nada en este foco'} descripcion={delFoco.length ? 'Quita la búsqueda o los filtros de lo que falta y de las fotos.' : 'No hay pagos en este estado para el periodo elegido.'} />
 						) : (
 							<TableContainer sx={{ border: `1px solid ${colores.linea}`, borderRadius: '4px', overflowX: 'auto' }}>
-								<Table size="small" aria-label={focoActual?.texto} sx={{ minWidth: 900, '& td, & th': { py: '8px', px: '12px', fontSize: 13, verticalAlign: 'top' } }}>
+								<Table size="small" aria-label={focoActual?.texto} sx={{ minWidth: 1040, '& td, & th': { py: '8px', px: '12px', fontSize: 13, verticalAlign: 'top' } }}>
 									<TableHead>
 										<TableRow>
 											<TableCell>Cuenta</TableCell>
+											<TableCell>Fotos de la ficha</TableCell>
 											<TableCell>Gestión</TableCell>
 											<TableCell align="right">Pagos</TableCell>
 											<TableCell>Estatus del predio</TableCell>
@@ -405,6 +470,22 @@ const PagosValidosBeta = () => {
 													<TableCell>
 														<Typography sx={{ ...mono, color: colores.tinta }}>{g.cuenta}</Typography>
 														<Typography sx={{ fontSize: 12, color: colores.texto3, maxWidth: 240 }}>{g.propietario}</Typography>
+													</TableCell>
+													<TableCell sx={{ py: '6px !important' }}>
+														{g.fecha_gestion ? (
+															<Box sx={{ display: 'flex', gap: 0.75 }}>
+																{[['fachada', 'Fachada'], ['evidencia', 'Evidencia']].map(([t, nombre]) => {
+																	const f = g.fotos?.[t]
+																	const noPide = t === 'fachada' && g.estatus_predio !== 'Predio localizado' && !f
+																	return (
+																		<Miniatura key={t} token={f?.mini} revisada={Boolean(f?.revisada)} alt={`${nombre} de la cuenta ${g.cuenta}`}
+																			etiqueta={f ? `Revisar la ${nombre.toLowerCase()} de la cuenta ${g.cuenta}` : `Revisar la cuenta ${g.cuenta}: falta ${nombre.toLowerCase()}`}
+																			falta={noPide ? { texto: 'No se pide fachada', tono: 'neutro' } : { texto: `Falta ${nombre.toLowerCase()}` }}
+																			onClick={noPide ? undefined : () => abrir(g, t)} />
+																	)
+																})}
+															</Box>
+														) : <Typography sx={{ fontSize: 13, color: colores.texto3 }}>—</Typography>}
 													</TableCell>
 													<TableCell>
 														{g.fecha_gestion ? (
