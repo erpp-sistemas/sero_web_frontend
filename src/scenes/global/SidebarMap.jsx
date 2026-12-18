@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react"
 import { ProSidebar, Menu, MenuItem } from "react-pro-sidebar"
-import { Box, IconButton, useTheme, Alert } from "@mui/material"
+import { Box, IconButton, useTheme, Alert, Button, Skeleton } from "@mui/material"
 import "react-pro-sidebar/dist/css/styles.css"
 import { getServicesMapByIdPlaza, getLayersMapByIdPlaza } from '../../services/map.service'
 import { tokens } from "../../theme"
@@ -37,6 +37,8 @@ const SidebarMap = () => {
     const [isCollapsed, setIsCollapsed] = useState(false);
     const [serviciosMapa, setServiciosMapa] = useState([]);
     const [layersMapa, setLayersMapa] = useState([]);
+    const [catalogStatus, setCatalogStatus] = useState('loading');
+    const [catalogAttempt, setCatalogAttempt] = useState(0);
     const [nombreServicioActivo, setNombreServicioActivo] = useState('');
     const [idServicioActivo, setIdServicioActivo] = useState(0);
     const [marker, setMarker] = useState(null);
@@ -46,6 +48,7 @@ const SidebarMap = () => {
 
 
     const fillCartografia = (servicio) => {
+        if (!servicio) return;
         const id = document.getElementById(servicio.service_id.toString());
         if (id) {
             id.style.color = colors.greenAccent[600]
@@ -131,9 +134,36 @@ const SidebarMap = () => {
 
 
     useEffect(() => {
-        screen.width <= 450 ? setIsCollapsed(true) : setIsCollapsed(false)
+        let active = true;
+        const placeId = mapa_seleccionado.place_id;
+        setIsCollapsed(window.innerWidth <= 450);
+        setServiciosMapa([]);
+        setLayersMapa([]);
+        setNombreServicioActivo('');
+        setIdServicioActivo(0);
+        setCatalogStatus('loading');
+        if (!placeId) return;
+        const loadData = async () => {
+            try {
+                const [services, layers] = await Promise.all([
+                    getServicesMapByIdPlaza(placeId), getLayersMapByIdPlaza(placeId),
+                ]);
+                if (!active) return;
+                setServiciosMapa(services);
+                setLayersMapa(layers);
+                setCatalogStatus(services.length || layers.length ? 'ready' : 'empty');
+                if (!services.length && !layers.length) setIsCollapsed(false);
+            } catch (error) {
+                if (!active) return;
+                const status = error.response?.status;
+                setIsCollapsed(false);
+                setCatalogStatus([401, 403].includes(status) ? 'forbidden'
+                    : error.response?.data?.code === 'MAP_CATALOG_UNAVAILABLE' ? 'unavailable' : 'error');
+            }
+        };
         loadData();
-    }, [mapa_seleccionado]);
+        return () => { active = false; };
+    }, [mapa_seleccionado.place_id, catalogAttempt]);
 
     useEffect(() => {
         if (serviciosMapa.length > 0) {
@@ -157,20 +187,16 @@ const SidebarMap = () => {
     }, [features.coordinates])
 
 
-    const loadData = async () => {
-        const servicios_mapa = getServicesMapByIdPlaza(mapa_seleccionado.place_id)
-        const layers_mapa = getLayersMapByIdPlaza(mapa_seleccionado.place_id)
-        const promise = await Promise.all([servicios_mapa, layers_mapa]);
-        setServiciosMapa(promise[0])
-        setLayersMapa(promise[1])
-    }
-
     const putLayersByIdServicio = (id_servicio) => {
         const layers_a = layersMapa.filter(layer => id_servicio === layer.servicio_id)
         dispatch(setLayersActivos(layers_a))
-        layers_a.forEach(layer => document.getElementById(layer.name_layer).style.display = 'block')
+        layers_a.forEach(layer => {
+            const element = document.getElementById(layer.name_layer);
+            if (element) element.style.display = 'block';
+        })
         layersMapa.filter(layer => id_servicio !== layer.servicio_id).forEach(l => {
-            document.getElementById(l.name_layer).style.display = 'none'
+            const element = document.getElementById(l.name_layer);
+            if (element) element.style.display = 'none';
         })
     }
 
@@ -393,6 +419,22 @@ const SidebarMap = () => {
                         )}
                     </MenuItem>
 
+                    {!isCollapsed && catalogStatus === 'loading' && (
+                        <Box role="status" aria-label="Cargando servicios y capas" sx={{ px: 2, pb: 2 }}>
+                            <Skeleton height={40} /><Skeleton height={64} /><Skeleton height={40} />
+                        </Box>
+                    )}
+                    {!isCollapsed && ['error', 'unavailable', 'forbidden', 'empty'].includes(catalogStatus) && (
+                        <Alert severity={catalogStatus === 'error' ? 'error' : 'info'} sx={{ mx: 2, mb: 2 }}>
+                            {catalogStatus === 'unavailable' ? 'La información de servicios y capas de esta plaza no está disponible. Contacta a tu administrador.'
+                                : catalogStatus === 'forbidden' ? 'No tienes acceso a los servicios y capas de esta plaza.'
+                                    : catalogStatus === 'empty' ? 'Esta plaza aún no tiene servicios ni capas configurados.'
+                                        : 'No pudimos cargar los servicios y las capas de esta plaza.'}
+                            {['error', 'unavailable'].includes(catalogStatus) && (
+                                <Button color="inherit" size="small" onClick={() => setCatalogAttempt(value => value + 1)}>Reintentar</Button>
+                            )}
+                        </Alert>
+                    )}
                     <Box paddingLeft={isCollapsed ? undefined : "10%"}>
 
                         {!isCollapsed && (
@@ -410,12 +452,12 @@ const SidebarMap = () => {
                                                 </IconButton>
                                             ))}
                                         </div>
-                                        <Alert severity="success" variant="outline" sx={{
+                                        {nombreServicioActivo && <Alert severity="success" variant="outlined" sx={{
                                             height: '30px', borderRadius: '7px', display: 'flex', justifyContent: 'flex-start', alignItems: 'center', width: '90%', margin: '5px auto',
                                             backgroundColor: colors.greenAccent[400], color: '#000000', fontWeight: 'bold'
                                         }}>
                                             {nombreServicioActivo}
-                                        </Alert>
+                                        </Alert>}
                                         {dialog_mapa.status && (
                                             <Alert sx={{ marginTop: '5px' }} severity="warning">Cargando capa...</Alert>
                                         )}

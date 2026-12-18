@@ -2,6 +2,16 @@
 
 Actualizado: 10/12/2026. Leer AGENTS.md del repositorio y luego sólo la guía del tema.
 
+## Ser0 Space en lista y errores de mapas — 17/12/2026
+
+La entrada `/map-list` ahora muestra filas adaptables con logotipo, nombre y enlace.
+Corregida la pantalla en blanco al fallar servicios/capas: listas siempre válidas,
+aviso visible y reintento. El usuario autorizó restaurar su backup de `sero_map`:
+base local restaurada, CHECKDB aprobado y consultas de Morelia10 devuelven2 servicios
+y7 capas. Supera el error208 anterior; sin cambios remotos.
+[Diseño y comprobaciones](NAVEGACION_WEB.md#lista-de-plazas-y-recuperación-de-errores--17122026),
+[diagnóstico backend](../../sero_web_backend/docs/MAPAS_WEB.md).
+
 ## Relaciones explícitas de catálogos — 16/12/2026
 
 Consulta aportada confirma Atención ciudadana publicada como motor1, sin selectores explícitos;

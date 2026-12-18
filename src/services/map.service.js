@@ -3,23 +3,15 @@ import {
     sendDataProjectWorkspace, getProjectsByUser, sendDataProjectShareWorkspace
 } from '../api/map'
 
-export const getServicesMapByIdPlaza = async (place_id) => {
-    try {
-        const res = await serviceMapByIdPlaza(place_id)
-        return res.data
-    } catch (error) {
-        console.error(error)
-    }
-}
+// Las fallas deben llegar al consumidor; nunca convertirse en undefined o en una lista vacía.
+const readMapList = async (request, placeId) => {
+    const { data } = await request(placeId);
+    if (!Array.isArray(data)) throw new Error('Respuesta de mapa inválida');
+    return data;
+};
 
-export const getLayersMapByIdPlaza = async (place_id) => {
-    try {
-        const res = await layerMapByIdPlaza(place_id)
-        return res.data
-    } catch (error) {
-        console.error(error)
-    }
-}
+export const getServicesMapByIdPlaza = (placeId) => readMapList(serviceMapByIdPlaza, placeId);
+export const getLayersMapByIdPlaza = (placeId) => readMapList(layerMapByIdPlaza, placeId);
 
 export const updateLayerDataByPlazaService = async (data) => {
     try {
