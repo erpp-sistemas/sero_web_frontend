@@ -101,7 +101,7 @@ const GridRegisterPolygon = ({ titles, colDefs, dataGrid }) => {
 
 
     return (
-        <div className='overflow-scroll'>
+        <div className="sero-tool-window overflow-scroll">
             {showModalFieldChart && (<ModalFieldChart fields={titles} setShowModal={setShowModalFieldChart} responseField={responseField} />)}
             <div
                 className="ag-theme-quartz"
@@ -117,11 +117,11 @@ const GridRegisterPolygon = ({ titles, colDefs, dataGrid }) => {
             <div className="flex justify-end">
                 <div className="w-1/3 mt-4">
                     <div className="flex justify-center gap-3">
-                        <button className='bg-blue-600 p-1 rounded w-36 hover:bg-blue-500' onClick={() => askField('bar')}>
+                        <button className="sero-tool-button sero-tool-action" onClick={() => askField('bar')}>
                             {getIcon('BarChartIcon', { marginRight: '5px' })}
                             Bar
                         </button>
-                        <button className='bg-blue-600 p-1 rounded w-36 hover:bg-blue-500' onClick={() => askField('pie')}>
+                        <button className="sero-tool-button sero-tool-action" onClick={() => askField('pie')}>
                             {getIcon('PieChartIcon', { marginRight: '5px' })}
                             Pie
                         </button>

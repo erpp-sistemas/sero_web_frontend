@@ -1,3 +1,4 @@
+import PropTypes from 'prop-types';
 import { useState } from 'react'
 import { Modal, Box,Typography } from "@mui/material";
 
@@ -18,20 +19,20 @@ const style = {
   };
 
 
-export default function BasicModal({title}) {
+export default function BasicModal({title, className}) {
     const [open, setOpen] = useState(true);
     const handleOpen = () => setOpen(true);
     const handleClose = () => setOpen(false);
   
     return (
       <div>
-        <Modal
+        <Modal className={className}
           open={open}
           onClose={handleClose}
           aria-labelledby="modal-modal-title"
           aria-describedby="modal-modal-description"
         >
-          <Box sx={style}>
+          <Box className="sero-tool-busy-panel" sx={style}>
             <Typography id="modal-modal-title" variant="h6" component="h2">
               {title}
             </Typography>
@@ -40,3 +41,4 @@ export default function BasicModal({title}) {
       </div>
     );
 }
+BasicModal.propTypes = { className: PropTypes.string };

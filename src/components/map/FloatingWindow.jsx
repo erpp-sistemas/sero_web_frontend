@@ -144,7 +144,7 @@ const FloatingWindow = ({ chartData, onClose, type, title }) => {
 
     return ReactDOM.createPortal(
         <div
-            className="floating-window"
+            className="floating-window sero-tool-chart-window"
             style={{
                 top: position.y,
                 left: position.x,

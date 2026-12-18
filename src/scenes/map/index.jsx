@@ -598,12 +598,12 @@ const Mapa = () => {
         <TemaModulosSero>
         <div ref={mapDiv} style={stylesMap} className="sero-plaza-map">
 
-            {showModalQuestion && <ModalQuestion
+            {showModalQuestion && <ModalQuestion className="sero-tool-shared-modal"
                 title="¿Deseas guardar el proyecto?"
                 handleRespuesta={handleSaveWorkSpace}
             />}
 
-            {showModalCleanPolygons && <ModalQuestion
+            {showModalCleanPolygons && <ModalQuestion className="sero-tool-shared-modal"
                 title={"¿Estás seguro de que deseas eliminar todos los polígonos, esta acción no se puede deshacer?"}
                 handleRespuesta={handleCleanAllPolygons}
             />}

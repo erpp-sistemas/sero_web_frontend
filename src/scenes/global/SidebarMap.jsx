@@ -383,7 +383,7 @@ const SidebarMap = () => {
     return (
         <TemaModulosSero>
         <Box className="sero-map-sidebar" sx={{ height: '100%' }}>
-            {showModalDate && (<ModalDate handleRespuesta={handleRespModalQuestion} title={'El layer que desea mostrar contiene mucha información, se recomienda que utilice un rango de fechas para filtrar los datos'} />)}
+            {showModalDate && (<ModalDate className="sero-tool-shared-modal" handleRespuesta={handleRespModalQuestion} title={'El layer que desea mostrar contiene mucha información, se recomienda que utilice un rango de fechas para filtrar los datos'} />)}
             <ProSidebar collapsed={isCollapsed} >
                 <Menu iconShape="square">
                     {/* LOGO AND MENU ICON */}

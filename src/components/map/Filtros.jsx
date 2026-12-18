@@ -83,7 +83,7 @@ const Filtros = ({ data }) => {
     const handleField = (field) => {
         if (fieldsSelected.length === 0) {
             setFieldsSelected([field]);
-            changeColor(field, '#4CCEAC')
+            changeColor(field, '#EAF0F8')
             return;
         }
 
@@ -91,12 +91,12 @@ const Filtros = ({ data }) => {
             const find = fieldsSelected.find(f => f === field);
             if (!find) {
                 setFieldsSelected([...fieldsSelected, field]);
-                changeColor(field, '#4CCEAC');
+                changeColor(field, '#EAF0F8');
                 return;
             }
             if (find) {
                 setFieldsSelected(fieldsSelected.filter(f => f !== field))
-                changeColor(field, '#D1D5DB');
+                changeColor(field, '#FFFFFF');
                 return;
             }
         }
@@ -119,7 +119,7 @@ const Filtros = ({ data }) => {
     }
 
     const handleCleanSelection = () => {
-        fields.forEach(field => changeColor(field, '#D1D5DB'))
+        fields.forEach(field => changeColor(field, '#FFFFFF'))
         setFilters([]);
         setShowFilters(false);
         setFieldsSelected([]);
@@ -284,14 +284,14 @@ const Filtros = ({ data }) => {
 
 
     return (
-        <div className='font-mono'>
+        <div className="sero-tool-window font-sans">
             <div className="w-full mx-auto flex justify-center items-center flex-col mb-4">
 
-                <div className='w-10/12 mb-4'>
+                <div className='sero-tool-group mb-4'>
 
                     <div className='flex justify-center items-center gap-2 mb-2'>
-                        {(getIcon('LayersIcon', { color: 'green', fontSize: '26px' }))}
-                        <p className="text-gray-900 text-base text-center font-semibold">Seleccione el layer</p>
+                        {(getIcon('LayersIcon', { color: 'currentColor', fontSize: '26px' }))}
+                        <p className="text-gray-900 text-base text-center font-medium">Seleccione el layer</p>
                     </div>
 
                     <select value={idLayerSelected} className="w-full py-1 rounded-md text-gray-900 px-2 mb-2" onChange={handleLayerSelected}>
@@ -312,8 +312,8 @@ const Filtros = ({ data }) => {
 
                     <div className="flex flex-wrap justify-center items-center gap-2 w-full">
                         {fields.length > 0 && fields.sort().map((field, index) => (
-                            <button key={index} disabled={showFilters} style={{ background: '#D1D5DB' }} id={field}
-                                onClick={() => handleField(field)} className='w-5/12 px-4 text-gray-900 py-1 mb-1 rounded-md'>
+                            <button key={index} disabled={showFilters} style={{ background: '#FFFFFF' }} id={field}
+                                onClick={() => handleField(field)} className="sero-tool-filter-field">
                                 {field.replaceAll('_', ' ')}
                             </button>
                         ))}
@@ -322,11 +322,11 @@ const Filtros = ({ data }) => {
                     {fieldsSelected.length > 0 && (
                         <div className='w-full mt-3 flex justify-center gap-4'>
                             {showFilters ? (
-                                <button onClick={handleCleanSelection} className='bg-red-600 w-1/3 py-1 px-2 rounded-md hover:bg-red-500'>
+                                <button onClick={handleCleanSelection} className="sero-tool-button sero-tool-danger">
                                     Limpiar selección
                                 </button>
                             ) : (
-                                <button onClick={handleAcceptFilters} className='bg-green-600 w-1/3 py-1 px-2 rounded-md hover:bg-green-500'>
+                                <button onClick={handleAcceptFilters} className="sero-tool-button sero-tool-primary">
                                     Aceptar
                                 </button>
                             )}
@@ -337,7 +337,7 @@ const Filtros = ({ data }) => {
                 {showFilters && filters.length === 0 && showSpinner && <Spinner />}
 
                 {showFilters && (
-                    <div className='w-9/12'>
+                    <div className='sero-tool-group'>
                         {filters.length > 0 && filters.map((filter, index) => (
                             <div key={index} className="mb-2 w-full">
                                 <p className="text-gray-900 ml-2">
@@ -362,7 +362,7 @@ const Filtros = ({ data }) => {
                         ))}
                         {filters.length > 0 && (
                             <div className='w-6/12 mt-4 flex justify-center items-center'>
-                                <button onClick={handleApplyFilters} className="py-1 px-4 bg-green-600">
+                                <button onClick={handleApplyFilters} className="sero-tool-button sero-tool-primary">
                                     Aplicar filtros
                                 </button>
                             </div>
@@ -374,10 +374,10 @@ const Filtros = ({ data }) => {
                 {/* SI LOS FILTROS ESTAN APLICADOS MOSTRAMOS EL RESUMEN */}
                 {dataFiltered.length > 0 && dataFiltered.map(data => (
                     <div className='text-gray-900'>
-                        <h1 className="text-center mb-3 text-base font-semibold">Filtros aplicados</h1>
-                        <h1 className="text-green-600 font-semibold"> LAYER: <span className='text-gray-900'> {data.layerSelected.etiqueta} </span></h1>
+                        <h1 className="text-center mb-3 text-base font-medium">Filtros aplicados</h1>
+                        <h1 className="text-green-600 font-medium"> LAYER: <span className='text-gray-900'> {data.layerSelected.etiqueta} </span></h1>
                         {Object.entries(data.data).map(value => (
-                            <h1 className="text-green-600 font-semibold">{value[0].replaceAll('_', ' ').toUpperCase()} :
+                            <h1 className="text-green-600 font-medium">{value[0].replaceAll('_', ' ').toUpperCase()} :
                                 {value[1].length > 0 && value[1].map((val, index) => (
                                     <span key={index} className="text-gray-900"> {val} {index !== value[1].length - 1 ? ' - ' : ''} </span>
                                 ))}

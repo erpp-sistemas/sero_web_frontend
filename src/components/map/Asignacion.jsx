@@ -75,33 +75,33 @@ const Asignacion = ({ data }) => {
 
 
     return (
-        <div className="py-2 px-10 flex flex-col items-center">
+        <div className="sero-tool-window py-2 px-10 flex flex-col items-center">
 
-            {showModalQuestion && <ModalQuestion title={''} handleRespuesta={handleRespModalQuestion} />}
+            {showModalQuestion && <ModalQuestion className="sero-tool-shared-modal" title={''} handleRespuesta={handleRespModalQuestion} />}
 
-            <div className='w-10/12'>
+            <div className='sero-tool-group'>
                 <div className='flex w-full items-center mb-2'>
-                    {getIcon('LayersIcon', { fontSize: '30px', color: 'green' })}
-                    <h1 className="text-base text-gray-900 font-semibold px-2"> Layer para la asignación </h1>
+                    {getIcon('LayersIcon', { fontSize: '30px', color: 'currentColor' })}
+                    <h1 className="text-base text-gray-900 font-medium px-2"> Layer para la asignación </h1>
                 </div>
                 <SelectLayer features={features} setIdLayerSeleccionado={setIdLayerSeleccionado} />
             </div>
 
-            {/* {Object.keys(layerSeleccionado).length > 0 && <h3 className="text-gray-900 mt-4 text-base font-semibold"> {layerSeleccionado.etiqueta} </h3>} */}
+            {/* {Object.keys(layerSeleccionado).length > 0 && <h3 className="text-gray-900 mt-4 text-base font-medium"> {layerSeleccionado.etiqueta} </h3>} */}
 
             {Object.keys(layerSeleccionado).length > 0 && (
-                <div className='mt-4 w-10/12'>
+                <div className='mt-4 sero-tool-group'>
 
                     <div className='flex w-full items-center mb-2'>
-                        {getIcon('ArticleIcon', { fontSize: '30px', color: 'green' })}
-                        <h1 className="text-base text-gray-900 font-semibold px-2"> Nombre del proyecto </h1>
+                        {getIcon('ArticleIcon', { fontSize: '30px', color: 'currentColor' })}
+                        <h1 className="text-base text-gray-900 font-medium px-2"> Nombre del proyecto </h1>
                     </div>
                     <input className="py-2 px-4 w-full mb-4 rounded-md text-gray-900" type="text" placeholder="Proyecto asignación 1era carta"
                         onChange={e => setNameProject(e.target.value)} />
 
                     <div className='flex w-full items-center mb-2'>
-                        {getIcon('LineWeightIcon', { fontSize: '30px', color: 'green' })}
-                        <h1 className="text-base text-gray-900 font-semibold px-2"> Proceso </h1>
+                        {getIcon('LineWeightIcon', { fontSize: '30px', color: 'currentColor' })}
+                        <h1 className="text-base text-gray-900 font-medium px-2"> Proceso </h1>
                     </div>
                     <select name="proceso" id="proceso" className="w-full py-2 rounded-md mb-4 text-gray-900 px-4"
                         onChange={e => setProcessSelected(Number(e.target.value))}
@@ -113,8 +113,8 @@ const Asignacion = ({ data }) => {
                     </select>
 
                     <div className='flex w-full items-center mb-2'>
-                        {getIcon('BackupTableIcon', { fontSize: '30px', color: 'green' })}
-                        <h1 className="text-base text-gray-900 font-semibold px-2"> Tarea para la asignación </h1>
+                        {getIcon('BackupTableIcon', { fontSize: '30px', color: 'currentColor' })}
+                        <h1 className="text-base text-gray-900 font-medium px-2"> Tarea para la asignación </h1>
                     </div>
 
                     <select name="" id="" className="w-full py-2 rounded-md text-gray-900 px-4"
@@ -126,8 +126,7 @@ const Asignacion = ({ data }) => {
                         ))}
                     </select>
 
-                    <button className='w-1/3 py-2 bg-emerald-600 mt-4 rounded-md flex justify-center items-center gap-2
-                hover:bg-emerald-500' onClick={handleAcetp}>
+                    <button className="sero-tool-button sero-tool-primary" onClick={handleAcetp}>
                         {getIcon('CheckCircleIcon', {})}
                         Validar
                     </button>

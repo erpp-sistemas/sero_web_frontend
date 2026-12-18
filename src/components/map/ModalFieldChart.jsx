@@ -44,15 +44,15 @@ const ModalFieldChart = ({ setShowModal, fields, responseField }) => {
 
 
     return (
-        <div>
-            <Modal
+        <div className="sero-tool-window ">
+            <Modal className="sero-tool-modal"
                 open={open}
                 onClose={handleClose}
                 aria-labelledby="parent-modal-title"
                 aria-describedby="parent-modal-description"
             >
-                <div className='w-[30%] p-4 bg-blue-50 absolute top-[50%] left-[50%] translate-x-[-50%] translate-y-[-50%] rounded-md shadow-lg shadow-slate-700'>
-                    <h1 className='text-sm uppercase text-gray-900 font-bold mb-4'>Ingresa los datos para generar la gráfica</h1>
+                <div className="sero-tool-modal-panel">
+                    <h1 className='text-sm uppercase text-gray-900 font-medium mb-4'>Ingresa los datos para generar la gráfica</h1>
                     <label htmlFor="field" className="text-blue-900"> Selecciona el campo base </label>
                     <select className='py-1 w-full rounded-md text-gray-900 mb-3' name="field" id="field" onChange={e => setField(e.target.value)}>
                         <option value="---">---</option>
@@ -77,10 +77,10 @@ const ModalFieldChart = ({ setShowModal, fields, responseField }) => {
                             </select>
                         </div>
                     )}
-                    <button className='py-1 px-3 bg-red-500 mt-3 rounded-md' onClick={() => handleRes(false)}>
+                    <button className="sero-tool-button sero-tool-secondary" onClick={() => handleRes(false)}>
                         Cancelar
                     </button>
-                    <button className='py-1 px-3 bg-blue-500 mt-3 rounded-md ml-2' onClick={() => handleRes(true)}>
+                    <button className="sero-tool-button sero-tool-primary" onClick={() => handleRes(true)}>
                         Aceptar
                     </button>
                 </div>

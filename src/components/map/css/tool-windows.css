@@ -1,0 +1,427 @@
+/* Ventanas de herramientas: sólo presentación, aislada del resto de la aplicación. */
+.sero-tool-window,
+.sero-tool-modal,
+.sero-tool-shared-modal,
+.sero-tool-message,
+.sero-tool-chart-window {
+    color: #0F2340;
+    font-family: 'Inter Tight', ui-sans-serif, system-ui, sans-serif;
+    font-size: 14px;
+    line-height: 1.5;
+    font-feature-settings: 'tnum';
+}
+
+.sero-tool-window {
+    width: 100%;
+    min-width: 0;
+}
+
+.sero-tool-window .sero-tool-group {
+    width: 100%;
+    min-width: 0;
+}
+
+.sero-tool-window :is(h1, h2, h3, p, label, span),
+.sero-tool-modal :is(h1, h2, h3, p, label, span) {
+    overflow-wrap: anywhere;
+}
+
+.sero-tool-window :is(h1, h2, h3),
+.sero-tool-modal :is(h1, h2, h3) {
+    color: #0F2340;
+    font-weight: 500;
+}
+
+.sero-tool-window [class*='text-gray-'],
+.sero-tool-modal [class*='text-gray-'] {
+    color: #50617A;
+}
+
+.sero-tool-window :is([class*='text-emerald-'], [class*='text-green-'], [class*='text-blue-']),
+.sero-tool-modal :is([class*='text-emerald-'], [class*='text-green-'], [class*='text-blue-']) {
+    color: #254061;
+}
+
+.sero-tool-window :is(input:not([type='checkbox']), select, textarea),
+.sero-tool-modal :is(input:not([type='checkbox']), select, textarea),
+.sero-map-tools-dialog .MuiDialogContent-root > .sero-tool-window select,
+.sero-tool-shared-modal :is(input, select) {
+    width: 100%;
+    min-width: 0;
+    max-width: 100%;
+    min-height: 40px;
+    padding: 10px 12px;
+    border: 1px solid #C9D6E8;
+    border-radius: 4px;
+    background: #FFFFFF;
+    color: #0F2340;
+    font: inherit;
+    line-height: 1.45;
+}
+
+.sero-tool-window :is(input, textarea)::placeholder {
+    color: #58687F;
+    opacity: 1;
+}
+
+.sero-tool-window select[multiple] {
+    min-height: 128px;
+}
+
+.sero-tool-window option {
+    color: #0F2340;
+    background: #FFFFFF;
+    padding: 8px;
+}
+
+.sero-tool-window input[type='checkbox'] {
+    width: 18px;
+    height: 18px;
+    accent-color: #254061;
+    flex-shrink: 0;
+}
+
+.sero-tool-window textarea {
+    resize: vertical;
+}
+
+.sero-tool-window input[type='file']::file-selector-button {
+    margin-right: 12px;
+    padding: 4px 8px;
+    border: 1px solid #C9D6E8;
+    border-radius: 4px;
+    background: #F8FAFD;
+    color: #254061;
+    font: inherit;
+    cursor: pointer;
+}
+
+.sero-tool-button {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    min-width: 0;
+    min-height: 40px;
+    padding: 8px 16px;
+    border: 1px solid #C9D6E8;
+    border-radius: 4px;
+    background: #FFFFFF;
+    color: #254061;
+    font: inherit;
+    font-weight: 500;
+    line-height: 1.45;
+    white-space: normal;
+    cursor: pointer;
+}
+
+.sero-tool-primary {
+    border-color: #254061;
+    background: #254061;
+    color: #FFFFFF;
+}
+
+.sero-tool-primary:hover {
+    background: #1B324F;
+}
+
+.sero-tool-secondary:hover,
+.sero-tool-action:hover {
+    background: #EAF0F8;
+    border-color: #254061;
+}
+
+.sero-tool-danger {
+    color: #B42318;
+    border-color: #F3C5C1;
+}
+
+.sero-tool-danger:hover {
+    background: #FEECEB;
+}
+
+.sero-tool-action {
+    background: transparent;
+    border-color: transparent;
+    padding-inline: 8px;
+}
+
+.sero-tool-button:disabled {
+    color: #58687F;
+    background: #EEF2F7;
+    border-color: #E5EDF5;
+    cursor: default;
+}
+
+.sero-tool-button :is(p, span) {
+    color: inherit;
+}
+
+.sero-tool-actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px;
+    margin-block: 16px;
+}
+
+.sero-tool-project-card {
+    width: 100%;
+    margin-block: 8px;
+    padding: 16px;
+    border: 1px solid #E5EDF5;
+    border-radius: 4px;
+    background: #F8FAFD;
+}
+
+.sero-tool-project-card > p {
+    margin-bottom: 8px;
+}
+
+.sero-tool-filter-field {
+    min-height: 40px;
+    padding: 8px 12px;
+    border: 1px solid #C9D6E8;
+    border-radius: 4px;
+    color: #254061;
+    font: inherit;
+    overflow-wrap: anywhere;
+    cursor: pointer;
+}
+
+.sero-tool-filter-field:disabled {
+    cursor: default;
+}
+
+.sero-tool-back {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 40px;
+    height: 40px;
+    flex-shrink: 0;
+    border: 1px solid #C9D6E8;
+    border-radius: 4px;
+    color: #254061;
+    background: #FFFFFF;
+}
+
+.sero-tool-back:hover {
+    background: #EAF0F8;
+}
+
+.sero-tool-color-palette {
+    display: grid;
+    grid-template-columns: repeat(6, minmax(0, 1fr));
+    gap: 12px;
+    margin-top: 24px;
+}
+
+.sero-tool-color-swatch {
+    width: 100%;
+    min-height: 44px;
+    border: 1px solid #58687F;
+    border-radius: 4px;
+    cursor: pointer;
+}
+
+.sero-tool-window img {
+    max-width: 100%;
+    height: auto;
+    object-fit: contain;
+    border-radius: 4px;
+}
+
+.sero-tool-window .loader::before,
+.sero-tool-modal .loader::before {
+    border-color: #254061;
+}
+
+.sero-tool-window .loader::after,
+.sero-tool-modal .loader::after {
+    border-color: #6B8BB3;
+}
+
+.sero-tool-modal-panel,
+.sero-tool-shared-modal .sero-tool-shared-panel,
+.sero-tool-shared-modal .sero-tool-busy-panel {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    width: min(560px, calc(100vw - 32px));
+    max-height: calc(100dvh - 48px);
+    height: auto;
+    overflow-y: auto;
+    padding: 24px;
+    border: 1px solid #E5EDF5;
+    border-radius: 4px;
+    background: #FFFFFF;
+    color: #0F2340;
+    box-shadow: 0 8px 24px rgba(15, 35, 64, .10);
+}
+
+.sero-tool-modal-wide {
+    width: min(1120px, calc(100vw - 32px));
+}
+
+.sero-tool-modal-panel > :is(h1, h2, p:first-child),
+.sero-tool-shared-modal .sero-tool-shared-panel h1 {
+    margin-bottom: 24px;
+    color: #0F2340;
+    font-size: 22px;
+    font-weight: 300;
+}
+
+/* Los estilos inline del componente compartido se conservan para sus otros consumidores. */
+.sero-tool-shared-modal .sero-tool-shared-panel {
+    width: min(560px, calc(100vw - 32px)) !important;
+    height: auto !important;
+    color: #0F2340 !important;
+}
+
+.sero-tool-shared-modal .sero-tool-shared-panel > div {
+    height: auto;
+}
+
+.sero-tool-shared-modal .sero-tool-shared-panel > div > div {
+    width: 100%;
+    padding: 0;
+    background: #FFFFFF;
+    color: #0F2340;
+    box-shadow: none;
+}
+
+.sero-tool-shared-modal h1,
+.sero-tool-shared-modal p,
+.sero-tool-shared-modal button {
+    font-family: inherit;
+    font-weight: 400;
+}
+
+.sero-tool-shared-modal .sero-tool-shared-panel svg {
+    color: #254061 !important;
+    font-size: 40px !important;
+}
+
+.sero-tool-shared-modal button {
+    min-height: 40px;
+    padding: 8px 16px;
+    border: 1px solid #C9D6E8;
+    border-radius: 4px;
+    background: #FFFFFF;
+    color: #254061;
+}
+
+.sero-tool-shared-modal button[class*='bg-green-'] {
+    color: #FFFFFF;
+    background: #254061;
+    border-color: #254061;
+}
+
+.sero-tool-shared-modal .sero-tool-shared-panel button svg {
+    color: inherit !important;
+    font-size: 20px !important;
+}
+
+.sero-tool-shared-modal .border-dashed {
+    height: 1px;
+    border: 0;
+    background: #E5EDF5;
+}
+
+.sero-tool-modal hr {
+    border-color: #E5EDF5;
+}
+
+.sero-tool-modal [class*='bg-yellow-'] {
+    color: #9A5B00;
+    background: #FFF4DE;
+    border-radius: 4px;
+}
+
+.sero-tool-modal table {
+    width: 100%;
+    text-align: left;
+    border-collapse: collapse;
+    font-size: 13px;
+}
+
+.sero-tool-modal th,
+.sero-tool-modal td {
+    padding: 12px;
+    border-bottom: 1px solid #E5EDF5;
+}
+
+.sero-tool-modal table th {
+    color: #58687F;
+    background: #F8FAFD;
+    font-weight: 400;
+}
+
+.sero-tool-modal table tr {
+    color: #0F2340;
+    background: #FFFFFF;
+}
+
+.sero-tool-modal .ag-theme-quartz {
+    --ag-foreground-color: #0F2340;
+    --ag-background-color: #FFFFFF;
+    --ag-header-background-color: #F8FAFD;
+    --ag-header-foreground-color: #58687F;
+    --ag-row-hover-color: #F8FAFD;
+    --ag-selected-row-background-color: #EAF0F8;
+    --ag-border-color: #E5EDF5;
+    --ag-font-family: 'Inter Tight', ui-sans-serif, system-ui, sans-serif;
+}
+
+.sero-tool-message {
+    position: fixed;
+    top: 16px;
+    right: 16px;
+    z-index: 1500;
+    padding: 16px 24px;
+    border: 1px solid currentColor;
+    border-radius: 4px;
+}
+
+.sero-tool-message-success { color: #1E7A47; background: #E8FBEF; }
+.sero-tool-message-error { color: #B42318; background: #FEECEB; }
+.sero-tool-message-info { color: #254061; background: #EAF0F8; }
+.sero-tool-message-warning { color: #9A5B00; background: #FFF4DE; }
+
+.sero-tool-chart-window.floating-window {
+    background: #FFFFFF;
+    color: #0F2340;
+    border: 1px solid #C9D6E8;
+    border-radius: 4px;
+    box-shadow: 0 8px 24px rgba(15, 35, 64, .10);
+}
+
+.sero-tool-chart-window .window-header {
+    color: #254061;
+    background: #F8FAFD;
+    border-bottom: 1px solid #E5EDF5;
+}
+
+.sero-tool-chart-window .close-button {
+    color: #B42318;
+}
+
+:is(.sero-tool-window, .sero-tool-modal, .sero-tool-shared-modal) :is(input, select, textarea, button, a):focus-visible {
+    outline: 2px solid #254061;
+    outline-offset: 2px;
+}
+
+@media (max-width: 600px) {
+    .sero-tool-window .sero-tool-actions { align-items: stretch; }
+    .sero-tool-actions > button { flex: 1 1 120px; }
+    .sero-tool-color-palette { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; }
+    .sero-tool-modal-panel { padding: 16px; }
+    .sero-tool-modal table { min-width: 720px; }
+    .sero-tool-shared-modal .sero-tool-shared-panel .flex { flex-wrap: wrap; }
+}
+
+.sero-tool-shared-modal .sero-tool-shared-panel:focus { outline: none; }
+.sero-tool-shared-modal button:hover { background: #F8FAFD; }
+.sero-tool-shared-modal button[class*='bg-green-']:hover { background: #1B324F; }

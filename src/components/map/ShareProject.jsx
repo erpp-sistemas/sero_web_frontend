@@ -63,12 +63,12 @@ const ShareProject = ({ data }) => {
 
 
     return (
-        <div className="w-full mx-auto flex justify-center items-center flex-col mb-4 font-mono text-gray-900">
+        <div className="sero-tool-window w-full mx-auto flex justify-center items-center flex-col mb-4 font-sans text-gray-900">
 
             {message && <Message title={message.title} text={message.text} type={message.type} />}
 
-            <div className="w-10/12 mb-4">
-                <h2 className="text-xl font-bold mb-2">Comparte tu proyecto</h2>
+            <div className="sero-tool-group mb-4">
+                <h2 className="text-xl font-medium mb-2">Comparte tu proyecto</h2>
                 <p className="text-sm mb-4 text-gray-400">Puedes compartir tu proyecto con otros usuarios para que puedan verlo y colaborar contigo.</p>
 
 
@@ -100,17 +100,17 @@ const ShareProject = ({ data }) => {
                         </div>
 
                         <div className='flex flex-col gap-2 items-center justify-center'>
-                            <button className="bg-blue-500 text-white px-4 py-2 rounded-md hover:bg-blue-600 w-7/12"
+                            <button className="sero-tool-button sero-tool-primary"
                                 onClick={handleShareProject}
                             >
-                                {getIcon('ShareIcon', { color: 'white', fontSize: '20px', marginRight: '5px' })}
+                                {getIcon('ShareIcon', { color: 'currentColor', fontSize: '20px', marginRight: '5px' })}
                                 Compartir proyecto
                             </button>
 
-                            <button className="bg-red-500 text-white px-4 py-2 rounded-md hover:bg-red-600 w-7/12"
+                            <button className="sero-tool-button sero-tool-secondary"
                                 onClick={() => setActiveShare(false)}
                             >
-                                {getIcon('CloseIcon', { color: 'white', fontSize: '20px', marginRight: '5px' })}
+                                {getIcon('CloseIcon', { color: 'currentColor', fontSize: '20px', marginRight: '5px' })}
                                 Cancelar
                             </button>
                         </div>

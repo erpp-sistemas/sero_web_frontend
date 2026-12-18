@@ -51,27 +51,27 @@ const UpdateData = () => {
 
 
     return (
-        <div className="py-2 px-10 flex flex-col items-center ">
+        <div className="sero-tool-window py-2 px-10 flex flex-col items-center ">
             <div className='w-full'>
                 <div className='flex w-full items-center mb-2'>
-                    {getIcon('LayersIcon', { fontSize: '30px', color: 'green' })}
-                    <h1 className="text-base text-gray-900 font-semibold px-2"> Layer para la asignación </h1>
+                    {getIcon('LayersIcon', { fontSize: '30px', color: 'currentColor' })}
+                    <h1 className="text-base text-gray-900 font-medium px-2"> Layer para la asignación </h1>
                 </div>
                 <SelectLayer features={features} setIdLayerSeleccionado={setIdLayerSeleccionado} />
 
                 <div className="flex justify-center gap-4 mt-4">
-                    <button className='bg-amber-600 py-2 rounded-md px-4 hover:bg-amber-500 flex items-center gap-1'>
-                        {getIcon('InfoIcon', { color: 'black', fontWeight: 'bold', fontSize: '26px' })}
+                    <button className="sero-tool-button sero-tool-secondary">
+                        {getIcon('InfoIcon', { color: 'currentColor', fontWeight: 'bold', fontSize: '26px' })}
                         Validar layer
                     </button>
-                    <button className='bg-cyan-600 py-2 rounded-md px-4 hover:bg-cyan-500 flex items-center gap-1'>
-                        {getIcon('BookmarkAddedIcon', { color: 'black', fontWeight: 'bold', fontSize: '26px' })}
+                    <button className="sero-tool-button sero-tool-secondary">
+                        {getIcon('BookmarkAddedIcon', { color: 'currentColor', fontWeight: 'bold', fontSize: '26px' })}
                         Actualizar campos
                     </button>
-                    <button className='bg-emerald-600 py-2 rounded-md px-4 hover:bg-emerald-500 flex items-center gap-1'
+                    <button className="sero-tool-button sero-tool-primary"
                         onClick={handleUpdateLayer}
                     >
-                        {getIcon('RepeatIcon', { color: 'black', fontWeight: 'bold', fontSize: '26px' })}
+                        {getIcon('RepeatIcon', { color: 'currentColor', fontWeight: 'bold', fontSize: '26px' })}
                         Actualizar layer
                     </button>
                 </div>

@@ -175,13 +175,13 @@ const RouteGestor = ({ data }) => {
     }
 
     return (
-        <div className="p-2 flex flex-col items-center">
+        <div className="sero-tool-window p-2 flex flex-col items-center">
             {!rutaDibujada && (
                 <>
-                    <div className='w-2/3 mb-4'>
+                    <div className='sero-tool-group mb-4'>
                         <div className='flex w-full items-center mb-2'>
-                            {getIcon('FaceIcon', { fontSize: '30px', color: 'green' })}
-                            <h1 className="text-base text-gray-900 font-semibold px-2"> Seleccione un gestor </h1>
+                            {getIcon('FaceIcon', { fontSize: '30px', color: 'currentColor' })}
+                            <h1 className="text-base text-gray-900 font-medium px-2"> Seleccione un gestor </h1>
                         </div>
                         <select className='w-full rounded-md py-2 text-gray-900 px-4' onChange={handleChangeGestor}>
                             <option value="0">------------------</option>
@@ -192,10 +192,10 @@ const RouteGestor = ({ data }) => {
                             ))}
                         </select>
                     </div>
-                    <div className='w-2/3'>
+                    <div className='sero-tool-group'>
                         <div className='flex w-full items-center mb-2'>
-                            {getIcon('CalendarMonthIcon', { fontSize: '30px', color: 'green' })}
-                            <h1 className="text-base text-gray-900 font-semibold px-2"> Seleccione la fecha </h1>
+                            {getIcon('CalendarMonthIcon', { fontSize: '30px', color: 'currentColor' })}
+                            <h1 className="text-base text-gray-900 font-medium px-2"> Seleccione la fecha </h1>
                         </div>
                         <input className="w-full py-2 rounded-md text-gray-950 px-4" type="date" onChange={e => setFechaSeleccionada(e.target.value)} placeholder='Ingrese una fecha' />
                     </div>
@@ -204,17 +204,17 @@ const RouteGestor = ({ data }) => {
             )}
 
             {!rutaDibujada ? (
-                <button className="font-serif bg-emerald-600 py-2 rounded-md px-6 mt-4 flex items-center hover:bg-green-500" onClick={handleSearchRoute}>
+                <button className="sero-tool-button sero-tool-primary" onClick={handleSearchRoute}>
                     {getIcon('LineWeightIcon', {})}
                     BUSCAR RUTA
                 </button>
             ) : (
                 <>
                     <img className="w-2/4" src={gestorSeleccionado.foto} alt="" />
-                    <h3 className="text-gray-900 font-semibold"> Ruta de {gestorSeleccionado.nombre} {gestorSeleccionado.apellido_paterno} {gestorSeleccionado.apellido_materno}  </h3>
-                    <h3 className="text-gray-900 font-semibold"> en la fecha: {fechaSeleccionada} </h3>
+                    <h3 className="text-gray-900 font-medium"> Ruta de {gestorSeleccionado.nombre} {gestorSeleccionado.apellido_paterno} {gestorSeleccionado.apellido_materno}  </h3>
+                    <h3 className="text-gray-900 font-medium"> en la fecha: {fechaSeleccionada} </h3>
 
-                    <button className="font-serif bg-red-700 flex items-center py-1 rounded-md px-6 mt-4 hover:bg-red-500" onClick={handlerBorrarRuta}>
+                    <button className="sero-tool-button sero-tool-danger" onClick={handlerBorrarRuta}>
                         {getIcon('DeleteIcon', {})}
                         QUITAR RUTA
                     </button>
@@ -222,7 +222,7 @@ const RouteGestor = ({ data }) => {
             )}
 
             {isLoading && (
-                <h3 className='text-gray-900 mt-4 text-base font-serif px-4 bg-neutral-300 opacity-90 rounded-md py-1 italic'>Cargado ruta...</h3>
+                <h3 className='text-gray-900 mt-4 text-base font-sans px-4 bg-neutral-300 opacity-90 rounded-md py-1 italic'>Cargado ruta...</h3>
             )}
 
         </div>

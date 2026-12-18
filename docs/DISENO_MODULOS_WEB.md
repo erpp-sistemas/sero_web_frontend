@@ -102,3 +102,61 @@ Cierre para commit (17/12): el usuario aceptó la mejora visual y solicitó el c
 `npm run lint` global ejecutado: 4194 incidencias (4044 errores y 150 avisos).
 No aprobado; se conserva la comparación del alcance descrita arriba. No se modifican
 módulos ajenos ni se silencian reglas para resolver deuda global.
+
+
+## Ventanas de herramientas del mapa — 17/12/2026
+
+Por instrucción del usuario, se ajustan sólo colores y presentación de las ventanas
+internas. Estilos en `src/components/map/css/tool-windows.css`, importados desde el
+CSS local del visor. Continúa aplicándose TemaModulosSero del mapa.
+
+- Rutas, seguimiento, notificación y filtros: campos blancos con bordes legibles,
+  tipografía común, grupos adaptables y acciones principales marinas. Cancelar se
+  muestra como secundaria y las acciones de retiro/detención conservan rojo semántico.
+- Cambio de color y mapa de calor: presentación de selector/paleta y acciones;
+  colores disponibles, colores de geometrías y cálculo de calor sin cambios.
+- Proyectos y compartir: tarjetas claras, acciones de fila de texto y paginación;
+  búsqueda, destinatarios, edición, carga y guardado conservan sus reglas actuales.
+- Polígonos, guardar proyecto y configuración de gráfica: paneles centrados con
+  ancho máximo, bordes finos y contenido desplazable. La tabla conserva desplazamiento
+  horizontal en móvil y el AG Grid recibe sólo variables visuales de la paleta.
+- Ventanas flotantes de gráficas: marco y encabezado claros; sin cambios de series,
+  cálculos, arrastre, tamaño o interacción del gráfico.
+- Confirmaciones, selección de fechas y aviso de generación: los tres componentes
+  compartidos aceptan únicamente la prop visual opcional className. Los llamadores
+  del mapa asignan la clase local; los otros usos conservan sus estilos anteriores.
+- Mensajes de estado con fondos suaves y colores semánticos, iconos que heredan el
+  color de su acción, foco visible y controles de al menos 40px.
+
+Se conservan estados, efectos, eventos, campos y tipos de control, opciones, valores,
+validaciones, publicaciones/envíos, filtros, permisos, datos/recibos y consultas.
+No se habilitan herramientas ocultas ni se agrega funcionalidad a opciones existentes.
+Las únicas sustituciones antes del JSX son los dos colores de resaltado de campos
+en Filtros y las clases de presentación de Message. Sin backend, SQL ni despliegue.
+
+Comprobaciones:
+
+- Comparación AST de 23 componentes contra HEAD: cuerpos de lógica conservados,
+  normalizando únicamente los colores de resaltado; las 349 propiedades de
+  funcionamiento del JSX permanecen idénticas (eventos, valores, condiciones de
+  controles, datos y callbacks). La prop opcional className es sólo de presentación.
+- ESLint comparado en los 23 componentes: 258 incidencias previas y actuales,
+  sin incidencias nuevas. Se conserva deuda heredada sin silenciar reglas;
+  no se declara lint del alcance ni global aprobado.
+- Revisión visual sintética de 12 ventanas a 1280px y 375px: paneles claros, formularios
+  sin desbordamiento horizontal, tabla desplazable y resaltado de filtros. Componentes
+  reales con datos simulados, servicios de escritura/envío bloqueados y sin llamadas
+  geográficas reales. No acredita aceptación funcional ni recorrido autenticado.
+  Capturas temporales: `/tmp/ser0-tool-{route,notification,projects,dates,polygons}-{1280,375}.png`.
+- Verificación de aislamiento aprobada: ModalQuestion sin la clase local conserva
+  ancho y tipografía anteriores, y con ella usa el estilo del mapa.
+- Build optimizado aprobado en 2m9s, heap de 3072MiB, salida temporal en
+  `/tmp/ser0-tool-windows-build`. Persisten avisos heredados de Browserslist, claves
+  JSX duplicadas, Lottie, importación mixta de ExcelJS y tamaño de chunks.
+- `git diff --check` aprobado. No se repiten pruebas físicas ni validaciones remotas.
+
+
+Cierre para commit (17/12): el usuario aceptó el diseño de las ventanas y solicitó
+el commit. `npm run lint` global ejecutado: 4194 incidencias (4044 errores y 150 avisos).
+No aprobado; el alcance conserva las 258 incidencias previas, sin nuevas.
+No se modifican módulos ajenos ni se silencian reglas para resolver deuda global.

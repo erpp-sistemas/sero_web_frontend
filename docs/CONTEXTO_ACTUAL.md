@@ -2,6 +2,14 @@
 
 Actualizado: 10/12/2026. Leer AGENTS.md del repositorio y luego sólo la guía del tema.
 
+## Ventanas de herramientas del mapa — 17/12/2026
+
+Unificadas las ventanas internas de rutas, seguimiento, notificación, filtros,
+proyectos/compartir, polígonos y sus confirmaciones con la paleta Ser0. Ajuste sólo
+visual, conservando lógica, controles y acciones. Los estilos de portales compartidos
+se activan únicamente desde el mapa mediante una clase opcional.
+[Alcance y comprobaciones](DISENO_MODULOS_WEB.md#ventanas-de-herramientas-del-mapa--17122026).
+
 ## Diseño del visor de plaza — 17/12/2026
 
 Ajuste sólo visual del mapa: panel claro, secciones Servicios/Capas/Información,

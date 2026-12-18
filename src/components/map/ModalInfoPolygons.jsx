@@ -285,9 +285,9 @@ const ModalInfoPolygons = ({ setShowModal, draw, map, disablePoints, enabledPoin
 
 
     return (
-        <div className='z-[1000]'>
+        <div className="sero-tool-window z-[1000]">
 
-            <Modal
+            <Modal className="sero-tool-modal"
                 open={open}
                 onClose={handleClose}
                 aria-labelledby="parent-modal-title"
@@ -295,9 +295,9 @@ const ModalInfoPolygons = ({ setShowModal, draw, map, disablePoints, enabledPoin
             >
                 <>
                     {editingPolygons ? (
-                        <div className='w-[20%] h-[25%] text-gray-900 p-4 bg-blue-50 absolute top-[50%] left-[50%] translate-x-[-50%] translate-y-[-50%] rounded-md shadow-lg shadow-slate-700'>
+                        <div className="sero-tool-modal-panel sero-tool-modal-wide">
                             <div className='flex flex-col items-center justify-center h-full '>
-                                <h1 className='text-center text-base font-semibold text-gray-900'>
+                                <h1 className='text-center text-base font-medium text-gray-900'>
                                     Haciendo editables los poligonos
                                     <Spinner />
                                 </h1>
@@ -306,13 +306,13 @@ const ModalInfoPolygons = ({ setShowModal, draw, map, disablePoints, enabledPoin
                     ) : (
                         <>
                             {polygons && polygons.length > 0 && (
-                                <div className='w-[70%] h-[75%] p-4 bg-blue-50 absolute top-[50%] left-[50%] translate-x-[-50%] translate-y-[-50%] rounded-md shadow-lg shadow-slate-700'>
+                                <div className="sero-tool-modal-panel sero-tool-modal-wide">
                                     <div className='flex justify-between px-3'>
-                                        <h1 className='text-center text-base font-bold text-gray-900'>
+                                        <h1 className='text-center text-base font-medium text-gray-900'>
                                             {dataGrid.length === 0 ? 'Lista de poligonos creados' : 'Información dentro del poligono'}
                                         </h1>
                                         <button onClick={() => handleClose(true)}>
-                                            {getIcon('CloseIcon', { fontSize: '26px', color: 'red' })}
+                                            {getIcon('CloseIcon', { fontSize: '26px', color: '#B42318' })}
                                         </button>
                                     </div>
                                     <hr className='mt-2 bg-gray-900' />

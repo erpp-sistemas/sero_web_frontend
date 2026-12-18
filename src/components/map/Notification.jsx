@@ -132,12 +132,12 @@ const Notification = ({ data }) => {
 
 
     return (
-        <div className='font-mono'>
+        <div className="sero-tool-window font-sans">
             <div className="w-full mx-auto flex justify-center items-center flex-col mb-4">
-                <div className='w-1/2 mb-4'>
+                <div className='sero-tool-group mb-4'>
                     <div className='flex justify-center items-center gap-2 mb-2'>
-                        {(getIcon('BlurLinearIcon', { color: 'green', fontSize: '26px' }))}
-                        <p className="text-gray-900 text-base text-center font-semibold">Tipo de mensaje</p>
+                        {(getIcon('BlurLinearIcon', { color: 'currentColor', fontSize: '26px' }))}
+                        <p className="text-gray-900 text-base text-center font-medium">Tipo de mensaje</p>
                     </div>
 
                     <select className="w-full py-1 rounded-md text-gray-900 px-2 mb-2" onChange={(e) => setTypeMessage(e.target.value)}>
@@ -147,7 +147,7 @@ const Notification = ({ data }) => {
 
                     {typeMessage === "2" && (
                         <>
-                            <p className="text-gray-900 text-base text-center font-semibold">Seleccione uno o varios usuarios:</p>
+                            <p className="text-gray-900 text-base text-center font-medium">Seleccione uno o varios usuarios:</p>
                             <p className="px-4 text-xs text-center text-gray-500 mb-2">Para seleccionar varios usuarios mantenga la tecla control presionada y seleccione a los usuarios</p>
                             <select multiple className='w-full rounded-md py-2 text-gray-900 px-4' onChange={handleChangeGestor}>
 
@@ -161,10 +161,10 @@ const Notification = ({ data }) => {
                     )}
                 </div>
 
-                <div className='w-2/3'>
+                <div className='sero-tool-group'>
                     <div className='flex justify-center items-center gap-2 mb-2'>
-                        {getIcon('ArticleIcon', { color: 'green', fontSize: '26px' })}
-                        <h1 className='text-center text-gray-900 font-semibold text-base'>Datos del mensaje</h1>
+                        {getIcon('ArticleIcon', { color: 'currentColor', fontSize: '26px' })}
+                        <h1 className='text-center text-gray-900 font-medium text-base'>Datos del mensaje</h1>
                     </div>
                     <div className="text-gray-900">
                         <input className="p-1 px-2 rounded-md mb-2 w-full mt-2" type="text" placeholder='titulo del mensaje' onChange={(e) => setHeadings(e.target.value)} />
@@ -183,14 +183,14 @@ const Notification = ({ data }) => {
                             </div>
 
                         )}
-                        <div className="w-full flex justify-evenly items-center">
-                            <button className="mt-4 w-5/12 text-neutral-200 bg-red-600 py-1 rounded-md mx-auto flex justify-center items-center gap-1 hover:bg-red-500"
+                        <div className="sero-tool-actions">
+                            <button className="sero-tool-button sero-tool-secondary"
                                 onClick={handleCancel}
                             >
                                 {getIcon('CloseIcon', {})}
                                 Cancelar
                             </button>
-                            <button className="mt-4 w-5/12 text-neutral-200 bg-green-600 py-1 rounded-md mx-auto flex justify-center items-center gap-1 hover:bg-green-500"
+                            <button className="sero-tool-button sero-tool-primary"
                                 onClick={handleSendNotification}
                             >
                                 {getIcon('CheckCircleIcon', {})}

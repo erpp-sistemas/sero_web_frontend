@@ -344,7 +344,7 @@ const OpenProject = ({ data }) => {
 
 
     return (
-        <div className="w-full min-h-[360px] mx-auto flex justify-center items-center flex-col mb-4 font-mono">
+        <div className="sero-tool-window w-full min-h-[360px] mx-auto flex justify-center items-center flex-col mb-4 font-sans">
 
             {showMessageError && <Message text={showMessageError.text} title={showMessageError.title} type={showMessageError.type} />}
 
@@ -352,12 +352,12 @@ const OpenProject = ({ data }) => {
                 <>                    
 
                     <div className='flex justify-center items-center gap-2 mb-2'>
-                        {(getIcon('LaptopMacIcon', { color: 'green', fontSize: '26px' }))}
-                        <p className="text-gray-900 text-base text-center font-semibold">Tus proyectos</p>
+                        {(getIcon('LaptopMacIcon', { color: 'currentColor', fontSize: '26px' }))}
+                        <p className="text-gray-900 text-base text-center font-medium">Tus proyectos</p>
                     </div>
 
                     {/* BUSQUEDA DE PROJECTO */}
-                    <div className='w-10/12 mx-auto mb-2'>
+                    <div className='sero-tool-group mx-auto mb-2'>
                         <input
                             type="text"
                             placeholder='Buscar proyecto por nombre'
@@ -399,13 +399,13 @@ const OpenProject = ({ data }) => {
 
 
             {loading && (
-                <div className='w-10/12 mx-auto text-gray-900 text-center'>
+                <div className='sero-tool-group mx-auto text-gray-900 text-center'>
                     <Spinner />
                 </div>
             )}
 
             {!loading && projects && projects.length === 0 && (
-                <div className='w-10/12 mx-auto text-gray-900 text-center'>
+                <div className='sero-tool-group mx-auto text-gray-900 text-center'>
                     No tienes proyectos creados.
                 </div>
             )}

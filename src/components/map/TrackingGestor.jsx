@@ -142,15 +142,15 @@ const TrackingGestor = ({ data }) => {
 
     
     return (
-        <div>
+        <div className="sero-tool-window ">
 
-            {showModalQuestion && <ModalQuestion title={'¿Seguir a todos los gestores?'} handleRespuesta={handleRespuesta} />}
+            {showModalQuestion && <ModalQuestion className="sero-tool-shared-modal" title={'¿Seguir a todos los gestores?'} handleRespuesta={handleRespuesta} />}
 
-            <div className="w-2/3 mx-auto flex justify-center items-center flex-col mb-4">
+            <div className="sero-tool-group mx-auto flex justify-center items-center flex-col mb-4">
 
                 {Object.values(markers).length === 0 ? (
                     <>
-                        <button className="bg-green-700 px-2 py-2 flex items-center justify-center rounded-md w-2/3" onClick={() => setShowModalQuestion(true)}>
+                        <button className="sero-tool-button sero-tool-primary" onClick={() => setShowModalQuestion(true)}>
                             {getIcon('NotStartedIcon', { marginRight: '5px' })}
                             Iniciar Seguimiento
                         </button>
@@ -158,7 +158,7 @@ const TrackingGestor = ({ data }) => {
                     </>
                 ) : (
                     <>
-                        <button className="bg-red-700 px-2 py-2 flex items-center justify-center rounded-md w-2/3" onClick={removeAllMarkers}>
+                        <button className="sero-tool-button sero-tool-danger" onClick={removeAllMarkers}>
                             {getIcon('NotStartedIcon', { marginRight: '5px' })}
                             Detener seguimiento
                         </button>

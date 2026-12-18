@@ -1,3 +1,5 @@
+@import '../../components/map/css/tool-windows.css';
+
 /* DESIGN.md. Alcance visual del visor de plaza; no modifica el estilo de sus capas. */
 .sero-map-sidebar,
 .sero-plaza-map,

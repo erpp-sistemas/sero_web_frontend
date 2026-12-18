@@ -195,7 +195,7 @@ export default function AlertDialogSlide( { data } ) {
 
     return (
         <>
-            {showModalCluster && (<Modal title={'Generando mapa de calor'.toUpperCase()} />)}
+            {showModalCluster && (<Modal className="sero-tool-shared-modal" title={'Generando mapa de calor'.toUpperCase()} />)}
             <IconButton aria-label="Herramientas del mapa" title="Herramientas del mapa" onClick={handleClickOpen}>
                 {getIcon('GridViewIcon', { color: colores.marino, fontSize: '24px' })}
             </IconButton>
@@ -215,10 +215,10 @@ export default function AlertDialogSlide( { data } ) {
                     {!showButtonsHerramientas && (
                         <>
                             <div className="flex items-center gap-4">
-                                <button onClick={handleBackTools}>
+                                <button className="sero-tool-back" aria-label="Volver a herramientas" onClick={handleBackTools}>
                                     {getIcon('ArrowBackIcon', {})}
                                 </button>
-                                <h1 className="font-normal">{nombreHerramientaSeleccionada.toUpperCase()}</h1>
+                                <h1 className="font-normal">{nombreHerramientaSeleccionada}</h1>
                             </div>
                             <div className="sero-map-tools-divider"></div>
                         </>
@@ -230,18 +230,18 @@ export default function AlertDialogSlide( { data } ) {
                     {showButtonsHerramientas && <ListTools handleCheckTool={handleButtonHerramienta} />}
 
                     {nombreHerramientaSeleccionada === 'Cambio de color' && (
-                        <div className='px-2'>
+                        <div className="sero-tool-window">
                             <SelectLayer features={features} setIdLayerSeleccionado={setIdLayerSeleccionado} />
-                            <div className="flex justify-evenly flex-wrap gap-3 mt-5">
+                            <div className="sero-tool-color-palette">
                                 {colors_palette.map(color => (
-                                    <button onClick={() => handleChangeColor(color)} key={color} className="w-[20%] h-5" style={{ backgroundColor: color }}></button>
+                                    <button onClick={() => handleChangeColor(color)} key={color} className="sero-tool-color-swatch" title={color} style={{ backgroundColor: color }}></button>
                                 ))}
                             </div>
                         </div>
                     )}
 
                     {nombreHerramientaSeleccionada === 'Mapa de calor' && !showButtonsHerramientas && (
-                        <div className="px-10">
+                        <div className="sero-tool-window">
                             {!mapaCalorCreado && <SelectLayer features={features} setIdLayerSeleccionado={setIdLayerSeleccionado} />}
 
                             {mapaCalorCreado && showButtonsHerramientas === false && (

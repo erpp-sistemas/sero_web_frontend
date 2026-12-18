@@ -104,8 +104,8 @@ const ModalSaveProject = ({ setShowModal, dataProject, setDataProject, statusPro
 
   
     return (
-        <div className='z-[1000]'>
-            <Modal
+        <div className="sero-tool-window z-[1000]">
+            <Modal className="sero-tool-modal"
                 open={open}
                 onClose={handleClose}
                 aria-labelledby="parent-modal-title"
@@ -113,26 +113,26 @@ const ModalSaveProject = ({ setShowModal, dataProject, setDataProject, statusPro
             >
                 <div className='flex items-center justify-center h-screen text-gray-900'>
                     {!dataProject.nombre && !isLoading && (
-                        <div className="bg-white p-6 rounded-lg shadow-lg w-4/12">
-                            <h2 className="text-xl font-semibold mb-4">Guardar Proyecto</h2>
+                        <div className="sero-tool-modal-panel">
+                            <h2 className="text-xl font-medium mb-4">Guardar Proyecto</h2>
 
                             {statusProject.status && statusProject.status === 2 && (
                                 <div className='bg-yellow-100 p-3 rounded-md mb-4'>
                                     <p className='text-justify'> Cuentas con polígonos pertenecientes a un proyecto, selecciona actualizar para sobreescribir el proyecto o guardar para crear uno nuevo.</p>
-                                    <p className='font-semibold mt-2'> Proyecto: <span className="font-normal"> {projectNameCurrent} </span> </p>
-                                    <p className='font-semibold'> Número poligonos:  <span className="font-normal">  {polygonsProject.length || 0} </span> </p>
-                                    <p className='font-semibold'> Número poligonos nuevos:  <span className="font-normal">  {polygonsNotProject.length || 0} </span> </p>
+                                    <p className='font-medium mt-2'> Proyecto: <span className="font-normal"> {projectNameCurrent} </span> </p>
+                                    <p className='font-medium'> Número poligonos:  <span className="font-normal">  {polygonsProject.length || 0} </span> </p>
+                                    <p className='font-medium'> Número poligonos nuevos:  <span className="font-normal">  {polygonsNotProject.length || 0} </span> </p>
                                 </div>
                             )}
 
                             {statusProject.status && statusProject.status === 3 && (
                                 <div className='bg-yellow-100 p-3 rounded-md mb-4'>
                                     <p className='text-justify'> Hay poligonos de varios proyectos, asi que solo podras crear uno nuevo.</p>
-                                    <p className='font-semibold mt-2'> Número de proyectos: <span className="font-normal"> {uniqueProjects.length} </span> </p>
+                                    <p className='font-medium mt-2'> Número de proyectos: <span className="font-normal"> {uniqueProjects.length} </span> </p>
                                     {uniqueProjects.length > 0 && uniqueProjects.map((project, index) => (
-                                        <p key={index} className='font-semibold text-gray-500'> {index + 1}: <span className="font-normal"> {project} </span> </p>
+                                        <p key={index} className='font-medium text-gray-500'> {index + 1}: <span className="font-normal"> {project} </span> </p>
                                     ))}
-                                    <p className='font-semibold mt-2'> Número poligonos nuevos:  <span className="font-normal">  {polygonsNotProject.length || 0} </span> </p>
+                                    <p className='font-medium mt-2'> Número poligonos nuevos:  <span className="font-normal">  {polygonsNotProject.length || 0} </span> </p>
                                 </div>
                             )}
 
@@ -152,7 +152,7 @@ const ModalSaveProject = ({ setShowModal, dataProject, setDataProject, statusPro
                                     onChange={(e) => setDescripcionProyecto(e.target.value)}
                                 ></textarea>
                                 <button
-                                    className="w-full bg-blue-600 text-white p-2 rounded-md hover:bg-blue-700"
+                                    className="sero-tool-button sero-tool-primary"
                                     onClick={handleSaveProject}
                                 >
                                     {getIcon('SaveIcon', { marginRight: '5px' })}
@@ -160,7 +160,7 @@ const ModalSaveProject = ({ setShowModal, dataProject, setDataProject, statusPro
                                 </button>
 
                                 {statusProject.status && statusProject.status !== 3 && statusProject.status !== 4 && (
-                                    <button className="w-full bg-green-600 text-white p-2 rounded-md hover:bg-green-700 mt-2"
+                                    <button className="sero-tool-button sero-tool-primary"
                                         onClick={handleUpdateProjectV2}
                                     >
                                         {getIcon('SaveIcon', { marginRight: '5px' })}
@@ -168,7 +168,7 @@ const ModalSaveProject = ({ setShowModal, dataProject, setDataProject, statusPro
                                     </button>
                                 )}
 
-                                <button className="w-full bg-red-500 text-white p-2 rounded-md hover:bg-red-600 mt-2"
+                                <button className="sero-tool-button sero-tool-secondary"
                                     onClick={handleClose}
                                 >
                                     {getIcon('CloseIcon', { marginRight: '5px' })}
@@ -180,8 +180,8 @@ const ModalSaveProject = ({ setShowModal, dataProject, setDataProject, statusPro
 
 
                     {statusProject.status && (statusProject.status === 4 || statusProject.status === 1) && dataProject.nombre && !isLoading && (
-                        <div className="bg-white p-6 rounded-lg shadow-lg w-4/12">
-                            <h2 className="text-xl font-semibold mb-4">Proyecto Guardado</h2>
+                        <div className="sero-tool-modal-panel">
+                            <h2 className="text-xl font-medium mb-4">Proyecto Guardado</h2>
                             <div className='bg-yellow-100 p-3 rounded-md mb-4'>
                                 <p className='text-justify'> El proyecto ya ha sido guardado, actualiza para sobreescribir los cambios</p>
                             </div>
@@ -189,13 +189,13 @@ const ModalSaveProject = ({ setShowModal, dataProject, setDataProject, statusPro
                             <p className="mb-2"><strong>Descripción:</strong> {dataProject.descripcion} </p>
                             <p className="mb-2"><strong>Número de poligonos:</strong> {dataProject.polygons.length} </p>
                             <div className='flex flex-col items-center'>
-                                <button className="w-9/12 bg-blue-600 text-white p-2 rounded-md hover:bg-blue-700"
+                                <button className="sero-tool-button sero-tool-primary"
                                     onClick={handleUpdateProject}
                                 >
                                     {getIcon('EditIcon', { marginRight: '5px' })}
                                     Actualizar
                                 </button>
-                                <button className="w-9/12 bg-red-500 text-white p-2 rounded-md hover:bg-red-600 mt-2"
+                                <button className="sero-tool-button sero-tool-secondary"
                                     onClick={handleClose}
                                 >
                                     {getIcon('CloseIcon', { marginRight: '5px' })}
@@ -206,7 +206,7 @@ const ModalSaveProject = ({ setShowModal, dataProject, setDataProject, statusPro
                     )}
 
                     {isLoading && (
-                        <div className="bg-white p-6 rounded-lg shadow-lg w-96 flex items-center justify-center">
+                        <div className="sero-tool-modal-panel">
                             <Spinner />
                         </div>
                     )}

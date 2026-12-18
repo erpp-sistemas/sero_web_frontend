@@ -1,3 +1,4 @@
+import PropTypes from 'prop-types';
 import { useState } from 'react';
 import { Modal } from "@mui/material";
 import { getIcon } from '../../data/Icons';
@@ -16,20 +17,20 @@ const style = {
 };
 
 
-export default function BasicModal({ title, handleRespuesta }) {
+export default function BasicModal({ title, handleRespuesta, className }) {
 
     const [open, setOpen] = useState(true);
     const handleClose = () => setOpen(false);
 
     return (
         <div className='border-0'>
-            <Modal
+            <Modal className={className}
                 open={open}
                 onClose={handleClose}
                 aria-labelledby="modal-modal-title"
                 aria-describedby="modal-modal-description"
             >
-                <div style={style}>
+                <div className="sero-tool-shared-panel" style={style}>
                     <div className='h-full items-center flex justify-center'>
                         <div className="w-5/12 bg-neutral-100 p-6 rounded-md shadow-2x">
                             {getIcon('HelpIcon', {fontSize: '66px', color: 'green', marginBottom: '10px'})}
@@ -45,3 +46,4 @@ export default function BasicModal({ title, handleRespuesta }) {
         </div>
     );
 }
+BasicModal.propTypes = { className: PropTypes.string };
