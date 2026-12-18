@@ -1,3 +1,4 @@
+import PropTypes from 'prop-types';
 import { useState, forwardRef } from 'react';
 
 // LIBRERIES
@@ -14,14 +15,14 @@ import Modal from '../MaterialUI/Modal'
 import { getIcon } from '../../data/Icons';
 import { colores } from '../../tema/seroTheme';
 import SelectLayer from './SelectLayer';
-import TrackingGestor from './TrackingGestor';
-import RouteGestor from './RouteGestor';
 import Notification from './Notification';
 import Filtros from './Filtros';
 import ListTools from './ListTools';
 import UpdateData from './UpdateData';
 import Asignacion from './Asignacion';
 import OpenProject from './OpenProject';
+import SearchSpace from './SearchSpace';
+import { createSpaceHeatmap, removeSpaceHeatmap } from './space-runtime';
 
 const Transition = forwardRef(function Transition(props, ref) {
     return <Slide direction="up" ref={ref} {...props} />;
@@ -48,18 +49,7 @@ export default function AlertDialogSlide( { data } ) {
     const [nombreLayerSeleccionado, setNombreLayerSeleccionado] = useState();
     const [showModalCluster, setShowModalCluster] = useState(false)
     const [mapaCalorCreado, setMapaCalorCreado] = useState(false)
-
-    //* TRACKING
-    const [startTracking, setStartTracking] = useState(false);
-    const [positionsUser, setPositionsUser] = useState([]);
-    const [markers, setMarkers] = useState({});
-    const [showMarkers, setShowMarkers] = useState(true);
-
-    //* ROUTE
-    const [rutaDibujada, setRutaDibujada] = useState(false);
-    const [markersRoute, setMarkersRoute] = useState([]);
-    const [gestorSeleccionado, setGestorSeleccionado] = useState({});
-    const [fechaSeleccionada, setFechaSeleccionada] = useState('');
+    const [clusterLayer, setClusterLayer] = useState(null)
 
     //* FILTERS
     const [dataFiltered, setDataFiltered] = useState([]);
@@ -83,33 +73,41 @@ export default function AlertDialogSlide( { data } ) {
 
     const handleButtonHerramienta = (herramienta) => {
         if (herramienta === 'Dibujar poligono') {
-            if (features) {
+            if (features?.draw && mapa_activo.mapa?.isStyleLoaded?.() !== false) {
                 features.draw.changeMode('draw_polygon');
                 setOpen(false);
                 return
             }
         }
 
+        if (herramienta === 'Dibujar poligono') return alert('Espera a que termine de cargar el mapa');
         setShowButtonsHerramientas(false)
         setNombreHerramientaSeleccionada(herramienta)
     }
 
     const handleChangeColor = (color) => {
-        mapa_activo.mapa.setPaintProperty(idLayerSeleccionado, 'circle-color', color)
+        const layer = mapa_activo.mapa?.getLayer(String(idLayerSeleccionado));
+        if (!layer || !['circle','fill'].includes(layer.type)) return alert('Selecciona una capa cargada');
+        mapa_activo.mapa.setPaintProperty(String(idLayerSeleccionado), layer.type === 'circle' ? 'circle-color' : 'fill-color', color)
     }
 
 
     const handleActivaCluster = async () => {
         const layer = features.layers_activos.filter(l => l.layer_id == idLayerSeleccionado)[0];
+        if (!layer || !mapa_activo.mapa) return alert('Selecciona una capa de puntos cargada');
+        if (mapaCalorCreado) return alert('Quita primero el mapa de calor actual');
         setNombreLayerSeleccionado(layer.etiqueta)
         if (mapa_activo.mapa.getLayer(layer.layer_id.toString())) {
             if (mapa_activo.mapa.getLayoutProperty(layer.layer_id.toString(), 'visibility') === 'visible') {
                 setOpen(false)
                 setShowModalCluster(true)
-                await generateClusterMap(layer)
-                setShowButtonsHerramientas(true)
-                setShowModalCluster(false)
-                setMapaCalorCreado(true)
+                try {
+                    await generateClusterMap(layer);
+                    setClusterLayer(layer);
+                    setShowButtonsHerramientas(true);
+                    setMapaCalorCreado(true);
+                } catch { alert('No se pudo generar el mapa de calor'); }
+                finally { setShowModalCluster(false); }
             } else {
                 alert("El layer debe de estar prendido")
             }
@@ -118,75 +116,12 @@ export default function AlertDialogSlide( { data } ) {
         }
     }
 
-    const generateClusterMap = async (layer) => {
-        const { mapa: active_map } = mapa_activo;
-
-        if (active_map.getLayer(layer.layer_id.toString())) {
-            turnOffLayer(layer.layer_id);
-
-            const data = mapa_activo.mapa.getSource(layer.name_layer)._data;
-            const hasTotal = data.features && data.features.some(f => f.properties && f.properties.total !== undefined);
-
-            active_map.addSource(`cluster-${layer.name_layer}`, {
-                type: 'geojson',
-                data: data,
-                cluster: true,
-                clusterMaxZoom: 16,
-                clusterRadius: 30,
-                ...(hasTotal && { clusterProperties: { "sum": ["+", ["get", "total"]] } })
-            });
-
-            active_map.addLayer({
-                id: `clusters_${layer.layer_id.toString()}`,
-                type: 'circle',
-                source: `cluster-${layer.name_layer}`,
-                filter: ['has', 'point_count'],
-                paint: {
-                    'circle-color': ['step', ['get', 'point_count'], '#51bbd6', 200, '#75f183', 750, '#dde25c'],
-                    'circle-radius': ['step', ['get', 'point_count'], 20, 200, 30, 750, 40]
-                }
-            });
-
-            active_map.addLayer({
-                id: `cluster-total_${layer.layer_id.toString()}`,
-                type: 'symbol',
-                source: `cluster-${layer.name_layer}`,
-                filter: ['has', 'point_count'],
-                'layout': {
-                    'text-field': hasTotal
-                        ? [
-                            'concat',
-                            ['format', ['get', 'point_count_abbreviated'], { 'font-scale': 0.3 }, '\n', {}],
-                            ['number-format', ['get', 'sum'], { 'locale': 'en', 'style': 'currency', 'max-fraction-digits': 2 }]
-                        ]
-                        : ['get', 'point_count_abbreviated'],
-                    'text-size': 12,
-                }
-            });
-        }
-    }
-
-    const turnOffLayer = (layer_id) => mapa_activo.mapa.setLayoutProperty(layer_id.toString(), 'visibility', 'none');
-
-    const turnOnLayer = (layer_id) => mapa_activo.mapa.setLayoutProperty(layer_id.toString(), 'visibility', 'visible');
-
+    const generateClusterMap = (layer) => createSpaceHeatmap(mapa_activo.mapa,layer);
     const handleDisableCluster = () => {
-
-        const layer = features.layers_activos.filter(l => l.layer_id == idLayerSeleccionado)[0];
-        if (mapa_activo.mapa.getLayer(layer.layer_id.toString())) {
-            mapa_activo.mapa.removeLayer(`clusters_${layer.layer_id.toString()}`);
-            mapa_activo.mapa.removeLayer(`cluster-total_${layer.layer_id.toString()}`);
-        }
-        if (mapa_activo.mapa.getSource(`cluster-${layer.name_layer}`)) {
-            mapa_activo.mapa.removeSource(`cluster-${layer.name_layer}`)
-            setNombreLayerSeleccionado('');
-            setIdLayerSeleccionado(0);
-            setMapaCalorCreado(false);
-        }
-        turnOnLayer(layer.layer_id);
-
-    }
-
+        if (!clusterLayer || !mapa_activo.mapa) return;
+        removeSpaceHeatmap(mapa_activo.mapa,clusterLayer);
+        setClusterLayer(null); setMapaCalorCreado(false); setNombreLayerSeleccionado(''); setIdLayerSeleccionado(0);
+    };
 
     const handleBackTools = () => {
         setShowButtonsHerramientas(true);
@@ -196,7 +131,7 @@ export default function AlertDialogSlide( { data } ) {
     return (
         <>
             {showModalCluster && (<Modal className="sero-tool-shared-modal" title={'Generando mapa de calor'.toUpperCase()} />)}
-            <IconButton aria-label="Herramientas del mapa" title="Herramientas del mapa" onClick={handleClickOpen}>
+            <IconButton disabled={!mapa_activo.mapa || mapa_activo.mapa.isStyleLoaded?.() === false} aria-label="Herramientas del mapa" title="Herramientas del mapa" onClick={handleClickOpen}>
                 {getIcon('GridViewIcon', { color: colores.marino, fontSize: '24px' })}
             </IconButton>
             <Dialog
@@ -269,22 +204,6 @@ export default function AlertDialogSlide( { data } ) {
                         </div>
                     )}
 
-                    {nombreHerramientaSeleccionada === 'Seguimiento gestores' && showButtonsHerramientas === false && (
-                        <TrackingGestor data={{
-                            startTracking, setStartTracking, positionsUser, setPositionsUser,
-                            markers, setMarkers, showMarkers, setShowMarkers,
-                            setShowTools: setOpen
-                        }} />
-                    )}
-
-                    {nombreHerramientaSeleccionada === 'Ruta gestor' && showButtonsHerramientas === false && (
-                        <RouteGestor data={{
-                            rutaDibujada, setRutaDibujada, markersRoute, setMarkersRoute,
-                            gestorSeleccionado, setGestorSeleccionado, fechaSeleccionada, setFechaSeleccionada,
-                            setShowTools: setOpen
-                        }} />
-                    )}
-
                     {nombreHerramientaSeleccionada === 'Notificación' && showButtonsHerramientas === false && (
                         <Notification data={{
                             setShowModal: setShowButtonsHerramientas,
@@ -298,6 +217,8 @@ export default function AlertDialogSlide( { data } ) {
                             setShowTools: setOpen
                         }} />
                     )}
+
+                    {nombreHerramientaSeleccionada === 'Buscar' && !showButtonsHerramientas && <SearchSpace />}
 
                     {nombreHerramientaSeleccionada === 'Proyectos' && showButtonsHerramientas === false && (
                         <OpenProject data={{
@@ -324,3 +245,5 @@ export default function AlertDialogSlide( { data } ) {
     );
 }
 
+
+AlertDialogSlide.propTypes = {data: PropTypes.object.isRequired};

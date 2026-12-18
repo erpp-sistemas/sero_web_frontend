@@ -1,3 +1,4 @@
+import PropTypes from 'prop-types';
 
 // COMPONENTS
 import { getIcon } from '../../data/Icons';
@@ -19,14 +20,6 @@ const listTools = [
         icon: 'FiberSmartRecordIcon'
     },
     {
-        title: 'Seguimiento gestores',
-        icon: 'GpsFixedIcon'
-    },
-    {
-        title: 'Ruta gestor',
-        icon: 'PlaceIcon'
-    },
-    {
         title: 'Notificación',
         icon: 'NotificationsOutlinedIcon'
     },
@@ -34,10 +27,7 @@ const listTools = [
         title: 'Filtros',
         icon: 'FilterAltIcon'
     },
-        {
-        title: 'Buscar',
-        icon: 'Searchicon'
-    },
+    { title: 'Buscar', icon: 'Searchicon' },
     {
         title: 'Proyectos',
         icon: 'LaptopMacIcon'
@@ -75,3 +65,4 @@ const ListTools = ({ handleCheckTool }) => {
 }
 
 export default ListTools
+ListTools.propTypes = {handleCheckTool:PropTypes.func.isRequired};

@@ -1,10 +1,10 @@
 import { useRef, useEffect, useState } from 'react'
 import { useParams } from 'react-router-dom'
-import { getPlaceById } from '../../services/place.service'
+import { placeById } from '../../api/place'
 
 // REDUX
 import { useDispatch, useSelector } from 'react-redux'
-import { setDraw } from '../../redux/featuresSlice'
+import { setDraw, setLayersActivos } from '../../redux/featuresSlice'
 import { setPlazaMapa } from '../../redux/plazaMapa.Slice'
 import { setMapa } from '../../redux/mapaSlice'
 import { setFeatures, setCoordinates, setPuntosInPoligono, setPolygonsCreated } from '../../redux/featuresSlice'
@@ -19,13 +19,15 @@ import { getIcon } from '../../data/Icons'
 import Tools from '../../components/map/Tools'
 
 // LIBRERIES MAP
-import { Map } from "mapbox-gl"
-import { quitarMapa } from '../../utils/mapaSeguro'
+import { Marker } from 'mapbox-gl';
+import { crearMapa, quitarMapa, DETALLE_WEBGL } from '../../utils/mapaSeguro'
+import { visiblePointLayers, uniqueFeatures, readSpaceDraft, saveSpaceDraft, spaceRuntime, disposeSpaceRuntime, captureSpaceRoutes } from '../../components/map/space-runtime'
 import MapboxDraw from "@mapbox/mapbox-gl-draw"
 import * as turf from '@turf/turf'
 
 // MATERIAL UI
 import Tooltip from '@mui/material/Tooltip';
+import { Alert, Button } from '@mui/material';
 import TemaModulosSero from '../../tema/TemaModulosSero';
 import './mapa-plaza.css';
 
@@ -64,31 +66,56 @@ const Mapa = () => {
     const [statusProject, setStatusProject] = useState({});
     const [showToolPolygons, setShowToolPolygons] = useState(false);
 
-    const polygonsStorage = useRef(null);
+    const polygonsStorage = useRef([]);
     const mapRef = useRef(null);
     const functionDelete = useRef(null)
     const mapaCreado = useRef(null)
 
-    // Al salir de la pantalla se quita el mapa (libera su contexto WebGL); antes nunca se quitaba.
-    useEffect(() => () => {
-        quitarMapa(mapaCreado.current)
-        mapaCreado.current = null
-    }, [])
-
+    const [sessionKey, setSessionKey] = useState('');
+    const [mapError, setMapError] = useState('');
+    const [mapAttempt, setMapAttempt] = useState(0);
+    const latestDraft = useRef(null);
+    const requestedKey = `${user.user_id}:${place_id}`;
+    if (sessionKey === requestedKey) latestDraft.current = {key:requestedKey,polygons:polygonsCreated,projectId:idProject,dataProject};
 
     useEffect(() => {
-        const getPlazaById = async () => {
-            const res = await getPlaceById(place_id);
-            dispatch(setPlazaMapa(res[0]))
-            setPlaza(res[0])
-        }
-        getPlazaById()
-    }, [])
-
+        let active = true;
+        const key = `${user.user_id}:${place_id}`;
+        const draft = readSpaceDraft(user.user_id,place_id);
+        polygonsStorage.current = draft?.polygons || [];
+        dispatch(setPolygonsCreated(polygonsStorage.current));
+        dispatch(setLayersActivos([])); dispatch(setFeatures([])); dispatch(setCoordinates({}));
+        dispatch(setDraw(null)); dispatch(setMapa(null));
+        setIdProject(draft?.projectId || crypto.randomUUID());
+        setDataProject(draft?.dataProject || null);
+        setPlaza(null); setMapError(''); setSessionKey(key); setLastPolygonCreated(null); setStatusProject({});
+        setShowModalQuestion(false); setShowModalCleanPolygons(false); setShowModalSaveProject(false);
+        setShowModalInfoPolygon(false); setShowModalInfoPolygons(false); setShowModalPdf(false);
+        const loadPlace = async () => {
+            try {
+                const {data} = await placeById(place_id);
+                const found = Array.isArray(data) ? data[0] : null;
+                if (!found || Number(found.place_id) !== Number(place_id)) throw Error('La plaza no está disponible');
+                if (active) { dispatch(setPlazaMapa(found)); setPlaza(found); }
+            } catch { if (active) setMapError('No se pudo cargar la plaza. Vuelve a la lista de plazas e intenta de nuevo.'); }
+        };
+        loadPlace();
+        return () => {
+            active = false;
+            if (latestDraft.current?.key === key) saveSpaceDraft(user.user_id,place_id,{...latestDraft.current,routes:captureSpaceRoutes(mapaCreado.current)});
+            disposeSpaceRuntime(mapaCreado.current);
+            quitarMapa(mapaCreado.current); mapaCreado.current = null;
+            dispatch(setMapa(null)); dispatch(setDraw(null));
+        };
+    }, [place_id,user.user_id,dispatch]);
 
     useEffect(() => {
         if (plaza) generateMap();
-    }, [plaza])
+    }, [plaza,mapAttempt])
+
+    useEffect(() => {
+        if (sessionKey === requestedKey) polygonsStorage.current = polygonsCreated;
+    }, [polygonsCreated,sessionKey,requestedKey]);
 
     useEffect(() => {
         if (lastPolygonCreated) {
@@ -112,7 +139,7 @@ const Mapa = () => {
             if (projectsIds.length === 1 && projectsIds[0] !== idProject) setStatusProject({ status: 2, comment: 'Hay polígonos de un solo proyecto y es diferente al del proyecto actual' });
             if (projectsIds.length === 0) setStatusProject({ status: 4, comment: 'No hay polígonos de ningún proyecto' });
         }
-    }, [polygonsCreated])
+    }, [polygonsCreated,idProject])
 
     const getUniqueProjects = (projects) => {
         const uniqueProjects = [];
@@ -128,14 +155,16 @@ const Mapa = () => {
 
 
     const generateMap = () => {
-        const map = new Map({
+        disposeSpaceRuntime(mapaCreado.current);
+        quitarMapa(mapaCreado.current);
+        const map = crearMapa({
             container: mapDiv.current,
             style: 'mapbox://styles/mapbox/streets-v11?optimize=true',
-            center: [plaza.longitud, plaza.latitud],
-            zoom: 12
-        });
-        quitarMapa(mapaCreado.current)
-        mapaCreado.current = map
+            center: [plaza.longitud, plaza.latitud], zoom: 12
+        }, {onFalla:() => setMapError(DETALLE_WEBGL)});
+        mapaCreado.current = map;
+        if (!map) { dispatch(setMapa(null)); return; }
+        spaceRuntime(map);
 
         dispatch(setMapa(map));
         const draw = new MapboxDraw({
@@ -252,13 +281,35 @@ const Mapa = () => {
 
         map.addControl(draw)
         dispatch(setDraw(draw))
+        map.once('load', () => {
+            if (spaceRuntime(map).disposed) return;
+            const restored = polygonsStorage.current.map((stored) => {
+                const polygon = {...stored}; delete polygon.marker;
+                const ids = draw.add({type:'Feature',id:polygon.draw_id || polygon.id,
+                    geometry:{type:'Polygon',coordinates:polygon.coordenadas},properties:{}});
+                let marker;
+                if (polygon.user?.foto) {
+                    const image = document.createElement('img'); image.src=polygon.user.foto;
+                    image.style.width='50px'; image.style.height='50px'; image.style.borderRadius='50%';
+                    marker = new Marker({element:image}).setLngLat(turf.centroid({type:'Polygon',coordinates:polygon.coordenadas}).geometry.coordinates).addTo(map);
+                }
+                return {...polygon,draw_id:ids[0],...(marker ? {marker} : {})};
+            });
+            for (const route of readSpaceDraft(user.user_id,place_id)?.routes || []) {
+                if (!map.getSource(route.layer.source)) map.addSource(route.layer.source,{type:'geojson',data:route.data});
+                if (!map.getLayer(route.layer.id)) map.addLayer(route.layer);
+            }
+            polygonsStorage.current = restored;
+            dispatch(setPolygonsCreated(restored));
+        });
 
         map.on('click', function (e) {
-            let features = map.queryRenderedFeatures(e.point, { layers: map.getStyle().layers.map(layer => layer.id) });
+            const ownSources = new Set([...spaceRuntime(map).layers.values()].map(layer => layer.name_layer));
+            let features = map.queryRenderedFeatures(e.point).filter(feature => ownSources.has(feature.source) || String(feature.layer?.id).endsWith('-layer'));
             // console.log("features ", features);
             if (features.length) {
                 features = quitarDuplicados(features);
-                if (features[0].id === undefined && !features[0].source.includes('mapbox') && !features[0].source.includes('road') && !features[0].source.includes('composite')) {
+                if (features[0].properties) {
                     dispatch(setPuntosInPoligono(features[0].properties))
                     dispatch(setFeatures(features[0].properties))
                     if (features[0].geometry.type === 'Polygon') {
@@ -276,11 +327,11 @@ const Mapa = () => {
                     dispatch(setFeatures([]))
                     dispatch(setCoordinates({}))
                 }
-            }
+            } else { dispatch(setFeatures([])); dispatch(setCoordinates({})); }
         });
 
-        map.on('draw.create', (e) => beforeCreatePolygon(e, map));
-        map.on('draw.update', (e) => beforeCreatePolygon(e, map));
+        map.on('draw.create', (e) => beforeCreatePolygon(e, map, draw));
+        map.on('draw.update', (e) => beforeCreatePolygon(e, map, draw));
 
         map.on('click', 'gl-draw-polygon-fill-inactive.cold', function (e) {
             const features = map.queryRenderedFeatures(e.point, { layers: ['gl-draw-polygon-fill-inactive.cold'] });
@@ -306,32 +357,19 @@ const Mapa = () => {
 
     }
 
-    const getLayersVisiblesInMap = (map) => {
-        const loaded_layers_in_map = map.getStyle().layers.filter(layer => layer.type === 'circle' && !layer.id.includes('gl-draw'));
-        if (loaded_layers_in_map.length === 0) {
-            return { status: 0, message: 'No hay layers cargados en el mapa', layers_visibles: [] }
-        }
-        const layers_visibles = loaded_layers_in_map.filter(layer => layer.layout.visibility === 'visible');
-        if (layers_visibles.length > 1) {
-            return { status: 2, message: 'Hay mas de un layer visible en el mapa', layers_visibles: layers_visibles }
-        }
-        return {
-            status: 1, message: 'Un layer en el mapa', layers_visibles: layers_visibles
-        }
-    }
-
-    const beforeCreatePolygon = (e, map) => {
+    const getLayersVisiblesInMap = visiblePointLayers;
+    const beforeCreatePolygon = (e, map, draw) => {
         const polygon = e.features[0];
-        if (polygon) {
-            const res_layers_in_map = getLayersVisiblesInMap(map);
-            if (res_layers_in_map.status === 2) {
-                alert("Hay mas de un layer en el mapa")
-                deletePolygonStorage(polygon);
-            }
-            createPolygon(map, polygon);
+        if (!polygon) return;
+        const status = getLayersVisiblesInMap(map);
+        if (status.status !== 1) {
+            const previous = polygonsStorage.current.find(item => (item.draw_id ?? item.id) === polygon.id);
+            if (previous) draw.add({type:'Feature',id:polygon.id,geometry:{type:'Polygon',coordinates:previous.coordenadas},properties:{}});
+            else draw.delete(polygon.id);
+            return alert(status.message);
         }
-    }
-
+        createPolygon(map,polygon);
+    };
 
     // const createPolygon = (map, polygon) => {
     //     if (!polygon) return;
@@ -362,12 +400,12 @@ const Mapa = () => {
 
         if (!polygon.area) {
             const layers_in_map = getLayersVisiblesInMap(map);
-            if (layers_in_map.status === 0) {
+            if (layers_in_map.status !== 1) {
                 alert("No hay ningun layer prendido");
                 return;
             }
             const sourceName = layers_in_map.layers_visibles[0].source;
-            const features_layer = map.querySourceFeatures(sourceName);
+            const features_layer = map.getSource(sourceName)?._data?.features || [];
 
             if (!features_layer || features_layer.length === 0) {
                 console.warn("No se encontraron features en la fuente:", sourceName);
@@ -385,17 +423,12 @@ const Mapa = () => {
                 }
             });
 
-            const uniqueFeatures = Object.values(
-                pointsInPolygon.reduce((acc, item) => {
-                    acc[item.properties.cuenta] = item;
-                    return acc;
-                }, {})
-            );
+            const distinctFeatures = uniqueFeatures(pointsInPolygon);
 
             const data_polygon = {
                 id: polygon.id,
-                number_points: uniqueFeatures.length,
-                points: uniqueFeatures,
+                number_points: distinctFeatures.length,
+                points: distinctFeatures,
                 area: `${((area / 1000000)).toFixed(2)} km2`,
                 coordenadas: polygon.geometry.coordinates
             };
@@ -408,33 +441,14 @@ const Mapa = () => {
 
 
     const addPolygonStorage = (polygon) => {
-        let have_draw_id = polygon.draw_id ? true : false;
-        if (polygonsCreated.length === 0) {
-            dispatch(setPolygonsCreated([polygon]));
-            polygonsStorage.current = [polygon];
-        } else {
-            let have_id_polygon = null;
-            if (have_draw_id) have_id_polygon = polygonsCreated.find(poly => poly.draw_id === polygon.draw_id);
-            if (!have_draw_id) have_id_polygon = polygonsCreated.find(poly => poly.id === polygon.id);
-            if (!have_id_polygon) {
-                dispatch(setPolygonsCreated([...polygonsCreated, polygon]));
-                polygonsStorage.current = [...polygonsCreated, polygon];
-                return;
-            }
-
-            let polygons_not_selected;
-            if (have_draw_id) polygons_not_selected = polygonsCreated.filter(poly => poly.draw_id !== polygon.draw_id);
-            if (!have_draw_id) polygons_not_selected = polygonsCreated.filter(poly => poly.id !== polygon.id);
-            // Crea un nuevo objeto, para no modificar el original
-            const newPolygon = {
-                ...polygon,
-                name: have_id_polygon.name || polygon.name,
-                user: have_id_polygon.user || polygon.user
-            };
-            dispatch(setPolygonsCreated([...polygons_not_selected, newPolygon]));
-            polygonsStorage.current = [...polygons_not_selected, newPolygon];
-        }
-    }
+        const key = polygon.draw_id ?? polygon.id;
+        const previous = polygonsCreated.find(item => (item.draw_id ?? item.id) === key);
+        const combined = {...previous,...polygon,id:previous?.id ?? polygon.id,
+            ...(previous?.draw_id ? {draw_id:previous.draw_id} : {})};
+        const others = polygonsCreated.filter(item => (item.draw_id ?? item.id) !== key);
+        polygonsStorage.current = [...others,combined];
+        dispatch(setPolygonsCreated(polygonsStorage.current));
+    };
 
     const deletePolygonStorage = (polygon) => {
         const new_polygons = polygonsStorage.current.filter(poly => {
@@ -446,8 +460,10 @@ const Mapa = () => {
     }
 
     const disabledPoints = (map, polygon_id) => {
-        const polygon = drawMap.get(polygon_id);
+        const polygon = drawMap?.get(polygon_id);
+        if (!polygon) return false;
         const layers_in_map = getLayersVisiblesInMap(map);
+        if (layers_in_map.status !== 1) { alert(layers_in_map.message); return false; }
         const source = layers_in_map.layers_visibles[0].source;
         const layer = layers_in_map.layers_visibles[0].id;
         const color = layers_in_map.layers_visibles[0].paint['circle-color'];
@@ -485,6 +501,7 @@ const Mapa = () => {
     }
     const enabledPoints = (map, polygon_id) => {
         const layers_in_map = getLayersVisiblesInMap(map);
+        if (layers_in_map.status !== 1) { alert(layers_in_map.message); return false; }
         const source = layers_in_map.layers_visibles[0].source;
         const layer = layers_in_map.layers_visibles[0].id;
         const color_circle = layers_in_map.layers_visibles[0].paint['circle-color'];
@@ -496,14 +513,12 @@ const Mapa = () => {
         }
 
         const points = mapRef.current.getSource(source)._data.features;
-        points.forEach((point) => {
-            if (point.properties.pid && point.properties.pid === polygon_id) {
-                point.properties.disabled = false;  // Marcar el punto como habilitado
-                delete point.properties.pid;
-            }
+        const restoredPoints = points.map(point => {
+            if (point.properties.pid !== polygon_id) return point;
+            const properties = {...point.properties,disabled:false}; delete properties.pid;
+            return {...point,properties};
         });
-
-        mapRef.current.getSource(source).setData({ type: 'FeatureCollection', features: points, });
+        mapRef.current.getSource(source).setData({type:'FeatureCollection',features:restoredPoints});
 
         mapRef.current.setPaintProperty(layer, 'circle-color', [
             'case',
@@ -513,15 +528,7 @@ const Mapa = () => {
         ]);
     }
 
-    const quitarDuplicados = (array) => {
-        var hash = {}
-        let arrayTemp = array.filter(function (current) {
-            var exists = !hash[current.properties.cuenta]
-            hash[current.properties.id_cuenta] = true
-            return exists
-        })
-        return arrayTemp
-    }
+    const quitarDuplicados = uniqueFeatures;
 
     const deleteUserAndRoute = (polygon_id) => {
         const polygon = polygonsStorage.current.filter(poly => {
@@ -532,6 +539,17 @@ const Mapa = () => {
             functionDelete.current(polygon);
         }
     }
+
+    const handleExportProject = () => {
+        if (!polygonsCreated.length) return alert('No hay polígonos para exportar');
+        const data = {type:'FeatureCollection',features:polygonsCreated.map(value => {
+            const polygon = {...value}; delete polygon.marker; delete polygon.points;
+            return {type:'Feature',geometry:{type:'Polygon',coordinates:polygon.coordenadas},properties:polygon};
+        })};
+        const url = URL.createObjectURL(new Blob([JSON.stringify(data)],{type:'application/geo+json'}));
+        const link = document.createElement('a'); link.href=url; link.download=`ser0-space-${place_id}.geojson`; link.click();
+        setTimeout(() => URL.revokeObjectURL(url),0);
+    };
 
     const handleSaveWorkSpace = (resp) => {
         if (polygonsCreated.length === 0) return alert("No hay poligonos creados");
@@ -565,7 +583,7 @@ const Mapa = () => {
 
     const cleanAllPolygons = () => {
         // console.log(polygonsStorage.current);
-        polygonsStorage.current.forEach(polygon => {
+        (polygonsStorage.current || []).forEach(polygon => {
             if (polygon.marker) polygon.marker.remove();
             if (polygon.distancia && polygon.distancia !== '' && polygon.distancia !== undefined) {
                 if (mapRef.current.getLayer(`route-${polygon.id}`)) {
@@ -581,7 +599,8 @@ const Mapa = () => {
         dispatch(setPolygonsCreated([]));
         polygonsStorage.current = [];
         setLastPolygonCreated(null);
-        drawMap.deleteAll();
+        drawMap?.deleteAll();
+        setIdProject(crypto.randomUUID()); setDataProject(null);
         dispatch(setFeatures([]));
         dispatch(setCoordinates({}));
     }
@@ -596,7 +615,10 @@ const Mapa = () => {
     return (
 
         <TemaModulosSero>
-        <div ref={mapDiv} style={stylesMap} className="sero-plaza-map">
+        <div style={stylesMap} className="sero-plaza-map">
+            <div ref={mapDiv} style={{position:'absolute',inset:0}} />
+            {mapError && <Alert severity="error" sx={{position:'absolute',top:16,left:16,right:80,zIndex:101}}
+                action={plaza && <Button color="inherit" onClick={() => {setMapError('');setMapAttempt(value => value+1);}}>Reintentar</Button>}>{mapError}</Alert>}
 
             {showModalQuestion && <ModalQuestion className="sero-tool-shared-modal"
                 title="¿Deseas guardar el proyecto?"
@@ -655,7 +677,7 @@ const Mapa = () => {
                             </Tooltip>
                             <Tooltip placement="left-start" title="Exportar proyecto">
                                 <button className="sero-map-toolbar-button"
-                                    onClick={() => setShowModalQuestion(true)} >
+                                    onClick={handleExportProject} >
                                     {getIcon('BrowserUpdatedIcon', {})}
                                 </button>
                             </Tooltip>
@@ -677,7 +699,7 @@ const Mapa = () => {
             )}
 
             <div className="sero-map-tools-launcher">
-                <Tools data={{ polygonsStorage, setShowModalInfoPolygons }} />
+                <Tools key={requestedKey} data={{ polygonsStorage, setShowModalInfoPolygons }} />
             </div>
 
 

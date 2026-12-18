@@ -1,6 +1,15 @@
 # Frontend: estado vigente e índice
 
-Actualizado: 10/12/2026. Leer AGENTS.md del repositorio y luego sólo la guía del tema.
+Actualizado: 17/12/2026. Leer AGENTS.md del repositorio y luego sólo la guía del tema.
+
+## Correcciones funcionales de Ser0 Space — 17/12/2026
+
+Implementadas por etapas: seguridad backend; carga/fechas/filtros y borradores por
+usuario/plaza; notificaciones/proyectos/calor, Buscar y exportación local. Retiradas
+Seguimiento de gestores y Ruta de gestor sólo del visor; el otro sidebar sigue intacto.
+Diseño/CSS conservados.113 pruebas backend y73 web, integración simulada y compilación
+final aprobadas. Catálogo local de GeoServer ajustado a `https://geo.erpp.shop`:
+consulta limitada de Morelia con proxy estricto aprobada; seis capas no publicadas pendientes. [Detalle y comprobaciones finales](SER0_SPACE_CORRECCIONES.md).
 
 ## Ventanas de herramientas del mapa — 17/12/2026
 

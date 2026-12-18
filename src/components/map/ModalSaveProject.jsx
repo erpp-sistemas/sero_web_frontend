@@ -1,3 +1,4 @@
+import PropTypes from 'prop-types';
 import { useState, useEffect } from 'react';
 import { Modal } from '@mui/material';
 import { sendDataProject } from '../../services/map.service';
@@ -51,58 +52,27 @@ const ModalSaveProject = ({ setShowModal, dataProject, setDataProject, statusPro
 
 
     const handleSaveProject = () => {
-
-        if (!nombreProyecto || nombreProyecto.trim() === '') return alert('Por favor, ingrese un nombre para el proyecto.');
-
-        setIsLoading(true);
-        setDataProject({
-            nombre: nombreProyecto,
-            descripcion: descripcionProyecto,
-            ...dataProject
-        })
-        saveWorkspace({
-            nombre: nombreProyecto,
-            descripcion: descripcionProyecto,
-            ...dataProject
-        });
-    }
-
-
+        if (!nombreProyecto.trim()) return alert('Ingresa un nombre para el proyecto');
+        return saveWorkspace({...dataProject,nombre:nombreProyecto.trim(),descripcion:descripcionProyecto});
+    };
     const handleUpdateProjectV2 = () => {
+        const projectIdHistory = dataProject.polygons.find(p => p.draw_id && p.project_id)?.project_id;
+        if (!projectIdHistory) return alert('No se ha encontrado un proyecto para actualizar');
+        return saveWorkspace({...dataProject,project_id:projectIdHistory,
+            nombre:nombreProyecto.trim() || projectNameCurrent,descripcion:descripcionProyecto || dataProject.descripcion || ''});
+    };
+    const handleUpdateProject = () => saveWorkspace(dataProject);
+    const saveWorkspace = async (payload) => {
+        if (isLoading) return;
         setIsLoading(true);
-        const projectIdHistory = dataProject.polygons.map(p => {
-            if (p.draw_id) return p.project_id
-        }).filter(id => id)[0];
-        if (!projectIdHistory) return alert('No se ha encontrado un proyecto para actualizar.');
-        const data = {
-            nombre: nombreProyecto === '' ? projectNameCurrent : nombreProyecto,
-            ...dataProject,
-            project_id: projectIdHistory
-        }
-        saveWorkspace(data);
-    }
+        try {
+            await sendDataProject(payload);
+            setDataProject(payload);
+            handleClose();
+        } catch (error) { alert(error.response?.data?.message || 'No se pudo guardar. Se conserva el contenido para reintentar.'); }
+        finally { setIsLoading(false); }
+    };
 
-    const handleUpdateProject = async () => {
-        setIsLoading(true);
-        await saveWorkspace(dataProject);
-    }
-
-    const saveWorkspace = async (data) => {
-        sendDataProject(data)
-            .then(result => {
-                console.log(result)
-                setIsLoading(false);
-                handleClose();
-            })
-            .catch(error => {
-                console.error('Error al guardar el proyecto:', error);
-                setIsLoading(false);
-                alert('Error al guardar el proyecto. Por favor, inténtelo de nuevo más tarde.');
-                handleClose();
-            });
-    }
-
-  
     return (
         <div className="sero-tool-window z-[1000]">
             <Modal className="sero-tool-modal"
@@ -140,13 +110,13 @@ const ModalSaveProject = ({ setShowModal, dataProject, setDataProject, statusPro
                                 <input
                                     type="text"
                                     className="w-full p-2 border border-gray-300 rounded-md mb-4"
-                                    placeholder="*Ingresa el nombre del proyecto"
+                                    maxLength={100} placeholder="*Ingresa el nombre del proyecto"
                                     value={nombreProyecto}
                                     onChange={(e) => setNombreProyecto(e.target.value)}
                                 />
                                 <textarea
                                     className="w-full p-2 border border-gray-300 rounded-md mb-4"
-                                    rows="4"
+                                    rows="4" maxLength={100}
                                     placeholder="Descripción del proyecto (opcional)"
                                     value={descripcionProyecto}
                                     onChange={(e) => setDescripcionProyecto(e.target.value)}
@@ -217,3 +187,4 @@ const ModalSaveProject = ({ setShowModal, dataProject, setDataProject, statusPro
 }
 
 export default ModalSaveProject
+ModalSaveProject.propTypes = {setShowModal: PropTypes.func.isRequired, dataProject: PropTypes.object.isRequired, setDataProject: PropTypes.func.isRequired, statusProject: PropTypes.object.isRequired};

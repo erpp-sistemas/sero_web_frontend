@@ -1,5 +1,7 @@
+import PropTypes from 'prop-types';
 import { useEffect, useState } from 'react'
-import instance from '../../api/axios';
+import { getSpaceUsers } from '../../api/map';
+import { useSelector } from 'react-redux';
 import { getIcon } from '../../data/Icons';
 import { sendDataProjectShare } from '../../services/map.service';
 import Spinner from './Spinner';
@@ -8,6 +10,7 @@ import Message from './Message';
 const ShareProject = ({ data }) => {
 
     const { setActiveShare, project } = data;
+    const placeId = useSelector(state => state.plaza_mapa.place_id);
 
     const [users, setUsers] = useState([]);
     const [selectedUser, setSelectedUser] = useState(null);
@@ -20,47 +23,20 @@ const ShareProject = ({ data }) => {
     }, [])
 
     const getUsers = async () => {
-        const response = await instance.get('/usuarios');
-        const users_active = response.data;
-        console.log(users_active)
-        setUsers(users_active);
+        try { const response = await getSpaceUsers(placeId); setUsers(response.data); }
+        catch { alert('No se pudieron cargar los usuarios de esta plaza'); }
     }
 
     const handleShareProject = async () => {
-        if (!selectedUser) {
-            alert("Por favor, selecciona un usuario para compartir el proyecto.");
-            return;
-        }
+        if (loading) return;
+        if (!selectedUser) return alert('Selecciona un usuario para compartir el proyecto');
         setLoading(true);
-        const { project_id } = project;
-        const projectData = {
-            project_id: project_id,
-            shared_with: Number(selectedUser),
-            edit_permission: editPermission
-        };
-        console.log("Datos del proyecto a compartir:", projectData);
         try {
-            sendDataProjectShare(projectData)
-                .then((response) => {
-                    console.log("Proyecto compartido exitosamente:", response);
-                    setMessage({ title: 'Mensaje', text: 'Proyecto compartido exitosamente', type: 'success' });
-                    setLoading(false);
-                    setTimeout(() => {
-                        setMessage(null);
-                    }, 3000);
-                })
-                .catch((error) => {
-                    setLoading(false);
-                    console.error("Error al compartir el proyecto:", error);
-                    alert("Ocurrió un error al intentar compartir el proyecto.");
-                });
-
-        } catch (error) {
-            console.error("Error al compartir el proyecto:", error);
-            alert("Ocurrió un error al intentar compartir el proyecto.");
-        }
-    }
-
+            await sendDataProjectShare({project_id:project.project_id,shared_with:Number(selectedUser),edit_permission:editPermission});
+            setMessage({title:'Mensaje',text:'Proyecto compartido correctamente',type:'success'});
+        } catch (error) { alert(error.response?.data?.message || 'No se pudo compartir el proyecto'); }
+        finally { setLoading(false); }
+    };
 
     return (
         <div className="sero-tool-window w-full mx-auto flex justify-center items-center flex-col mb-4 font-sans text-gray-900">
@@ -133,3 +109,4 @@ const ShareProject = ({ data }) => {
 }
 
 export default ShareProject
+ShareProject.propTypes = {data: PropTypes.object.isRequired};

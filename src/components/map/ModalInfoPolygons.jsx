@@ -1,3 +1,4 @@
+import PropTypes from 'prop-types';
 import { useState, useRef, useEffect } from 'react'
 
 // ICONS
@@ -12,7 +13,7 @@ import { Marker } from "mapbox-gl";
 import { useDispatch, useSelector } from 'react-redux';
 import { setPolygonsCreated } from '../../redux/featuresSlice';
 
-import instance from '../../api/axios';
+import { getSpaceUsers } from '../../api/map';
 
 
 // COMPONENTS
@@ -24,6 +25,7 @@ const ModalInfoPolygons = ({ setShowModal, draw, map, disablePoints, enabledPoin
 
 
     const dispatch = useDispatch();
+    const placeId = useSelector(state => state.plaza_mapa.place_id);
     const map_active = useSelector((state) => state.mapa);
     const polygons = useSelector((state) => state.features.polygonsCreated);
     const editingPolygons = useSelector((state) => state.features.editingPolygons);
@@ -42,13 +44,13 @@ const ModalInfoPolygons = ({ setShowModal, draw, map, disablePoints, enabledPoin
     const csvLinkRef = useRef();
 
     useEffect(() => {
-        getUsers();
+        getUsers().catch(() => alert('No se pudieron cargar los usuarios de la plaza'));
         setFunction.current = childFunction;
     }, [])
 
 
     const getUsers = async () => {
-        const response = await instance.get('/usuarios');
+        const response = await getSpaceUsers(placeId);
         const users_active = response.data;
         const users_in_polygo = polygons.map(poly => poly.user)
         validateUsers(users_active, users_in_polygo)
@@ -93,14 +95,15 @@ const ModalInfoPolygons = ({ setShowModal, draw, map, disablePoints, enabledPoin
 
     const downloadPropertiesCsv = async (polygon) => {
         setNameFile(polygon.name ? polygon.name : 'Sin nombre')
-        const points = polygon.points;
+        const points = polygon.points || [];
+        if (!points.length) return alert('El polígono no contiene registros para descargar');
         const properties = points.map(p => p.properties);
         setData(properties);
         setShouldDownload(true);
     }
 
     const disabledPointsSelected = (polygon) => {
-        disablePoints(map_active.mapa, polygon.draw_id ? polygon.draw_id : polygon.id);
+        if (disablePoints(map_active.mapa, polygon.draw_id ? polygon.draw_id : polygon.id) === false) return;
         zoomToPolygon(polygon.draw_id ? polygon.draw_id : polygon.id);
         polygonAddData(polygon, { disabled_points: true })
     }
@@ -162,12 +165,13 @@ const ModalInfoPolygons = ({ setShowModal, draw, map, disablePoints, enabledPoin
     }
 
     const polygonDeleteData = (polygon, fieldName) => {
-        const { [fieldName]: omit, ...polygonWithoutField } = polygon;
+        const polygonWithoutField = {...polygon}; delete polygonWithoutField[fieldName];
         polygonAddData(polygonWithoutField, {}, false);
     };
 
     const generateGrid = (polygon) => {
-        const points_arr = polygon.points;
+        const points_arr = polygon.points || [];
+        if (!points_arr.length) return alert('El polígono no contiene registros para mostrar');
         const properties = points_arr.map(p => p.properties);
         const titles_object = Object.keys(properties[0]);
         setTitles(titles_object)
@@ -181,7 +185,8 @@ const ModalInfoPolygons = ({ setShowModal, draw, map, disablePoints, enabledPoin
     }
 
     const getRoute = (polygon) => {
-        const points_arr = polygon.points;
+        const points_arr = polygon.points || [];
+        if (points_arr.length < 2) return alert('Se necesitan al menos dos puntos para generar una ruta');
         const coordinates = points_arr.map(point => point.geometry.coordinates)
 
         const orderedPoints = nearestNeighborRoute(coordinates);
@@ -189,10 +194,10 @@ const ModalInfoPolygons = ({ setShowModal, draw, map, disablePoints, enabledPoin
         const route = turf.lineString(orderedPoints);
         const routeLength = turf.length(route, { units: 'kilometers' });
 
-        console.log(`route-${polygon.id ? polygon.id : polygon.draw_id}`)
+        console.log(`route-${polygon.draw_id ? polygon.draw_id : polygon.id}`)
         
         map_active.mapa.addLayer({
-            id: `route-${polygon.id ? polygon.id : polygon.draw_id}`,
+            id: `route-${polygon.draw_id ? polygon.draw_id : polygon.id}`,
             type: 'line',
             source: {
                 type: 'geojson',
@@ -258,9 +263,9 @@ const ModalInfoPolygons = ({ setShowModal, draw, map, disablePoints, enabledPoin
     }
 
     const deleteAssigmentUser = (poly) => {
-        if (poly.marker) {
-            poly.marker.remove();
-            const { user, marker, ...polyWithoutUser } = poly;
+        if (poly.user || poly.marker) {
+            poly.marker?.remove();
+            const polyWithoutUser = {...poly}; delete polyWithoutUser.user; delete polyWithoutUser.marker;
             polygonAddData(polyWithoutUser, {}, false); // Actualiza el estado con la copia
             zoomToPolygon(poly.draw_id ? poly.draw_id : poly.id);
         }
@@ -338,3 +343,4 @@ const ModalInfoPolygons = ({ setShowModal, draw, map, disablePoints, enabledPoin
 }
 
 export default ModalInfoPolygons
+ModalInfoPolygons.propTypes = {setShowModal: PropTypes.func, draw: PropTypes.object, map: PropTypes.object, disablePoints: PropTypes.func, enabledPoints: PropTypes.func, setLastPolygonCreated: PropTypes.func, setFunction: PropTypes.object, setShowModalPdf: PropTypes.func, setDataPdf: PropTypes.func};

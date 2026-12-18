@@ -1,3 +1,4 @@
+import PropTypes from 'prop-types';
 import { useEffect, useState } from 'react'
 import { getIcon } from '../../data/Icons';
 import { getProjectsByUserId } from '../../services/map.service';
@@ -9,6 +10,7 @@ import { Marker } from "mapbox-gl";
 import Spinner from './Spinner';
 import ShareProject from './ShareProject';
 import Projects from './Projects';
+import { parseProjectPolygons, visiblePointLayers, uniqueFeatures } from './space-runtime';
 
 const OpenProject = ({ data }) => {
 
@@ -22,6 +24,7 @@ const OpenProject = ({ data }) => {
 
 
     const user = useSelector(state => state.user);
+    const placeId = useSelector(state => state.plaza_mapa.place_id);
     const draw = useSelector(state => state.features.draw);
     const mapa_active = useSelector(state => state.mapa);
     const map = mapa_active.mapa;
@@ -36,24 +39,16 @@ const OpenProject = ({ data }) => {
     const [currentPage, setCurrentPage] = useState(1);
     const projectsPerPage = 2;
 
-    const indexOfLastProject = currentPage * projectsPerPage;
+    const totalPages = Math.max(1,Math.ceil((projects?.length || 0)/projectsPerPage));
+    const effectivePage = Math.min(currentPage,totalPages);
+    const indexOfLastProject = effectivePage * projectsPerPage;
     const indexOfFirstProject = indexOfLastProject - projectsPerPage;
-    const currentProjects = projects ? projects.slice(indexOfFirstProject, indexOfLastProject) : [];
-
-    const totalPages = projects ? Math.ceil(projects.length / projectsPerPage) : 1;
-
-    const [fade, setFade] = useState(true);
-    const handlePageChange = (newPage) => {
-        setFade(false);
-        setTimeout(() => {
-            setCurrentPage(newPage);
-            setFade(true);
-        }, 150); // Duración de la animación en ms
-    };
+    const currentProjects = projects ? projects.slice(indexOfFirstProject,indexOfLastProject) : [];
+    const handlePageChange = (page) => setCurrentPage(Math.max(1,Math.min(page,totalPages)));
 
     useEffect(() => {
         loading && setLoading(true);
-        getProjectsByUserId(user.user_id)
+        getProjectsByUserId(user.user_id,placeId)
             .then(fetchedProjects => {
                 setProjects(fetchedProjects);
                 setAllProjects(fetchedProjects); // Guarda la lista original
@@ -61,7 +56,8 @@ const OpenProject = ({ data }) => {
                 setLoading(false);
             })
             .catch(error => {
-                console.error('Error al obtener los proyectos:', error);
+                setLoading(false);
+                setShowMessageError({title:'No se pudieron cargar los proyectos',text:error.response?.data?.message || 'Intenta de nuevo más tarde',type:'error'});
             });
     }, []);
 
@@ -69,7 +65,10 @@ const OpenProject = ({ data }) => {
         const name_project = projects.find(project => project.project_id === projectId)?.name || 'Proyecto sin nombre';
         const layer_project = projects.find(project => project.project_id === projectId)?.layer || 'default_layer';
         const polygons_find = projects.find(project => project.project_id === projectId)?.polygons || [];
-        const polygons = JSON.parse(polygons_find);
+        let polygons;
+        try { polygons = parseProjectPolygons(polygons_find); }
+        catch (error) { return alert(error.message); }
+        if (map.getSource(projectId)) return alert('El proyecto ya está cargado en este mapa');
         const geojson = transformPolygon(polygons, name_project, layer_project, projectId);
         map.addSource(projectId, {
             type: 'geojson',
@@ -154,7 +153,9 @@ const OpenProject = ({ data }) => {
 
         const validate = validateLayesInMap(layer_project);
         if (!validate) return;
-        const polygons = getPolygonsFromProyect(projectId);
+        let polygons;
+        try { polygons = getPolygonsFromProyect(projectId); }
+        catch (error) { return alert(error.message); }
         const polygons_with_user = polygons.filter(p => p.user)
 
         const geojson = transformPolygon(polygons, name_project, layer_project, projectId);
@@ -162,10 +163,11 @@ const OpenProject = ({ data }) => {
             geojson.features.forEach(feature => {
                 const drawId = draw.add(feature);
                 feature.properties.draw_id = drawId[0]; // Guarda el ID del polígono en las propiedades
-                feature.properties.points = getPointsFromPolygon(feature); // Obtiene los puntos dentro del polígono
+                feature.properties.points = getPointsFromPolygon(feature) || [];
+                feature.properties.number_points = feature.properties.points.length; // Obtiene los puntos dentro del polígono
 
                 if (feature.properties.distancia && feature.properties.distancia !== '' && feature.properties.distancia !== undefined) {
-                    getRoute(feature);
+                    if (feature.properties.points?.length >= 2) getRoute(feature);
                 }
 
                 if (feature.properties.user && feature.properties.user !== '') {
@@ -255,7 +257,7 @@ const OpenProject = ({ data }) => {
 
     const getPolygonsFromProyect = (projectId) => {
         const polygons_find = projects.find(project => project.project_id === projectId)?.polygons || [];
-        return JSON.parse(polygons_find);
+        return parseProjectPolygons(polygons_find);
     }
 
     const validateLayesInMap = (layer_project) => {
@@ -315,26 +317,17 @@ const OpenProject = ({ data }) => {
             return;
         }
         const features_layer = map.getSource(layers_in_map.layers_visibles[0].source)._data.features;
-        const pointsInPolygon = features_layer.filter(point => turf.booleanPointInPolygon(point, polygon));
-        return pointsInPolygon;
+        const pointsInPolygon = features_layer.filter(point => {
+            if (point.geometry?.type !== 'Point') return false;
+            try { return turf.booleanPointInPolygon(point,polygon); } catch { return false; }
+        });
+        return uniqueFeatures(pointsInPolygon);
     }
 
     const getStatusLayersInMap = (map) => {
-        const loaded_layers_in_map = map.getStyle().layers.filter(layer => layer.type === 'circle' && !layer.id.includes('gl-draw'));
-        if (loaded_layers_in_map.length === 0) {
-            return { status: false, message: 'No hay layers cargados en el mapa.', layers_visibles: [] }
-        }
-        const layers_visibles = loaded_layers_in_map.filter(layer => layer.layout.visibility === 'visible');
-        if (layers_visibles.length === 0) {
-            return { status: false, message: 'No hay layers visibles en el mapa', layers_visibles: [] }
-        }
-        if (layers_visibles.length > 1) {
-            return { status: false, message: 'Hay mas de un layer visible en el mapa', layers_visibles: layers_visibles }
-        }
-        return {
-            status: true, message: 'Un layer en el mapa', layers_visibles: layers_visibles
-        }
-    }
+        const result = visiblePointLayers(map);
+        return {...result,status:result.status === 1};
+    };
 
     const handleShareProject = (project) => {
         console.log(project)
@@ -388,7 +381,7 @@ const OpenProject = ({ data }) => {
                             handleShareProject,
                             handleDeletePolygonsInMap,
                             handleEditPolygonsInMap,
-                            currentPage,
+                            currentPage:effectivePage,
                             totalPages,
                             handlePageChange
                         }}
@@ -417,3 +410,4 @@ const OpenProject = ({ data }) => {
 }
 
 export default OpenProject
+OpenProject.propTypes = {data: PropTypes.object.isRequired};

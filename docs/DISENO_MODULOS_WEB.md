@@ -160,3 +160,8 @@ Cierre para commit (17/12): el usuario aceptó el diseño de las ventanas y soli
 el commit. `npm run lint` global ejecutado: 4194 incidencias (4044 errores y 150 avisos).
 No aprobado; el alcance conserva las 258 incidencias previas, sin nuevas.
 No se modifican módulos ajenos ni se silencian reglas para resolver deuda global.
+
+
+Las correcciones funcionales posteriores autorizadas por el usuario se documentan en
+[SER0_SPACE_CORRECCIONES.md](SER0_SPACE_CORRECCIONES.md). Conservan los estilos de esta
+revisión y retiran Seguimiento/Ruta de gestor sólo de las herramientas de Ser0 Space.

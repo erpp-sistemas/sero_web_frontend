@@ -1,8 +1,10 @@
+import PropTypes from 'prop-types';
 import { useState } from 'react';
 import { getIcon } from '../../data/Icons';
 import { useSelector, useDispatch } from 'react-redux';
 import { setFiltrosActivos } from '../../redux/featuresSlice';
 import Spinner from './Spinner';
+import { featureProperties, sourceData, applySpaceFilter, clearSpaceFilter, spaceRuntime } from './space-runtime';
 
 const Filtros = ({ data }) => {
 
@@ -13,20 +15,19 @@ const Filtros = ({ data }) => {
 
     const dispatch = useDispatch();
     const features = useSelector((state) => state.features);
-    const filtrosActivos = useSelector(state => state.features.filtrosActivos);
+
     const mapa_activo = useSelector((state) => state.mapa)
     const { layers_activos } = features;
 
     const [idLayerSelected, setIdLayerSelected] = useState('0');
     const [layerSelected, setLayerSelected] = useState({});
-    const [urlGeoserver, setUrlGeoserver] = useState('');
     const [sourceId, setSourceId] = useState('');
-    const [fields, setFields] = useState({});
+    const [fields, setFields] = useState([]);
     const [fieldsSelected, setFieldsSelected] = useState([]);
     const [showFilters, setShowFilters] = useState(false);
     const [filters, setFilters] = useState([]);
     const [showSpinner, setShowSpinner] = useState(false);
-    const [originalFeatures, setOriginalFeatures] = useState({});
+
 
     const handleLayerSelected = (e) => {
         if (e.target.value !== '0') {
@@ -41,14 +42,17 @@ const Filtros = ({ data }) => {
             setSourceId(getSourceLayer(value));
             const layer_selected = layers_activos.filter(layer => layer.layer_id == value)[0];
             setLayerSelected(layer_selected);
-            getFieldsLayer(layer_selected.url_geoserver);
+            if (!layer_selected) { setShowSpinner(false); return alert('La capa seleccionada ya no está disponible'); }
+            setShowFilters(false); setFieldsSelected([]); setFilters([]); setFiltersSelected({});
+            getFieldsLayer(layer_selected);
 
         }
     }
 
     const isVisibleLayer = (layer_id) => {
-        const visibility = mapa_activo.mapa.getLayoutProperty(layer_id, 'visibility');
-        return visibility === 'visible';
+        if (!mapa_activo.mapa?.getLayer(String(layer_id))) return false;
+        const visibility = mapa_activo.mapa.getLayoutProperty(String(layer_id), 'visibility');
+        return visibility !== 'none';
     }
 
     const getSourceLayer = (layer_id) => {
@@ -61,24 +65,15 @@ const Filtros = ({ data }) => {
         }
     }
 
-    const getFieldsLayer = async (layer_url) => {
-        setUrlGeoserver(layer_url)
-        const response = await fetch(`${layer_url}&maxFeatures=1`);
-        const data = await response.json();
-        let properties = Object.keys(data.features[0].properties);
-        properties = properties.filter(prop => prop !== 'fecha_filter');
-
-        const data_json = properties.find(prop => prop === 'data_json');
-        if (data_json) {
-            const data_json_properties = Object.keys(JSON.parse(data.features[0].properties.data_json));
-            console.log(data_json_properties)
-            properties = properties.filter(prop => prop !== 'data_json');
-            properties = [...properties, ...data_json_properties];
-        }
-        setFields(properties);
-        setShowSpinner(false);
-    }
-
+    const getFieldsLayer = (layer) => {
+        try {
+            const collection = sourceData(mapa_activo.mapa,layer.name_layer);
+            const first = collection?.features?.[0];
+            setFields(first ? Object.keys(featureProperties(first)).filter(field => !['fecha_filter','data_json'].includes(field)) : []);
+            if (!first) alert('La capa no contiene datos para filtrar');
+        } catch { alert('No se pudieron consultar los campos de esta capa'); }
+        finally { setShowSpinner(false); }
+    };
 
     const handleField = (field) => {
         if (fieldsSelected.length === 0) {
@@ -126,43 +121,10 @@ const Filtros = ({ data }) => {
     }
 
 
-    const getValueUniqueByFieldByUrl = async (campo) => {
-        const url = `${urlGeoserver}&propertyName=${campo}`;
-        const response = await fetch(url);
-        const data = await response.json();
-        const valoresUnicos = Array.from(new Set(data.features.map(feature => feature.properties[campo])));
-        return valoresUnicos;
+    const getValueUniqueByFieldBySource = (field) => {
+        const features = sourceData(mapa_activo.mapa,sourceId)?.features || [];
+        return [...new Set(features.map(feature => featureProperties(feature)[field]).filter(value => value !== undefined))];
     };
-
-    const getValueUniqueByFieldBySource = (campo) => {
-        const source = mapa_activo.mapa.getSource(sourceId);
-        if (!source) {
-            console.error("Fuente no encontrada");
-            return [];
-        }
-        const features = source._data.features;
-        const valoresUnicos = Array.from(new Set(
-            features.map(feature => {
-                // Primero intenta obtener el campo directo
-                if (feature.properties.hasOwnProperty(campo)) {
-                    return feature.properties[campo];
-                }
-                // Si no, intenta obtenerlo desde data_json
-                if (feature.properties.data_json) {
-                    try {
-                        const dataJson = typeof feature.properties.data_json === "string"
-                            ? JSON.parse(feature.properties.data_json)
-                            : feature.properties.data_json;
-                        return dataJson[campo];
-                    } catch (e) {
-                        return undefined;
-                    }
-                }
-                return undefined;
-            }).filter(v => v !== undefined)
-        ));
-        return valoresUnicos;
-    }
 
     const handleChangeFilterValue = (e, field) => {
         const selectedOptions = Array.from(e.target.selectedOptions, option => option.value);
@@ -173,108 +135,25 @@ const Filtros = ({ data }) => {
     };
 
     const handleApplyFilters = () => {
-        const source = mapa_activo.mapa.getSource(sourceId);
-        if (!source) {
-            console.error("Fuente no encontrada");
-            return;
-        }
-
-        // Obtiene los datos actuales
-        const currentData = source._data || source._options?.data;
-        if (!currentData) {
-            console.error("No hay datos en la fuente");
-            return;
-        }
-
-        let features = currentData.features || [];
-
-        // Guarda los features originales si aún no están guardados
-        if (!originalFeatures[sourceId]) {
-            setOriginalFeatures(prev => ({
-                ...prev,
-                [sourceId]: features
-            }));
-        }
-
-        // Aplica los filtros seleccionados
-        const filteredFeatures = features.filter(feature => {
-            return Object.entries(filtersSelected).every(([campo, valores]) => {
-                let propValue = feature.properties[campo];
-
-                if (propValue === undefined && feature.properties.data_json) {
-                    try {
-                        const dataJson = typeof feature.properties.data_json === "string"
-                            ? JSON.parse(feature.properties.data_json)
-                            : feature.properties.data_json;
-
-                        propValue = dataJson[campo];
-                    } catch (e) {
-                        propValue = undefined;
-                    }
-                }
-
-                if (!valores || valores.length === 0) return true;
-
-                return valores.includes(String(propValue));
-            });
-        });
-
-
-        // Aplica los datos filtrados a la capa
-        source.setData({
-            ...currentData,
-            features: filteredFeatures
-        });
-
-        // Guarda los filtros aplicados en Redux
-        dispatch(setFiltrosActivos({
-            layerId: sourceId,
-            featuresFiltrados: filteredFeatures,
-            filtros: filtersSelected,
-            totalOriginal: features.length
-        }));
-
-        // Guarda para el historial visual
-        setDataFiltered(prev => [...prev, {
-            layerSelected,
-            data: filtersSelected
-        }]);
-
-        // Limpieza visual
-        clean();
-        setShowTools(false);
+        try {
+            applySpaceFilter(mapa_activo.mapa,sourceId,filtersSelected);
+            dispatch(setFiltrosActivos({layerId:sourceId,filtros:filtersSelected}));
+            setDataFiltered(previous => [...previous.filter(item => item.layerSelected.name_layer !== layerSelected.name_layer),{layerSelected,data:filtersSelected}]);
+            clean(); setShowTools(false);
+        } catch (error) { alert(error.message); }
     };
-
     const handleDeleteFilter = (layer) => {
-        const layerId = layer.name_layer;
-        const source = mapa_activo.mapa.getSource(layerId);
-
-        if (source && originalFeatures[layerId]) {
-            const currentData = source._data || source._options?.data;
-            source.setData({
-                ...currentData,
-                features: originalFeatures[layerId]
-            });
-        }
-
-        // Limpia cualquier filtro Mapbox (aunque ya no se use setFilter por propiedad)
-        mapa_activo.mapa.setFilter(layer.layer_id.toString(), null);
-
-        dispatch(setFiltrosActivos({}));
-
-        // Limpia el historial visual
-        const new_data = dataFiltered.filter(data => data.layerSelected.layer_id !== layer.layer_id);
-        setDataFiltered(new_data);
-
-        clean();
-        setShowTools(false);
+        clearSpaceFilter(mapa_activo.mapa,layer.name_layer);
+        const remaining = [...spaceRuntime(mapa_activo.mapa).filters];
+        dispatch(setFiltrosActivos(remaining.length ? {layerId:remaining[0][0],filtros:remaining[0][1]} : {}));
+        setDataFiltered(previous => previous.filter(item => item.layerSelected.name_layer !== layer.name_layer));
+        clean(); setShowTools(false);
     };
 
     const clean = () => {
         setIdLayerSelected('0');
         setLayerSelected({});
-        setUrlGeoserver('');
-        setFields({});
+        setFields([]);
         setFieldsSelected([]);
         setShowFilters(false);
         setFilters([]);
@@ -373,11 +252,11 @@ const Filtros = ({ data }) => {
 
                 {/* SI LOS FILTROS ESTAN APLICADOS MOSTRAMOS EL RESUMEN */}
                 {dataFiltered.length > 0 && dataFiltered.map(data => (
-                    <div className='text-gray-900'>
+                    <div key={data.layerSelected.name_layer} className='text-gray-900'>
                         <h1 className="text-center mb-3 text-base font-medium">Filtros aplicados</h1>
                         <h1 className="text-green-600 font-medium"> LAYER: <span className='text-gray-900'> {data.layerSelected.etiqueta} </span></h1>
                         {Object.entries(data.data).map(value => (
-                            <h1 className="text-green-600 font-medium">{value[0].replaceAll('_', ' ').toUpperCase()} :
+                            <h1 key={value[0]} className="text-green-600 font-medium">{value[0].replaceAll('_', ' ').toUpperCase()} :
                                 {value[1].length > 0 && value[1].map((val, index) => (
                                     <span key={index} className="text-gray-900"> {val} {index !== value[1].length - 1 ? ' - ' : ''} </span>
                                 ))}
@@ -398,3 +277,4 @@ const Filtros = ({ data }) => {
 }
 
 export default Filtros
+Filtros.propTypes = {data: PropTypes.object.isRequired};

@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react"
+import { useEffect, useState, useRef } from "react"
 import { ProSidebar, Menu, MenuItem } from "react-pro-sidebar"
 import { Box, IconButton, Alert, Button, Skeleton } from "@mui/material"
 import "react-pro-sidebar/dist/css/styles.css"
@@ -21,6 +21,13 @@ import ModalDate from '../../components/modals/ModalDate';
 import InformacionSidebar from '../../components/map/InformacionSidebar';
 
 import { getDataGeoserver } from '../../api/geoserver';
+import { spaceRuntime, updateSpaceSource, datedLayerUrl, waitForSpaceMap } from '../../components/map/space-runtime';
+
+const readCatalogLayer = async (url, range, placeId) => {
+    const response = await getDataGeoserver(datedLayerUrl(url,range),placeId);
+    if (response.data?.type !== 'FeatureCollection' || !Array.isArray(response.data.features)) throw Error('El servicio no devolvió datos geográficos válidos');
+    return response.data;
+};
 
 const SidebarMap = () => {
 
@@ -30,7 +37,7 @@ const SidebarMap = () => {
     const mapa_activo = useSelector((state) => state.mapa)
     const dialog_mapa = useSelector((state) => state.dialog);
     const features = useSelector((state) => state.features);
-    const filtrosActivos = useSelector(state => state.features.filtrosActivos);
+
 
 
     const [isCollapsed, setIsCollapsed] = useState(false);
@@ -38,9 +45,10 @@ const SidebarMap = () => {
     const [layersMapa, setLayersMapa] = useState([]);
     const [catalogStatus, setCatalogStatus] = useState('loading');
     const [catalogAttempt, setCatalogAttempt] = useState(0);
+    const [layerError, setLayerError] = useState('');
     const [nombreServicioActivo, setNombreServicioActivo] = useState('');
     const [idServicioActivo, setIdServicioActivo] = useState(0);
-    const [marker, setMarker] = useState(null);
+    const marker = useRef(null);
 
     const [showModalDate, setShowModalDate] = useState(false);
     const [layerSelected, setLayerSelected] = useState({});
@@ -50,87 +58,28 @@ const SidebarMap = () => {
         if (!servicio) return;
         const id = document.getElementById(servicio.service_id.toString());
         if (id) {
-            id.style.color = colores.marino
+            if (id) id.style.color = colores.marino
             setNombreServicioActivo(servicio.etiqueta)
             putLayersByIdServicio(servicio.service_id)
         }
     }
 
-    let reloadTimeout = null;
     useEffect(() => {
-        if (messages.length === 0) return;
-        if (reloadTimeout) clearTimeout(reloadTimeout);
-
-        reloadTimeout = setTimeout(async () => {
-            for (const layer of features.layers_activos) {
-                const source = mapa_activo.mapa.getSource(layer.name_layer);
-                if (!source) continue;
-
-                let nuevaData = null;
-
-                if (layer.is_large && layer.filtro_fecha) {
-                    const hoy = new Date().toISOString().slice(0, 10); // "YYYY-MM-DD"
-                    const { periodoInicial, periodoFinal } = layer.filtro_fecha;
-
-                    if (hoy >= periodoInicial && hoy <= periodoFinal) {
-                        nuevaData = await cargarFeaturesLayer(layer.url_geoserver, {
-                            periodoInicial: hoy,
-                            periodoFinal: hoy
-                        });
-                        
-                    }
-                } else if (!layer.is_large) {
-                    nuevaData = await cargarFeaturesLayer(layer.url_geoserver);
-                }
-
-                if (nuevaData) {
-                    // Guarda los datos originales si no están guardados aún
-                    // if (!originalFeatures[layer.name_layer]) {
-                    //     originalFeatures[layer.name_layer] = nuevaData.features;
-                    // }
-
-                    // Verifica si hay filtros activos para este layer
-                    const filtroLayer = filtrosActivos
-
-                    if (Object.keys(filtroLayer).length > 0) {
-                        // Filtra las features nuevamente
-                        const filtros = filtroLayer.filtros;
-                        const filtradas = nuevaData.features.filter(feature => {
-                            return Object.entries(filtros).every(([campo, valores]) => {
-                                let propValue = feature.properties[campo];
-
-                                if (propValue === undefined && feature.properties.data_json) {
-                                    try {
-                                        const dataJson = typeof feature.properties.data_json === "string"
-                                            ? JSON.parse(feature.properties.data_json)
-                                            : feature.properties.data_json;
-                                        propValue = dataJson[campo];
-                                    } catch (e) {
-                                        propValue = undefined;
-                                    }
-                                }
-
-                                if (!valores || valores.length === 0) return true;
-                                return valores.includes(String(propValue));
-                            });
-                        });
-
-                        // Aplica el filtro al source
-                        source.setData({
-                            ...nuevaData,
-                            features: filtradas
-                        });
-                    } else {
-                        // No hay filtros, aplica la data completa
-                        source.setData(nuevaData);
-                    }
-                }
+        const map = mapa_activo.mapa;
+        if (!map || !messages.length) return;
+        let active = true;
+        const timer = setTimeout(async () => {
+            const state = spaceRuntime(map);
+            for (const layer of state.layers.values()) {
+                if (!active || state.disposed) break;
+                try {
+                    const data = await readCatalogLayer(layer.url_geoserver, layer.filtro_fecha, mapa_seleccionado.place_id);
+                    if (active && !state.disposed) updateSpaceSource(map, layer.name_layer, data);
+                } catch { if (active && !state.disposed) setLayerError('No se pudo actualizar una capa. Se conservan los datos anteriores.'); }
             }
         }, 2000);
-
-        return () => clearTimeout(reloadTimeout);
-    }, [messages]);
-
+        return () => { active = false; clearTimeout(timer); };
+    }, [messages, mapa_activo.mapa, mapa_seleccionado.place_id]);
 
     useEffect(() => {
         let active = true;
@@ -173,18 +122,13 @@ const SidebarMap = () => {
     }, [serviciosMapa]);
 
     useEffect(() => {
-        if (features.coordinates && features.coordinates.length > 0 && features.coordinates[0] !== undefined) {
-
-            if (marker !== null) marker.remove()
-
-            setMarker(new Marker({
-                color: colores.marino,
-            }).setLngLat(features.coordinates).addTo(mapa_activo.mapa));
-        } else {
-            if (marker !== null) marker.remove()
+        marker.current?.remove(); marker.current = null;
+        const coordinates = features.coordinates;
+        if (mapa_activo.mapa && Array.isArray(coordinates) && coordinates.length === 2 && coordinates.every(value => Number.isFinite(Number(value))) && Math.abs(Number(coordinates[0])) <= 180 && Math.abs(Number(coordinates[1])) <= 90) {
+            marker.current = new Marker({color:colores.marino}).setLngLat(coordinates.map(Number)).addTo(mapa_activo.mapa);
         }
-    }, [features.coordinates])
-
+        return () => { marker.current?.remove(); marker.current = null; };
+    }, [features.coordinates,mapa_activo.mapa]);
 
     const putLayersByIdServicio = (id_servicio) => {
         const layers_a = layersMapa.filter(layer => id_servicio === layer.servicio_id)
@@ -208,10 +152,11 @@ const SidebarMap = () => {
 
     const changeColorServicioIcon = (id_servicio) => {
         const id = document.getElementById(id_servicio.toString())
-        id.style.color = colores.marino
+        if (id) id.style.color = colores.marino
         serviciosMapa.forEach(servicio => {
             if (servicio.service_id !== id_servicio) {
-                document.getElementById(servicio.service_id.toString()).style.color = colores.texto2
+                const element = document.getElementById(servicio.service_id.toString());
+                if (element) element.style.color = colores.texto2
             }
         })
     }
@@ -228,15 +173,15 @@ const SidebarMap = () => {
             if (layer.is_large) return setShowModalDate(true);
         }
         if (existsLayerInMap) {
-            if (mapa_activo.mapa.getLayoutProperty(layer.layer_id, 'visibility') === 'visible' || mapa_activo.mapa.getLayoutProperty(layer.layer_id, 'visibility') === undefined) {
-                mapa_activo.mapa.setLayoutProperty(layer.layer_id, 'visibility', 'none')
-                mapa_activo.mapa.setFilter(layer.layer_id, null)
+            if (mapa_activo.mapa.getLayoutProperty(String(layer.layer_id), 'visibility') === 'visible' || mapa_activo.mapa.getLayoutProperty(String(layer.layer_id), 'visibility') === undefined) {
+                mapa_activo.mapa.setLayoutProperty(String(layer.layer_id), 'visibility', 'none')
+                mapa_activo.mapa.setFilter(String(layer.layer_id), null)
                 changeColorLayer(layer.name_layer, colores.blanco)
             } else {
                 const find_cluster = handleCheckClusterInMap(layer);
                 if (find_cluster) return alert("Desactiva el mapa de calor para apagar este layer");
 
-                mapa_activo.mapa.setLayoutProperty(layer.layer_id, 'visibility', 'visible')
+                mapa_activo.mapa.setLayoutProperty(String(layer.layer_id), 'visibility', 'visible')
                 changeColorLayer(layer.name_layer, colores.seleccion)
             }
         }
@@ -263,8 +208,10 @@ const SidebarMap = () => {
                     name_layer: `${layerSelected.name_layer}-${periodoInicial}_${periodoFinal}`,
                     is_large: 0
                 };
+                const existing = layersMapa.find(item => String(item.layer_id) === new_layer.layer_id);
+                if (existing) { await handleLayer(existing); setShowModalDate(false); return; }
                 dispatch(setLayersActivos([...features.layers_activos, new_layer]));
-                setLayersMapa([...layersMapa, new_layer])
+                setLayersMapa(current => [...current, new_layer]);
                 putDispatchDialog();
                 await processLoadLayerMap(new_layer, { periodoInicial, periodoFinal });
                 setShowModalDate(false);
@@ -286,90 +233,34 @@ const SidebarMap = () => {
     }
 
     const processLoadLayerMap = async (layer, dates_filter = null) => {
-        await cargarLayerMap(layer, dates_filter);
-        dispatch(setDialog({ title: '', status: false }));
-        changeColorLayer(layer.name_layer, colores.seleccion);
-    }
-
-    const isLayerInMap = (layer) => {
-        return !!mapa_activo.mapa.getLayer(layer.layer_id);
-    }
-
-    const cargarLayerMap = async (layer, dates_filter = null) => {
-        console.log(layer)
+        const map = mapa_activo.mapa;
+        setLayerError('');
         try {
-            if (layer.url_geoserver !== '') {
-                if (layer.tipo === 'punto') {
-                    await cargaPunto(layer, dates_filter)
-                } else if (layer.tipo === 'poligono') {
-                    await cargarPoligono(layer, dates_filter)
-                }
+            await waitForSpaceMap(map);
+            if (!['punto','poligono'].includes(layer.tipo)) throw Error('Este tipo de capa no está disponible');
+            const data = await cargarFeaturesLayer(layer.url_geoserver, dates_filter || layer.filtro_fecha);
+            if (spaceRuntime(map).disposed) return;
+            updateSpaceSource(map, layer.name_layer, data);
+            if (!map.getLayer(String(layer.layer_id))) {
+                map.addLayer({id:String(layer.layer_id),type:layer.tipo === 'poligono' ? 'fill' : 'circle',source:layer.name_layer,
+                    minzoom:layer.tipo === 'poligono' ? 6 : 10,maxzoom:layer.tipo === 'poligono' ? 18 : 24,
+                    paint:layer.tipo === 'poligono' ? {'fill-color':layer.color,'fill-opacity':layer.opacidad,'fill-outline-color':'rgb(0,0,0)'}
+                        : {'circle-radius':['/',7.142857142857142,2],'circle-color':layer.color,'circle-opacity':layer.opacidad,'circle-stroke-width':1,'circle-stroke-color':'#232323'}});
             }
+            map.setLayoutProperty(String(layer.layer_id),'visibility','visible');
+            spaceRuntime(map).layers.set(String(layer.layer_id),{...layer,filtro_fecha:dates_filter || layer.filtro_fecha});
+            changeColorLayer(layer.name_layer, colores.seleccion);
         } catch (error) {
-            console.error(error)
-        }
-    }
-
-
-    const changeColorLayer = (nombre_layer, color) => {
-        const id = document.getElementById(nombre_layer)
-        id.style.backgroundColor = color
-    }
-
-
-    const cargaPunto = async (layer, dates_filter = null) => {
-        const data = await cargarFeaturesLayer(layer.url_geoserver, dates_filter);
-        console.log(data)
-        mapa_activo.mapa.addSource(layer.name_layer, { type: 'geojson', data: data })
-        mapa_activo.mapa.addLayer({
-            "id": layer.layer_id.toString(),
-            "type": "circle",
-            "source": layer.name_layer,
-            "layout": {},
-            "minzoom": 10,
-            "maxzoom": 24,
-            "paint": { 'circle-radius': ['/', 7.142857142857142, 2], 'circle-color': layer.color, 'circle-opacity': layer.opacidad, 'circle-stroke-width': 1, 'circle-stroke-color': '#232323' },
-        })
-        mapa_activo.mapa.setLayoutProperty(layer.layer_id.toString(), 'visibility', 'visible')
-    }
-
-    const cargarPoligono = async (layer, dates_filter = null) => {
-        const data = await cargarFeaturesLayer(layer.url_geoserver, dates_filter)
-        mapa_activo.mapa.addSource(layer.name_layer, { type: 'geojson', data: data })
-        mapa_activo.mapa.addLayer({
-            id: layer.layer_id.toString(),
-            type: "fill",
-            source: layer.name_layer,
-            layout: {},
-            minzoom: 6,
-            maxzoom: 18,
-            paint: {
-                'fill-color': layer.color,
-                'fill-outline-color': 'rgb(0,0,0)',
-                'fill-opacity': layer.opacidad,
-            },
-
-        })
-    }
-
-
-    const cargarFeaturesLayer = async (url, dates_filter = null) => {
-        let cqlFilter = null;
-        let url_request = null;
-        let response = null;
-        if (dates_filter) {
-            const { periodoInicial, periodoFinal } = dates_filter;
-            cqlFilter = `fecha_filter BETWEEN '${periodoInicial}' AND '${periodoFinal}'`;
-            url_request = `${url}&cql_filter=${encodeURIComponent(cqlFilter)}`;
-            response = await fetch(url_request);
-        }
-        //if (!dates_filter) response = await fetch(url);
-        if (!dates_filter) response = await getDataGeoserver(url);
-        console.log(response)
-
-        const data = await response.data;
-        return data;
-    }
+            if (map && !spaceRuntime(map).disposed) setLayerError(error.response?.data?.message || error.message || 'No se pudo cargar la capa');
+        } finally { if (map && !spaceRuntime(map).disposed) dispatch(setDialog({title:'',status:false})); }
+    };
+    const isLayerInMap = (layer) => !!mapa_activo.mapa?.getLayer(String(layer.layer_id));
+    const cargarLayerMap = (layer,dates_filter=null) => processLoadLayerMap(layer,dates_filter);
+    const changeColorLayer = (name,color) => {
+        const element = document.getElementById(name);
+        if (element) element.style.backgroundColor = color;
+    };
+    const cargarFeaturesLayer = (url,range=null) => readCatalogLayer(url,range,mapa_seleccionado.place_id);
 
     const handleToggleMenu = () => {
         const service_carto = serviciosMapa.filter(servicio => servicio.service_id === idServicioActivo)[0];
@@ -400,6 +291,7 @@ const SidebarMap = () => {
                         )}
                     </MenuItem>
 
+                    {!isCollapsed && layerError && <Alert severity="error" sx={{mx:2,mb:2}}>{layerError}</Alert>}
                     {!isCollapsed && catalogStatus === 'loading' && (
                         <Box role="status" aria-label="Cargando servicios y capas" sx={{ px: 2, pb: 2 }}>
                             <Skeleton height={40} /><Skeleton height={64} /><Skeleton height={40} />

@@ -1,11 +1,12 @@
+import PropTypes from 'prop-types';
 import { useState, useEffect } from 'react';
 
 // API
-import { getUsersForNotification } from '../../api/user';
+import { getSpaceUsers } from '../../api/map';
 
 // COMPONENTS
 import { getIcon } from '../../data/Icons';
-import { sendNotificationService, uploadImageNotificationService, saveNotificationBdService } from '../../services/push-notification.service';
+import { sendNotificationService, uploadImageNotificationService } from '../../services/push-notification.service';
 
 // LIBRERIES
 import { useSelector } from 'react-redux';
@@ -14,7 +15,7 @@ import { useSelector } from 'react-redux';
 
 const Notification = ({ data }) => {
 
-    const user_session = useSelector((state) => state.user);
+    const placeId = useSelector(state => state.plaza_mapa.place_id);
 
     const { setShowTools, setShowModal } = data;
 
@@ -30,89 +31,58 @@ const Notification = ({ data }) => {
 
 
     useEffect(() => {
-        getInitGestores();
+        getInitGestores().catch(() => alert('No se pudieron cargar los destinatarios de la plaza'));
     }, [])
 
+    useEffect(() => () => { if (image) URL.revokeObjectURL(image); }, [image]);
+
     const getInitGestores = async () => {
-        const data = await getUsersForNotification();
+        const { data } = await getSpaceUsers(placeId);
         const users = filterUsers(data);
         setGestores(users);
     }
 
     const filterUsers = (users) => {
         const users_filter = users.filter(user => {
-            return user.activo && user.id_user_push
+            return user.can_notify
         })
         return users_filter;
     }
 
     const handleChangeGestor = (e) => {
-        const values = Array.from(event.target.selectedOptions, option => option.value);
+        const values = Array.from(e.target.selectedOptions, option => option.value);
         const gestoresFiltrados = gestores.filter(gestor => values.includes(gestor.id_usuario.toString()));
         setGestoresSeleccionados(gestoresFiltrados);
     }
 
     const handlePhoto = (e) => {
-        let image = URL.createObjectURL(e.target.files[0]);
-        setImage(image);
+        const selected = e.target.files?.[0];
+        if (!selected) return;
+        if (!['image/jpeg','image/png','image/webp'].includes(selected.type) || selected.size > 5*1024*1024) return alert('Selecciona una imagen JPG, PNG o WebP de hasta 5 MB');
+        if (image) URL.revokeObjectURL(image);
+        const preview = URL.createObjectURL(selected);
+        setImage(preview);
         setFile(e.target.files[0]);
     }
 
     const handleSendNotification = async () => {
+        if (isLoading) return;
+        if (![headings.trim(),contents.trim(),category].every(Boolean)) return alert('Título, categoría y contenido son obligatorios');
+        if (typeMessage === '2' && !gestoresSeleccionados.length) return alert('Selecciona al menos un destinatario');
         setIsLoading(true);
-        if ([headings, contents, category].includes('')) {
-            alert("Titulo, categoria y contenido son obligatorios");
-            return;
-        }
-        let image_url = '';
-        if (file) {
-            const formData = new FormData();
-            formData.append('image', file);
-            const resp_upload_image = await uploadImageNotificationService(formData);
-            image_url = resp_upload_image.url_image;
-        }
-        const data = {
-            category, contents, headings,
-            type: typeMessage,
-            image_url: image_url,
-            users: typeMessage === "1" ? [] : gestoresSeleccionados,
-        }
-        sendNotificationService(data)
-            .then(async message => {
-                const notification_id = message.data.response.id;
-                let arr = null;
-                if (typeMessage === "1") arr = gestores;
-                if (typeMessage === "2") arr = gestoresSeleccionados;
-                for (let gestor of arr) {
-                    await saveInfoNotificationBd(notification_id, gestor, image_url);
-                }
-                //todo quitar el alert y poner otro tipo de mensaje
-                alert(message.data.message);
-                setIsLoading(false);
-                cleanData();
-                handleCancel();
-            }).catch(error => console.log("No se pudo enviar la notificación ", error))
-    }
-
-    const saveInfoNotificationBd = async (notification_id, user, image_url) => {
-        if (notification_id) {
-            const data = {
-                id_push_notification: notification_id,
-                id_usuario: user.id_usuario,
-                id_user_push: user.id_user_push,
-                mensaje: contents,
-                titulo: headings,
-                leido: 0,
-                url_img: image_url,
-                categoria: category,
-                tipo: typeMessage,
-                usuario_creo: user_session.user_id
+        try {
+            let image_url = '';
+            if (file) {
+                const formData = new FormData(); formData.append('image',file);
+                image_url = (await uploadImageNotificationService(formData,placeId)).url_image;
             }
-            saveNotificationBdService(data)
-                .then(message => { })
-                .catch(error => console.error(error))
-        }
-    }
+            const result = await sendNotificationService({place_id:placeId,category,contents,headings,type:typeMessage,
+                image_url,users:typeMessage === '1' ? [] : gestoresSeleccionados.map(user => user.id_usuario)});
+            alert(result.data.message);
+            cleanData(); handleCancel();
+        } catch (error) { alert(error.response?.data?.message || 'No se pudo confirmar el envío. Verifica el resultado antes de reintentar.'); }
+        finally { setIsLoading(false); }
+    };
 
     const cleanData = () => {
         setTypeMessage("1")
@@ -120,6 +90,7 @@ const Notification = ({ data }) => {
         setHeadings('');
         setContents('');
         setCategory('');
+        if (image) URL.revokeObjectURL(image);
         setImage('');
         setFile(null);
     }
@@ -191,7 +162,7 @@ const Notification = ({ data }) => {
                                 Cancelar
                             </button>
                             <button className="sero-tool-button sero-tool-primary"
-                                onClick={handleSendNotification}
+                                disabled={isLoading} onClick={handleSendNotification}
                             >
                                 {getIcon('CheckCircleIcon', {})}
                                 Enviar
@@ -207,3 +178,4 @@ const Notification = ({ data }) => {
 }
 
 export default Notification
+Notification.propTypes = {data: PropTypes.object.isRequired};

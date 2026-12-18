@@ -3,7 +3,8 @@ import axios from './axios'
 export const serviceMapByIdPlaza = (place_id) => axios.get(`/ServiceMapByIdPlaza/${place_id}`);
 export const layerMapByIdPlaza = (place_id) => axios.get(`/LayersMapByIdPlaza/${place_id}`);
 
-export const uploadImageApi = async (formData) => {
+export const uploadImageApi = async (formData, placeId) => {
+    formData.set('place_id', String(placeId));
     return axios.post('/upload-image-notification', formData, {
         headers: {
             'Content-Type': 'multipart/form-data',
@@ -21,4 +22,6 @@ export const sendDataProjectWorkspace = (data) => axios.post('/save-workspace', 
 
 export const sendDataProjectShareWorkspace = (data) => axios.post('/save-project-share', data);
 
-export const getProjectsByUser = (userId) => axios.get(`/get-projects-by-user/${userId}`);
+export const getProjectsByUser = (userId, placeId) => axios.get(`/get-projects-by-user/${userId}`, { params: { place_id: placeId } });
+
+export const getSpaceUsers = (placeId) => axios.get(`/space/users/${placeId}`);
