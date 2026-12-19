@@ -1,6 +1,17 @@
 # Frontend: estado vigente e índice
 
-Actualizado: 18/12/2026. Leer AGENTS.md del repositorio y luego sólo la guía del tema.
+Actualizado: 19/12/2026. Leer AGENTS.md del repositorio y luego sólo la guía del tema.
+
+## Dominio de API y WebSocket — 19/12/2026
+
+Producción web preparada para `nodep.erpp.shop`, conservando `/sero-web/api` y
+`/sero-web/ws`; ejemplo y pruebas actualizados. Desarrollo local y clientes móviles
+sin cambios. Backend remoto: HTTPS health200, contexto401 y WebSocket101 comprobados;
+pruebas de configuración, lint del alcance y build optimizado aprobados; bundle con
+URLs nuevas y sin dominio anterior. Avisos existentes de build conservados. Sin
+despliegue ni recorrido autenticado del agente. Usuario confirmó funcionamiento
+local con `npm run dev -- --mode production` contra producción y solicitó los commits.
+[Detalle y comprobaciones](../../sero_web_backend/docs/PRODUCTION_MOBILE_PREPARATION.md#cambio-de-dominio-web--19122026).
 
 ## Valores completos de filtros y servicio activo — 18/12/2026
 
@@ -141,7 +152,7 @@ SQL/permisos preparados sólo local con autorización; vinculación apagada hast
 
 - Web correcta: este repositorio, React/Vite/MUI; no la carpeta hermana ser0.
 - .env.local conserva desarrollo. .env.production versionado apunta a API
-  https://seroapi.store/sero-web/api, WS wss://seroapi.store/sero-web/ws y REST externo
+  https://nodep.erpp.shop/sero-web/api, WS wss://nodep.erpp.shop/sero-web/ws y REST externo
   https://pulso-democratico.fly.dev/api. VITE_* es público; nunca secretos.
 - Vite valida destinos públicos/TLS en producción. Variables del proceso o archivos locales
   pueden afectar precedencia; comprobarlas al preparar el candidato, sin sobrescribir privadas.
