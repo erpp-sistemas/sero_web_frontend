@@ -7,6 +7,8 @@
 // S06-f: fotos de alto máximo 420 px (caben fotos y mapa), botones explicados, aviso del nuevo estado de la cuenta tras un cambio
 // ("Ahora está incompleta…" con cómo completarla, o "Lista para ficha" con "Siguiente incompleta") y miniaturas en las otras
 // fotos del día y en las fachadas pasadas.
+// S06-g: "Otras fotos de ese día" explica lo que se puede hacer con cada foto. Si para usar una hay que quitar otra (una de campo
+// más reciente, cuya hora no se cambia), "Usar esta como principal" lo hace en un clic tras confirmar, con bitácora y Deshacer.
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import PropTypes from 'prop-types'
 import {
@@ -19,8 +21,8 @@ import AddPhotoAlternateOutlinedIcon from '@mui/icons-material/AddPhotoAlternate
 import ZoomInOutlinedIcon from '@mui/icons-material/ZoomInOutlined'
 import { colores } from '../../tema/seroTheme'
 import { mensajeDeError } from '../../api/usuariosAdmin'
-import { pagosBetaCopiarFachadaRequest, pagosBetaMarcaRequest, pagosBetaRevisionRequest } from '../../api/pagosValidosBeta'
-import { operacionOrdenFotoRequest } from '../../api/operacion'
+import { pagosBetaCopiarFachadaRequest, pagosBetaMarcaRequest, pagosBetaRevisionRequest, pagosBetaUsarPrincipalRequest } from '../../api/pagosValidosBeta'
+import { operacionDeshacerFotoRequest, operacionOrdenFotoRequest } from '../../api/operacion'
 import { ChipEstado, EstadoPantalla } from '../usuarios/componentes/comunes'
 import DialogoAjusteFoto from '../operacion/componentes/DialogoAjusteFoto'
 import DialogoDeshacer from '../operacion/componentes/DialogoDeshacer'
@@ -47,6 +49,12 @@ const sePuedeHacerPrincipal = (f, visibles) => {
 	const despues = iguales.slice(iguales.findIndex((x) => x.id === f.id) + 1)
 	return seMueve(f) || despues.every(seMueve)
 }
+// Fotos más recientes de su tipo cuya hora no se cambia: para que f quede como principal hay que quitarlas (el servidor decide).
+const bloqueadoras = (f, visibles) => {
+	const iguales = visibles.filter((x) => x.clase === f.clase)
+	return iguales.slice(iguales.findIndex((x) => x.id === f.id) + 1).filter((x) => !seMueve(x))
+}
+const horaCorta = (f) => (f?.hora ? String(f.hora).slice(11, 19) : '')
 const enCampoDeTexto = (e) => ['INPUT', 'TEXTAREA', 'SELECT'].includes(e.target?.tagName) || e.target?.isContentEditable
 
 // ---------------------------------------------------------------------------------------------------------------
@@ -136,6 +144,53 @@ const DialogoCopiar = ({ pedido, onCerrar, onConfirmar }) => {
 }
 DialogoCopiar.propTypes = { pedido: PropTypes.object, onCerrar: PropTypes.func.isRequired, onConfirmar: PropTypes.func.isRequired }
 
+// S06-g: confirmar "Usar esta como principal". El servidor dice qué se quitará (lo que se aplica es exactamente eso).
+const DialogoUsarPrincipal = ({ pedido, onCerrar, onConfirmar }) => {
+	const [plan, setPlan] = useState(null)
+	const [error, setError] = useState('')
+	const [comentario, setComentario] = useState('')
+	const [enviando, setEnviando] = useState(false)
+	useEffect(() => {
+		setPlan(null); setError(''); setComentario('')
+		if (!pedido) return undefined
+		let vivo = true
+		pedido.revisar().then((r) => { if (vivo) setPlan(r) }).catch((e) => { if (vivo) setError(mensajeDeError(e, 'No se pudo revisar qué pasaría.')) })
+		return () => { vivo = false }
+	}, [pedido])
+	if (!pedido) return null
+	const confirmar = async () => {
+		setEnviando(true)
+		setError('')
+		const r = await onConfirmar(plan, comentario.trim())
+		setEnviando(false)
+		if (r) setError(r)
+	}
+	const faltaComentario = pedido.pideComentario && comentario.trim().length < 10
+	return (
+		<Dialog open onClose={enviando ? undefined : onCerrar} maxWidth="sm" fullWidth aria-labelledby="pv-usar-titulo">
+			<DialogTitle id="pv-usar-titulo">Usar esta {TITULO[pedido.foto.clase]?.toLowerCase()} como principal</DialogTitle>
+			<DialogContent>
+				<Box sx={{ display: 'flex', gap: 2, alignItems: 'flex-start' }}>
+					{pedido.foto.mini ? <Miniatura token={pedido.foto.mini} alt={`${TITULO[pedido.foto.clase]} de las ${horaCorta(pedido.foto)}`} ancho={160} alto={120} />
+						: <Box component="img" src={pedido.foto.url} alt="" sx={{ width: 160, height: 120, objectFit: 'cover', borderRadius: '4px' }} />}
+					<Box sx={{ flex: 1 }}>
+						{!plan && !error && <><Skeleton width="90%" /><Skeleton width="70%" /></>}
+						{plan && <Typography sx={{ fontSize: 14, color: colores.tinta }}>{plan.texto}</Typography>}
+						{plan?.quitar?.length > 0 && <Typography sx={{ fontSize: 13, color: colores.texto2, mt: 1 }}>La foto quitada no se borra: queda en los cambios de la visita y vuelve con Deshacer. La ficha y Pagos válidos usarán esta.</Typography>}
+					</Box>
+				</Box>
+				{pedido.pideComentario && <TextField sx={{ mt: 2 }} fullWidth size="small" multiline minRows={2} required label="Comentario (visita de hace más de 90 días)" value={comentario} onChange={(e) => setComentario(e.target.value)} inputProps={{ maxLength: 200 }} />}
+				{error && <Alert severity="error" sx={{ mt: 1.5 }}>{error}</Alert>}
+			</DialogContent>
+			<DialogActions sx={{ px: 3, pb: 2 }}>
+				<Button variant="outlined" onClick={onCerrar} disabled={enviando}>Cancelar</Button>
+				<Button variant="contained" onClick={confirmar} disabled={enviando || !plan || plan.ya_es || faltaComentario}>{enviando ? 'Guardando…' : 'Usar esta como principal'}</Button>
+			</DialogActions>
+		</Dialog>
+	)
+}
+DialogoUsarPrincipal.propTypes = { pedido: PropTypes.object, onCerrar: PropTypes.func.isRequired, onConfirmar: PropTypes.func.isRequired }
+
 // ---------------------------------------------------------------------------------------------------------------
 const Revision = ({ filtros, fila, focos, focoLista, fotoInicial, posicion, onAnterior, onSiguiente, onSiguienteIncompleta, onVolver, onCambio }) => {
 	const [datos, setDatos] = useState(null)
@@ -149,6 +204,7 @@ const Revision = ({ filtros, fila, focos, focoLista, fotoInicial, posicion, onAn
 	const [verPosicion, setVerPosicion] = useState(false)
 	const [noSirve, setNoSirve] = useState(null)
 	const [copiar, setCopiar] = useState(null)
+	const [usar, setUsar] = useState(null)
 	const [visor, setVisor] = useState(null)
 	const [menu, setMenu] = useState(null)
 	const [soltando, setSoltando] = useState('')
@@ -184,8 +240,8 @@ const Revision = ({ filtros, fila, focos, focoLista, fotoInicial, posicion, onAn
 
 	// Tras cualquier cambio: la revisión y la fila de la lista (con sus focos) se recalculan al momento.
 	const trasCambio = useCallback(async (texto) => {
-		setAjuste(null); setDeshacer(null); setUbicacion(null); setVerPosicion(false); setNoSirve(null); setCopiar(null)
-		setAviso(texto ? { tipo: 'success', texto } : null)
+		setAjuste(null); setDeshacer(null); setUbicacion(null); setVerPosicion(false); setNoSirve(null); setCopiar(null); setUsar(null)
+		setAviso(texto ? (typeof texto === 'string' ? { tipo: 'success', texto } : { tipo: 'success', ...texto }) : null)
 		await Promise.all([cargar({ mantenerAviso: true }), onCambio(cuenta)])
 	}, [cargar, onCambio, cuenta])
 
@@ -244,6 +300,33 @@ const Revision = ({ filtros, fila, focos, focoLista, fotoInicial, posicion, onAn
 			setOcupado(false)
 		}
 	}
+	// S06-g: "Usar esta como principal" (desde el botón o al arrastrarla a la principal cuando hay que quitar otra).
+	const pedirUsar = (foto) => setUsar({
+		foto,
+		pideComentario: Boolean(v?.puede_fecha?.pide_comentario),
+		revisar: async () => (await pagosBetaUsarPrincipalRequest(filtros, cuenta, gestion, { foto: foto.id })).data,
+	})
+	const usarComoPrincipal = async (plan, comentario) => {
+		try {
+			const { data } = await pagosBetaUsarPrincipalRequest(filtros, cuenta, gestion, { foto: usar.foto.id, aplicar: true, quitar: plan.quitar.map((x) => x.id), comentario })
+			await trasCambio({ texto: data.hecho, pasos: data.pasos })
+			return null
+		} catch (e) {
+			return mensajeDeError(e, 'No se pudo usar esa foto como principal.')
+		}
+	}
+	const deshacerPasos = async (pasos) => {
+		setOcupado(true)
+		try {
+			for (const id of [...pasos].reverse()) await operacionDeshacerFotoRequest(ctxOp, id, { motivo: 'error', cascada: true })
+			await trasCambio('Deshecho: las fotos quedaron como estaban.')
+		} catch (e) {
+			setAviso({ tipo: 'error', texto: mensajeDeError(e, 'No se pudo deshacer. Revisa los cambios de la visita.') })
+			await cargar({ mantenerAviso: true })
+		} finally {
+			setOcupado(false)
+		}
+	}
 	const copiarFachada = async (comentario) => {
 		try {
 			const { data } = await pagosBetaCopiarFachadaRequest(filtros, cuenta, gestion, { id_foto_origen: copiar.foto.id, comentario })
@@ -265,7 +348,10 @@ const Revision = ({ filtros, fila, focos, focoLista, fotoInicial, posicion, onAn
 			if (!foto) return
 			if (foto.clase === tipo) {
 				if (!puedeEditar) return setAviso({ tipo: 'error', texto: 'No puedes cambiar las fotos de esta visita.' })
-				if (!sePuedeHacerPrincipal(foto, visibles)) return setAviso({ tipo: 'warning', texto: 'Hay una foto más reciente tomada en campo y su hora no se cambia. Para usar esta, quita primero la otra de la visita.' })
+				if (!sePuedeHacerPrincipal(foto, visibles)) {
+					if (!puedeQuitar) return setAviso({ tipo: 'warning', texto: `Para usar esta hay que quitar de la visita la de las ${horaCorta(bloqueadoras(foto, visibles)[0])} (su hora no se cambia), y no tienes permiso para quitar fotos.` })
+					return pedirUsar(foto)
+				}
 				hacerPrincipal(foto)
 			} else if (puedeEditar) setAjuste({ accion: 'cambiar_tipo', visita: v, foto })
 			return
@@ -277,7 +363,7 @@ const Revision = ({ filtros, fila, focos, focoLista, fotoInicial, posicion, onAn
 	// --- Teclado: S sirve, N no sirve, ← → foto (y cuenta al pasar del borde)
 	useEffect(() => {
 		const tecla = (e) => {
-			if (enCampoDeTexto(e) || ajuste || deshacer || ubicacion || verPosicion || noSirve || copiar || visor || ocupado) return
+			if (enCampoDeTexto(e) || ajuste || deshacer || ubicacion || verPosicion || noSirve || copiar || usar || visor || ocupado) return
 			if (e.ctrlKey || e.metaKey || e.altKey) return
 			const k = e.key.toLowerCase()
 			if (k === 's' && fotoEnfocada && datos?.puede?.marcar) { e.preventDefault(); marcar(fotoEnfocada, 'sirve') }
@@ -289,6 +375,22 @@ const Revision = ({ filtros, fila, focos, focoLista, fotoInicial, posicion, onAn
 		return () => window.removeEventListener('keydown', tecla)
 	})
 
+	// Texto de "Otras fotos de ese día" según lo que de verdad se puede hacer con ellas.
+	const textoOtras = (() => {
+		if (!puedeEditar) return 'Solo puedes verlas: no puedes cambiar las fotos de esta visita.'
+		const deTipo = otras.filter((f) => TIPOS.includes(f.clase))
+		const hacer = deTipo.filter((f) => sePuedeHacerPrincipal(f, visibles)).length
+		const usarlas = deTipo.length - hacer
+		const partes = []
+		if (hacer) partes.push(`${hacer === 1 ? 'Una se puede' : `${hacer} se pueden`} usar con “Hacer principal” o arrastrándola a la principal de su tipo.`)
+		if (usarlas) {
+			partes.push(puedeQuitar
+				? `${usarlas === 1 ? `Para usar ${deTipo.length === 1 ? 'esta' : 'la otra'}` : `Para usar ${usarlas === deTipo.length ? 'estas' : `las otras ${usarlas}`}`} hay que quitar de la visita una foto más reciente de su tipo (de campo: su hora no se cambia). “Usar como principal” lo hace en un clic, con Deshacer; también al arrastrarla a la principal.`
+				: 'Para usar las demás habría que quitar de la visita una foto de campo más reciente, y no tienes permiso para quitar fotos.')
+		}
+		if (principales.some((x, k) => !x && (TIPOS[k] !== 'fachada' || localizado))) partes.push('También puedes arrastrar una foto al hueco que falta.')
+		return partes.join(' ') || 'Son fotos de otro tipo: no cuentan para la ficha.'
+	})()
 	const avisoFila = fila.falta.length ? fila.falta.map((k) => FALTA_TEXTO[k]).join(' · ') : null
 	const pide = localizado ? 'fachada + evidencia + ubicación de la visita (predio localizado)' : 'evidencia + ubicación de la visita (no se pide fachada)'
 	const ubic = datos?.ubicacion_visita ? { lat: datos.ubicacion_visita.latitud, lon: datos.ubicacion_visita.longitud } : null
@@ -368,7 +470,12 @@ const Revision = ({ filtros, fila, focos, focoLista, fotoInicial, posicion, onAn
 				)}
 			</Box>
 
-			{aviso && <Alert severity={aviso.tipo} onClose={() => setAviso(null)} sx={{ mb: 2 }}>{aviso.texto}</Alert>}
+			{aviso && (
+				<Alert severity={aviso.tipo} onClose={() => setAviso(null)} sx={{ mb: 2 }}
+					action={aviso.pasos?.length ? <Button color="inherit" size="small" onClick={() => deshacerPasos(aviso.pasos)} disabled={ocupado}>Deshacer</Button> : undefined}>
+					{aviso.texto}
+				</Alert>
+			)}
 			{transicion?.a === fila.foco && (
 				<Alert role="status" severity={fila.foco === 'listos' ? 'success' : fila.foco === 'incompletos' ? 'warning' : 'info'} sx={{ mb: 2 }}
 					action={fila.foco === 'listos' && onSiguienteIncompleta ? <Button color="inherit" size="small" onClick={onSiguienteIncompleta} endIcon={<ChevronRightIcon />}>Siguiente incompleta</Button> : null}>
@@ -432,22 +539,37 @@ const Revision = ({ filtros, fila, focos, focoLista, fotoInicial, posicion, onAn
 						<Typography id="pv-otras" component="h3" sx={{ fontSize: 14, fontWeight: 500, color: colores.tinta, mb: 0.5 }}>Otras fotos de ese día ({otras.length})</Typography>
 						{otras.length === 0 ? <Typography sx={{ fontSize: 13, color: colores.texto3 }}>No hay más fotos de la cuenta ese día.</Typography> : (
 							<>
-								<Typography sx={{ fontSize: 12, color: colores.texto3, mb: 1 }}>Arrástralas a la principal de su tipo (o al hueco que falta) o usa “Hacer principal”.</Typography>
+								<Typography sx={{ fontSize: 12.5, color: colores.texto2, mb: 1 }}>{textoOtras}</Typography>
 								<Box sx={{ display: 'flex', gap: 1.5, flexWrap: 'wrap' }}>
 									{otras.map((f) => {
 										const sePuede = sePuedeHacerPrincipal(f, visibles)
+										const deTipo = TIPOS.includes(f.clase)
+										const quita = deTipo && !sePuede ? bloqueadoras(f, visibles) : []
+										const accion = !puedeEditar || !deTipo ? null : sePuede ? 'hacer' : puedeQuitar ? 'usar' : null
 										return (
-											<Box key={f.id} draggable={puedeEditar} onDragStart={(e) => { e.dataTransfer.setData(MIME_FOTO, f.id); e.dataTransfer.effectAllowed = 'move' }} sx={{ width: 140, cursor: puedeEditar ? 'grab' : 'default' }}>
-												<ButtonBase onClick={() => setVisor({ indice: visibles.indexOf(f) })} aria-label={`Ampliar ${TITULO[f.clase]?.toLowerCase() ?? 'foto'} de las ${textoHoraFoto(f)}`} sx={{ display: 'block', width: '100%' }}>
-													{f.mini
-														? <Miniatura token={f.mini} alt="" ancho={140} alto={105} />
-														: <Box component="img" src={f.url} alt="" draggable={false} sx={{ width: '100%', height: 105, objectFit: 'cover', borderRadius: '4px', border: `1px solid ${colores.linea}` }} />}
-												</ButtonBase>
-												<Typography sx={{ fontSize: 12, color: colores.tinta }}>{TITULO[f.clase] ?? f.tipo}</Typography>
+											<Box key={f.id} draggable={puedeEditar} onDragStart={(e) => { e.dataTransfer.setData(MIME_FOTO, f.id); e.dataTransfer.effectAllowed = 'move' }} sx={{ width: 150, cursor: puedeEditar ? 'grab' : 'default' }}>
+												<Box sx={{ position: 'relative' }}>
+													<ButtonBase onClick={() => setVisor({ indice: visibles.indexOf(f) })} aria-label={`Ampliar ${TITULO[f.clase]?.toLowerCase() ?? 'foto'} de las ${textoHoraFoto(f)}`} sx={{ display: 'block', width: '100%', borderRadius: '4px' }}>
+														{f.mini
+															? <Miniatura token={f.mini} alt="" ancho={150} alto={112} />
+															: <Box component="img" src={f.url} alt="" draggable={false} sx={{ width: '100%', height: 112, objectFit: 'cover', borderRadius: '4px', border: `1px solid ${colores.linea}` }} />}
+													</ButtonBase>
+													{accion && (
+														<Button size="small" variant="contained" disabled={ocupado}
+															onClick={() => (accion === 'hacer' ? hacerPrincipal(f) : pedirUsar(f))}
+															aria-label={`${accion === 'hacer' ? 'Hacer principal' : 'Usar como principal'} la ${TITULO[f.clase].toLowerCase()} de las ${textoHoraFoto(f)}`}
+															sx={{ position: 'absolute', left: 6, right: 6, bottom: 6, minHeight: 28, py: 0.25, px: 0.5, fontSize: 12, whiteSpace: 'nowrap', boxShadow: '0 1px 3px rgba(0,0,0,.35)' }}>
+															{accion === 'hacer' ? 'Hacer principal' : 'Usar como principal'}
+														</Button>
+													)}
+												</Box>
+												<Typography sx={{ fontSize: 12, color: colores.tinta, mt: 0.5 }}>{TITULO[f.clase] ?? f.tipo}</Typography>
 												<Typography sx={{ fontSize: 11, color: colores.texto3, ...tnum }}>{textoHoraFoto(f)}</Typography>
-												{puedeEditar && TIPOS.includes(f.clase) && (sePuede
-													? <Button size="small" sx={{ ml: -1 }} onClick={() => hacerPrincipal(f)} disabled={ocupado}>Hacer principal</Button>
-													: <Typography sx={{ fontSize: 11, color: colores.texto3 }}>Hay una de campo más reciente: quítala para usar esta.</Typography>)}
+												{quita.length > 0 && (
+													<Typography sx={{ fontSize: 11, color: colores.texto3 }}>
+														{puedeQuitar ? `Para usarla se quita la de las ${quita.map(horaCorta).join(' y ')}` : `Para usarla hay que quitar la de las ${quita.map(horaCorta).join(' y ')} (necesitas permiso para quitar fotos)`}
+													</Typography>
+												)}
 											</Box>
 										)
 									})}
@@ -493,6 +615,7 @@ const Revision = ({ filtros, fila, focos, focoLista, fotoInicial, posicion, onAn
 			<VisorFotos abierto={Boolean(visor)} fotos={visibles} indice={visor?.indice ?? 0} cuenta={cuenta} onCambiar={(indice) => setVisor({ indice })} onCerrar={() => setVisor(null)} />
 			<DialogoNoSirve foto={noSirve} motivos={datos?.motivos_revision ?? []} onCerrar={() => setNoSirve(null)} onConfirmar={(m, c) => marcar(noSirve, 'no_sirve', m, c)} />
 			<DialogoCopiar pedido={copiar} onCerrar={() => setCopiar(null)} onConfirmar={copiarFachada} />
+			<DialogoUsarPrincipal pedido={usar} onCerrar={() => setUsar(null)} onConfirmar={usarComoPrincipal} />
 			{ctxOp && v && (
 				<>
 					<DialogoAjusteFoto pedido={ajuste} contexto={ctxOp} idUsuario={v.id_gestor} fecha={v.dia} pideComentario={Boolean(v.puede_fecha?.pide_comentario)}

@@ -30,3 +30,7 @@ export const pagosBetaCopiarFachadaRequest = (filtros, cuenta, gestion, cuerpo) 
 // S06-f: miniatura de una foto (token que da el servidor en la lista y en la revisión). Se pide con la sesión.
 export const pagosBetaMiniaturaRequest = (token, signal) =>
 	axios.get(`/pagos-validos-beta/miniatura/${token}`, { responseType: 'blob', timeout: 60000, signal })
+
+// S06-g: "Usar esta como principal". cuerpo: { foto: 'campo-123' } devuelve qué pasaría; con { aplicar: true, quitar: [...], comentario? } lo hace.
+export const pagosBetaUsarPrincipalRequest = (filtros, cuenta, gestion, cuerpo) =>
+	axios.post('/pagos-validos-beta/revision/usar-principal', cuerpo, { params: { ...params(filtros), cuenta, gestion: gestion ?? '' }, timeout: 60000 })
