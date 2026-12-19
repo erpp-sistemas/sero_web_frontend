@@ -6,8 +6,8 @@ import { loadEnv } from 'vite';
 import { validateProductionUrls } from '../scripts/production-config.mjs';
 
 const valid = {
-  VITE_API_URL: 'https://seroapi.store/sero-web/api',
-  VITE_WS_URL: 'wss://seroapi.store/sero-web/ws',
+  VITE_API_URL: 'https://nodep.erpp.shop/sero-web/api',
+  VITE_WS_URL: 'wss://nodep.erpp.shop/sero-web/ws',
   VITE_REST_URL: 'https://pulso-democratico.fly.dev/api',
 };
 
@@ -15,7 +15,7 @@ test('production file wins over existing local development URLs', () => {
   const env = loadEnv('production', process.cwd(), 'VITE_');
   assert.doesNotThrow(() => validateProductionUrls(env));
   for (const [key, value] of Object.entries(valid)) assert.equal(env[key], value);
-  assert.match(readFileSync('.env.production', 'utf8'), /VITE_API_URL=https:\/\/seroapi.store/);
+  assert.match(readFileSync('.env.production', 'utf8'), /VITE_API_URL=https:\/\/nodep.erpp.shop/);
 });
 
 test('every production service rejects local destinations, plain HTTP and credentials', () => {
