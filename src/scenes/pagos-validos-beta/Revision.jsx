@@ -4,6 +4,9 @@
 // foto de la visita (con deshacer en el historial). Fachada de una visita pasada (D6). Ubicación de la visita y posición del predio
 // con su corrección en un diálogo. Todo con las rutas de Fotos de las visitas y Posiciones (mismos permisos, bitácoras y deshacer).
 // Cada cambio recalcula la fila en la lista (onCambio) para que los focos cambien al momento.
+// S06-f: fotos de alto máximo 420 px (caben fotos y mapa), botones explicados, aviso del nuevo estado de la cuenta tras un cambio
+// ("Ahora está incompleta…" con cómo completarla, o "Lista para ficha" con "Siguiente incompleta") y miniaturas en las otras
+// fotos del día y en las fachadas pasadas.
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import PropTypes from 'prop-types'
 import {
@@ -29,7 +32,10 @@ import LimiteMapa from '../../components/mapa/LimiteMapa'
 import { origenFoto, textoHoraFoto } from '../operacion/componentes/ajustesFotos'
 import { coordenadas, metrosEntre, metrosTexto } from '../operacion/posiciones/comun'
 import DialogoPosicion from './DialogoPosicion'
+import Miniatura from './Miniatura'
 import { FALTA_TEXTO, fechaHora, fechaLarga, mono, numero, pesos, tnum } from './comun'
+
+const ALTO_FOTO = 'clamp(220px, 44vh, 420px)'
 
 const TIPOS = ['fachada', 'evidencia']
 const TITULO = { fachada: 'Fachada', evidencia: 'Evidencia' }
@@ -131,7 +137,7 @@ const DialogoCopiar = ({ pedido, onCerrar, onConfirmar }) => {
 DialogoCopiar.propTypes = { pedido: PropTypes.object, onCerrar: PropTypes.func.isRequired, onConfirmar: PropTypes.func.isRequired }
 
 // ---------------------------------------------------------------------------------------------------------------
-const Revision = ({ filtros, fila, posicion, onAnterior, onSiguiente, onVolver, onCambio }) => {
+const Revision = ({ filtros, fila, focos, focoLista, fotoInicial, posicion, onAnterior, onSiguiente, onSiguienteIncompleta, onVolver, onCambio }) => {
 	const [datos, setDatos] = useState(null)
 	const [cargando, setCargando] = useState(true)
 	const [error, setError] = useState(null)
@@ -148,6 +154,14 @@ const Revision = ({ filtros, fila, posicion, onAnterior, onSiguiente, onVolver, 
 	const [soltando, setSoltando] = useState('')
 	const [ocupado, setOcupado] = useState(false)
 	const vigente = useRef('')
+	// Si un cambio mueve la cuenta de foco, se avisa su nuevo estado aquí mismo (sin sacarla de la revisión): de dónde a dónde.
+	const focoPrevio = useRef(fila.foco)
+	const [transicion, setTransicion] = useState(null)
+	useEffect(() => {
+		if (fila.foco !== focoPrevio.current) setTransicion({ de: focoPrevio.current, a: fila.foco })
+		focoPrevio.current = fila.foco
+	}, [fila.foco])
+	const fotoPedida = useRef(fotoInicial)
 	const cuenta = fila.cuenta
 	const gestion = fila.fecha_gestion ?? ''
 
@@ -188,14 +202,27 @@ const Revision = ({ filtros, fila, posicion, onAnterior, onSiguiente, onVolver, 
 	const localizado = fila.estatus_predio === 'Predio localizado'
 	const revisables = principales.filter(Boolean)
 	const fotoEnfocada = revisables[Math.min(enfocada, revisables.length - 1)] ?? null
+	// Clic en la miniatura de la lista: la revisión abre enfocada en esa foto.
+	useEffect(() => {
+		if (!fotoPedida.current || !revisables.length) return
+		const i = revisables.findIndex((f) => f.clase === fotoPedida.current)
+		fotoPedida.current = null
+		if (i >= 0) setEnfocada(i)
+	}, [revisables])
 
 	// --- Acciones
 	const marcar = async (foto, resultado, motivo, comentario) => {
 		setOcupado(true)
 		try {
 			await pagosBetaMarcaRequest(filtros, cuenta, gestion, { id_foto: foto.id_foto, resultado, motivo, comentario })
-			await trasCambio(resultado === 'sirve' ? `${TITULO[foto.clase]}: sirve.` : `${TITULO[foto.clase]} quitada de la visita (no sirve). Se puede regresar desde los cambios.`)
-			if (resultado === 'sirve') setEnfocada((i) => Math.min(i + 1, Math.max(0, revisables.length - 1)))
+			if (resultado === 'sirve') {
+				// "Sirve" no cambia fotos: el teclado queda libre en cuanto se guarda (la revisión y la lista se recargan atrás).
+				setEnfocada((i) => Math.min(i + 1, Math.max(0, revisables.length - 1)))
+				setOcupado(false)
+				trasCambio(`${TITULO[foto.clase]}: revisada, sirve.`)
+				return null
+			}
+			await trasCambio(`${TITULO[foto.clase]} quitada de la visita (no sirve). Se puede regresar desde los cambios.`)
 			return null
 		} catch (e) {
 			const texto = mensajeDeError(e, 'No se pudo guardar la revisión.')
@@ -282,28 +309,28 @@ const Revision = ({ filtros, fila, posicion, onAnterior, onSiguiente, onVolver, 
 				sx={{ border: `${activa ? 2 : 1}px solid ${activa ? colores.marino : soltando === tipo ? colores.marino : colores.linea}`, borderRadius: '4px', p: activa ? '11px' : 1.5, bgcolor: soltando === tipo ? colores.seleccion : colores.blanco, display: 'flex', flexDirection: 'column', gap: 1 }}>
 				<Box sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
 					<Typography component="h3" sx={{ fontSize: 15, fontWeight: 500, color: colores.tinta }}>{TITULO[tipo]} {foto ? '(principal)' : ''}</Typography>
-					{rev?.estado === 'sirve' && <ChipEstado tipo="exito">Sirve · revisada</ChipEstado>}
+					{rev?.estado === 'sirve' && <ChipEstado tipo="exito">Revisada, sirve</ChipEstado>}
 					{rev?.regresada && <ChipEstado tipo="advertencia">Se regresó: revísala de nuevo</ChipEstado>}
 					{foto && !rev?.estado && !rev?.regresada && <ChipEstado tipo="neutro">Sin revisar</ChipEstado>}
 				</Box>
 				{foto ? (
 					<>
 						<ButtonBase onClick={() => setVisor({ indice: visibles.indexOf(foto) })} aria-label={`Ampliar la ${TITULO[tipo].toLowerCase()}`} sx={{ display: 'block', borderRadius: '4px', overflow: 'hidden', bgcolor: colores.banda }}>
-							<Box component="img" src={foto.url} alt={`${TITULO[tipo]} de la cuenta ${cuenta}`} sx={{ width: '100%', aspectRatio: '4 / 3', objectFit: 'contain', display: 'block' }} />
+							<Box component="img" src={foto.url} alt={`${TITULO[tipo]} de la cuenta ${cuenta}`} sx={{ width: '100%', height: ALTO_FOTO, objectFit: 'contain', display: 'block' }} />
 						</ButtonBase>
 						<Typography sx={{ fontSize: 12, color: colores.texto3, ...tnum }}>{textoHoraFoto(foto)} · {origenFoto(foto)}</Typography>
 						{rev?.estado === 'sirve' && <Typography sx={{ fontSize: 12, color: colores.texto3 }}>Revisada por {rev.por ?? '—'} · {fechaHora(rev.cuando)}</Typography>}
 						<Box sx={{ display: 'flex', gap: 0.5, flexWrap: 'wrap' }}>
-							{datos?.puede?.marcar && <Button size="small" onClick={() => { setEnfocada(i); marcar(foto, 'sirve') }} disabled={ocupado}>Sirve (S)</Button>}
+							{datos?.puede?.marcar && <Button size="small" onClick={() => { setEnfocada(i); marcar(foto, 'sirve') }} disabled={ocupado || rev?.estado === 'sirve'}>Revisada, sirve (S)</Button>}
 							{datos?.puede?.marcar && puedeQuitar && <Button size="small" onClick={() => { setEnfocada(i); setNoSirve(foto) }} disabled={ocupado}>No sirve (N)</Button>}
 							<Button size="small" startIcon={<ZoomInOutlinedIcon />} onClick={() => setVisor({ indice: visibles.indexOf(foto) })}>Ampliar</Button>
 							{puedeEditar && <Button size="small" onClick={(e) => setMenu({ ancla: e.currentTarget, foto })}>Cambiar…</Button>}
 						</Box>
 					</>
 				) : noPide ? (
-					<Typography sx={{ fontSize: 13, color: colores.texto3, py: 4, textAlign: 'center' }}>No se pide fachada: el predio no se localizó.</Typography>
+					<Box sx={{ height: ALTO_FOTO, display: 'flex', alignItems: 'center', justifyContent: 'center' }}><Typography sx={{ fontSize: 13, color: colores.texto3, textAlign: 'center' }}>No se pide fachada: el predio no se localizó.</Typography></Box>
 				) : (
-					<Box sx={{ border: `1px dashed ${colores.borde}`, borderRadius: '4px', aspectRatio: '4 / 3', display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', gap: 1, p: 2, textAlign: 'center' }}>
+					<Box sx={{ border: `1px dashed ${colores.borde}`, borderRadius: '4px', height: ALTO_FOTO, display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', gap: 1, p: 2, textAlign: 'center' }}>
 						<Typography sx={{ fontSize: 15, color: '#9A5B00' }}>Falta {TITULO[tipo].toLowerCase()}</Typography>
 						<Typography sx={{ fontSize: 13, color: colores.texto2 }}>Arrastra aquí una foto del día (de abajo) o desde tu equipo.</Typography>
 						{puedeAgregar && <Button variant="outlined" size="small" startIcon={<AddPhotoAlternateOutlinedIcon />} onClick={() => setAjuste({ accion: 'agregar', visita: v, tipoSugerido: tipo })}>Subir foto</Button>}
@@ -342,6 +369,15 @@ const Revision = ({ filtros, fila, posicion, onAnterior, onSiguiente, onVolver, 
 			</Box>
 
 			{aviso && <Alert severity={aviso.tipo} onClose={() => setAviso(null)} sx={{ mb: 2 }}>{aviso.texto}</Alert>}
+			{transicion?.a === fila.foco && (
+				<Alert role="status" severity={fila.foco === 'listos' ? 'success' : fila.foco === 'incompletos' ? 'warning' : 'info'} sx={{ mb: 2 }}
+					action={fila.foco === 'listos' && onSiguienteIncompleta ? <Button color="inherit" size="small" onClick={onSiguienteIncompleta} endIcon={<ChevronRightIcon />}>Siguiente incompleta</Button> : null}>
+					{fila.foco === 'listos' && <>Lista para ficha ✓. La visita ya está completa.{onSiguienteIncompleta ? '' : ' No quedan incompletas en esta lista.'}</>}
+					{fila.foco === 'incompletos' && <>Ahora está incompleta: {fila.falta.map((k) => FALTA_TEXTO[k].toLowerCase()).join(' y ')}. Complétala aquí: {fila.falta.includes('ubicacion') ? 'corrige la ubicación de la visita abajo' : ''}{fila.falta.includes('ubicacion') && fila.falta.some((k) => k !== 'ubicacion') ? '; ' : ''}{fila.falta.some((k) => k !== 'ubicacion') ? `sube o arrastra una foto al hueco o usa otra foto del día${fila.falta.includes('fachada') ? ' o la fachada de una visita pasada' : ''}` : ''}.</>}
+					{!['listos', 'incompletos'].includes(fila.foco) && <>Ahora está en “{focos.find((f) => f.clave === fila.foco)?.texto ?? fila.foco}”.</>}
+					{' '}Anterior y Siguiente siguen la lista “{focoLista}” con la que entraste.
+				</Alert>
+			)}
 			{cargando && (
 				<Box aria-busy="true" aria-label="Cargando la revisión" sx={{ display: 'grid', gridTemplateColumns: { xs: '1fr', md: '1fr 1fr' }, gap: 2 }}>
 					<Skeleton variant="rounded" height={320} /><Skeleton variant="rounded" height={320} />
@@ -365,7 +401,12 @@ const Revision = ({ filtros, fila, posicion, onAnterior, onSiguiente, onVolver, 
 						{TIPOS.map((t, k) => <Box key={t}>{tarjeta(t, principales[k])}</Box>)}
 					</Box>
 					{datos.puede?.marcar && revisables.length > 0 && (
-						<Typography sx={{ fontSize: 12, color: colores.texto3, mb: 2 }}>Teclado: S sirve · N no sirve (luego 1-4) · ← → otra foto; al llegar al borde, la cuenta anterior o la siguiente.</Typography>
+						<Box sx={{ mb: 2 }}>
+							<Typography sx={{ fontSize: 13, color: colores.texto2 }}>
+								<b>Revisada, sirve:</b> la marca como revisada (no cambia nada). · <b>No sirve:</b> la quita de la visita y, si no hay otra foto de ese tipo ese día, la visita queda incompleta (se puede deshacer en los cambios de la visita). · <b>Cambiar…:</b> pone otra foto (reemplazar, cambiar de tipo o quitar).
+							</Typography>
+							<Typography sx={{ fontSize: 12, color: colores.texto3 }}>Teclado: S revisada, sirve · N no sirve (luego 1-4) · ← → otra foto; al llegar al borde, la cuenta anterior o la siguiente.</Typography>
+						</Box>
 					)}
 
 					{/* D6: fachada de una visita pasada (solo fachada, predio localizado, hasta 12 meses). */}
@@ -376,7 +417,9 @@ const Revision = ({ filtros, fila, posicion, onAnterior, onSiguiente, onVolver, 
 							<Box sx={{ display: 'flex', gap: 1.5, flexWrap: 'wrap' }}>
 								{datos.fachadas_pasadas.map((f) => (
 									<Box key={f.id} sx={{ width: 150 }}>
-										<Box component="img" src={f.url} alt={`Fachada del ${fechaLarga(f.dia)}`} sx={{ width: '100%', height: 100, objectFit: 'cover', borderRadius: '4px', border: `1px solid ${colores.linea}` }} />
+										{f.mini
+											? <Miniatura token={f.mini} alt={`Fachada del ${fechaLarga(f.dia)}`} ancho={150} alto={112} />
+											: <Box component="img" src={f.url} alt={`Fachada del ${fechaLarga(f.dia)}`} sx={{ width: '100%', height: 112, objectFit: 'cover', borderRadius: '4px', border: `1px solid ${colores.linea}` }} />}
 										<Typography sx={{ fontSize: 12, color: colores.texto2, ...tnum }}>Visita del {fechaLarga(f.dia)}</Typography>
 										<Button size="small" sx={{ ml: -1 }} onClick={() => setCopiar({ foto: f, dia: v.dia, pideComentario: Boolean(v.puede_fecha?.pide_comentario) })}>Usar como fachada ›</Button>
 									</Box>
@@ -396,7 +439,9 @@ const Revision = ({ filtros, fila, posicion, onAnterior, onSiguiente, onVolver, 
 										return (
 											<Box key={f.id} draggable={puedeEditar} onDragStart={(e) => { e.dataTransfer.setData(MIME_FOTO, f.id); e.dataTransfer.effectAllowed = 'move' }} sx={{ width: 140, cursor: puedeEditar ? 'grab' : 'default' }}>
 												<ButtonBase onClick={() => setVisor({ indice: visibles.indexOf(f) })} aria-label={`Ampliar ${TITULO[f.clase]?.toLowerCase() ?? 'foto'} de las ${textoHoraFoto(f)}`} sx={{ display: 'block', width: '100%' }}>
-													<Box component="img" src={f.url} alt="" draggable={false} sx={{ width: '100%', height: 96, objectFit: 'cover', borderRadius: '4px', border: `1px solid ${colores.linea}` }} />
+													{f.mini
+														? <Miniatura token={f.mini} alt="" ancho={140} alto={105} />
+														: <Box component="img" src={f.url} alt="" draggable={false} sx={{ width: '100%', height: 105, objectFit: 'cover', borderRadius: '4px', border: `1px solid ${colores.linea}` }} />}
 												</ButtonBase>
 												<Typography sx={{ fontSize: 12, color: colores.tinta }}>{TITULO[f.clase] ?? f.tipo}</Typography>
 												<Typography sx={{ fontSize: 11, color: colores.texto3, ...tnum }}>{textoHoraFoto(f)}</Typography>
@@ -464,9 +509,13 @@ const Revision = ({ filtros, fila, posicion, onAnterior, onSiguiente, onVolver, 
 Revision.propTypes = {
 	filtros: PropTypes.object.isRequired,
 	fila: PropTypes.object.isRequired,
+	focos: PropTypes.array.isRequired,
+	focoLista: PropTypes.string,
+	fotoInicial: PropTypes.string,
 	posicion: PropTypes.shape({ i: PropTypes.number, total: PropTypes.number }).isRequired,
 	onAnterior: PropTypes.func,
 	onSiguiente: PropTypes.func,
+	onSiguienteIncompleta: PropTypes.func,
 	onVolver: PropTypes.func.isRequired,
 	onCambio: PropTypes.func.isRequired,
 }
