@@ -2,7 +2,7 @@
 import PropTypes from 'prop-types'
 import { Box, Skeleton, Tooltip, Typography } from '@mui/material'
 import { colores } from '../../../tema/seroTheme'
-import { montoTablero, numero } from './utilidades'
+import { montoTablero, motivoSinPagos, numero } from './utilidades'
 
 const Cifra = ({ valor, etiqueta, detalle, extra, children }) => (
 	<Box sx={{ minWidth: 0, py: { xs: 1, md: 0 } }}>
@@ -125,11 +125,11 @@ const Indicadores = ({ indicadores: i, pagos, pagosError, alCierre = false, cont
 			<Cifra
 				valor={montoTablero(pagos.monto)}
 				etiqueta="Pagos válidos del mes"
-				detalle={
+				detalle={motivoSinPagos(pagos, { periodo: 'este mes' }) ?? (
 					<Tooltip title={`Pagos del ${pagos.desde.slice(8)} al ${pagos.hasta.slice(8)} con gestión válida (ventana de ${pagos.ventana_dias} días), igual que Reportes › Pagos válidos.`}>
 						<span>{numero(pagos.cuentas)} {pagos.cuentas === 1 ? 'cuenta' : 'cuentas'}</span>
 					</Tooltip>
-				}
+				)}
 			/>
 		) : (
 			<Cifra

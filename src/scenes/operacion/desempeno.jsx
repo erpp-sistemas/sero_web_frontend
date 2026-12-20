@@ -20,7 +20,7 @@ import { mensajeDeError } from '../../api/usuariosAdmin'
 import { operacionDesempenoRequest, operacionPagosPeriodoRequest } from '../../api/operacion'
 import { ChipEstado, EncabezadoPagina, EstadoPantalla } from '../usuarios/componentes/comunes'
 import GraficaBarras from './componentes/GraficaBarras'
-import { montoTablero, numero, tiempoCorto } from './componentes/utilidades'
+import { montoTablero, motivoSinPagos, numero, tiempoCorto } from './componentes/utilidades'
 import { pesos } from '../../utils/dinero'
 
 const DIAS_MAXIMO = 92
@@ -371,14 +371,14 @@ const Contenido = ({ d, pagos, pagosDe, verGestor, verTodos, setVerTodos }) => {
 					<Cifra
 						valor={montoTablero(pagos.data.monto)}
 						etiqueta="Pagos válidos"
-						detalle={
+						detalle={motivoSinPagos(pagos.data) ?? (
 							<Tooltip title={`Pagos del periodo con gestión válida (ventana de ${pagos.data.ventana_dias} días), igual que Reportes › Pagos válidos.`}>
 								<span>{numero(pagos.data.cuentas)} {pagos.data.cuentas === 1 ? 'cuenta' : 'cuentas'}</span>
 							</Tooltip>
-						}
+						)}
 					/>
 				) : (
-					<Cifra valor={pagos?.error ? '—' : <Skeleton width={120} sx={{ fontSize: 40 }} />} etiqueta="Pagos válidos" detalle={pagos?.error ? 'No se pudieron calcular' : 'Calculando… (puede tardar uno o dos minutos)'} />
+					<Cifra valor={pagos?.error ? '—' : <Skeleton width={120} sx={{ fontSize: 40 }} />} etiqueta="Pagos válidos" detalle={pagos?.error ? 'No se pudieron calcular' : 'Calculando…'} />
 				)}
 			</Box>
 
