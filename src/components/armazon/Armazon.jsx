@@ -41,13 +41,15 @@ const Armazon = ({ children }) => {
     const visibles = grupos.map((g) => ({ ...g, items: g.items.filter((item) =>
       !['/formularios-moviles', 'formularios-moviles', '/catalogos-formularios', 'catalogos-formularios', '/map-list', 'map-list'].includes(item.ruta)) }))
     if (formularios) {
-      const manager = visibles.find((g) => g.nombre.trim().toLowerCase() === 'manager')
+      // S07-d: el grupo se busca por su recurso ("manager"), no por su nombre: se renombró a "Configuración" (V028) y
+      // por eso salía aparte un grupo "MANAGER". Si la persona no ve esa sección, se crea con el nombre de hoy.
+      const manager = visibles.find((g) => g.recurso === 'manager' || g.nombre.trim().toLowerCase() === 'manager')
       const item = { id: 'formularios-moviles', nombre: 'Formularios móviles', icono: 'DynamicForm',
-        ruta: '/formularios-moviles', grupo: manager?.nombre || 'MANAGER' }
+        ruta: '/formularios-moviles', grupo: manager?.nombre || 'Configuración' }
       const catalogs = { id: 'catalogos-formularios', nombre: 'Catálogos de formularios', icono: 'ListAlt',
-        ruta: '/catalogos-formularios', grupo: manager?.nombre || 'MANAGER' }
+        ruta: '/catalogos-formularios', grupo: manager?.nombre || 'Configuración' }
       if (manager) manager.items.push(item, catalogs)
-      else visibles.push({ id: 'manager-formularios', nombre: 'MANAGER', icono: 'ManageAccounts', items: [item, catalogs] })
+      else visibles.push({ id: 'manager-formularios', nombre: 'Configuración', icono: 'ManageAccounts', items: [item, catalogs] })
     }
     if (dispositivos) visibles.push({ id: 'dispositivos', nombre: 'Dispositivos', icono: 'PhoneAndroid', items: [
       { id: 'dispositivos-autorizados', nombre: 'Dispositivos autorizados', icono: 'PhoneAndroid', ruta: '/dispositivos', grupo: 'Dispositivos' },

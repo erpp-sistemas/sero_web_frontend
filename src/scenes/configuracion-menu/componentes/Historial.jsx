@@ -1,0 +1,69 @@
+// S07-d: historial de cambios del menú con Deshacer (D10: el cambio más reciente de cada cosa). Si no se puede
+// deshacer, se dice por qué en lugar del botón.
+import PropTypes from 'prop-types'
+import { Box, Button, Table, TableBody, TableCell, TableContainer, TableHead, TableRow, Typography } from '@mui/material'
+import UndoIcon from '@mui/icons-material/Undo'
+import { colores } from '../../../tema/seroTheme'
+import { ChipEstado, EsqueletoTabla, EstadoPantalla } from '../../usuarios/componentes/comunes'
+
+const fecha = (iso) => {
+	if (!iso) return ''
+	const d = new Date(String(iso).replace('Z', ''))
+	return d.toLocaleString('es-MX', { day: '2-digit', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit' })
+}
+
+const Historial = ({ cambios, cargando, error, puedeEditar, ocupado, onDeshacer, onReintentar }) => {
+	if (cargando) return <EsqueletoTabla columnas={4} filas={6} />
+	if (error) return <EstadoPantalla titulo="No se pudo cargar el historial" descripcion={error} accion={<Button variant="outlined" onClick={onReintentar}>Reintentar</Button>} />
+	if (!cambios.length) return <EstadoPantalla titulo="Todavía no hay cambios" descripcion="Aquí aparecerá cada cambio que se haga al menú, con quién lo hizo y la opción de deshacerlo." />
+	return (
+		<TableContainer sx={{ border: `1px solid ${colores.linea}`, borderRadius: '4px', bgcolor: colores.blanco }}>
+			<Table size="small" aria-label="Historial de cambios del menú">
+				<TableHead>
+					<TableRow>
+						<TableCell sx={{ width: 150 }}>Cuándo</TableCell>
+						<TableCell sx={{ width: 170 }}>Quién</TableCell>
+						<TableCell>Cambio</TableCell>
+						<TableCell sx={{ width: 230 }}>Deshacer</TableCell>
+					</TableRow>
+				</TableHead>
+				<TableBody>
+					{cambios.map((c) => (
+						<TableRow key={c.id_cambio}>
+							<TableCell sx={{ fontSize: 13, color: colores.texto2, whiteSpace: 'nowrap', fontFeatureSettings: '"tnum"' }}>{fecha(c.fecha)}</TableCell>
+							<TableCell sx={{ fontSize: 13 }}>{c.actor}</TableCell>
+							<TableCell sx={{ fontSize: 13 }}>
+								<Box sx={{ display: 'flex', gap: 1, alignItems: 'center', flexWrap: 'wrap' }}>
+									<span>{c.resumen}</span>
+									{c.deshecho && <ChipEstado tipo="neutro">Deshecho</ChipEstado>}
+								</Box>
+								{c.motivo && <Typography sx={{ fontSize: 12, color: colores.texto3 }}>Motivo: {c.motivo}</Typography>}
+							</TableCell>
+							<TableCell sx={{ fontSize: 12, color: colores.texto3 }}>
+								{c.puede_deshacer && puedeEditar ? (
+									<Button size="small" variant="text" startIcon={<UndoIcon />} disabled={ocupado} onClick={() => onDeshacer(c)}>
+										Deshacer
+									</Button>
+								) : (
+									c.motivo_no_deshacer ?? (c.accion === 'deshacer' ? '' : !puedeEditar ? 'Necesitas permiso de editar el menú.' : '')
+								)}
+							</TableCell>
+						</TableRow>
+					))}
+				</TableBody>
+			</Table>
+		</TableContainer>
+	)
+}
+
+Historial.propTypes = {
+	cambios: PropTypes.array.isRequired,
+	cargando: PropTypes.bool,
+	error: PropTypes.string,
+	puedeEditar: PropTypes.bool,
+	ocupado: PropTypes.bool,
+	onDeshacer: PropTypes.func.isRequired,
+	onReintentar: PropTypes.func.isRequired,
+}
+
+export default Historial

@@ -1,7 +1,8 @@
-// S02-H2.1 / H2.6: menús del usuario agrupados para el menú lateral y el buscador. Desde H2.6 salen de GET /me/menu
+// S02-H2.1 / H2.6 (S07-d: se recarga cuando el editor del menú cambia algo): menús del usuario agrupados para el menú lateral y el buscador. Desde H2.6 salen de GET /me/menu
 // (calculado con permisos, misma forma que /MenusUserId); el backend solo devuelve lo que la persona puede ver.
 import { useEffect, useMemo, useState } from 'react'
 import { obtenerMiMenuRequest } from '../api/usuariosAdmin'
+import { EVENTO_MENU_CAMBIO } from '../api/menuAdmin'
 
 // Grupos que el menú marca con la etiqueta "beta" (S05-H5.1; el nombre guardado en la base no la lleva).
 const GRUPOS_BETA = new Set(['operacion_grupo'])
@@ -12,7 +13,7 @@ export const agruparMenus = (menus) => {
 	const grupos = lista
 		.filter((m) => m.parent_menu_id === 0)
 		.sort((a, b) => (a.orden || 0) - (b.orden || 0))
-		.map((m) => ({ id: m.menu_id, nombre: m.name, icono: m.icon_mui, beta: GRUPOS_BETA.has(m.recurso), items: [] }))
+		.map((m) => ({ id: m.menu_id, nombre: m.name, icono: m.icon_mui, recurso: m.recurso, beta: GRUPOS_BETA.has(m.recurso), items: [] }))
 	const porId = new Map(grupos.map((g) => [g.id, g]))
 	lista.forEach((m) => {
 		if (m.parent_menu_id === 0) return
@@ -31,6 +32,14 @@ const useMenusUsuario = (idUsuario) => {
 	const [menus, setMenus] = useState([])
 	const [cargando, setCargando] = useState(true)
 	const [error, setError] = useState(false)
+	const [version, setVersion] = useState(0)
+
+	// S07-d: el editor del menú avisa cuando cambia algo; el menú lateral y la búsqueda se vuelven a pedir.
+	useEffect(() => {
+		const alCambiar = () => setVersion((v) => v + 1)
+		window.addEventListener(EVENTO_MENU_CAMBIO, alCambiar)
+		return () => window.removeEventListener(EVENTO_MENU_CAMBIO, alCambiar)
+	}, [])
 
 	useEffect(() => {
 		let vigente = true
@@ -39,7 +48,8 @@ const useMenusUsuario = (idUsuario) => {
 			setCargando(false)
 			return undefined
 		}
-		setCargando(true)
+		// Al recargar por un cambio del editor no se muestra el esqueleto: el menú se actualiza en su lugar.
+		if (version === 0) setCargando(true)
 		setError(false)
 		// idUsuario solo dispara la carga al cambiar de sesión: el backend usa la persona del token.
 		obtenerMiMenuRequest()
@@ -55,7 +65,7 @@ const useMenusUsuario = (idUsuario) => {
 		return () => {
 			vigente = false
 		}
-	}, [idUsuario])
+	}, [idUsuario, version])
 
 	const grupos = useMemo(() => agruparMenus(menus), [menus])
 	const pantallas = useMemo(() => grupos.flatMap((g) => g.items), [grupos])

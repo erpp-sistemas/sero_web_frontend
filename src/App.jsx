@@ -35,6 +35,7 @@ import Geocoding from './scenes/geocoding'
 import Usuarios from './scenes/usuarios' // S02-H2.4
 import EditarUsuario from './scenes/usuarios/EditarUsuario' // S02-H2.4
 import RolesPermisos from './scenes/roles-permisos' // S02-H2.6
+import ConfiguracionMenu from './scenes/configuracion-menu' // S07-d
 import PlazasServicios from './scenes/plazas-servicios' // S02-H2.5
 import Operacion from './scenes/operacion' // S05-H5.1
 import Dispositivos from './scenes/dispositivos'
@@ -202,6 +203,7 @@ function App() {
                         <Route path="/map/:place_id" element={<Map />} />
                         <Route path="/roles" element={<Navigate to="/roles-y-permisos" replace />} />
                         <Route path="/roles-y-permisos" element={<RolesPermisos />} />
+                        <Route path="/configuracion/menu" element={<ConfiguracionMenu />} />
                         <Route path="/maintenance" element={<Maintenance />} />
                         <Route path="/assignment" element={<WorkAssignment />} />
                         <Route path="/dashboard-coordinator" element={<DashboardCoordinator />} />
