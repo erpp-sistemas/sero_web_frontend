@@ -1,6 +1,5 @@
 // S02-H2.4: usuarios de la web (/admin/usuarios). Todas las llamadas llevan la sesión (cookie).
 import axios from './axios'
-import { updateActiveUserRequest } from './auth'
 
 export const obtenerMisPermisosRequest = () => axios.get('/me/permisos')
 
@@ -9,12 +8,14 @@ export const obtenerMiMenuRequest = () => axios.get('/me/menu')
 
 export const obtenerCatalogosUsuariosRequest = () => axios.get('/admin/usuarios/catalogos')
 
-export const listarUsuariosRequest = ({ buscar, idRol, idPlaza, estado } = {}) =>
+export const listarUsuariosRequest = ({ buscar, idRol, idPlaza, estado, sinApp, sinPlazas } = {}) =>
 	axios.get('/admin/usuarios', {
 		params: {
 			...(buscar ? { buscar } : {}),
 			...(idRol ? { id_rol: idRol } : {}),
 			...(idPlaza ? { id_plaza: idPlaza } : {}),
+			...(sinApp ? { sin_app: '1' } : {}),
+			...(sinPlazas ? { sin_plazas: '1' } : {}),
 			estado: estado || 'activo',
 		},
 	})
@@ -33,15 +34,18 @@ export const cambiarFotoUsuarioRequest = (id, foto) => axios.put(`/admin/usuario
 export const cambiarAccesoAppRequest = (id, activo, contrasena) =>
 	axios.patch(`/admin/usuarios/${id}/acceso-app`, contrasena ? { activo, contrasena } : { activo })
 
-// Firebase (usuario de la app móvil): se usa el endpoint de siempre, igual que la pantalla anterior.
-// En desarrollo NO se llama: src/firebase.json del backend apunta al proyecto de producción.
-export const SINCRONIZA_APP = !import.meta.env.DEV
+// S07-a: el acceso a la app (Firebase) lo hace el backend dentro de /admin/usuarios; la web ya no llama a /updateActiveUser.
+// Las respuestas de estado y acceso-app traen app = { estado: 'sincronizada' | 'sin_documento' | 'apagada' | 'fallo', mensaje }.
+// "Reintentar en la app": vuelve a quitar el acceso en Firebase cuando falló al desactivar.
+export const reintentarAppRequest = (id) => axios.post(`/admin/usuarios/${id}/sincronizar-app`)
 
-export const sincronizarAppRequest = async ({ idUsuario, nombreCompleto, usuario, contrasena, tipo, activo }) => {
-	if (!SINCRONIZA_APP) return { omitido: true }
-	await updateActiveUserRequest(idUsuario, nombreCompleto, usuario, contrasena ?? '', tipo, activo ? 'activo' : 'inactivo')
-	return { omitido: false }
-}
+// S07-b: correo sugerido y posibles duplicados para el alta.
+export const sugerenciasUsuarioRequest = ({ nombre, apellidoPaterno, apellidoMaterno }) =>
+	axios.get('/admin/usuarios/sugerencias', { params: { nombre, apellido_paterno: apellidoPaterno, ...(apellidoMaterno ? { apellido_materno: apellidoMaterno } : {}) } })
+
+// S07-b: acciones en grupo. aplicar=false es la vista previa (no cambia nada).
+// accion: activar | desactivar | cambiar_jefe | agregar_alcance | quitar_alcance
+export const loteUsuariosRequest = (cuerpo) => axios.post('/admin/usuarios/lote', cuerpo, { timeout: 120000 })
 
 // Mensaje legible de un error de la API (lista de mensajes o { message }).
 export const mensajeDeError = (error, porDefecto = 'Error del servidor, intenta de nuevo') => {

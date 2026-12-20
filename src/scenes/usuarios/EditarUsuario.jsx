@@ -1,11 +1,13 @@
 // S02-H2.4: alta y edición de usuario en una sola página (DESIGN.md: formularios largos).
 // Secciones: 1) datos, 2) rol y jefe directo, 3) dónde trabaja, 4) acceso y permisos; resumen lateral en palabras.
 // La contraseña solo se escribe; la web nunca la recibe del servidor.
-// Acceso a la app (Firebase): después de guardar en /admin/usuarios se llama a /updateActiveUser como antes
-// (en desarrollo no: ver SINCRONIZA_APP en src/api/usuariosAdmin.js).
+// S07-a: el acceso a la app (Firebase) lo hace el backend dentro de /admin/usuarios (la web ya no llama a /updateActiveUser);
+// la respuesta dice si quedó en la app, y si falló al desactivar se ofrece "Reintentar en la app".
+// S07-b: alta rápida: copiar de otra persona (también desde la lista con ?copiar=<id>), correo sugerido, aviso de posible
+// duplicado, generar contraseña, rol solo de app sin web, y al crear "Crear otra persona" / "Crear otra con los mismos accesos".
 import { useEffect, useMemo, useRef, useState } from 'react'
 import PropTypes from 'prop-types'
-import { useLocation, useNavigate, useParams } from 'react-router-dom'
+import { Link as RouterLink, useLocation, useNavigate, useParams } from 'react-router-dom'
 import {
 	Alert,
 	Autocomplete,
@@ -19,6 +21,7 @@ import {
 	DialogTitle,
 	IconButton,
 	InputAdornment,
+	Link,
 	MenuItem,
 	OutlinedInput,
 	Radio,
@@ -40,7 +43,6 @@ import { colores } from '../../tema/seroTheme'
 import useMisPermisos from '../../hooks/useMisPermisos'
 import { subirArchivo } from '../../api/uploads'
 import {
-	SINCRONIZA_APP,
 	cambiarAccesoAppRequest,
 	cambiarEstadoUsuarioRequest,
 	cambiarFotoUsuarioRequest,
@@ -50,7 +52,8 @@ import {
 	mensajeDeError,
 	obtenerCatalogosUsuariosRequest,
 	obtenerUsuarioRequest,
-	sincronizarAppRequest,
+	reintentarAppRequest,
+	sugerenciasUsuarioRequest,
 } from '../../api/usuariosAdmin'
 import { Campo, ChipEstado, EncabezadoPagina, EsqueletoCampos, EstadoPantalla } from './componentes/comunes'
 import { claveAlcance, estiloInput, focoVisible, nombreCompleto } from './componentes/utilidades'
@@ -119,8 +122,8 @@ const Seccion = ({ numero, titulo, descripcion, children, accion }) => (
 	</Box>
 )
 
-const CampoContrasena = ({ id, valor, onCambiar, error, deshabilitado, autoComplete = 'new-password' }) => {
-	const [ver, setVer] = useState(false)
+const CampoContrasena = ({ id, valor, onCambiar, error, deshabilitado, autoComplete = 'new-password', verInicial = false }) => {
+	const [ver, setVer] = useState(verInicial)
 	return (
 		<OutlinedInput
 			id={id}
@@ -175,6 +178,20 @@ const validar = (f, { esNuevo, usuarioOriginal, procesos, jefeInvalido }) => {
 	return e
 }
 
+// S07-b: contraseña de 12 caracteres sin los que se confunden (0/O, 1/l/I), con al menos una mayúscula, minúscula y número.
+const generarContrasena = () => {
+	const grupos = ['ABCDEFGHJKMNPQRSTUVWXYZ', 'abcdefghjkmnpqrstuvwxyz', '23456789']
+	const todos = grupos.join('')
+	const azar = (n) => { const a = new Uint32Array(1); crypto.getRandomValues(a); return a[0] % n }
+	const letras = grupos.map((g) => g[azar(g.length)])
+	while (letras.length < 12) letras.push(todos[azar(todos.length)])
+	for (let i = letras.length - 1; i > 0; i -= 1) { const j = azar(i + 1); [letras[i], letras[j]] = [letras[j], letras[i]] }
+	return letras.join('')
+}
+
+// S07-a: lo que pasó en la app (Firebase), en una frase.
+const textoApp = (app) => (app?.mensaje ? ` App: ${app.mensaje}` : '')
+
 const nivelDeRolJefe = (catalogos, idRol) => (catalogos?.roles ?? []).find((r) => r.id_rol === idRol)?.nivel_jefe ?? null
 
 const EditarUsuario = () => {
@@ -198,6 +215,8 @@ const EditarUsuario = () => {
 	const [subiendoFoto, setSubiendoFoto] = useState(false)
 	const [dialogo, setDialogo] = useState(null) // 'desactivar' | 'activar' | 'app' | 'quitar_app' | 'copiar'
 	const [intento, setIntento] = useState(0)
+	const [sugerencia, setSugerencia] = useState(null) // { correo_sugerido, parecidos, parecidos_fuera_de_alcance }
+	const [generada, setGenerada] = useState(0) // cambia al generar una contraseña (vuelve a montar el campo, visible)
 	const archivoRef = useRef(null)
 	const avisoRef = useRef(null)
 
@@ -209,6 +228,18 @@ const EditarUsuario = () => {
 		if (misPermisos.cargando) return undefined
 		let vigente = true
 		setCarga({ cargando: true, error: null, noEncontrado: false, sinPermiso: false })
+		if (esNuevo) {
+			// S07-b: la misma pantalla sirve para editar y para dar de alta: al pasar de una ficha a "Crear otra…" se empieza vacío.
+			setOriginal(null)
+			setForm(formularioVacio)
+			setAlcance(new Set())
+			setExcepciones(new Map())
+			setErrores({})
+			setFotoPrevia(null)
+			setSugerencia(null)
+			setGenerada(0)
+			inicialRef.current = serializar(formularioVacio, new Set(), new Map())
+		}
 		const pedidos = [obtenerCatalogosUsuariosRequest(), esNuevo ? Promise.resolve(null) : obtenerUsuarioRequest(idUsuario)]
 		Promise.all(pedidos)
 			.then(([cat, usr]) => {
@@ -337,6 +368,8 @@ const EditarUsuario = () => {
 	}
 	const cambiarRol = (idRol) => {
 		poner('id_rol')(idRol)
+		// S07-b: en un alta, un rol solo de app (Gestor) no entra a la web; los demás sí (antes había que quitarlo a mano).
+		if (esNuevo) poner('acceso_web')(!(catalogos?.roles ?? []).find((r) => r.id_rol === Number(idRol))?.solo_app)
 		poner('id_rol_personalizado')('') // un personalizado solo vale con su rol base
 		ajustarExcepciones(idRol)
 	}
@@ -379,9 +412,6 @@ const EditarUsuario = () => {
 		setFotoPrevia(null)
 	}
 
-	const avisoApp = (resultado, accion) =>
-		resultado?.omitido ? ` En desarrollo no se ${accion} el usuario de la app (Firebase); en producción sí.` : ''
-
 	const guardar = async (e) => {
 		e.preventDefault()
 		// Los diálogos viven en un portal: su submit sube por React hasta aquí y no debe guardar el formulario.
@@ -403,22 +433,14 @@ const EditarUsuario = () => {
 				let extra = ''
 				if (form.dar_app) {
 					try {
-						await cambiarAccesoAppRequest(data.id_usuario, true, form.contrasena)
-						const r = await sincronizarAppRequest({
-							idUsuario: data.id_usuario,
-							nombreCompleto: nombreCompleto(form),
-							usuario: form.usuario.trim().toLowerCase(),
-							contrasena: form.contrasena,
-							tipo: 'activeMobile',
-							activo: true,
-						})
-						extra = avisoApp(r, 'creó')
+						const { data: r } = await cambiarAccesoAppRequest(data.id_usuario, true, form.contrasena)
+						extra = textoApp(r.app)
 					} catch (error) {
 						extra = ` No se pudo dar acceso a la app: ${mensajeDeError(error)} Inténtalo desde su ficha.`
 					}
 				}
 				salidaPermitida.current = true
-				navigate(`/usuarios/${data.id_usuario}`, { replace: true, state: { aviso: `Usuario creado.${extra}` } })
+				navigate(`/usuarios/${data.id_usuario}`, { replace: true, state: { aviso: `Usuario creado.${extra}`, recienCreado: data.id_usuario } })
 				return
 			}
 			await editarUsuarioRequest(idUsuario, cuerpo())
@@ -434,24 +456,20 @@ const EditarUsuario = () => {
 	// Aviso que llega al crear (estado de la navegación)
 	useEffect(() => {
 		const texto = location.state?.aviso
-		if (texto) setAviso({ tipo: texto.includes('No se pudo') || texto.includes('En desarrollo') ? 'warning' : 'success', texto })
+		if (texto) setAviso({ tipo: texto.includes('No se pudo') || texto.includes('no se sincroniza') ? 'warning' : 'success', texto, recienCreado: location.state?.recienCreado ?? null })
 	}, [location.state])
 
 	const cambiarEstado = async (activo) => {
 		setGuardando(true)
 		try {
 			const { data } = await cambiarEstadoUsuarioRequest(idUsuario, activo)
-			let extra = ''
-			if (data.sincronizar_app) {
-				try {
-					const r = await sincronizarAppRequest({ idUsuario, nombreCompleto: nombreCompleto(original), usuario: original.usuario, contrasena: '', tipo: 'active', activo: false })
-					extra = avisoApp(r, 'desactivó')
-				} catch (error) {
-					extra = ` Ojo: no se pudo desactivar en la app (${mensajeDeError(error)}).`
-				}
-			}
 			await recargar()
-			setAviso({ tipo: extra.includes('Ojo') ? 'warning' : 'success', texto: `${activo ? 'Usuario activado. Revisa su acceso a la web antes de avisarle.' : 'Usuario desactivado.'}${extra}` })
+			const fallo = data.app?.estado === 'fallo'
+			setAviso({
+				tipo: fallo ? 'warning' : 'success',
+				texto: `${activo ? 'Usuario activado. Revisa su acceso a la web antes de avisarle.' : 'Usuario desactivado.'}${textoApp(data.app)}`,
+				reintentarApp: fallo,
+			})
 		} catch (error) {
 			setAviso({ tipo: 'error', texto: mensajeDeError(error) })
 		} finally {
@@ -463,16 +481,9 @@ const EditarUsuario = () => {
 	const cambiarApp = async (activo, contrasena) => {
 		setGuardando(true)
 		try {
-			await cambiarAccesoAppRequest(idUsuario, activo, contrasena)
-			let extra = ''
-			try {
-				const r = await sincronizarAppRequest({ idUsuario, nombreCompleto: nombreCompleto(original), usuario: original.usuario, contrasena: contrasena ?? '', tipo: 'activeMobile', activo })
-				extra = avisoApp(r, activo ? 'creó' : 'desactivó')
-			} catch (error) {
-				extra = ` Ojo: no se pudo actualizar la app (${mensajeDeError(error)}). Vuelve a intentarlo.`
-			}
+			const { data } = await cambiarAccesoAppRequest(idUsuario, activo, contrasena)
 			await recargar()
-			setAviso({ tipo: extra.includes('Ojo') ? 'warning' : 'success', texto: `${activo ? 'Acceso a la app activado.' : 'Acceso a la app quitado.'}${extra}` })
+			setAviso({ tipo: data.app?.estado === 'apagada' ? 'warning' : 'success', texto: `${activo ? 'Acceso a la app activado.' : 'Acceso a la app quitado.'}${textoApp(data.app)}` })
 		} catch (error) {
 			setAviso({ tipo: 'error', texto: mensajeDeError(error) })
 		} finally {
@@ -480,6 +491,75 @@ const EditarUsuario = () => {
 			setDialogo(null)
 		}
 	}
+
+	// S07-a: "Reintentar en la app" (cuando Firebase falló al desactivar).
+	const reintentarApp = async () => {
+		setGuardando(true)
+		try {
+			const { data } = await reintentarAppRequest(idUsuario)
+			setAviso({ tipo: data.app?.estado === 'fallo' ? 'warning' : 'success', texto: `App: ${data.app?.mensaje ?? 'listo.'}`, reintentarApp: data.app?.estado === 'fallo' })
+		} catch (error) {
+			setAviso({ tipo: 'error', texto: mensajeDeError(error), reintentarApp: true })
+		} finally {
+			setGuardando(false)
+		}
+	}
+
+	// S07-b: copiar de otra persona: rol (si se puede dar), rol personalizado, plazas, excepciones, jefe (si sigue siendo válido
+	// con esas plazas) y acceso web; en un alta, también si entra a la app. Nunca datos personales ni contraseña.
+	const copiarDe = (u, { silencioso = false } = {}) => {
+		const rolValido = (catalogos?.roles ?? []).find((r) => r.id_rol === u.id_rol && (!r.es_heredado || original?.id_rol === r.id_rol))
+		if (rolValido) {
+			poner('id_rol')(u.id_rol)
+			const rp = (catalogos?.roles_personalizados ?? []).find((r) => r.id_rol === u.id_rol_personalizado && r.id_rol_base === u.id_rol)
+			poner('id_rol_personalizado')(rp ? rp.id_rol : '')
+		}
+		setAlcance(new Set(u.alcance.map((a) => claveAlcance(a.id_plaza, a.id_servicio, a.id_proceso))))
+		setExcepciones(new Map(u.excepciones.map((x) => [x.codigo, x.concede])))
+		poner('id_supervisor')(u.id_supervisor ?? null)
+		poner('acceso_web')(Boolean(u.acceso_web))
+		if (esNuevo) poner('dar_app')(Boolean(u.acceso_app))
+		setDialogo(null)
+		if (!silencioso || !rolValido) {
+			setAviso({
+				tipo: rolValido ? 'info' : 'warning',
+				texto: `Se copiaron de ${nombreCompleto(u)}: ${rolValido ? 'rol, ' : ''}plazas, jefe directo, excepciones y acceso${esNuevo ? ' (web y app)' : ' a la web'}.${rolValido ? '' : ' Su rol es heredado y no se copió: elige uno.'} Escribe sus datos y revisa antes de crear.`,
+			})
+		}
+	}
+
+	// S07-b: ?copiar=<id> (desde la lista: "Crear parecido") o al terminar un alta ("Crear otra con los mismos accesos").
+	const idCopiar = esNuevo ? Number(new URLSearchParams(location.search).get('copiar')) || null : null
+	const copiado = useRef(null)
+	useEffect(() => {
+		if (!idCopiar) {
+			copiado.current = null
+			return
+		}
+		if (!catalogos || copiado.current === idCopiar) return
+		copiado.current = idCopiar
+		obtenerUsuarioRequest(idCopiar)
+			.then(({ data }) => copiarDe(data))
+			.catch((error) => setAviso({ tipo: 'error', texto: `No se pudo copiar: ${mensajeDeError(error)}` }))
+	}, [idCopiar, catalogos]) // eslint-disable-line react-hooks/exhaustive-deps
+
+	// S07-b: correo sugerido y posible duplicado mientras se escribe el nombre (solo en altas; espera corta).
+	useEffect(() => {
+		if (!esNuevo || !form.nombre.trim() || !form.apellido_paterno.trim()) {
+			setSugerencia(null)
+			return undefined
+		}
+		let vigente = true
+		const t = setTimeout(() => {
+			sugerenciasUsuarioRequest({ nombre: form.nombre.trim(), apellidoPaterno: form.apellido_paterno.trim(), apellidoMaterno: form.apellido_materno.trim() })
+				.then(({ data }) => { if (vigente) setSugerencia(data) })
+				.catch(() => { if (vigente) setSugerencia(null) })
+		}, 400)
+		return () => {
+			vigente = false
+			clearTimeout(t)
+		}
+	}, [esNuevo, form.nombre, form.apellido_paterno, form.apellido_materno])
 
 	const elegirFoto = async (e) => {
 		const archivo = e.target.files?.[0]
@@ -549,7 +629,7 @@ const EditarUsuario = () => {
 	// Por qué un apagador de acceso no se puede mover (se muestra debajo de él)
 	const esPropio = !esNuevo && original?.id_usuario === misPermisos.idUsuario
 	const motivoWeb = motivoSoloLectura ?? (esPropio ? 'No puedes quitarte tu propio acceso a la web.' : null)
-	const motivoApp = motivoSoloLectura ?? (!SINCRONIZA_APP ? 'En local no se cambia el acceso a la app; pruébalo en producción.' : null)
+	const motivoApp = motivoSoloLectura
 
 	const acciones =
 		// S02-H2.6: activar y desactivar piden usuarios.deactivate (decisión 5; lo tiene quien tenía usuarios.update)
@@ -602,7 +682,25 @@ const EditarUsuario = () => {
 				/>
 
 				{aviso && (
-					<Alert ref={avisoRef} severity={aviso.tipo} sx={{ mb: 2 }} onClose={() => setAviso(null)} role={aviso.tipo === 'error' ? 'alert' : 'status'}>
+					<Alert
+						ref={avisoRef}
+						severity={aviso.tipo}
+						sx={{ mb: 2, '& .MuiAlert-action': { alignItems: 'center' } }}
+						onClose={() => setAviso(null)}
+						closeText="Cerrar"
+						role={aviso.tipo === 'error' ? 'alert' : 'status'}
+						action={
+							aviso.reintentarApp ? (
+								<Button color="inherit" size="small" onClick={reintentarApp} disabled={guardando}>Reintentar en la app</Button>
+							) : aviso.recienCreado && misPermisos.tiene('usuarios.create') ? (
+								<Box sx={{ display: 'flex', gap: 1, flexWrap: 'wrap' }}>
+									<Button color="inherit" size="small" onClick={() => navigate(`/usuarios/nuevo?copiar=${aviso.recienCreado}`)}>Crear otra con los mismos accesos</Button>
+									<Button color="inherit" size="small" onClick={() => navigate('/usuarios/nuevo')}>Crear otra persona</Button>
+									<Button color="inherit" size="small" onClick={() => navigate('/usuarios')}>Ir a la lista</Button>
+								</Box>
+							) : undefined
+						}
+					>
 						{aviso.texto}
 					</Alert>
 				)}
@@ -621,6 +719,18 @@ const EditarUsuario = () => {
 				{estadoPantalla ?? (
 					<Box sx={{ display: 'grid', gridTemplateColumns: { xs: 'minmax(0,1fr)', lg: 'minmax(0,1fr) 300px' }, gap: { xs: 2, lg: 5 }, alignItems: 'start' }}>
 						<Box>
+							{/* S07-b: alta rápida: empezar copiando los accesos de alguien parecido */}
+							{esNuevo && !soloLectura && (
+								<Box sx={{ display: 'flex', alignItems: 'center', gap: 2, flexWrap: 'wrap', border: `1px solid ${colores.linea}`, bgcolor: colores.banda, borderRadius: '4px', p: 2, mb: 3 }}>
+									<Box sx={{ flex: 1, minWidth: 240 }}>
+										<Typography sx={{ fontSize: 15, fontWeight: 500, color: colores.tinta }}>¿Es parecida a alguien que ya existe?</Typography>
+										<Typography sx={{ fontSize: 13, color: colores.texto2 }}>Copia su rol, jefe, plazas, procesos y accesos; tú solo escribes nombre, correo y contraseña.</Typography>
+									</Box>
+									<Button variant="outlined" startIcon={<ContentCopyOutlinedIcon />} onClick={() => setDialogo('copiar')} sx={{ height: 36, bgcolor: colores.blanco, ...focoVisible }}>
+										Copiar de otra persona
+									</Button>
+								</Box>
+							)}
 							{/* 1. Datos */}
 							<Seccion numero={1} titulo="Datos" descripcion="Cómo se llama y cómo entra.">
 								<Box sx={{ display: 'flex', alignItems: 'center', gap: 2, mb: 3 }}>
@@ -669,13 +779,40 @@ const EditarUsuario = () => {
 										<OutlinedInput id="usuario-telefono_empresa" type="tel" value={form.telefono_empresa} onChange={(e) => poner('telefono_empresa')(e.target.value)} fullWidth disabled={soloLectura} error={Boolean(errores.telefono_empresa)} inputProps={{ maxLength: 15 }} sx={estiloInput} />
 									</Campo>
 								</Box>
+								{esNuevo && (sugerencia?.parecidos?.length > 0 || sugerencia?.parecidos_fuera_de_alcance > 0) && (
+									<Alert severity="warning" sx={{ mt: 2.5 }}>
+										{sugerencia.parecidos.length > 0 ? (
+											<>
+												Ya existe alguien con ese nombre:{' '}
+												{sugerencia.parecidos.map((p, i) => (
+													<span key={p.id_usuario}>
+														{i > 0 && ' · '}
+														<Link component={RouterLink} to={`/usuarios/${p.id_usuario}`} target="_blank" rel="noopener">
+															{p.nombre}
+														</Link>{' '}
+														({p.activo ? 'activo' : 'inactivo'}{p.rol ? ` · ${p.rol}` : ''}{p.usuario ? ` · ${p.usuario}` : ''})
+													</span>
+												))}
+												. Si es la misma persona, ábrela{sugerencia.parecidos.some((p) => !p.activo) ? ' y actívala' : ''} en lugar de crear otra.
+											</>
+										) : null}
+										{sugerencia.parecidos_fuera_de_alcance > 0 && ` Hay ${sugerencia.parecidos_fuera_de_alcance} con ese nombre fuera de tus plazas.`}
+									</Alert>
+								)}
 								<Box sx={{ display: 'grid', gridTemplateColumns: { xs: '1fr', sm: '1fr 1fr' }, gap: 2.5, mt: 2.5 }}>
 									<Campo
 										id="usuario-usuario"
 										etiqueta="Correo para entrar"
 										obligatorio
 										error={errores.usuario}
-										ayuda={original?.acceso_app ? 'Tiene acceso a la app: para cambiar el correo, quita primero el acceso a la app.' : 'Con este correo entra a la web y, si se le da, a la app.'}
+										ayuda={
+											esNuevo && sugerencia?.correo_sugerido && form.usuario.trim().toLowerCase() !== sugerencia.correo_sugerido ? (
+												<Box component="span" sx={{ display: 'inline-flex', alignItems: 'center', gap: 0.5, flexWrap: 'wrap' }}>
+													Sugerido (libre): <b>{sugerencia.correo_sugerido}</b>
+													<Button size="small" onClick={() => poner('usuario')(sugerencia.correo_sugerido)} sx={{ minWidth: 0, height: 24, px: 1, ...focoVisible }}>Usar</Button>
+												</Box>
+											) : original?.acceso_app ? 'Tiene acceso a la app: para cambiar el correo, quita primero el acceso a la app.' : 'Con este correo entra a la web y, si se le da, a la app.'
+										}
 									>
 										<OutlinedInput id="usuario-usuario" type="email" value={form.usuario} onChange={(e) => poner('usuario')(e.target.value)} fullWidth autoComplete="off" disabled={soloLectura || Boolean(original?.acceso_app)} error={Boolean(errores.usuario)} inputProps={{ maxLength: 100 }} sx={estiloInput} />
 									</Campo>
@@ -685,9 +822,14 @@ const EditarUsuario = () => {
 											etiqueta={esNuevo ? 'Contraseña' : 'Contraseña nueva'}
 											obligatorio={esNuevo}
 											error={errores.contrasena}
-											ayuda={esNuevo ? 'Al menos 8 caracteres. Entrégala a la persona por un medio seguro.' : 'Déjala vacía para no cambiarla. La actual no se puede ver.'}
+											ayuda={
+												<Box component="span" sx={{ display: 'inline-flex', alignItems: 'center', gap: 0.5, flexWrap: 'wrap' }}>
+													{esNuevo ? 'Al menos 8 caracteres. Entrégala a la persona por un medio seguro.' : 'Déjala vacía para no cambiarla. La actual no se puede ver.'}
+													<Button size="small" onClick={() => { poner('contrasena')(generarContrasena()); setGenerada((n) => n + 1) }} sx={{ minWidth: 0, height: 24, px: 1, ...focoVisible }}>Generar una</Button>
+												</Box>
+											}
 										>
-											<CampoContrasena id="usuario-contrasena" valor={form.contrasena} onCambiar={poner('contrasena')} error={errores.contrasena} />
+											<CampoContrasena key={generada} verInicial={generada > 0} id="usuario-contrasena" valor={form.contrasena} onCambiar={poner('contrasena')} error={errores.contrasena} />
 										</Campo>
 									)}
 								</Box>
@@ -970,27 +1112,7 @@ const EditarUsuario = () => {
 					onConfirmar={() => cambiarApp(false)}
 				/>
 				<DialogoApp abierto={dialogo === 'app'} ocupado={guardando} onCerrar={() => setDialogo(null)} onConfirmar={(c) => cambiarApp(true, c)} />
-				<DialogoCopiar
-					abierto={dialogo === 'copiar'}
-					excluir={idUsuario}
-					onCerrar={() => setDialogo(null)}
-					onCopiar={(u) => {
-						const rolValido = (catalogos?.roles ?? []).find((r) => r.id_rol === u.id_rol && (!r.es_heredado || original?.id_rol === r.id_rol))
-						if (rolValido) {
-							poner('id_rol')(u.id_rol)
-							// El rol personalizado se copia si sigue activo (y es del mismo rol base)
-							const rp = (catalogos?.roles_personalizados ?? []).find((r) => r.id_rol === u.id_rol_personalizado && r.id_rol_base === u.id_rol)
-							poner('id_rol_personalizado')(rp ? rp.id_rol : '')
-						}
-						setAlcance(new Set(u.alcance.map((a) => claveAlcance(a.id_plaza, a.id_servicio, a.id_proceso))))
-						setExcepciones(new Map(u.excepciones.map((x) => [x.codigo, x.concede])))
-						setDialogo(null)
-						setAviso({
-							tipo: rolValido ? 'info' : 'warning',
-							texto: `Se copiaron ${rolValido ? 'el rol, ' : ''}las plazas y las excepciones de ${nombreCompleto(u)}.${rolValido ? '' : ' Su rol es heredado y no se copió: elige uno.'} Revisa y guarda.`,
-						})
-					}}
-				/>
+				<DialogoCopiar abierto={dialogo === 'copiar'} excluir={idUsuario} onCerrar={() => setDialogo(null)} onCopiar={(u) => copiarDe(u)} />
 			</Box>
 		</TemaSero>
 	)
@@ -1127,7 +1249,7 @@ const DialogoCopiar = ({ abierto, excluir, onCerrar, onCopiar }) => {
 		<Dialog open={abierto} onClose={onCerrar} maxWidth="sm" fullWidth>
 			<DialogTitle sx={{ fontSize: 18, fontWeight: 500 }}>Copiar accesos de otro usuario</DialogTitle>
 			<DialogContent sx={{ display: 'grid', gap: 2 }}>
-				<Typography sx={{ fontSize: 14, color: colores.texto2 }}>Se copian su rol, sus plazas y sus excepciones. Los datos personales y la contraseña no.</Typography>
+				<Typography sx={{ fontSize: 14, color: colores.texto2 }}>Se copian su rol, plazas y procesos, jefe directo, excepciones y acceso (web y, en un alta, app). Los datos personales y la contraseña no.</Typography>
 				<Campo id="copiar-de" etiqueta="Copiar de" error={error}>
 					<Autocomplete
 						id="copiar-de"
@@ -1177,6 +1299,7 @@ CampoContrasena.propTypes = {
 	error: PropTypes.string,
 	deshabilitado: PropTypes.bool,
 	autoComplete: PropTypes.string,
+	verInicial: PropTypes.bool,
 }
 
 DialogoConfirmar.propTypes = {

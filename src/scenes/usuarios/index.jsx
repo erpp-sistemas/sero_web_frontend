@@ -1,13 +1,21 @@
 // S02-H2.4: lista de usuarios (DESIGN.md: encabezado, filtros como pills, tabla compacta, estados).
 // Datos de GET /admin/usuarios (el backend filtra por alcance: Superadmin y Director ven a todos).
+// S07-b: último ingreso (bajo el acceso), filtros "Sin app" y "Sin plazas", selección con acciones en grupo (vista previa antes de aplicar;
+// POST /admin/usuarios/lote) y "Crear parecido" (abre el alta copiando a esa persona).
 import { useEffect, useMemo, useState } from 'react'
 import PropTypes from 'prop-types'
 import { Link as RouterLink, useLocation, useNavigate } from 'react-router-dom'
 import {
 	Alert,
+	Autocomplete,
 	Box,
 	Button,
 	ButtonBase,
+	Checkbox,
+	Dialog,
+	DialogActions,
+	DialogContent,
+	DialogTitle,
 	InputAdornment,
 	MenuItem,
 	OutlinedInput,
@@ -20,6 +28,7 @@ import {
 	TableHead,
 	TablePagination,
 	TableRow,
+	TextField,
 	Typography,
 } from '@mui/material'
 import SearchIcon from '@mui/icons-material/Search'
@@ -31,7 +40,7 @@ import LockOutlinedIcon from '@mui/icons-material/LockOutlined'
 import TemaSero from '../../tema/TemaSero'
 import { colores } from '../../tema/seroTheme'
 import useMisPermisos from '../../hooks/useMisPermisos'
-import { listarUsuariosRequest, obtenerCatalogosUsuariosRequest, mensajeDeError } from '../../api/usuariosAdmin'
+import { listarUsuariosRequest, loteUsuariosRequest, obtenerCatalogosUsuariosRequest, mensajeDeError } from '../../api/usuariosAdmin'
 import { ChipEstado, EncabezadoPagina, EsqueletoTabla, EstadoPantalla } from './componentes/comunes'
 import { focoVisible, nombreCompleto } from './componentes/utilidades'
 
@@ -94,6 +103,159 @@ const exportarCsv = (usuarios) => {
 	URL.revokeObjectURL(url)
 }
 
+// S07-b: último ingreso en palabras (la fecha ya viene en hora de México).
+const hoyMexico = () => new Intl.DateTimeFormat('en-CA', { timeZone: 'America/Mexico_City' }).format(new Date())
+const textoIngreso = (t) => {
+	if (!t) return 'Nunca'
+	const dia = t.slice(0, 10)
+	const dias = Math.round((Date.parse(`${hoyMexico()}T00:00:00Z`) - Date.parse(`${dia}T00:00:00Z`)) / 86400000)
+	if (dias <= 0) return `Hoy, ${t.slice(11, 16)}`
+	if (dias === 1) return `Ayer, ${t.slice(11, 16)}`
+	if (dias < 7) return `Hace ${dias} días`
+	return `${dia.slice(8, 10)}/${dia.slice(5, 7)}/${dia.slice(0, 4)}`
+}
+
+const ACCIONES_LOTE = {
+	activar: { texto: 'Activar', permiso: 'usuarios.deactivate', explica: 'Vuelven a quedar activas. Revisa su acceso a la web antes de avisarles.' },
+	desactivar: { texto: 'Desactivar', permiso: 'usuarios.deactivate', explica: 'Dejan de entrar a la web y a la app (se les quita también en la app).' },
+	cambiar_jefe: { texto: 'Cambiar jefe', permiso: 'usuarios.update', explica: 'Todas quedan con el mismo jefe directo (o sin jefe). Con las reglas de siempre: rol de mayor nivel y al menos una plaza en común.' },
+	agregar_alcance: { texto: 'Agregar proceso', permiso: 'usuarios.update', explica: 'Se agregan los procesos elegidos a lo que ya tiene cada persona.' },
+	quitar_alcance: { texto: 'Quitar proceso', permiso: 'usuarios.update', explica: 'Se quitan los procesos elegidos. Un Gestor o un Coordinador debe quedar con al menos uno.' },
+}
+const TONO_RESULTADO = { ok: 'exito', sin_cambios: 'neutro', error: 'error' }
+const TEXTO_RESULTADO = { ok: 'Cambia', sin_cambios: 'Sin cambios', error: 'No se puede' }
+
+// Acciones en grupo: elegir los datos → vista previa (no cambia nada) → aplicar → resultado por persona.
+const DialogoLote = ({ accion, ids, catalogos, onCerrar, onHecho }) => {
+	const [jefe, setJefe] = useState(null)
+	const [procesos, setProcesos] = useState([])
+	const [fase, setFase] = useState('datos') // datos | vista | hecho
+	const [respuesta, setRespuesta] = useState(null)
+	const [ocupado, setOcupado] = useState(false)
+	const [error, setError] = useState('')
+	const opcionesProceso = useMemo(() => (catalogos?.arbol ?? []).flatMap((p) => p.servicios.flatMap((sv) => sv.procesos.map((pr) => ({
+		id_plaza: p.id_plaza, id_servicio: sv.id_servicio, id_proceso: pr.id_proceso, texto: `${p.nombre} › ${sv.nombre} › ${pr.nombre}`,
+	})))), [catalogos])
+	const def = ACCIONES_LOTE[accion]
+	const conProcesos = ['agregar_alcance', 'quitar_alcance'].includes(accion)
+	const cuerpo = (aplicar) => ({
+		accion, ids, aplicar,
+		...(accion === 'cambiar_jefe' ? { id_supervisor: jefe?.id_usuario ?? null } : {}),
+		...(conProcesos ? { alcance: procesos.map(({ id_plaza, id_servicio, id_proceso }) => ({ id_plaza, id_servicio, id_proceso })) } : {}),
+	})
+	const pedir = async (aplicar) => {
+		if (conProcesos && !procesos.length) {
+			setError('Elige al menos un proceso.')
+			return
+		}
+		setOcupado(true)
+		setError('')
+		try {
+			const { data } = await loteUsuariosRequest(cuerpo(aplicar))
+			setRespuesta(data)
+			setFase(aplicar ? 'hecho' : 'vista')
+			if (aplicar) onHecho()
+		} catch (e) {
+			setError(mensajeDeError(e))
+		} finally {
+			setOcupado(false)
+		}
+	}
+	const r = respuesta?.resumen
+	return (
+		<Dialog open onClose={ocupado ? undefined : onCerrar} maxWidth="md" fullWidth aria-labelledby="lote-titulo">
+			<DialogTitle id="lote-titulo" sx={{ fontSize: 18, fontWeight: 500 }}>{def.texto} · {ids.length} {ids.length === 1 ? 'persona' : 'personas'}</DialogTitle>
+			<DialogContent sx={{ display: 'grid', gap: 2 }}>
+				<Typography sx={{ fontSize: 14, color: colores.texto2 }}>{def.explica}</Typography>
+				{fase === 'datos' && accion === 'cambiar_jefe' && (
+					<Autocomplete
+						options={catalogos?.jefes ?? []}
+						value={jefe}
+						onChange={(_, v) => setJefe(v)}
+						getOptionLabel={(o) => `${o.nombre} · ${o.rol}`}
+						isOptionEqualToValue={(o, v) => o.id_usuario === v.id_usuario}
+						renderInput={(params) => <TextField {...params} size="small" label="Nuevo jefe directo" placeholder="Vacío = sin jefe directo" />}
+						noOptionsText="Nadie coincide"
+						openText="Abrir"
+						closeText="Cerrar"
+						clearText="Borrar"
+					/>
+				)}
+				{fase === 'datos' && conProcesos && (
+					<Autocomplete
+						multiple
+						options={opcionesProceso}
+						value={procesos}
+						onChange={(_, v) => setProcesos(v)}
+						getOptionLabel={(o) => o.texto}
+						isOptionEqualToValue={(o, v) => o.texto === v.texto}
+						renderInput={(params) => <TextField {...params} size="small" label="Procesos" placeholder="Busca plaza, servicio o proceso" />}
+						noOptionsText="Nada coincide"
+						openText="Abrir"
+						closeText="Cerrar"
+						clearText="Borrar"
+					/>
+				)}
+				{respuesta && (
+					<>
+						<Alert severity={fase === 'hecho' ? (r.errores ? 'warning' : 'success') : 'info'} role="status">
+							{fase === 'hecho' ? 'Listo: ' : 'Vista previa (todavía no cambia nada): '}
+							{r.ok} {fase === 'hecho' ? (r.ok === 1 ? 'cambió' : 'cambiaron') : (r.ok === 1 ? 'cambiaría' : 'cambiarían')}
+							{r.sin_cambios ? ` · ${r.sin_cambios} ya estaban así` : ''}
+							{r.errores ? ` · ${r.errores} no se ${r.errores === 1 ? 'puede' : 'pueden'} (abajo dice por qué)` : ''}.
+						</Alert>
+						<TableContainer sx={{ maxHeight: 320, border: `1px solid ${colores.linea}`, borderRadius: '4px' }}>
+							<Table size="small" stickyHeader aria-label="Resultado por persona">
+								<TableHead>
+									<TableRow>
+										<TableCell>Persona</TableCell>
+										<TableCell sx={{ width: 130 }}>Resultado</TableCell>
+										<TableCell>Detalle</TableCell>
+									</TableRow>
+								</TableHead>
+								<TableBody>
+									{respuesta.resultados.map((x) => (
+										<TableRow key={x.id_usuario}>
+											<TableCell>{x.nombre}</TableCell>
+											<TableCell><ChipEstado tipo={TONO_RESULTADO[x.resultado]}>{TEXTO_RESULTADO[x.resultado]}</ChipEstado></TableCell>
+											<TableCell sx={{ fontSize: 13, color: colores.texto2 }}>{x.mensaje}{x.app?.mensaje ? ` App: ${x.app.mensaje}` : ''}</TableCell>
+										</TableRow>
+									))}
+								</TableBody>
+							</Table>
+						</TableContainer>
+					</>
+				)}
+				{error && <Alert severity="error">{error}</Alert>}
+			</DialogContent>
+			<DialogActions sx={{ px: 3, pb: 2 }}>
+				{fase === 'hecho' ? (
+					<Button variant="contained" onClick={onCerrar}>Cerrar</Button>
+				) : (
+					<>
+						<Button variant="outlined" onClick={onCerrar} disabled={ocupado}>Cancelar</Button>
+						{fase === 'datos' && <Button variant="contained" onClick={() => pedir(false)} disabled={ocupado}>{ocupado ? 'Revisando…' : 'Ver qué pasará'}</Button>}
+						{fase === 'vista' && (
+							<>
+								<Button onClick={() => { setFase('datos'); setRespuesta(null) }} disabled={ocupado}>Cambiar datos</Button>
+								<Button variant="contained" onClick={() => pedir(true)} disabled={ocupado || !r?.ok}>{ocupado ? 'Aplicando…' : `Aplicar a ${r?.ok ?? 0}`}</Button>
+							</>
+						)}
+					</>
+				)}
+			</DialogActions>
+		</Dialog>
+	)
+}
+
+DialogoLote.propTypes = {
+	accion: PropTypes.string.isRequired,
+	ids: PropTypes.arrayOf(PropTypes.number).isRequired,
+	catalogos: PropTypes.object,
+	onCerrar: PropTypes.func.isRequired,
+	onHecho: PropTypes.func.isRequired,
+}
+
 const Usuarios = () => {
 	const navigate = useNavigate()
 	const location = useLocation()
@@ -104,6 +266,10 @@ const Usuarios = () => {
 	const [idRol, setIdRol] = useState('')
 	const [idPlaza, setIdPlaza] = useState('')
 	const [estado, setEstado] = useState('activo')
+	const [sinApp, setSinApp] = useState(false)
+	const [sinPlazas, setSinPlazas] = useState(false)
+	const [seleccion, setSeleccion] = useState(new Set())
+	const [accionLote, setAccionLote] = useState(null)
 	const [datos, setDatos] = useState({ cargando: true, error: null, sinPermiso: false, usuarios: [] })
 	const [pagina, setPagina] = useState(0)
 	const [porPagina, setPorPagina] = useState(50)
@@ -130,11 +296,13 @@ const Usuarios = () => {
 		if (misPermisos.cargando || !puedeLeer) return undefined
 		let vigente = true
 		setDatos((d) => ({ ...d, cargando: true, error: null }))
-		listarUsuariosRequest({ buscar, idRol, idPlaza, estado })
+		listarUsuariosRequest({ buscar, idRol, idPlaza, estado, sinApp, sinPlazas })
 			.then(({ data }) => {
 				if (!vigente) return
 				setDatos({ cargando: false, error: null, sinPermiso: false, usuarios: data.usuarios })
 				setPagina(0)
+				// La selección se queda solo con quien sigue en la lista
+				setSeleccion((sel) => new Set(data.usuarios.filter((u) => sel.has(u.id_usuario)).map((u) => u.id_usuario)))
 			})
 			.catch((error) => {
 				if (!vigente) return
@@ -144,7 +312,7 @@ const Usuarios = () => {
 		return () => {
 			vigente = false
 		}
-	}, [buscar, idRol, idPlaza, estado, misPermisos.cargando, puedeLeer, intento])
+	}, [buscar, idRol, idPlaza, estado, sinApp, sinPlazas, misPermisos.cargando, puedeLeer, intento])
 
 	const cambiarDensidad = (valor) => {
 		setDensidad(valor)
@@ -156,8 +324,17 @@ const Usuarios = () => {
 	}
 
 	const visibles = useMemo(() => datos.usuarios.slice(pagina * porPagina, pagina * porPagina + porPagina), [datos.usuarios, pagina, porPagina])
-	const hayFiltros = Boolean(buscar || idRol || idPlaza || estado !== 'activo')
+	const hayFiltros = Boolean(buscar || idRol || idPlaza || estado !== 'activo' || sinApp || sinPlazas)
 	const compacta = densidad === 'compacta'
+	const accionesLote = Object.entries(ACCIONES_LOTE).filter(([, a]) => misPermisos.tiene(a.permiso))
+	const puedeSeleccionar = accionesLote.length > 0
+	const puedeCrear = misPermisos.tiene('usuarios.create')
+	const idsVisibles = visibles.map((u) => u.id_usuario)
+	const todosVisibles = idsVisibles.length > 0 && idsVisibles.every((id) => seleccion.has(id))
+	const algunoVisible = idsVisibles.some((id) => seleccion.has(id))
+	const alternar = (id) => setSeleccion((sel) => { const n = new Set(sel); if (n.has(id)) n.delete(id); else n.add(id); return n })
+	const alternarVisibles = () => setSeleccion((sel) => { const n = new Set(sel); if (todosVisibles) idsVisibles.forEach((id) => n.delete(id)); else idsVisibles.forEach((id) => n.add(id)); return n })
+	const columnas = 6 + (puedeSeleccionar ? 1 : 0)
 
 	const acciones = (
 		<>
@@ -243,6 +420,10 @@ const Usuarios = () => {
 							</Pill>
 						))}
 					</Box>
+					<Box role="group" aria-label="Solo quienes" sx={{ display: 'flex', gap: 0.5 }}>
+						<Pill activo={sinApp} onClick={() => setSinApp((v) => !v)}>Sin app</Pill>
+						<Pill activo={sinPlazas} onClick={() => setSinPlazas((v) => !v)}>Sin plazas</Pill>
+					</Box>
 					<Box sx={{ flex: 1 }} />
 					<Box role="group" aria-label="Densidad de la tabla" sx={{ display: 'flex', gap: 0.5 }}>
 						<Pill activo={compacta} onClick={() => cambiarDensidad('compacta')}>
@@ -275,6 +456,8 @@ const Usuarios = () => {
 										setIdRol('')
 										setIdPlaza('')
 										setEstado('activo')
+										setSinApp(false)
+										setSinPlazas(false)
 									}}
 								>
 									Quitar filtros
@@ -284,11 +467,30 @@ const Usuarios = () => {
 					/>
 				) : (
 					<Box sx={{ border: `1px solid ${colores.linea}`, borderRadius: '4px', bgcolor: colores.blanco, overflow: 'hidden' }}>
+						{seleccion.size > 0 && (
+							<Box role="region" aria-label="Acciones con las personas seleccionadas" sx={{ display: 'flex', alignItems: 'center', gap: 1, flexWrap: 'wrap', px: 2, py: 1, bgcolor: colores.seleccion, borderBottom: `1px solid ${colores.linea}` }}>
+								<Typography sx={{ fontSize: 14, fontWeight: 500, color: colores.tinta, mr: 1, fontFeatureSettings: '"tnum"' }}>
+									{seleccion.size} {seleccion.size === 1 ? 'seleccionada' : 'seleccionadas'}
+								</Typography>
+								{accionesLote.map(([clave, a]) => (
+									<Button key={clave} size="small" variant="outlined" onClick={() => setAccionLote(clave)} sx={{ height: 30, bgcolor: colores.blanco, ...(clave === 'desactivar' ? { color: '#B42318', borderColor: '#F3C5C1' } : {}), ...focoVisible }}>
+										{a.texto}
+									</Button>
+								))}
+								<Box sx={{ flex: 1 }} />
+								<Button size="small" onClick={() => setSeleccion(new Set())} sx={focoVisible}>Quitar selección</Button>
+							</Box>
+						)}
 						<TableContainer sx={{ maxHeight: { xs: 'none', md: 'calc(100vh - 330px)' } }}>
 							<Table stickyHeader size={compacta ? 'small' : 'medium'} aria-label="Usuarios" aria-busy={datos.cargando} sx={{ tableLayout: 'fixed', width: '100%' }}>
 								<TableHead>
 									<TableRow>
-										<TableCell sx={{ width: { xs: '68%', sm: '34%' } }}>Persona</TableCell>
+										{puedeSeleccionar && (
+											<TableCell padding="checkbox" sx={{ '&.MuiTableCell-paddingCheckbox': { width: 52, px: '6px' } }}>
+												<Checkbox size="small" checked={todosVisibles} indeterminate={algunoVisible && !todosVisibles} onChange={alternarVisibles} inputProps={{ 'aria-label': todosVisibles ? 'Quitar la selección de esta página' : 'Seleccionar a todos los de esta página' }} />
+											</TableCell>
+										)}
+										<TableCell sx={{ width: { xs: '62%', sm: '27%' } }}>Persona</TableCell>
 										<TableCell sx={{ display: { xs: 'none', sm: 'table-cell' }, width: 150 }}>Rol</TableCell>
 										<TableCell sx={{ display: { xs: 'none', md: 'table-cell' } }}>Plazas</TableCell>
 										<TableCell sx={{ display: { xs: 'none', sm: 'table-cell' }, width: 130 }}>Acceso</TableCell>
@@ -302,7 +504,7 @@ const Usuarios = () => {
 									{datos.cargando
 										? Array.from({ length: 8 }).map((_, i) => (
 												<TableRow key={i}>
-													{Array.from({ length: 6 }).map((__, j) => (
+													{Array.from({ length: columnas }).map((__, j) => (
 														<TableCell key={j} sx={j === 1 ? { display: { xs: 'none', sm: 'table-cell' } } : j === 2 ? { display: { xs: 'none', md: 'table-cell' } } : j === 3 ? { display: { xs: 'none', sm: 'table-cell' } } : j === 4 ? { display: { xs: 'none', lg: 'table-cell' } } : undefined}>
 															<Skeleton width={j === 0 ? 180 : 80} />
 														</TableCell>
@@ -314,8 +516,14 @@ const Usuarios = () => {
 													key={u.id_usuario}
 													hover
 													onClick={() => navigate(`/usuarios/${u.id_usuario}`)}
+													selected={seleccion.has(u.id_usuario)}
 													sx={{ cursor: 'pointer', '&:hover': { bgcolor: `${colores.banda} !important` } }}
 												>
+													{puedeSeleccionar && (
+														<TableCell padding="checkbox" onClick={(e) => e.stopPropagation()} sx={{ '&.MuiTableCell-paddingCheckbox': { px: '6px' } }}>
+															<Checkbox size="small" checked={seleccion.has(u.id_usuario)} onChange={() => alternar(u.id_usuario)} inputProps={{ 'aria-label': `Seleccionar a ${nombreCompleto(u) || 'esta persona'}` }} />
+														</TableCell>
+													)}
 													<TableCell>
 														<Box
 															component={RouterLink}
@@ -360,6 +568,9 @@ const Usuarios = () => {
 															{u.acceso_app && <ChipEstado tipo="info">App</ChipEstado>}
 															{!u.acceso_web && !u.acceso_app && <ChipEstado tipo="neutro">Sin acceso</ChipEstado>}
 														</Box>
+														<Typography sx={{ fontSize: 12, mt: 0.25, color: u.ultimo_ingreso ? colores.texto2 : colores.texto3, fontFeatureSettings: '"tnum"' }} title={u.ultimo_ingreso ? `Último ingreso: ${u.ultimo_ingreso.replace('T', ' ')}` : 'No hay ingresos registrados (o fueron antes de que se guardaran)'}>
+															{u.ultimo_ingreso ? `Entró: ${textoIngreso(u.ultimo_ingreso).replace(/^./, (c) => c.toLowerCase())}` : 'Nunca ha entrado'}
+														</Typography>
 													</TableCell>
 													<TableCell sx={{ display: { xs: 'none', lg: 'table-cell' } }} align="right">
 														{u.excepciones ? (
@@ -372,6 +583,17 @@ const Usuarios = () => {
 													</TableCell>
 													<TableCell>
 														<ChipEstado tipo={u.activo ? 'exito' : 'neutro'}>{u.activo ? 'Activo' : 'Inactivo'}</ChipEstado>
+														{puedeCrear && (
+															<Box
+																component={RouterLink}
+																to={`/usuarios/nuevo?copiar=${u.id_usuario}`}
+																onClick={(e) => e.stopPropagation()}
+																title="Abre el alta con el rol, jefe, plazas y accesos de esta persona"
+																sx={{ display: { xs: 'none', sm: 'block' }, mt: 0.5, fontSize: 12, color: colores.marino, textDecoration: 'none', '&:hover': { textDecoration: 'underline' }, '&:focus-visible': { outline: `2px solid ${colores.marino}`, outlineOffset: 2 } }}
+															>
+																Crear parecido
+															</Box>
+														)}
 													</TableCell>
 												</TableRow>
 										))}
@@ -416,6 +638,15 @@ const Usuarios = () => {
 					</Alert>
 				)}
 				{contenido}
+				{accionLote && (
+					<DialogoLote
+						accion={accionLote}
+						ids={[...seleccion]}
+						catalogos={catalogos}
+						onCerrar={() => setAccionLote(null)}
+						onHecho={() => setIntento((n) => n + 1)}
+					/>
+				)}
 			</Box>
 		</TemaSero>
 	)
