@@ -107,12 +107,19 @@ const SelectorContexto = ({ soloPlaza = false }) => {
 					'&.Mui-disabled': { color: colores.texto2 },
 				}}
 			>
-				<Box component="span" sx={{ display: 'flex', alignItems: 'center', minWidth: 0, overflow: 'hidden' }}>
+				{/* Teléfono: plaza arriba y proceso · servicio abajo (el proceso primero: es lo que más cambia), para que siempre se vea con qué se está trabajando. */}
+				{partes.length > 1 && (
+					<Box component="span" sx={{ display: { xs: 'flex', sm: 'none' }, flexDirection: 'column', alignItems: 'flex-start', minWidth: 0, lineHeight: 1.2 }}>
+						<Box component="span" sx={{ fontSize: 13, fontWeight: 500, maxWidth: '100%', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>{partes[0]}</Box>
+						<Box component="span" sx={{ fontSize: 11, color: colores.texto2, maxWidth: '100%', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>{partes.slice(1).reverse().join(' · ')}</Box>
+					</Box>
+				)}
+				<Box component="span" sx={{ display: { xs: partes.length > 1 ? 'none' : 'flex', sm: 'flex' }, alignItems: 'center', minWidth: 0, overflow: 'hidden' }}>
 					{partes.map((texto, i) => (
 						<Box
 							component="span"
 							key={`${i}-${texto}`}
-							sx={{ display: 'flex', alignItems: 'center', minWidth: 0, flexShrink: i === 0 ? 0 : 1, maxWidth: i === 0 ? 180 : 'none', ...(i > 0 && { display: { xs: 'none', sm: 'flex' } }) }}
+							sx={{ display: 'flex', alignItems: 'center', minWidth: 0, flexShrink: i === 0 ? 0 : 1, maxWidth: i === 0 ? 180 : 'none' }}
 						>
 							{i > 0 && <ChevronRightIcon sx={{ fontSize: 16, color: colores.texto3, mx: 0.25 }} />}
 							<Box component="span" sx={{ whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis', fontWeight: i === 0 ? 500 : 400 }}>

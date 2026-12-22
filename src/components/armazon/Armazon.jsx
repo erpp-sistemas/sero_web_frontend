@@ -124,13 +124,31 @@ const Armazon = ({ children }) => {
 					/>
 				</TemaSero>
 			)}
-			{/* --sero-nav-config: alto de la barra de Configuración, para las tablas que miden contra la ventana. */}
-			<Box component="main" className="content" sx={{ flex: 1, minWidth: 0, height: '100vh', overflow: 'auto', '--sero-nav-config': conNav ? '88px' : '0px' }}>
+			{/* Barra superior fija (2026-12-22, regla en docs/DESIGN.md): va FUERA de lo que se desplaza, no con "sticky". Así nada
+			    pasa por debajo de ella, no compite en capas con mapas, menús o diálogos, y lo que una pantalla fije con top: 0
+			    queda justo debajo. Lo que se desplaza sigue siendo main.content. */}
+			<Box sx={{ flex: 1, minWidth: 0, height: '100vh', display: 'flex', flexDirection: 'column' }}>
 				<TemaSero>
 					<BarraSuperior pantallas={pantallasBuscador} esMovil={esMovil} onAbrirMenu={() => setAbiertoMovil(true)} />
-					{conNav && <NavConfiguracion secciones={secciones} />}
 				</TemaSero>
-				<ContextoPantallas.Provider value={contexto}>{children}</ContextoPantallas.Provider>
+				{/* --sero-nav-config: alto de la barra de Configuración, para las tablas que miden contra la ventana. */}
+				<Box
+					component="main"
+					className="content"
+					sx={{
+						'&.content': { flex: 1, minHeight: 0, height: 'auto', overflow: 'auto' },
+						// 16px de aire arriba con un espaciador, no con padding: el padding también correría lo que se fija con top: 0.
+						...(enMapa ? {} : { '&::before': { content: '""', display: 'block', height: '16px' } }),
+						'--sero-nav-config': conNav ? '88px' : '0px',
+					}}
+				>
+					{conNav && (
+						<TemaSero>
+							<NavConfiguracion secciones={secciones} />
+						</TemaSero>
+					)}
+					<ContextoPantallas.Provider value={contexto}>{children}</ContextoPantallas.Provider>
+				</Box>
 			</Box>
 		</Box>
 	)

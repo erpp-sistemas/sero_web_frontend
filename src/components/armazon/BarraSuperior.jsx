@@ -1,5 +1,6 @@
 // S02-H2.1: barra superior del diseño nuevo (docs/DESIGN.md › Barra superior).
 // Izquierda: selector de contexto (o el título del mapa en /map/:place_id). Derecha: buscador, herramientas y avatar.
+// Siempre visible: Armazon.jsx la deja fuera de la zona que se desplaza (2026-12-22).
 // Tema claro; campana autenticada para SOS y tickets según permisos vigentes.
 import PropTypes from 'prop-types'
 import { useSelector } from 'react-redux'
@@ -37,7 +38,7 @@ const BarraSuperior = ({ pantallas, esMovil, onAbrirMenu }) => {
 				px: { xs: 2, md: 3 },
 				backgroundColor: colores.blanco,
 				borderBottom: `1px solid ${colores.linea}`,
-				mb: enMapa ? 0 : 2,
+				flexShrink: 0,
 			}}
 		>
 			{esMovil && !enMapa && (
