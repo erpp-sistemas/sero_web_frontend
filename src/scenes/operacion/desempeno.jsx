@@ -157,6 +157,15 @@ const Desempeno = () => {
 		setVerTodos(false)
 	}
 
+	// S08: solo quienes tienen visitas incompletas, de más a menos (?filtro=incompletas; así llega del tablero de Gerente).
+	const soloIncompletas = busqueda.get('filtro') === 'incompletas'
+	const filtrarIncompletas = (si) => setBusqueda((previa) => {
+		const n = new URLSearchParams(previa)
+		if (si) n.set('filtro', 'incompletas')
+		else n.delete('filtro')
+		return n
+	}, { replace: true })
+
 	const cargar = useCallback(async () => {
 		if (!contexto) return
 		const pedida = clave
@@ -314,7 +323,7 @@ const Desempeno = () => {
 	else if (d.gestores.length === 0) {
 		contenido = <EstadoPantalla icono={GroupsOutlinedIcon} titulo="Sin gestiones en este periodo" descripcion="Nadie está asignado a este proceso ni registró visitas en esas fechas. Prueba con otro periodo." />
 	} else {
-		contenido = <Contenido d={d} pagos={p} dias={dias} pagosDe={pagosDe} verGestor={verGestor} verTodos={verTodos} setVerTodos={setVerTodos} />
+		contenido = <Contenido d={d} pagos={p} dias={dias} pagosDe={pagosDe} verGestor={verGestor} verTodos={verTodos} setVerTodos={setVerTodos} soloIncompletas={soloIncompletas} onIncompletas={filtrarIncompletas} />
 	}
 
 	return (
@@ -333,10 +342,15 @@ const Desempeno = () => {
 	)
 }
 
-const Contenido = ({ d, pagos, dias, pagosDe, verGestor, verTodos, setVerTodos }) => {
+const Contenido = ({ d, pagos, dias, pagosDe, verGestor, verTodos, setVerTodos, soloIncompletas, onIncompletas }) => {
 	const i = d.indicadores
 	const revisar = d.gestores.filter((g) => g.para_revisar.length > 0)
-	const visibles = verTodos ? d.gestores : d.gestores.slice(0, 15)
+	const conIncompletas = d.gestores.filter((g) => g.incompletas > 0)
+	const lista = soloIncompletas ? [...conIncompletas].sort((a, b) => b.incompletas - a.incompletas || a.nombre.localeCompare(b.nombre, 'es')) : d.gestores
+	const visibles = verTodos ? lista : lista.slice(0, 15)
+	// Al llegar con el filtro puesto se muestra la tabla, no el inicio de la pantalla.
+	const tablaRef = useRef(null)
+	useEffect(() => { if (soloIncompletas) tablaRef.current?.scrollIntoView({ block: 'start' }) }, []) // eslint-disable-line react-hooks/exhaustive-deps
 	const faltan = d.resumen?.dias_sin_calcular ?? []
 
 	// Batería por gestor: promedio al empezar y al terminar; días que terminó con menos de 20%.
@@ -431,7 +445,13 @@ const Contenido = ({ d, pagos, dias, pagosDe, verGestor, verTodos, setVerTodos }
 				)}
 			</Seccion>
 
-			<Seccion id="titulo-gestores" titulo="Gestores" descripcion="Clic en un nombre para ver sus días del periodo.">
+			<Box ref={tablaRef} sx={{ scrollMarginTop: 8 }} />
+			<Seccion id="titulo-gestores" titulo="Gestores" descripcion={soloIncompletas ? 'Con visitas a las que les falta una foto o la ubicación, de más a menos. Clic en un nombre para ver cuáles.' : 'Clic en un nombre para ver sus días del periodo.'}>
+				<Box role="group" aria-label="Qué gestores ver" sx={{ display: 'flex', flexWrap: 'wrap', gap: 1, mb: 1.5 }}>
+					<Pill activo={!soloIncompletas} texto={`Todos · ${numero(d.gestores.length)}`} onClick={() => onIncompletas(false)} />
+					<Pill activo={soloIncompletas} texto={`Con visitas incompletas · ${numero(conIncompletas.length)}`} onClick={() => onIncompletas(true)} />
+				</Box>
+				{lista.length === 0 && <Typography sx={{ color: colores.texto2, mb: 1.5 }}>Nadie tiene visitas incompletas en este periodo.</Typography>}
 				<TableContainer sx={{ border: `1px solid ${colores.linea}`, borderRadius: '4px', overflowX: 'auto' }}>
 					<Table size="small" stickyHeader aria-label="Desempeño por gestor" sx={{ minWidth: 980, ...tablaCompacta }}>
 						<TableHead>
@@ -440,6 +460,7 @@ const Contenido = ({ d, pagos, dias, pagosDe, verGestor, verTodos, setVerTodos }
 								<TableCell sx={celdaNumero}>Días</TableCell>
 								<TableCell sx={celdaNumero}>Gestiones</TableCell>
 								<TableCell sx={celdaNumero}>% completas</TableCell>
+								{soloIncompletas && <TableCell sx={celdaNumero}>Incompletas</TableCell>}
 								<TableCell sx={celdaNumero}>Localizados</TableCell>
 								<TableCell sx={celdaNumero}>
 									<Tooltip title="Promedio por día trabajado, de la primera a la última visita"><span>Horas prom.</span></Tooltip>
@@ -470,6 +491,7 @@ const Contenido = ({ d, pagos, dias, pagosDe, verGestor, verTodos, setVerTodos }
 												<span>{pctTexto(g.pct_completas)}</span>
 											</Tooltip>
 										</TableCell>
+										{soloIncompletas && <TableCell sx={celdaNumero}>{numero(g.incompletas)}</TableCell>}
 										<TableCell sx={celdaNumero}>{numero(g.localizados)}</TableCell>
 										<TableCell sx={celdaNumero}>{g.horas_promedio === null ? tenue() : `${new Intl.NumberFormat('es-MX', { maximumFractionDigits: 1 }).format(g.horas_promedio)} h`}</TableCell>
 										<TableCell sx={celdaNumero}>
@@ -500,9 +522,9 @@ const Contenido = ({ d, pagos, dias, pagosDe, verGestor, verTodos, setVerTodos }
 						(visitaron antes del periodo o ya no están en este proceso): {otrosPagos.nombres}.
 					</Typography>
 				)}
-				{d.gestores.length > 15 && (
+				{lista.length > 15 && (
 					<ButtonBase onClick={() => setVerTodos(!verTodos)} sx={{ mt: 1.5, color: colores.marino, fontSize: 14, px: 1, py: 0.5, borderRadius: '4px', '&:hover': { bgcolor: colores.banda } }}>
-						{verTodos ? 'Ver solo los primeros 15 ›' : `Ver todos (${d.gestores.length}) ›`}
+						{verTodos ? 'Ver solo los primeros 15 ›' : `Ver todos (${lista.length}) ›`}
 					</ButtonBase>
 				)}
 			</Seccion>
@@ -603,6 +625,8 @@ Contenido.propTypes = {
 	verGestor: PropTypes.func.isRequired,
 	verTodos: PropTypes.bool,
 	setVerTodos: PropTypes.func.isRequired,
+	soloIncompletas: PropTypes.bool,
+	onIncompletas: PropTypes.func.isRequired,
 }
 
 const Esqueleto = () => (

@@ -54,7 +54,7 @@ Columna.propTypes = {
 	vacio: PropTypes.string.isRequired,
 }
 
-const SelectorContexto = ({ soloPlaza = false }) => {
+const SelectorContexto = ({ soloPlaza = false, sinProceso = false }) => {
 	const dispatch = useDispatch()
 	const asignado = useSelector((state) => state.user.place_service_process)
 	const { plaza, servicio, proceso } = useContexto()
@@ -83,7 +83,7 @@ const SelectorContexto = ({ soloPlaza = false }) => {
 	const sinAsignacion = plazas.length === 0
 	const partes = soloPlaza
 		? [cargando ? 'Cargando plazas…' : error ? 'No se pudieron cargar las plazas' : sinAsignacion ? 'Sin plazas asignadas' : plazaVisible?.nombre_plaza || 'Selecciona una plaza']
-		: sinAsignacion ? ['Sin plazas asignadas'] : [plaza?.nombre_plaza, servicio?.nombre_servicio, proceso?.nombre_proceso].filter(Boolean)
+		: sinAsignacion ? ['Sin plazas asignadas'] : [plaza?.nombre_plaza, servicio?.nombre_servicio, sinProceso ? null : proceso?.nombre_proceso].filter(Boolean)
 
 	return (
 		<>
@@ -91,7 +91,7 @@ const SelectorContexto = ({ soloPlaza = false }) => {
 				onClick={(e) => setAncla(e.currentTarget)}
 				disabled={sinAsignacion || (soloPlaza && (cargando || error))}
 				aria-haspopup="dialog"
-				aria-label={soloPlaza ? 'Cambiar plaza de seguimiento' : 'Cambiar plaza, servicio y proceso'}
+				aria-label={soloPlaza ? 'Cambiar plaza de seguimiento' : sinProceso ? 'Cambiar plaza y servicio' : 'Cambiar plaza, servicio y proceso'}
 				title={partes.join(' › ')}
 				sx={{
 					height: 36,
@@ -142,13 +142,14 @@ const SelectorContexto = ({ soloPlaza = false }) => {
 				<Box sx={{ display: 'flex', flexDirection: { xs: 'column', sm: 'row' } }}>
 					<Columna titulo="Plaza" opciones={plazas} idSeleccionado={plazaVisible?.id_plaza} campoId="id_plaza" campoNombre="nombre_plaza" onElegir={elegirPlaza} vacio="Sin plazas" />
 					{!soloPlaza && <Columna titulo="Servicio" opciones={servicios} idSeleccionado={servicio?.id_servicio} campoId="id_servicio" campoNombre="nombre_servicio" onElegir={elegirServicio} vacio="Sin servicios" />}
-					{!soloPlaza && <Columna titulo="Proceso" opciones={procesos} idSeleccionado={proceso?.id_proceso} campoId="id_proceso" campoNombre="nombre_proceso" onElegir={elegirProceso} vacio="Sin procesos" />}
+					{!soloPlaza && !sinProceso && <Columna titulo="Proceso" opciones={procesos} idSeleccionado={proceso?.id_proceso} campoId="id_proceso" campoNombre="nombre_proceso" onElegir={elegirProceso} vacio="Sin procesos" />}
 				</Box>
 			</Popover>
 		</>
 	)
 }
 
-SelectorContexto.propTypes = { soloPlaza: PropTypes.bool }
+// sinProceso: pantallas que trabajan con todo el servicio y tienen su propio filtro de proceso (tablero de Gerente).
+SelectorContexto.propTypes = { soloPlaza: PropTypes.bool, sinProceso: PropTypes.bool }
 
 export default SelectorContexto

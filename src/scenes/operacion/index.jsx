@@ -5,7 +5,7 @@
 // skeleton ni parpadeo y sin perder filtro, "ver todos" ni el panel abierto; se pausa con la pestaña oculta.
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { useSelector } from 'react-redux'
-import { useNavigate } from 'react-router-dom'
+import { useNavigate, useSearchParams } from 'react-router-dom'
 import { Alert, Box, Button, Skeleton } from '@mui/material'
 import FileDownloadOutlinedIcon from '@mui/icons-material/FileDownloadOutlined'
 import ErrorOutlineIcon from '@mui/icons-material/ErrorOutline'
@@ -26,7 +26,7 @@ import TablaGestores from './componentes/TablaGestores'
 import MapaHoy from './componentes/MapaHoy'
 import LimiteMapa from '../../components/mapa/LimiteMapa'
 import VisitasAcumuladas from './componentes/VisitasAcumuladas'
-import { duracion, fechaLarga, filtroPorClave, fraseAcumulado, hora, textoEstado, tiempoCorto } from './componentes/utilidades'
+import { FILTROS, duracion, fechaLarga, filtroPorClave, fraseAcumulado, hora, textoEstado, tiempoCorto } from './componentes/utilidades'
 
 const CADA_MS = 2 * 60 * 1000
 
@@ -78,9 +78,16 @@ const Operacion = () => {
 	const [errorRefresco, setErrorRefresco] = useState('')
 	const [pagos, setPagos] = useState(null) // { clave, data } | { clave, error }
 	// Filtro y "ver todos" de la tabla: se guardan en la sesión del navegador para conservarlos al volver del detalle.
-	const [filtro, setFiltroEstado] = useState(() => leerSesion('filtro', 'todos'))
+	// S08: un enlace (tablero de Gerente) puede traer el filtro puesto (?filtro=); manda al abrir y se quita de la dirección cuando la persona elige otro.
+	const [busqueda, setBusqueda] = useSearchParams()
+	const filtroEnlace = useRef(FILTROS.some((f) => f.clave === busqueda.get('filtro')) ? busqueda.get('filtro') : null)
+	const [filtro, setFiltroEstado] = useState(() => filtroEnlace.current ?? leerSesion('filtro', 'todos'))
 	const [verTodos, setVerTodosEstado] = useState(() => leerSesion('verTodos', false))
-	const setFiltro = (v) => { setFiltroEstado(v); guardarSesion('filtro', v) }
+	const setFiltro = (v) => {
+		setFiltroEstado(v)
+		guardarSesion('filtro', v)
+		if (busqueda.has('filtro') && busqueda.get('filtro') !== v) setBusqueda((previa) => { const n = new URLSearchParams(previa); n.delete('filtro'); return n }, { replace: true })
+	}
 	const setVerTodos = (v) => { setVerTodosEstado(v); guardarSesion('verTodos', v) }
 	const [orden, setOrdenEstado] = useState(() => leerSesion('orden', 'atencion'))
 	const setOrden = (v) => { setOrdenEstado(v); guardarSesion('orden', v) }
@@ -150,7 +157,11 @@ const Operacion = () => {
 		setDatos(null)
 		setError(null)
 		// Solo un cambio real de plaza/servicio/proceso reinicia los filtros (al volver del detalle se conservan).
-		if (claveAnterior.current !== null && claveAnterior.current !== clave) {
+		if (filtroEnlace.current) {
+			setFiltro(filtroEnlace.current)
+			setVerTodos(true)
+			filtroEnlace.current = null
+		} else if (claveAnterior.current !== null && claveAnterior.current !== clave) {
 			setFiltro('todos')
 			setVerTodos(false)
 		}

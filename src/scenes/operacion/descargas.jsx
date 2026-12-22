@@ -52,7 +52,9 @@ const ESTADOS = {
 
 const Descargas = () => {
 	const navigate = useNavigate()
-	const [busqueda] = useSearchParams() // S08: ?dias= solo se lleva de regreso a Hoy en campo
+	// S08: ?desde= y ?hasta= llegan puestos desde el tablero de Gerente; ?dias= solo se lleva de regreso a Hoy en campo.
+	const [busqueda] = useSearchParams()
+	const fechaUrl = (k) => (/^20\d{2}-\d{2}-\d{2}$/.test(busqueda.get(k) ?? '') ? busqueda.get(k) : null)
 	const { puede, cargando: cargandoPermisos, error: errorPermisos } = useMisPermisos()
 	const { plaza, servicio, proceso } = useContexto()
 	const contexto = useMemo(
@@ -63,8 +65,8 @@ const Descargas = () => {
 	// predios › Carga masiva. La lista sigue mostrando (y dejando bajar) los padrones que ya se habían pedido.
 	const puedeExportar = puede('operacion', 'export')
 	const atajos = useMemo(periodos, [])
-	const [desde, setDesde] = useState(atajos[0].desde)
-	const [hasta, setHasta] = useState(atajos[0].hasta)
+	const [desde, setDesde] = useState(() => fechaUrl('desde') ?? atajos[0].desde)
+	const [hasta, setHasta] = useState(() => fechaUrl('hasta') ?? atajos[0].hasta)
 	const [formato, setFormato] = useState('xlsx')
 	const [errores, setErrores] = useState({})
 	const [enviando, setEnviando] = useState(false)
