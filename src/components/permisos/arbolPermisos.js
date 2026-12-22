@@ -17,6 +17,10 @@ export const arbolDesdePermisos = (permisos) => {
 		}
 		return g
 	}
+	// El "ver" de cada recurso: de él sale su padre (codigo_padre).
+	const verDe = new Map(permisos.filter((x) => x.recurso && x.accion === 'read').map((x) => [x.recurso, x]))
+	const padreDe = (recurso) => verDe.get(recurso)?.codigo_padre?.split('.')[0]
+	const modulos = []
 	for (const p of permisos) {
 		if (!p.recurso) continue
 		if (p.recurso_tipo === 'grupo') {
@@ -25,14 +29,25 @@ export const arbolDesdePermisos = (permisos) => {
 		}
 		let pantalla = porPantalla.get(p.recurso)
 		if (!pantalla) {
-			// El grupo de una pantalla: el recurso del "ver" del que depende su "ver"
-			const lectura = permisos.find((x) => x.recurso === p.recurso && x.accion === 'read')
-			const codigoGrupo = lectura?.codigo_padre?.split('.')[0] ?? `sin_grupo_${p.grupo}`
 			pantalla = { codigo: p.recurso, nombre: p.recurso_nombre, acciones: [] }
 			porPantalla.set(p.recurso, pantalla)
-			grupoDe(codigoGrupo, p.grupo).pantallas.push(pantalla)
+			// Un módulo (permisos dentro de una pantalla) va debajo de esa pantalla, como en Roles y permisos.
+			const verPadre = p.recurso_tipo === 'modulo' ? verDe.get(p.recurso_padre) : null
+			if (verPadre) {
+				pantalla.padre = verPadre.codigo
+				modulos.push({ pantalla, padre: p.recurso_padre, grupo: padreDe(p.recurso_padre), nombreGrupo: verPadre.grupo })
+			} else {
+				grupoDe(padreDe(p.recurso) ?? `sin_grupo_${p.grupo}`, p.grupo).pantallas.push(pantalla)
+			}
 		}
 		pantalla.acciones.push({ accion: p.accion, codigo: p.codigo, nombre: p.nombre })
+	}
+	for (const m of modulos) {
+		const g = grupoDe(m.grupo ?? `sin_grupo_${m.nombreGrupo}`, m.nombreGrupo)
+		const despuesDe = g.pantallas.findIndex((p) => p.codigo === m.padre)
+		let i = despuesDe < 0 ? g.pantallas.length : despuesDe + 1
+		while (i < g.pantallas.length && g.pantallas[i].padre) i += 1
+		g.pantallas.splice(i, 0, m.pantalla)
 	}
 	return grupos
 }
@@ -42,7 +57,7 @@ export const dependenciasDe = (grupos) => {
 	const padre = new Map()
 	const hijos = new Map()
 	const enlazar = (h, p) => {
-		if (!p || h === p) return
+		if (!h || !p || h === p) return
 		padre.set(h, p)
 		hijos.set(p, [...(hijos.get(p) ?? []), h])
 	}
@@ -51,7 +66,8 @@ export const dependenciasDe = (grupos) => {
 		for (const a of g.acciones) if (a.accion !== 'read') enlazar(a.codigo, verGrupo)
 		for (const p of g.pantallas) {
 			const ver = p.acciones.find((a) => a.accion === 'read')?.codigo
-			enlazar(ver, verGrupo)
+			// Un módulo necesita el "ver" de su pantalla; una pantalla, el de su grupo.
+			enlazar(ver, p.padre ?? verGrupo)
 			for (const a of p.acciones) if (a.accion !== 'read') enlazar(a.codigo, ver)
 		}
 	}

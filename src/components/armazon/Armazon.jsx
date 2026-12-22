@@ -12,6 +12,9 @@ import BarraSuperior from './BarraSuperior'
 import SidebarMap from '../../scenes/global/SidebarMap'
 import useMenusUsuario from '../../hooks/useMenusUsuario'
 import useMisPermisos from '../../hooks/useMisPermisos'
+import NavConfiguracion from '../configuracion/NavConfiguracion' // S07-e
+import { ContextoPantallas } from '../configuracion/contextoPantallas'
+import { ENTRADA_BUSCADOR, seccionesVisibles, totalPantallas } from '../configuracion/secciones'
 
 const CLAVE_CERRADO = 'sero.menu.cerrado'
 
@@ -31,7 +34,7 @@ const Armazon = ({ children }) => {
 	const esMovil = useMediaQuery(seroTheme.breakpoints.down('md'))
 
 	const { grupos, cargando, error } = useMenusUsuario(usuario.user_id)
-  const { puede, tiene, idRol } = useMisPermisos()
+  const { puede, tiene, idRol, cargando: cargandoPermisos } = useMisPermisos()
   const dispositivos = tiene('dispositivos.update') && [1, 4].includes(idRol)
   const seguimiento = puede('seguimiento', 'read')
   const sos = tiene('sos.read') && [1, 4].includes(idRol)
@@ -74,6 +77,18 @@ const Armazon = ({ children }) => {
     return visibles.filter((g) => g.items.length > 0)
   }, [grupos, seguimiento, formularios, sos, publicServices, dispositivos])
   const pantallasVisibles = useMemo(() => gruposVisibles.flatMap((g) => g.items), [gruposVisibles])
+	// S07-e: Configuración. Secciones que la persona ve (salen de su menú) y la barra interna si hay más de una pantalla.
+	const secciones = useMemo(() => seccionesVisibles(pantallasVisibles), [pantallasVisibles])
+	const contexto = useMemo(
+		() => ({ pantallas: pantallasVisibles, cargando: cargando || cargandoPermisos, error }),
+		[pantallasVisibles, cargando, cargandoPermisos, error],
+	)
+	const conNav = !enMapa && !contexto.cargando && totalPantallas(secciones) >= 2
+	// Ctrl+K también encuentra la portada de Configuración.
+	const pantallasBuscador = useMemo(
+		() => (secciones.length ? [...pantallasVisibles, ENTRADA_BUSCADOR] : pantallasVisibles),
+		[pantallasVisibles, secciones],
+	)
 	const [cerrado, setCerrado] = useState(leerCerrado)
 	const [abiertoMovil, setAbiertoMovil] = useState(false)
 
@@ -109,11 +124,13 @@ const Armazon = ({ children }) => {
 					/>
 				</TemaSero>
 			)}
-			<Box component="main" className="content" sx={{ flex: 1, minWidth: 0, height: '100vh', overflow: 'auto' }}>
+			{/* --sero-nav-config: alto de la barra de Configuración, para las tablas que miden contra la ventana. */}
+			<Box component="main" className="content" sx={{ flex: 1, minWidth: 0, height: '100vh', overflow: 'auto', '--sero-nav-config': conNav ? '88px' : '0px' }}>
 				<TemaSero>
-					<BarraSuperior pantallas={pantallasVisibles} esMovil={esMovil} onAbrirMenu={() => setAbiertoMovil(true)} />
+					<BarraSuperior pantallas={pantallasBuscador} esMovil={esMovil} onAbrirMenu={() => setAbiertoMovil(true)} />
+					{conNav && <NavConfiguracion secciones={secciones} />}
 				</TemaSero>
-				{children}
+				<ContextoPantallas.Provider value={contexto}>{children}</ContextoPantallas.Provider>
 			</Box>
 		</Box>
 	)

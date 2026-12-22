@@ -9,7 +9,7 @@
 // Reemplaza en el menú a la pantalla vieja /menu (que editaba db_prueba); esa ruta se retira en S07-e.
 import { useCallback, useEffect, useRef, useState } from 'react'
 import PropTypes from 'prop-types'
-import { Link as RouterLink } from 'react-router-dom'
+import { Link as RouterLink, useSearchParams } from 'react-router-dom'
 import { Alert, Box, Button, Link, Tab, Tabs, Typography } from '@mui/material'
 import AddIcon from '@mui/icons-material/Add'
 import LockOutlinedIcon from '@mui/icons-material/LockOutlined'
@@ -102,7 +102,10 @@ const ConfiguracionMenu = () => {
 
 	const [estado, setEstado] = useState(null)
 	const [carga, setCarga] = useState({ cargando: true, error: null, sinPermiso: false })
-	const [pestana, setPestana] = useState('secciones')
+	// S07-e: la pestaña va en la dirección (?pestana=historial), para abrirla desde Configuración › Sistema.
+	const [parametros, setParametros] = useSearchParams()
+	const pestana = parametros.get('pestana') === 'historial' ? 'historial' : 'secciones'
+	const setPestana = (v) => setParametros(v === 'historial' ? { pestana: 'historial' } : {}, { replace: true })
 	const [historial, setHistorial] = useState({ cambios: [], cargando: false, error: null, cargado: false })
 	const [idRol, setIdRol] = useState(null)
 	const [aviso, setAviso] = useState(null) // { tipo, texto, cambio? }

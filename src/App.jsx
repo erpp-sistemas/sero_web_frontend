@@ -28,7 +28,6 @@ import Home from './scenes/home'
 import Login from './scenes/login'
 import MapList from './scenes/maps'
 import Map from './scenes/map'
-import Maintenance from './scenes/maintenance'
 import WorkAssignment from './scenes/assignment'
 import DashboardCoordinator from './scenes/dashboard-coordinacion'
 import Geocoding from './scenes/geocoding'
@@ -36,6 +35,7 @@ import Usuarios from './scenes/usuarios' // S02-H2.4
 import EditarUsuario from './scenes/usuarios/EditarUsuario' // S02-H2.4
 import RolesPermisos from './scenes/roles-permisos' // S02-H2.6
 import ConfiguracionMenu from './scenes/configuracion-menu' // S07-d
+import Configuracion from './scenes/configuracion' // S07-e
 import PlazasServicios from './scenes/plazas-servicios' // S02-H2.5
 import Operacion from './scenes/operacion' // S05-H5.1
 import Dispositivos from './scenes/dispositivos'
@@ -54,7 +54,6 @@ import PagosValidosBeta from './scenes/pagos-validos-beta' // S06
 import WorkAttendance from './scenes/work-attendance'
 import AccountHistory from "./scenes/account-history"
 import ValidPayment from './scenes/valid-payment'
-import Menu from "./scenes/menu"
 import CoordinationDashboard from './scenes/coordination-dashboard'
 import TrafficLight from './scenes/traffic-light'
 import SurveyReport from './scenes/survey-report'
@@ -68,7 +67,6 @@ import { initializeWebSocket } from './config/WebSocketManager'
 import { submenuAccessLogRequest } from './api/submenu'
 import DebtRecord from './scenes/debt-record'
 import DirectionDashboard from './scenes/direction-dashboard'
-import Manuals from './scenes/manuals'
 import Individual from './scenes/inventory/individual'
 import Credict from './scenes/credit'
 import TestRh from './scenes/rh-test'
@@ -203,8 +201,11 @@ function App() {
                         <Route path="/map/:place_id" element={<Map />} />
                         <Route path="/roles" element={<Navigate to="/roles-y-permisos" replace />} />
                         <Route path="/roles-y-permisos" element={<RolesPermisos />} />
+                        <Route path="/configuracion" element={<Configuracion />} />
                         <Route path="/configuracion/menu" element={<ConfiguracionMenu />} />
-                        <Route path="/maintenance" element={<Maintenance />} />
+                        {/* S07-e: Manuales (página vacía) y "Maintenance" se retiraron */}
+                        <Route path="/maintenance" element={<Navigate to="/configuracion" replace />} />
+                        <Route path="/manuals" element={<Navigate to="/configuracion" replace />} />
                         <Route path="/assignment" element={<WorkAssignment />} />
                         <Route path="/dashboard-coordinator" element={<DashboardCoordinator />} />
                         <Route path="/geocoding" element={<Geocoding />} />
@@ -232,7 +233,8 @@ function App() {
                         <Route path="/task" element={<Navigate to="/plazas-servicios" replace />} />
                         <Route path="/service" element={<Navigate to="/plazas-servicios" replace />} />
                         <Route path="/process" element={<Navigate to="/plazas-servicios" replace />} />
-                        <Route path="/menu" element={<Menu />} />
+                        {/* S07-e: la pantalla vieja de Menú (editaba db_prueba) se retiró */}
+                        <Route path="/menu" element={<Navigate to="/configuracion/menu" replace />} />
                         <Route path="/permission" element={<Navigate to="/roles-y-permisos" replace />} />
                         <Route path="/places" element={<Navigate to="/plazas-servicios" replace />} />
                         <Route path="/users-list" element={<Navigate to="/usuarios" replace />} />
@@ -253,7 +255,6 @@ function App() {
                         <Route path="/manager-dashboard" element={<ManagerDashboard />} />
                         <Route path="/photo-management" element={<PhotoManagement />} />
                         <Route path="/direction-dashboard" element={<DirectionDashboard />} />
-                        <Route path="/manuals" element={<Manuals />} />
                         <Route path="/vehiculos/:vehicleNumber" element={<Individual />} />
                         <Route path="/credit" element={<Credict />} />
                         <Route path="/test-rh" element={<TestRh />} />

@@ -70,7 +70,7 @@ const AuditoriaEvidencia = () => {
 		<TemaSero>
 			<Box sx={{ px: { xs: 2, md: 4 }, py: { xs: 3, md: 4 }, maxWidth: 1320, mx: 'auto', bgcolor: colores.blanco, minHeight: '100%' }}>
 				<EncabezadoPagina
-					eyebrow="Administración"
+					eyebrow="Configuración › Sistema"
 					titulo="Auditoría de evidencia"
 					descripcion="Quién cambió fotos, ubicaciones de visitas y posiciones de predios, desde la web o fuera de ella. Para revisar, no para la operación diaria."
 				/>

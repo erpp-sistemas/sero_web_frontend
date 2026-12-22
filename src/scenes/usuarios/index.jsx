@@ -481,7 +481,7 @@ const Usuarios = () => {
 								<Button size="small" onClick={() => setSeleccion(new Set())} sx={focoVisible}>Quitar selección</Button>
 							</Box>
 						)}
-						<TableContainer sx={{ maxHeight: { xs: 'none', md: 'calc(100vh - 330px)' } }}>
+						<TableContainer sx={{ maxHeight: { xs: 'none', md: 'calc(100vh - 330px - var(--sero-nav-config, 0px))' } }}>
 							<Table stickyHeader size={compacta ? 'small' : 'medium'} aria-label="Usuarios" aria-busy={datos.cargando} sx={{ tableLayout: 'fixed', width: '100%' }}>
 								<TableHead>
 									<TableRow>
