@@ -15,6 +15,7 @@ import GroupsOutlinedIcon from '@mui/icons-material/GroupsOutlined'
 import TemaSero from '../../tema/TemaSero'
 import { colores } from '../../tema/seroTheme'
 import useMisPermisos from '../../hooks/useMisPermisos'
+import useDiasPagos, { conDias } from '../../hooks/useDiasPagos'
 import useContexto from '../../hooks/useContexto'
 import { mensajeDeError } from '../../api/usuariosAdmin'
 import { operacionExportarRequest, operacionHoyRequest, operacionPagosMesRequest } from '../../api/operacion'
@@ -75,8 +76,7 @@ const Operacion = () => {
 	const [error, setError] = useState(null) // { status, mensaje }
 	const [actualizando, setActualizando] = useState(false)
 	const [errorRefresco, setErrorRefresco] = useState('')
-	const [pagos, setPagos] = useState(null)
-	const [pagosError, setPagosError] = useState(false)
+	const [pagos, setPagos] = useState(null) // { clave, data } | { clave, error }
 	// Filtro y "ver todos" de la tabla: se guardan en la sesión del navegador para conservarlos al volver del detalle.
 	const [filtro, setFiltroEstado] = useState(() => leerSesion('filtro', 'todos'))
 	const [verTodos, setVerTodosEstado] = useState(() => leerSesion('verTodos', false))
@@ -95,6 +95,12 @@ const Operacion = () => {
 
 	const puedeVer = puede('operacion', 'read')
 	const haceCuanto = useHaceCuanto(datos?.recibido)
+
+	// S08: con cuántos días se calculan los pagos válidos del mes. Los elige la persona y van en la dirección (?dias=).
+	const dias = useDiasPagos({ idPlaza: contexto?.idPlaza, idServicio: contexto?.idServicio, activo: puedeVer })
+	const clavePagos = contexto && dias.dias ? `${clave}-${dias.dias}` : ''
+	const clavePagosVigente = useRef(clavePagos)
+	clavePagosVigente.current = clavePagos
 
 	// S05-H5.13: cambios de evidencia (sin aprobación); los ve quien puede ver fotos o ubicaciones.
 
@@ -124,23 +130,25 @@ const Operacion = () => {
 	}, [contexto, clave])
 
 	const cargarPagos = useCallback(async () => {
-		if (!contexto) return
-		const pedida = clave
+		if (!clavePagos) return
+		const pedida = clavePagos
 		try {
-			const { data } = await operacionPagosMesRequest(contexto)
-			if (claveVigente.current === pedida) { setPagos(data); setPagosError(false) }
+			const { data } = await operacionPagosMesRequest(contexto, dias.dias)
+			if (clavePagosVigente.current === pedida) setPagos({ clave: pedida, data })
 		} catch {
-			if (claveVigente.current === pedida) setPagosError(true)
+			// Un refresco que falla conserva la cifra anterior de esos mismos días.
+			if (clavePagosVigente.current === pedida) setPagos((p) => (p?.clave === pedida && p.data ? p : { clave: pedida, error: true }))
 		}
-	}, [contexto, clave])
+	}, [contexto, clavePagos, dias.dias])
+	useEffect(() => {
+		if (!cargandoPermisos && puedeVer) cargarPagos()
+	}, [clavePagos, cargandoPermisos, puedeVer]) // eslint-disable-line react-hooks/exhaustive-deps
 
 	// Cambio de contexto: carga completa y se reinicia lo que depende del proceso.
 	useEffect(() => {
 		if (cargandoPermisos || !puedeVer || !contexto) return
 		setDatos(null)
 		setError(null)
-		setPagos(null)
-		setPagosError(false)
 		// Solo un cambio real de plaza/servicio/proceso reinicia los filtros (al volver del detalle se conservan).
 		if (claveAnterior.current !== null && claveAnterior.current !== clave) {
 			setFiltro('todos')
@@ -149,7 +157,6 @@ const Operacion = () => {
 		claveAnterior.current = clave
 		guardarSesion('clave', clave)
 		cargar()
-		cargarPagos()
 	}, [clave, cargandoPermisos, puedeVer]) // eslint-disable-line react-hooks/exhaustive-deps
 
 	// Cada 2 minutos (pausado con la pestaña oculta; al volver, si ya tocaba, recarga).
@@ -245,6 +252,7 @@ const Operacion = () => {
 	}
 
 	const d = datos?.clave === clave ? datos.data : null
+	const pagosHoy = clavePagos && pagos?.clave === clavePagos ? pagos : null
 	const alCierre = Boolean(d && d.modo !== 'en_curso')
 	const definicionFiltro = filtroPorClave(filtro)
 	const puntos = useMemo(() => {
@@ -263,17 +271,17 @@ const Operacion = () => {
 				<Button aria-pressed="true" sx={{ height: 38, borderRadius: 0, bgcolor: colores.seleccion, color: colores.tinta, fontWeight: 500, '&:hover': { bgcolor: colores.seleccion } }}>
 					Hoy
 				</Button>
-				<Button onClick={() => navigate('/operacion/desempeno')} sx={{ height: 38, borderRadius: 0, borderLeft: `1px solid ${colores.borde}`, fontWeight: 400, color: colores.marino }}>
+				<Button onClick={() => navigate(conDias('/operacion/desempeno', dias.dias))} sx={{ height: 38, borderRadius: 0, borderLeft: `1px solid ${colores.borde}`, fontWeight: 400, color: colores.marino }}>
 					Desempeño
 				</Button>
 			</Box>
 			{puede('operacion_fotos', 'read') && (
-				<Button variant="outlined" onClick={() => navigate('/operacion/fotos')}>
+				<Button variant="outlined" onClick={() => navigate(conDias('/operacion/fotos', dias.dias))}>
 					Fotos de las visitas
 				</Button>
 			)}
 			{puede('operacion', 'export') && (
-				<Button variant="outlined" onClick={() => navigate('/operacion/descargas')}>
+				<Button variant="outlined" onClick={() => navigate(conDias('/operacion/descargas', dias.dias))}>
 					Descargar gestiones
 				</Button>
 			)}
@@ -354,7 +362,7 @@ const Operacion = () => {
 					titulo={alCierre ? 'Resumen del día' : undefined}
 					vacio={alCierre ? 'Todos trabajaron y nadie pasó del 20% de visitas incompletas' : undefined}
 				/>
-				<Indicadores indicadores={d.indicadores} pagos={pagos} pagosError={pagosError} alCierre={alCierre} conteos={d.conteos} sinAsignar={d.gestores.filter((g) => !g.asignado && g.estado === (alCierre ? 'termino' : 'trabajando')).length} />
+				<Indicadores indicadores={d.indicadores} pagos={pagosHoy?.data ?? null} pagosError={Boolean(pagosHoy?.error)} dias={dias} alCierre={alCierre} conteos={d.conteos} sinAsignar={d.gestores.filter((g) => !g.asignado && g.estado === (alCierre ? 'termino' : 'trabajando')).length} />
 				<Box ref={tablaRef} sx={{ scrollMarginTop: 16, mb: 5 }}>
 					<TablaGestores
 						gestores={d.gestores}
@@ -366,6 +374,7 @@ const Operacion = () => {
 							const p = new URLSearchParams()
 							if (d.fecha) p.set('fecha', d.fecha)
 							if (filtroDetalle) p.set('filtro', filtroDetalle)
+							if (dias.dias) p.set('dias', String(dias.dias))
 							navigate(`/operacion/gestor/${g.id_usuario}?${p.toString()}`)
 						}}
 						alCierre={alCierre}

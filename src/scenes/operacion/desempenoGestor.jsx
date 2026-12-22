@@ -12,6 +12,7 @@ import EventBusyOutlinedIcon from '@mui/icons-material/EventBusyOutlined'
 import TemaSero from '../../tema/TemaSero'
 import { colores } from '../../tema/seroTheme'
 import useMisPermisos from '../../hooks/useMisPermisos'
+import { conDias, diasDeTexto } from '../../hooks/useDiasPagos'
 import useContexto from '../../hooks/useContexto'
 import { mensajeDeError } from '../../api/usuariosAdmin'
 import { operacionDesempenoGestorRequest } from '../../api/operacion'
@@ -41,6 +42,7 @@ const DesempenoGestor = () => {
 	const [busqueda] = useSearchParams()
 	const desde = busqueda.get('desde') || ''
 	const hasta = busqueda.get('hasta') || ''
+	const dias = diasDeTexto(busqueda.get('dias')) // S08: solo se llevan de regreso; aquí no hay pagos válidos
 	const { puede, cargando: cargandoPermisos, error: errorPermisos } = useMisPermisos()
 	const { plaza, servicio, proceso } = useContexto()
 	const contexto = useMemo(
@@ -72,7 +74,7 @@ const DesempenoGestor = () => {
 	}, [clave, cargandoPermisos, puedeVer]) // eslint-disable-line react-hooks/exhaustive-deps
 
 	const d = datos?.clave === clave ? datos.data : null
-	const volver = () => navigate(`/operacion/desempeno?desde=${desde}&hasta=${hasta}`)
+	const volver = () => navigate(conDias(`/operacion/desempeno?desde=${desde}&hasta=${hasta}`, dias))
 	const conVisitas = d ? d.dias.filter((x) => x.visitas > 0) : []
 	const suma = (campo) => conVisitas.reduce((s, x) => s + (x[campo] ?? 0), 0)
 	const evaluadas = suma('completas') + suma('incompletas')
@@ -109,7 +111,7 @@ const DesempenoGestor = () => {
 						serie={d.dias.map((x) => x.visitas)}
 						nombreSerie="Gestiones"
 						alto={220}
-						onClic={(k) => navigate(`/operacion/gestor/${d.id_usuario}?fecha=${d.dias[k].fecha}`)}
+						onClic={(k) => navigate(conDias(`/operacion/gestor/${d.id_usuario}?fecha=${d.dias[k].fecha}`, dias))}
 					/>
 				</Box>
 				<TableContainer sx={{ border: `1px solid ${colores.linea}`, borderRadius: '4px', overflowX: 'auto' }}>
@@ -133,7 +135,7 @@ const DesempenoGestor = () => {
 							{d.dias.map((x) => (
 								<TableRow key={x.fecha} hover>
 									<TableCell>
-										<ButtonBase onClick={() => navigate(`/operacion/gestor/${d.id_usuario}?fecha=${x.fecha}`)} sx={{ fontSize: 13, fontWeight: 500, color: colores.tinta, borderRadius: '4px', '&:hover': { color: colores.marino, textDecoration: 'underline' } }}>
+										<ButtonBase onClick={() => navigate(conDias(`/operacion/gestor/${d.id_usuario}?fecha=${x.fecha}`, dias))} sx={{ fontSize: 13, fontWeight: 500, color: colores.tinta, borderRadius: '4px', '&:hover': { color: colores.marino, textDecoration: 'underline' } }}>
 											<Tooltip title={fechaLarga(x.fecha)}>
 												<Box component="span" sx={{ whiteSpace: 'nowrap', fontFeatureSettings: '"tnum"' }}>{diaCorto(x.fecha)}</Box>
 											</Tooltip>

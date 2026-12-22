@@ -22,7 +22,8 @@ export const operacionExportarDetalleRequest = (ctx, idUsuario, fecha) =>
 export const operacionPendientesGestorRequest = (ctx, idUsuario) =>
 	axios.get(`/operacion/gestor/${encodeURIComponent(idUsuario)}/pendientes`, { params: params(ctx) })
 
-export const operacionPagosMesRequest = (ctx) => axios.get('/operacion/pagos-mes', { params: params(ctx), timeout: 180000 })
+// dias: con cuántos días después de la visita es válido un pago (S08; los elige la persona).
+export const operacionPagosMesRequest = (ctx, dias) => axios.get('/operacion/pagos-mes', { params: { ...params(ctx), dias }, timeout: 180000 })
 
 export const operacionExportarRequest = (ctx) => axios.get('/operacion/hoy/exportar', { params: params(ctx) })
 
@@ -49,8 +50,8 @@ export const operacionArchivoDescargaRequest = (id) =>
 export const operacionDesempenoRequest = (ctx, desde, hasta) => axios.get('/operacion/desempeno', { params: { ...params(ctx), desde, hasta } })
 export const operacionDesempenoGestorRequest = (ctx, idUsuario, desde, hasta) =>
 	axios.get(`/operacion/desempeno/gestor/${encodeURIComponent(idUsuario)}`, { params: { ...params(ctx), desde, hasta } })
-export const operacionPagosPeriodoRequest = (ctx, desde, hasta) =>
-	axios.get('/operacion/desempeno/pagos', { params: { ...params(ctx), desde, hasta }, timeout: 300000 })
+export const operacionPagosPeriodoRequest = (ctx, desde, hasta, dias) =>
+	axios.get('/operacion/desempeno/pagos', { params: { ...params(ctx), desde, hasta, dias }, timeout: 300000 })
 
 // S05-H5.7: carga masiva de fotos (operacion_fotos.create; aprobar: operacion_fotos.approve).
 // S05-H5.16-b "Fotos de las visitas" › Una por una.

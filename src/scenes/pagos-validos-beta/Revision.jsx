@@ -20,6 +20,7 @@ import ChevronRightIcon from '@mui/icons-material/ChevronRight'
 import AddPhotoAlternateOutlinedIcon from '@mui/icons-material/AddPhotoAlternateOutlined'
 import ZoomInOutlinedIcon from '@mui/icons-material/ZoomInOutlined'
 import { colores } from '../../tema/seroTheme'
+import { enDias } from '../../hooks/useDiasPagos'
 import { mensajeDeError } from '../../api/usuariosAdmin'
 import { pagosBetaCopiarFachadaRequest, pagosBetaMarcaRequest, pagosBetaRevisionRequest, pagosBetaUsarPrincipalRequest } from '../../api/pagosValidosBeta'
 import { operacionDeshacerFotoRequest, operacionOrdenFotoRequest } from '../../api/operacion'
@@ -447,6 +448,7 @@ const Revision = ({ filtros, fila, focos, focoLista, fotoInicial, posicion, onAn
 			{/* Navegación: volver conserva la lista; anterior/siguiente recorre el foco actual. */}
 			<Box sx={{ display: 'flex', alignItems: 'center', gap: 1, flexWrap: 'wrap', mb: 2 }}>
 				<Button startIcon={<ChevronLeftIcon />} onClick={onVolver} sx={{ ml: -1 }}>Volver a la lista</Button>
+				<Typography sx={{ fontSize: 13, color: colores.texto3, ...tnum }}>Calculado con {enDias(filtros.dias)}</Typography>
 				<Box sx={{ flex: 1 }} />
 				<Button startIcon={<ChevronLeftIcon />} onClick={onAnterior} disabled={!onAnterior}>Anterior</Button>
 				<Typography sx={{ fontSize: 13, color: colores.texto2, ...tnum }} aria-live="polite">{numero(posicion.i + 1)} de {numero(posicion.total)}</Typography>

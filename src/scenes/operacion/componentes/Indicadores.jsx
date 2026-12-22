@@ -2,10 +2,12 @@
 import PropTypes from 'prop-types'
 import { Box, Skeleton, Tooltip, Typography } from '@mui/material'
 import { colores } from '../../../tema/seroTheme'
+import SelectorDias from '../../../components/pagos/SelectorDias'
+import { enDias } from '../../../hooks/useDiasPagos'
 import { montoTablero, motivoSinPagos, numero } from './utilidades'
 
-const Cifra = ({ valor, etiqueta, detalle, extra, children }) => (
-	<Box sx={{ minWidth: 0, py: { xs: 1, md: 0 } }}>
+const Cifra = ({ valor, etiqueta, detalle, extra, children, renglon = false }) => (
+	<Box sx={{ minWidth: 0, py: { xs: 1, md: 0 }, ...(renglon ? { gridColumn: { xs: '1 / -1', lg: 'auto' } } : {}) }}>
 		<Typography sx={{ fontSize: { xs: 32, md: 40 }, fontWeight: 300, lineHeight: 1.03, letterSpacing: '-0.02em', color: colores.tinta, fontFeatureSettings: '"tnum"' }}>
 			{valor}
 		</Typography>
@@ -15,7 +17,7 @@ const Cifra = ({ valor, etiqueta, detalle, extra, children }) => (
 		{children}
 	</Box>
 )
-Cifra.propTypes = { valor: PropTypes.node, etiqueta: PropTypes.node, detalle: PropTypes.node, extra: PropTypes.node, children: PropTypes.node }
+Cifra.propTypes = { valor: PropTypes.node, etiqueta: PropTypes.node, detalle: PropTypes.node, extra: PropTypes.node, children: PropTypes.node, renglon: PropTypes.bool }
 
 const Variacion = ({ pct, normal, esDia }) => {
 	if (pct === null || pct === undefined) return null
@@ -37,13 +39,14 @@ const reglaVisitas = (evaluando) => 'Visita completa: tiene foto de evidencia y 
 	+ (evaluando ? ' Espera fotos: el gestor todavía no las sube; suele hacerlo en la tarde.' : '')
 const unir = (...partes) => partes.filter(Boolean).join(' · ')
 
-const Indicadores = ({ indicadores: i, pagos, pagosError, alCierre = false, conteos = {}, sinAsignar = 0 }) => (
+const Indicadores = ({ indicadores: i, pagos, pagosError, dias, alCierre = false, conteos = {}, sinAsignar = 0 }) => (
 	<Box
 		component="section"
 		aria-label="Indicadores de hoy"
 		sx={{
 			display: 'grid',
-			gridTemplateColumns: { xs: '1fr 1fr', md: 'repeat(4, minmax(0, 1fr))' },
+			// La tarjeta de pagos lleva el monto completo y los chips de días: renglón propio hasta 1200 px.
+			gridTemplateColumns: { xs: '1fr 1fr', md: 'repeat(3, minmax(0, 1fr))', lg: 'repeat(3, minmax(0, 1fr)) minmax(270px, 1.4fr)' },
 			columnGap: 4,
 			rowGap: 3,
 			pb: 4,
@@ -121,23 +124,21 @@ const Indicadores = ({ indicadores: i, pagos, pagosError, alCierre = false, cont
 				detalle={`${numero(i.incompletas)} ${i.incompletas === 1 ? 'incompleta' : 'incompletas'}`}
 			/>
 		)}
-		{pagos ? (
-			<Cifra
-				valor={montoTablero(pagos.monto)}
-				etiqueta="Pagos válidos del mes"
-				detalle={motivoSinPagos(pagos, { periodo: 'este mes' }) ?? (
-					<Tooltip title={`Pagos del ${pagos.desde.slice(8)} al ${pagos.hasta.slice(8)} con gestión válida (ventana de ${pagos.ventana_dias} días), igual que Reportes › Pagos válidos.`}>
-						<span>{numero(pagos.cuentas)} {pagos.cuentas === 1 ? 'cuenta' : 'cuentas'}</span>
-					</Tooltip>
-				)}
-			/>
-		) : (
-			<Cifra
-				valor={pagosError ? '—' : <Skeleton width={120} sx={{ fontSize: 40 }} />}
-				etiqueta="Pagos válidos del mes"
-				detalle={pagosError ? 'No se pudieron calcular' : 'Calculando…'}
-			/>
-		)}
+		<Cifra
+			renglon
+			valor={pagos ? montoTablero(pagos.monto) : pagosError || dias.error ? '—' : <Skeleton width={120} sx={{ fontSize: 40 }} />}
+			etiqueta="Pagos válidos del mes"
+			detalle={!pagos ? (pagosError ? 'No se pudieron calcular' : dias.error ? null : 'Calculando…') : motivoSinPagos(pagos, { periodo: 'este mes' }) ?? (
+				<Tooltip title={`Pagos del ${pagos.desde.slice(8)} al ${pagos.hasta.slice(8)} con gestión válida (hasta ${enDias(pagos.ventana_dias)} después de la visita), igual que Pagos válidos (beta).`}>
+					<span>{numero(pagos.cuentas)} {pagos.cuentas === 1 ? 'cuenta' : 'cuentas'}</span>
+				</Tooltip>
+			)}
+			extra={pagos ? `Calculado con ${enDias(pagos.ventana_dias)}` : null}
+		>
+			<Box sx={{ mt: 1 }}>
+				<SelectorDias key={dias.clave} preferencia={dias} valor={dias.dias} onCambio={dias.elegir} conBoton etiqueta="Días válidos después de la visita" etiquetaVisible={false} />
+			</Box>
+		</Cifra>
 		<Typography role="note" sx={{ gridColumn: '1 / -1', fontSize: 13, color: colores.texto2 }}>{reglaVisitas(i.evaluando_dia)}</Typography>
 	</Box>
 )
@@ -146,6 +147,7 @@ Indicadores.propTypes = {
 	indicadores: PropTypes.object.isRequired,
 	pagos: PropTypes.object,
 	pagosError: PropTypes.bool,
+	dias: PropTypes.object.isRequired,
 	alCierre: PropTypes.bool,
 	conteos: PropTypes.object,
 	sinAsignar: PropTypes.number,

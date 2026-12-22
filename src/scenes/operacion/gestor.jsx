@@ -19,6 +19,7 @@ import InfoOutlinedIcon from '@mui/icons-material/InfoOutlined'
 import TemaSero from '../../tema/TemaSero'
 import { colores } from '../../tema/seroTheme'
 import useMisPermisos from '../../hooks/useMisPermisos'
+import { conDias, diasDeTexto } from '../../hooks/useDiasPagos'
 import useContexto from '../../hooks/useContexto'
 import { mensajeDeError } from '../../api/usuariosAdmin'
 import { operacionDetalleGestorRequest, operacionExportarDetalleRequest, operacionOrdenFotoRequest } from '../../api/operacion'
@@ -206,7 +207,7 @@ const DetalleGestor = () => {
 
 	const acciones = (
 		<>
-			<Button variant="outlined" startIcon={<ArrowBackIcon />} onClick={() => navigate('/operacion')}>
+			<Button variant="outlined" startIcon={<ArrowBackIcon />} onClick={() => navigate(conDias('/operacion', diasDeTexto(busqueda.get('dias'))))}>
 				Hoy en campo
 			</Button>
 			{puedeVer && puede('operacion', 'export') && d && d.visitas.length > 0 && (

@@ -3,7 +3,7 @@
 // la visita y si sus fotos ya están sincronizadas. Se preparan en segundo plano (Excel o CSV) y se bajan cuando están
 // listas; cada persona ve solo las suyas. Permiso operacion.export.
 import { useCallback, useEffect, useMemo, useState } from 'react'
-import { useNavigate } from 'react-router-dom'
+import { useNavigate, useSearchParams } from 'react-router-dom'
 import { Alert, Box, Button, ButtonBase, FormControlLabel, LinearProgress, Radio, RadioGroup, Skeleton, Table, TableBody, TableCell, TableContainer, TableHead, TableRow, TextField, Typography } from '@mui/material'
 import ArrowBackIcon from '@mui/icons-material/ArrowBack'
 import FileDownloadOutlinedIcon from '@mui/icons-material/FileDownloadOutlined'
@@ -13,6 +13,7 @@ import PlaceOutlinedIcon from '@mui/icons-material/PlaceOutlined'
 import TemaSero from '../../tema/TemaSero'
 import { colores } from '../../tema/seroTheme'
 import useMisPermisos from '../../hooks/useMisPermisos'
+import { conDias, diasDeTexto } from '../../hooks/useDiasPagos'
 import useContexto from '../../hooks/useContexto'
 import { mensajeDeError } from '../../api/usuariosAdmin'
 import { operacionArchivoDescargaRequest, operacionCatalogoDescargaRequest, operacionDescargasRequest, operacionPedirDescargaRequest } from '../../api/operacion'
@@ -51,6 +52,7 @@ const ESTADOS = {
 
 const Descargas = () => {
 	const navigate = useNavigate()
+	const [busqueda] = useSearchParams() // S08: ?dias= solo se lleva de regreso a Hoy en campo
 	const { puede, cargando: cargandoPermisos, error: errorPermisos } = useMisPermisos()
 	const { plaza, servicio, proceso } = useContexto()
 	const contexto = useMemo(
@@ -288,7 +290,7 @@ const Descargas = () => {
 					eyebrow="Operación · beta"
 					titulo="Descargar gestiones"
 					descripcion="Todas las gestiones de un periodo, con cada campo del formulario y el estado de sus fotos."
-					acciones={<Button variant="outlined" startIcon={<ArrowBackIcon />} onClick={() => navigate('/operacion')}>Hoy en campo</Button>}
+					acciones={<Button variant="outlined" startIcon={<ArrowBackIcon />} onClick={() => navigate(conDias('/operacion', diasDeTexto(busqueda.get('dias'))))}>Hoy en campo</Button>}
 				/>
 				{contenido}
 			</Box>

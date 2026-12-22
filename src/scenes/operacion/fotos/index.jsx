@@ -11,6 +11,7 @@ import PlaceOutlinedIcon from '@mui/icons-material/PlaceOutlined'
 import TemaSero from '../../../tema/TemaSero'
 import { colores } from '../../../tema/seroTheme'
 import useMisPermisos from '../../../hooks/useMisPermisos'
+import { conDias, diasDeTexto } from '../../../hooks/useDiasPagos'
 import useContexto from '../../../hooks/useContexto'
 import { mensajeDeError } from '../../../api/usuariosAdmin'
 import { operacionCancelarCargaRequest, operacionMisCargasRequest } from '../../../api/operacion'
@@ -158,7 +159,7 @@ const FotosVisitas = () => {
 					eyebrow="Operación · beta"
 					titulo="Fotos de las visitas"
 					descripcion="Completa las fotos de las visitas. Cada foto cuenta al subirla, también en Pagos Válidos y las fichas nuevas, y se puede deshacer."
-					acciones={puede('operacion', 'read') ? <Button variant="outlined" startIcon={<ArrowBackIcon />} onClick={() => navigate('/operacion')}>Hoy en campo</Button> : null}
+					acciones={puede('operacion', 'read') ? <Button variant="outlined" startIcon={<ArrowBackIcon />} onClick={() => navigate(conDias('/operacion', diasDeTexto(busqueda.get('dias'))))}>Hoy en campo</Button> : null}
 				/>
 				{contenido}
 			</Box>

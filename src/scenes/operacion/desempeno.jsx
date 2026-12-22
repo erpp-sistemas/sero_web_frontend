@@ -15,6 +15,8 @@ import GroupsOutlinedIcon from '@mui/icons-material/GroupsOutlined'
 import TemaSero from '../../tema/TemaSero'
 import { colores } from '../../tema/seroTheme'
 import useMisPermisos from '../../hooks/useMisPermisos'
+import useDiasPagos, { conDias, enDias } from '../../hooks/useDiasPagos'
+import SelectorDias from '../../components/pagos/SelectorDias'
 import useContexto from '../../hooks/useContexto'
 import { mensajeDeError } from '../../api/usuariosAdmin'
 import { operacionDesempenoRequest, operacionPagosPeriodoRequest } from '../../api/operacion'
@@ -73,8 +75,8 @@ const Pill = ({ activo, texto, onClick }) => (
 )
 Pill.propTypes = { activo: PropTypes.bool, texto: PropTypes.string, onClick: PropTypes.func }
 
-const Cifra = ({ valor, etiqueta, detalle }) => (
-	<Box sx={{ minWidth: 0 }}>
+const Cifra = ({ valor, etiqueta, detalle, ancha = false }) => (
+	<Box sx={{ minWidth: 0, ...(ancha ? { gridColumn: { xs: 'span 2', lg: 'auto' } } : {}) }}>
 		<Typography sx={{ fontSize: { xs: 32, md: 40 }, fontWeight: 300, lineHeight: 1.03, letterSpacing: '-0.02em', color: colores.tinta, fontFeatureSettings: '"tnum"' }}>
 			{valor}
 		</Typography>
@@ -82,7 +84,7 @@ const Cifra = ({ valor, etiqueta, detalle }) => (
 		{detalle && <Typography component="div" sx={{ fontSize: 13, color: colores.texto3, mt: 0.25 }}>{detalle}</Typography>}
 	</Box>
 )
-Cifra.propTypes = { valor: PropTypes.node, etiqueta: PropTypes.node, detalle: PropTypes.node }
+Cifra.propTypes = { valor: PropTypes.node, etiqueta: PropTypes.node, detalle: PropTypes.node, ancha: PropTypes.bool }
 
 const Seccion = ({ id, titulo, descripcion, children, acciones }) => (
 	<Box component="section" aria-labelledby={id} sx={{ pt: 4, mt: 4, borderTop: `1px solid ${colores.linea}`, minWidth: 0 }}>
@@ -139,8 +141,19 @@ const Desempeno = () => {
 	const [verTodos, setVerTodos] = useState(false)
 	const puedeVer = puede('operacion', 'read')
 
+	// S08: con cuántos días se calculan los pagos válidos. Los elige la persona y van en la dirección (?dias=).
+	const dias = useDiasPagos({ idPlaza: contexto?.idPlaza, idServicio: contexto?.idServicio, activo: puedeVer })
+	const clavePagos = clave && dias.dias ? `${clave}-${dias.dias}` : ''
+	const pagosVigente = useRef(clavePagos)
+	pagosVigente.current = clavePagos
+
 	const elegir = (d, h) => {
-		setBusqueda({ desde: d, hasta: h }, { replace: true })
+		setBusqueda((previa) => {
+			const n = new URLSearchParams(previa)
+			n.set('desde', d)
+			n.set('hasta', h)
+			return n
+		}, { replace: true })
 		setVerTodos(false)
 	}
 
@@ -154,12 +167,6 @@ const Desempeno = () => {
 		} catch (e) {
 			if (vigente.current === pedida) setError({ status: e?.response?.status ?? 0, mensaje: mensajeDeError(e, 'No se pudo cargar el desempeño.') })
 		}
-		try {
-			const { data } = await operacionPagosPeriodoRequest(contexto, desde, hasta)
-			if (vigente.current === pedida) setPagos({ clave: pedida, data })
-		} catch {
-			if (vigente.current === pedida) setPagos({ clave: pedida, error: true })
-		}
 	}, [contexto, clave, desde, hasta])
 
 	useEffect(() => {
@@ -167,8 +174,17 @@ const Desempeno = () => {
 		cargar()
 	}, [clave, cargandoPermisos, puedeVer]) // eslint-disable-line react-hooks/exhaustive-deps
 
+	// Los pagos van aparte (tardan más y cambian con los días): elegir otros días solo recalcula esta cifra.
+	useEffect(() => {
+		if (cargandoPermisos || !puedeVer || !clavePagos) return
+		const pedida = clavePagos
+		operacionPagosPeriodoRequest(contexto, desde, hasta, dias.dias)
+			.then(({ data }) => { if (pagosVigente.current === pedida) setPagos({ clave: pedida, data }) })
+			.catch(() => { if (pagosVigente.current === pedida) setPagos({ clave: pedida, error: true }) })
+	}, [clavePagos, cargandoPermisos, puedeVer]) // eslint-disable-line react-hooks/exhaustive-deps
+
 	const d = datos?.clave === clave ? datos.data : null
-	const p = pagos?.clave === clave ? pagos : null
+	const p = clavePagos && pagos?.clave === clavePagos ? pagos : null
 	const pagosDe = useMemo(() => new Map((p?.data?.por_gestor ?? []).map((g) => [g.clave, g])), [p])
 
 	const aplicarRango = () => {
@@ -181,7 +197,7 @@ const Desempeno = () => {
 		if (!msg) elegir(rd, rh)
 	}
 
-	const verGestor = (g) => navigate(`/operacion/desempeno/gestor/${g.id_usuario}?desde=${desde}&hasta=${hasta}`)
+	const verGestor = (g) => navigate(conDias(`/operacion/desempeno/gestor/${g.id_usuario}?desde=${desde}&hasta=${hasta}`, dias.dias))
 
 	const exportar = async () => {
 		setExportando(true)
@@ -229,7 +245,7 @@ const Desempeno = () => {
 			const url = URL.createObjectURL(new Blob([buffer], { type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' }))
 			const a = document.createElement('a')
 			a.href = url
-			a.download = `desempeno-${desde}-a-${hasta}.xlsx`
+			a.download = `desempeno-${desde}-a-${hasta}${p?.data ? `-pagos-${p.data.ventana_dias}-dias` : ''}.xlsx`
 			a.click()
 			URL.revokeObjectURL(url)
 		} finally {
@@ -241,7 +257,7 @@ const Desempeno = () => {
 	const acciones = (
 		<>
 			<Box role="group" aria-label="Vista" sx={{ display: 'flex', border: `1px solid ${colores.borde}`, borderRadius: '4px', overflow: 'hidden', height: 40 }}>
-				<Button onClick={() => navigate('/operacion')} sx={{ height: 38, borderRadius: 0, fontWeight: 400, color: colores.marino }}>
+				<Button onClick={() => navigate(conDias('/operacion', dias.dias))} sx={{ height: 38, borderRadius: 0, fontWeight: 400, color: colores.marino }}>
 					Hoy
 				</Button>
 				<Button aria-pressed="true" sx={{ height: 38, borderRadius: 0, borderLeft: `1px solid ${colores.borde}`, bgcolor: colores.seleccion, color: colores.tinta, fontWeight: 500, '&:hover': { bgcolor: colores.seleccion } }}>
@@ -249,7 +265,7 @@ const Desempeno = () => {
 				</Button>
 			</Box>
 			{puede('operacion', 'export') && (
-				<Button variant="outlined" startIcon={<FileDownloadOutlinedIcon />} onClick={exportar} disabled={!d || exportando}>
+				<Button variant="outlined" startIcon={<FileDownloadOutlinedIcon />} onClick={exportar} disabled={!d || (!p && !dias.error) || exportando}>
 					{exportando ? 'Exportando…' : 'Exportar'}
 				</Button>
 			)}
@@ -298,7 +314,7 @@ const Desempeno = () => {
 	else if (d.gestores.length === 0) {
 		contenido = <EstadoPantalla icono={GroupsOutlinedIcon} titulo="Sin gestiones en este periodo" descripcion="Nadie está asignado a este proceso ni registró visitas en esas fechas. Prueba con otro periodo." />
 	} else {
-		contenido = <Contenido d={d} pagos={p} pagosDe={pagosDe} verGestor={verGestor} verTodos={verTodos} setVerTodos={setVerTodos} />
+		contenido = <Contenido d={d} pagos={p} dias={dias} pagosDe={pagosDe} verGestor={verGestor} verTodos={verTodos} setVerTodos={setVerTodos} />
 	}
 
 	return (
@@ -317,7 +333,7 @@ const Desempeno = () => {
 	)
 }
 
-const Contenido = ({ d, pagos, pagosDe, verGestor, verTodos, setVerTodos }) => {
+const Contenido = ({ d, pagos, dias, pagosDe, verGestor, verTodos, setVerTodos }) => {
 	const i = d.indicadores
 	const revisar = d.gestores.filter((g) => g.para_revisar.length > 0)
 	const visibles = verTodos ? d.gestores : d.gestores.slice(0, 15)
@@ -352,7 +368,7 @@ const Contenido = ({ d, pagos, pagosDe, verGestor, verTodos, setVerTodos }) => {
 					{faltan.length === 1 ? `El ${fechaCompleta(faltan[0])} todavía se está calculando` : `${faltan.length} días del periodo todavía se están calculando`}; vuelve en unos minutos para verlos completos.
 				</Alert>
 			)}
-			<Box component="section" aria-label="Indicadores del periodo" sx={{ display: 'grid', gridTemplateColumns: { xs: '1fr 1fr', md: 'repeat(5, minmax(0, 1fr))' }, columnGap: 4, rowGap: 3 }}>
+			<Box component="section" aria-label="Indicadores del periodo" sx={{ display: 'grid', gridTemplateColumns: { xs: '1fr 1fr', md: 'repeat(3, minmax(0, 1fr))', lg: 'repeat(4, minmax(0, 1fr)) minmax(270px, 1.6fr)' }, columnGap: 4, rowGap: 3 }}>
 				<Cifra valor={numero(i.gestiones)} etiqueta="Gestiones" detalle={<Variacion actual={i.gestiones} anterior={i.gestiones_anterior} />} />
 				<Cifra valor={numero(i.gestores_activos)} etiqueta="Gestores con visitas" detalle={`${numero(i.dias_habiles)} días hábiles en el periodo`} />
 				<Cifra
@@ -367,19 +383,24 @@ const Contenido = ({ d, pagos, pagosDe, verGestor, verTodos, setVerTodos }) => {
 					}
 				/>
 				<Cifra valor={numero(i.localizados)} etiqueta="Predios localizados" detalle={`${numero(i.no_localizados)} no localizados · ${numero(i.domicilios_verificados)} domicilios verificados`} />
-				{pagos?.data ? (
-					<Cifra
-						valor={montoTablero(pagos.data.monto)}
-						etiqueta="Pagos válidos"
-						detalle={motivoSinPagos(pagos.data) ?? (
-							<Tooltip title={`Pagos del periodo con gestión válida (ventana de ${pagos.data.ventana_dias} días), igual que Reportes › Pagos válidos.`}>
-								<span>{numero(pagos.data.cuentas)} {pagos.data.cuentas === 1 ? 'cuenta' : 'cuentas'}</span>
-							</Tooltip>
-						)}
-					/>
-				) : (
-					<Cifra valor={pagos?.error ? '—' : <Skeleton width={120} sx={{ fontSize: 40 }} />} etiqueta="Pagos válidos" detalle={pagos?.error ? 'No se pudieron calcular' : 'Calculando…'} />
-				)}
+				<Cifra
+					ancha // el monto completo y los chips de días
+					valor={pagos?.data ? montoTablero(pagos.data.monto) : pagos?.error || dias.error ? '—' : <Skeleton width={120} sx={{ fontSize: 40 }} />}
+					etiqueta="Pagos válidos"
+					detalle={(
+						<>
+							{!pagos?.data ? (pagos?.error ? 'No se pudieron calcular' : dias.error ? null : 'Calculando…') : motivoSinPagos(pagos.data) ?? (
+								<Tooltip title={`Pagos del periodo con gestión válida (hasta ${enDias(pagos.data.ventana_dias)} después de la visita), igual que Pagos válidos (beta).`}>
+									<span>{numero(pagos.data.cuentas)} {pagos.data.cuentas === 1 ? 'cuenta' : 'cuentas'}</span>
+								</Tooltip>
+							)}
+							{pagos?.data && <Box>Calculado con {enDias(pagos.data.ventana_dias)}</Box>}
+							<Box sx={{ mt: 1 }}>
+								<SelectorDias key={dias.clave} preferencia={dias} valor={dias.dias} onCambio={dias.elegir} conBoton etiquetaVisible={false} />
+							</Box>
+						</>
+					)}
+				/>
 			</Box>
 
 			<Seccion id="titulo-por-dia" titulo="Gestiones por día" descripcion={`Contra el periodo anterior: ${fechaCompleta(d.anterior.desde)} – ${fechaCompleta(d.anterior.hasta)}.`}>
@@ -577,6 +598,7 @@ const Contenido = ({ d, pagos, pagosDe, verGestor, verTodos, setVerTodos }) => {
 Contenido.propTypes = {
 	d: PropTypes.object.isRequired,
 	pagos: PropTypes.object,
+	dias: PropTypes.object.isRequired,
 	pagosDe: PropTypes.instanceOf(Map).isRequired,
 	verGestor: PropTypes.func.isRequired,
 	verTodos: PropTypes.bool,

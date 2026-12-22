@@ -6,6 +6,8 @@
 // revisión (botón o "Atrás" del navegador) la lista conserva el cálculo y la posición; solo se recalcula la cuenta que cambió.
 // S06-f: miniaturas de la fachada y la evidencia principales en cada fila (perezosas), filtro "Sin revisar", recorrido fijo de
 // Anterior/Siguiente (la lista con la que se entró, aunque la cuenta cambie de foco) y aviso al volver de qué cuentas cambiaron.
+// S08-a1: los días válidos los elige la persona; arrancan en lo último que calculó en esa plaza y servicio (hooks/useDiasPagos.js) y
+// siempre van en la URL.
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
 import { useLocation, useNavigate, useSearchParams } from 'react-router-dom'
 import { useDispatch } from 'react-redux'
@@ -22,6 +24,8 @@ import ExpandMoreIcon from '@mui/icons-material/ExpandMore'
 import TemaSero from '../../tema/TemaSero'
 import { colores } from '../../tema/seroTheme'
 import useMisPermisos from '../../hooks/useMisPermisos'
+import { diasDeTexto, diasValidos, enDias, usePreferenciaDias } from '../../hooks/useDiasPagos'
+import SelectorDias from '../../components/pagos/SelectorDias'
 import useContexto from '../../hooks/useContexto'
 import { setContexto } from '../../features/contexto/contextoSlice'
 import { mensajeDeError } from '../../api/usuariosAdmin'
@@ -31,7 +35,6 @@ import Revision from './Revision'
 import Miniatura from './Miniatura'
 import { ESTADO_FOCO, FALTA_TEXTO, claveFila, fechaCorta, fechaHora, focosDe, hoyMexico, mono, numero, pesos, tnum } from './comun'
 
-const DIAS = [60, 90, 120]
 const POR_PAGINA = 50
 
 // El nombre se arma aquí (el navegador no deja leer Content-Disposition entre dominios): el mismo que pone el servidor.
@@ -73,7 +76,7 @@ const PagosValidosBeta = () => {
 		servicio: Number(busqueda.get('servicio')) || null,
 		desde: busqueda.get('desde'),
 		hasta: busqueda.get('hasta'),
-		dias: Number(busqueda.get('dias')) || null,
+		dias: diasDeTexto(busqueda.get('dias')) || null,
 		procesos: (busqueda.get('procesos') ?? '').split(',').map(Number).filter((x) => Number.isInteger(x) && x > 0),
 		foco: busqueda.get('foco'),
 		falta: busqueda.get('falta') ?? '',
@@ -84,7 +87,8 @@ const PagosValidosBeta = () => {
 		rev: ['sin', 'si'].includes(busqueda.get('rev')) ? busqueda.get('rev') : '',
 		foto: ['fachada', 'evidencia'].includes(busqueda.get('foto')) ? busqueda.get('foto') : null,
 	}
-	const hayCalculo = Boolean(url.plaza && url.servicio && url.desde && url.hasta && url.dias && url.procesos.length)
+	const pideCalculo = Boolean(url.plaza && url.servicio && url.desde && url.hasta && url.procesos.length)
+	const hayCalculo = pideCalculo && Boolean(url.dias)
 	const claveUrl = hayCalculo ? `${url.plaza}|${url.servicio}|${url.procesos.join(',')}|${url.dias}|${url.desde}|${url.hasta}` : null
 	const cambiarUrl = useCallback((cambios, opciones = { replace: true }) => {
 		setBusqueda((previa) => {
@@ -101,8 +105,9 @@ const PagosValidosBeta = () => {
 	const hoy = hoyMexico()
 	const [desde, setDesde] = useState(url.desde ?? `${hoy.slice(0, 8)}01`)
 	const [hasta, setHasta] = useState(url.hasta ?? hoy)
-	const [dias, setDias] = useState(url.dias && !DIAS.includes(url.dias) ? 'otro' : url.dias ?? 60)
-	const [otroDias, setOtroDias] = useState(url.dias && !DIAS.includes(url.dias) ? String(url.dias) : '')
+	const [borrador, setBorrador] = useState(url.dias ?? undefined) // undefined = lo recordado; null = "Otro" sin escribir
+	const eligio = useRef(false) // solo se recuerda lo que la persona eligió, no los días de un enlace
+	const preferencia = usePreferenciaDias({ idPlaza: plaza?.id_plaza, idServicio: servicio?.id_servicio, activo: puedeVer })
 	const [procesos, setProcesos] = useState(url.procesos)
 
 	const [datos, setDatos] = useState(null) // { clave, parametros, focosServidor, grupos, ms }
@@ -139,9 +144,17 @@ const PagosValidosBeta = () => {
 			setDatos(null)
 			setError(null)
 			setProcesos(procesosServicio.map((p) => p.id_proceso))
-			if (hayCalculo) setBusqueda(new URLSearchParams(), { replace: true })
+			setBorrador(undefined)
+			eligio.current = false
+			if (pideCalculo) setBusqueda(new URLSearchParams(), { replace: true })
 		}
 	}, [plaza?.id_plaza, servicio?.id_servicio]) // eslint-disable-line react-hooks/exhaustive-deps
+
+	// Un enlace sin días (viejo o recortado) calcula con lo recordado.
+	const diasRecordados = preferencia.pref?.dias ?? null
+	useEffect(() => {
+		if (pideCalculo && !url.dias && diasRecordados && url.plaza === plaza?.id_plaza && url.servicio === servicio?.id_servicio) cambiarUrl({ dias: diasRecordados })
+	}, [pideCalculo, url.dias, diasRecordados, plaza?.id_plaza, servicio?.id_servicio]) // eslint-disable-line react-hooks/exhaustive-deps
 
 	const filtrosDe = (u) => ({ idPlaza: u.plaza, idServicio: u.servicio, procesos: u.procesos, dias: u.dias, desde: u.desde, hasta: u.hasta })
 	const filtros = useMemo(() => (hayCalculo ? filtrosDe(url) : null), [claveUrl]) // eslint-disable-line react-hooks/exhaustive-deps
@@ -172,17 +185,20 @@ const PagosValidosBeta = () => {
 			.finally(() => { if (pedida.current === claveUrl) { setCargando(false); pedida.current = null } })
 	}, [claveUrl, puedeVer, plaza?.id_plaza, servicio?.id_servicio]) // eslint-disable-line react-hooks/exhaustive-deps
 
-	const diasElegidos = dias === 'otro' ? Number(otroDias) : dias
+	const diasElegidos = borrador === undefined ? diasRecordados : borrador
 	const errorFiltros = (() => {
 		if (!desde || !hasta) return 'Elige las dos fechas.'
 		if (desde > hasta) return 'La fecha inicial va antes que la final.'
 		if (desde.slice(0, 7) !== hasta.slice(0, 7)) return 'El periodo debe quedar dentro de un mes (completo o del día X al Y).'
-		if (!Number.isInteger(diasElegidos) || diasElegidos < 1 || diasElegidos > 730) return 'Escribe los días válidos (de 1 a 730).'
+		if (!preferencia.pref) return null // el selector dice si carga o falló
+		if (!diasValidos(diasElegidos, preferencia.pref)) return `Escribe los días válidos (de ${preferencia.pref.minimo} a ${preferencia.pref.maximo}).`
 		if (!procesos.length) return 'Elige al menos un proceso.'
 		return null
 	})()
 	const calcular = () => {
-		if (!plaza || !servicio || errorFiltros) return
+		if (!plaza || !servicio || errorFiltros || !preferencia.pref) return
+		if (eligio.current) preferencia.recordar(diasElegidos)
+		eligio.current = false
 		const nueva = { plaza: plaza.id_plaza, servicio: servicio.id_servicio, desde, hasta, dias: diasElegidos, procesos: [...procesos].sort((a, b) => a - b).join(',') }
 		const clave = `${nueva.plaza}|${nueva.servicio}|${nueva.procesos}|${nueva.dias}|${nueva.desde}|${nueva.hasta}`
 		if (clave === datos?.clave) { setDatos(null); pedida.current = null } // "Calcular" otra vez: vuelve a pedir
@@ -216,7 +232,7 @@ const PagosValidosBeta = () => {
 		setDescarga({ estado: 'bajando', tipo })
 		try {
 			const r = await pagosBetaExcelRequest(filtros, tipo, clave)
-			descargarBlob(r.data, tipo === 'fichas' ? `pagos-validos-${hoyMexico()}.xlsx` : `pagos-${String(clave).replace(/_/g, '-')}-${hoyMexico()}.xlsx`)
+			descargarBlob(r.data, tipo === 'fichas' ? `pagos-validos-${datos.parametros.dias}-dias-${hoyMexico()}.xlsx` : `pagos-${String(clave).replace(/_/g, '-')}-${datos.parametros.dias}-dias-${hoyMexico()}.xlsx`)
 			setDescarga(null)
 		} catch (e) {
 			setDescarga({ estado: 'error', texto: await mensajeDeBlob(e, 'No se pudo descargar el Excel.') })
@@ -331,22 +347,11 @@ const PagosValidosBeta = () => {
 				{/* Filtros: periodo (un mes), días válidos y procesos. "Calcular" es la acción de esta sección. */}
 				<Box component="section" aria-label="Qué calcular" sx={{ border: `1px solid ${colores.linea}`, borderRadius: '4px', p: 2.5, mb: 3, display: 'flex', flexDirection: 'column', gap: 2 }}>
 					<Box sx={{ display: 'flex', gap: 3, flexWrap: 'wrap', alignItems: 'flex-end' }}>
-						<Box sx={{ display: 'flex', gap: 1.5, alignItems: 'flex-end' }}>
+						<Box sx={{ display: 'flex', gap: 1.5, alignItems: 'flex-end', flexWrap: 'wrap' }}>
 							<TextField id="pv-desde" type="date" size="small" label="Pagos desde" value={desde} onChange={(e) => setDesde(e.target.value)} InputLabelProps={{ shrink: true }} sx={{ width: 170 }} />
 							<TextField id="pv-hasta" type="date" size="small" label="hasta" value={hasta} onChange={(e) => setHasta(e.target.value)} InputLabelProps={{ shrink: true }} sx={{ width: 170 }} />
 						</Box>
-						<Box role="group" aria-labelledby="pv-dias-titulo">
-							<Typography id="pv-dias-titulo" sx={{ fontSize: 13, color: colores.texto2, mb: 0.5 }}>Días válidos</Typography>
-							<Box sx={{ display: 'flex', gap: 1, alignItems: 'center' }}>
-								{[...DIAS, 'otro'].map((d) => (
-									<ButtonBase key={d} aria-pressed={dias === d} onClick={() => setDias(d)}
-										sx={{ height: 32, px: 1.5, borderRadius: 9999, fontSize: 13, border: `1px solid ${dias === d ? colores.marino : colores.borde}`, bgcolor: dias === d ? colores.seleccion : colores.blanco, color: dias === d ? colores.tinta : colores.texto2 }}>
-										{d === 'otro' ? 'Otro' : d}
-									</ButtonBase>
-								))}
-								{dias === 'otro' && <TextField size="small" value={otroDias} onChange={(e) => setOtroDias(e.target.value.replace(/\D/g, ''))} inputProps={{ 'aria-label': 'Otro número de días', inputMode: 'numeric', style: { width: 56 } }} autoFocus />}
-							</Box>
-						</Box>
+						<SelectorDias key={preferencia.clave} preferencia={preferencia} valor={diasElegidos} onCambio={(n) => { eligio.current = true; setBorrador(n) }} />
 					</Box>
 					<Box role="group" aria-labelledby="pv-procesos-titulo">
 						<Typography id="pv-procesos-titulo" sx={{ fontSize: 13, color: colores.texto2 }}>Procesos de {servicio.nombre_servicio}</Typography>
@@ -358,9 +363,9 @@ const PagosValidosBeta = () => {
 						</Box>
 					</Box>
 					<Box sx={{ display: 'flex', gap: 2, alignItems: 'center', flexWrap: 'wrap' }}>
-						<Button variant="contained" onClick={calcular} disabled={cargando || Boolean(errorFiltros)}>{cargando ? 'Calculando…' : 'Calcular'}</Button>
+						<Button variant="contained" onClick={calcular} disabled={cargando || !preferencia.pref || Boolean(errorFiltros)}>{cargando ? 'Calculando…' : 'Calcular'}</Button>
 						{errorFiltros && <Typography sx={{ fontSize: 13, color: '#9A5B00' }}>{errorFiltros}</Typography>}
-						{listo && !cargando && <Typography sx={{ fontSize: 12, color: colores.texto3, ...tnum }}>Calculado en {(datos.ms / 1000).toLocaleString('es-MX', { maximumFractionDigits: 1 })} s</Typography>}
+						{listo && !cargando && <Typography sx={{ fontSize: 12, color: colores.texto3, ...tnum }}>Calculado con {enDias(datos.parametros.dias)} en {(datos.ms / 1000).toLocaleString('es-MX', { maximumFractionDigits: 1 })} s</Typography>}
 					</Box>
 				</Box>
 
