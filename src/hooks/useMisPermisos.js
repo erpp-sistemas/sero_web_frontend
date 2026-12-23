@@ -32,7 +32,7 @@ export const olvidarMisPermisos = () => {
 	compartido = null
 }
 
-const vacio = { permisos: new Set(), acciones: {}, idUsuario: null, idRol: null, nivel: 0, idRolPersonalizado: null, rolPersonalizado: null, alcanceTotal: false, alcance: [] }
+const vacio = { permisos: new Set(), acciones: {}, idUsuario: null, idRol: null, rol: null, nivel: 0, idRolPersonalizado: null, rolPersonalizado: null, alcanceTotal: false, alcance: [] }
 
 const useMisPermisos = () => {
 	const [estado, setEstado] = useState({ cargando: true, error: false, ...vacio })
@@ -51,6 +51,7 @@ const useMisPermisos = () => {
 					acciones: data.acciones || {},
 					idUsuario: data.id_usuario,
 					idRol: data.id_rol,
+					rol: data.rol ?? null,
 					nivel: data.nivel ?? 0,
 					idRolPersonalizado: data.id_rol_personalizado ?? null,
 					rolPersonalizado: data.rol_personalizado ?? null,

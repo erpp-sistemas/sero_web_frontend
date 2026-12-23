@@ -13,6 +13,7 @@ import { puedeElegirTema, useModo } from '../../tema/modo'
 import { colores, fuentes } from '../../tema/nombres'
 import MenuLateral from './MenuLateral'
 import BarraSuperior from './BarraSuperior'
+import { guardarCompacto, leerCompacto } from './menuPersona' // S13-2a
 import VolverTablero from './VolverTablero' // S08
 import SidebarMap from '../../scenes/global/SidebarMap'
 import useMenusUsuario from '../../hooks/useMenusUsuario'
@@ -20,16 +21,6 @@ import useMisPermisos from '../../hooks/useMisPermisos'
 import NavConfiguracion from '../configuracion/NavConfiguracion' // S07-e
 import { ContextoPantallas } from '../configuracion/contextoPantallas'
 import { ENTRADA_BUSCADOR, seccionesVisibles, totalPantallas } from '../configuracion/secciones'
-
-const CLAVE_CERRADO = 'sero.menu.cerrado'
-
-const leerCerrado = () => {
-	try {
-		return localStorage.getItem(CLAVE_CERRADO) === '1'
-	} catch {
-		return false
-	}
-}
 
 const Armazon = ({ children }) => {
 	const location = useLocation()
@@ -103,24 +94,18 @@ const Armazon = ({ children }) => {
 		() => (secciones.length ? [...pantallasVisibles, ENTRADA_BUSCADOR] : pantallasVisibles),
 		[pantallasVisibles, secciones],
 	)
-	const [cerrado, setCerrado] = useState(leerCerrado)
+	const [cerrado, setCerrado] = useState(() => leerCompacto(usuario.user_id))
+	useEffect(() => setCerrado(leerCompacto(usuario.user_id)), [usuario.user_id])
 	const [abiertoMovil, setAbiertoMovil] = useState(false)
 
 	const alternar = () => {
-		setCerrado((prev) => {
-			try {
-				localStorage.setItem(CLAVE_CERRADO, prev ? '0' : '1')
-			} catch {
-				/* sin almacenamiento local: solo no se recuerda */
-			}
-			return !prev
-		})
+		guardarCompacto(usuario.user_id, !cerrado)
+		setCerrado(!cerrado)
 	}
 	const cerrarMovil = useCallback(() => setAbiertoMovil(false), [])
 
 	return (
-		// overflow "clip" (no "hidden"): el panel de perfil vive fuera de la pantalla (position absolute, right negativo)
-		// y con "hidden" el navegador podía desplazar todo el armazón de lado al enfocar algo (p. ej. el mapa).
+		// overflow "clip" (no "hidden"): con "hidden" el navegador podía desplazar todo el armazón de lado al enfocar algo (p. ej. el mapa).
 		<Box className="app" sx={{ height: '100vh', overflow: 'hidden', '@supports (overflow: clip)': { overflow: 'clip' }, bgcolor: temaViejo.background.default }}>
 			{enMapa ? (
 				<SidebarMap isSidebar />

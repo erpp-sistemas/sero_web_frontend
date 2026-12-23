@@ -1,5 +1,5 @@
 // S02-H2.1: barra superior del diseño nuevo (docs/DESIGN.md › Barra superior).
-// Izquierda: selector de contexto (o el título del mapa en /map/:place_id). Derecha: buscador, herramientas y avatar.
+// Izquierda: selector de contexto (o el título del mapa en /map/:place_id). Derecha: buscador y campana (la persona, abajo en el menú lateral).
 // Siempre visible: Armazon.jsx la deja fuera de la zona que se desplaza (2026-12-22).
 // Sigue el tema elegido (S13; en el mapa de una plaza, siempre claro). Campana autenticada para SOS y tickets según permisos vigentes.
 import PropTypes from 'prop-types'
@@ -85,7 +85,8 @@ const BarraSuperior = ({ pantallas, esMovil, onAbrirMenu }) => {
 				<Box sx={{ display: 'contents', '& > .MuiIconButton-root': { color: colores.accion } }}>
 					<Notifications />
 				</Box>
-				<Profile />
+				{/* S13-2a: la persona está abajo en el menú lateral; en el mapa de una plaza no hay ese menú y se queda aquí. */}
+				{enMapa && <Profile />}
 			</Box>
 		</Box>
 	)

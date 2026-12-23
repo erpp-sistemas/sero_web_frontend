@@ -1,13 +1,16 @@
-// S02-H2.1: menú lateral del diseño nuevo (docs/DESIGN.md › Menú lateral).
+// S02-H2.1 / S13-2a: menú lateral (docs/DESIGN.md › Menú lateral): ícono por sección, la sección de la pantalla actual marcada
+// aunque esté cerrada y la persona abajo. Solo cambia cómo se ve: orden, nombres, rutas y permisos llegan en `grupos`.
 // Muestra los mismos menús que el menú anterior (/MenusUserId). 232px abierto, 64px cerrado; en celular, panel deslizable.
-import { useEffect, useMemo, useState } from 'react'
+import { useEffect, useMemo, useRef, useState } from 'react'
 import PropTypes from 'prop-types'
 import { useLocation, useNavigate } from 'react-router-dom'
-import { Box, ButtonBase, Drawer, IconButton, Menu, MenuItem, Skeleton, Tooltip, Typography } from '@mui/material'
-import * as MUIIcons from '@mui/icons-material'
+import { Box, ButtonBase, Drawer, IconButton, ListSubheader, Menu, MenuItem, Skeleton, Tooltip, Typography } from '@mui/material'
+import { visuallyHidden } from '@mui/utils'
 import KeyboardDoubleArrowLeftIcon from '@mui/icons-material/KeyboardDoubleArrowLeft'
 import KeyboardDoubleArrowRightIcon from '@mui/icons-material/KeyboardDoubleArrowRight'
 import ExpandMoreIcon from '@mui/icons-material/ExpandMore'
+import Profile from '../Topbar/Profile'
+import IconoMenu from './IconoMenu'
 import Logo from '../../tema/Logo' // S13
 import { useHoja } from '../../tema/hojas'
 import { colores, esquinas, fuentes, iconos, letra, medidas, sombras } from '../../tema/nombres'
@@ -15,11 +18,26 @@ import { rutaAbsoluta } from '../../hooks/useMenusUsuario'
 
 const CLAVE_GRUPOS = 'sero.menu.gruposAbiertos'
 
-const Icono = ({ nombre, sx }) => {
-	const Componente = MUIIcons[nombre] || MUIIcons.LocationOn
-	return <Componente sx={{ fontSize: iconos.medio, ...sx }} />
+const foco = { '&.Mui-focusVisible': { outline: `2px solid ${colores.accion}`, outlineOffset: -2 } }
+
+// Al marcarse como actual, la opción (o el ícono en compacta) se acomoda a la vista dentro del menú si quedaba abajo.
+const dejarALaVista = (elemento) => {
+	elemento?.scrollIntoView({ block: 'nearest' }) // sin devolverlo: en algunos navegadores es una promesa
 }
-Icono.propTypes = { nombre: PropTypes.string, sx: PropTypes.object }
+
+// Punto de "la pantalla actual está en esta sección"; el texto es para lectores de pantalla.
+const PuntoActual = ({ sx }) => (
+	<Box component="span" sx={{ width: 6, height: 6, flexShrink: 0, borderRadius: esquinas.pildora, bgcolor: colores.accion, ...sx }}>
+		<Box component="span" sx={visuallyHidden}>, sección de la pantalla actual</Box>
+	</Box>
+)
+PuntoActual.propTypes = { sx: PropTypes.object }
+
+const Beta = () => (
+	<Box component="span" sx={{ ml: 0.75, px: 0.75, py: '1px', borderRadius: esquinas.pildora, bgcolor: colores.seleccion, color: colores.accion, fontSize: letra.minimaMas, fontWeight: 500 }}>
+		beta
+	</Box>
+)
 
 const leerGruposAbiertos = () => {
 	try {
@@ -32,14 +50,17 @@ const leerGruposAbiertos = () => {
 
 const ItemMenu = ({ item, activo, onIr }) => (
 	<ButtonBase
+		ref={activo ? dejarALaVista : undefined}
+		data-actual={activo || undefined}
 		onClick={() => onIr(item)}
 		aria-current={activo ? 'page' : undefined}
+		title={item.nombre}
 		sx={{
-			position: 'relative',
 			width: '100%',
 			height: 34,
-			px: 1.5,
-			gap: 1.25,
+			pl: 3.25, // su ícono queda debajo del nombre de la sección
+			pr: 1,
+			gap: 1,
 			justifyContent: 'flex-start',
 			borderRadius: esquinas.control,
 			color: activo ? colores.tinta : colores.texto2,
@@ -47,15 +68,12 @@ const ItemMenu = ({ item, activo, onIr }) => (
 			fontSize: letra.cuerpo,
 			fontWeight: activo ? 500 : 400,
 			textAlign: 'left',
-			'&::before': activo
-				? { content: '""', position: 'absolute', left: 0, top: 6, bottom: 6, width: 2, borderRadius: esquinas.avance, backgroundColor: colores.accion }
-				: undefined,
 			'&:hover': { backgroundColor: activo ? colores.seleccion : colores.resalte, color: colores.tinta },
-			'&.Mui-focusVisible': { outline: `2px solid ${colores.marino}`, outlineOffset: -2 },
+			...foco,
 		}}
 	>
-		<Icono nombre={item.icono} sx={{ color: activo ? colores.marino : colores.texto3 }} />
-		<Box component="span" sx={{ overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
+		<IconoMenu nombre={item.icono} sx={{ fontSize: iconos.chico, color: activo ? colores.accion : colores.texto3 }} />
+		<Box component="span" sx={{ minWidth: 0, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
 			{item.nombre}
 		</Box>
 	</ButtonBase>
@@ -67,6 +85,10 @@ const ContenidoMenu = ({ grupos, cargando, error, cerrado, onAlternar, onIr, esA
 
 	// Todos los grupos se abren y se cierran, también el de la pantalla actual.
 	const estaAbierto = (id) => Boolean(abiertos[id])
+
+	// Las secciones llegan por partes (menú y permisos): si las que llegan después empujan a la actual, se vuelve a acomodar.
+	const nav = useRef(null)
+	useEffect(() => dejarALaVista(nav.current?.querySelector('[data-actual]')), [grupos.length])
 
 	return (
 		<Box sx={{ display: 'flex', flexDirection: 'column', height: '100%' }}>
@@ -96,6 +118,7 @@ const ContenidoMenu = ({ grupos, cargando, error, cerrado, onAlternar, onIr, esA
 			</Box>
 
 			<Box
+				ref={nav}
 				component="nav"
 				aria-label="Menú principal"
 				sx={{
@@ -103,7 +126,7 @@ const ContenidoMenu = ({ grupos, cargando, error, cerrado, onAlternar, onIr, esA
 					overflowY: 'auto',
 					overflowX: 'hidden',
 					py: 1.5,
-					px: cerrado ? 1 : 1.5,
+					px: 1,
 					'&::-webkit-scrollbar-thumb': { backgroundColor: colores.borde, borderRadius: esquinas.pildora },
 					'&::-webkit-scrollbar-track': { backgroundColor: 'transparent' },
 				}}
@@ -123,66 +146,63 @@ const ContenidoMenu = ({ grupos, cargando, error, cerrado, onAlternar, onIr, esA
 				{!cargando && !error && grupos.map((grupo) => {
 					const tieneActiva = grupo.id === grupoActivo
 					if (cerrado) {
+						const desplegado = menuFlotante.grupo?.id === grupo.id
 						return (
-							<Tooltip key={grupo.id} title={grupo.nombre} placement="right">
+							<Tooltip key={grupo.id} title={desplegado ? '' : grupo.nombre} placement="right">
 								<ButtonBase
+									ref={tieneActiva ? dejarALaVista : undefined}
+									data-actual={tieneActiva || undefined}
 									onClick={(e) => setMenuFlotante({ ancla: e.currentTarget, grupo })}
-									aria-label={grupo.nombre}
+									aria-label={tieneActiva ? `${grupo.nombre}, sección de la pantalla actual` : grupo.nombre}
+									aria-haspopup="menu"
+									aria-expanded={desplegado}
 									sx={{
 										position: 'relative',
 										width: 40,
 										height: 36,
 										mx: 'auto',
-										mb: 0.5,
+										mb: 0.25,
 										display: 'flex',
 										borderRadius: esquinas.control,
-										backgroundColor: tieneActiva ? colores.seleccion : 'transparent',
-										color: tieneActiva ? colores.marino : colores.texto3,
-										'&::before': tieneActiva
-											? { content: '""', position: 'absolute', left: 0, top: 8, bottom: 8, width: 2, borderRadius: esquinas.avance, backgroundColor: colores.accion }
-											: undefined,
-										'&:hover': { backgroundColor: colores.resalte, color: colores.tinta },
+										backgroundColor: tieneActiva ? colores.seleccion : desplegado ? colores.resalte : 'transparent',
+										color: tieneActiva ? colores.accion : colores.texto2,
+										'&:hover': { backgroundColor: tieneActiva ? colores.seleccion : colores.resalte, color: tieneActiva ? colores.accion : colores.tinta },
+										...foco,
 									}}
 								>
-									<Icono nombre={grupo.icono} sx={{ fontSize: iconos.normal }} />
+									<IconoMenu nombre={grupo.icono} recurso={grupo.recurso} sx={{ fontSize: iconos.normal }} />
+									{tieneActiva && <PuntoActual sx={{ position: 'absolute', top: 5, right: 5 }} />}
 								</ButtonBase>
 							</Tooltip>
 						)
 					}
 					const abierto = estaAbierto(grupo.id)
 					return (
-						<Box key={grupo.id} sx={{ mb: 1 }}>
+						<Box key={grupo.id} sx={{ mb: abierto ? 1 : 0.25 }}>
 							<ButtonBase
 								onClick={() => onAlternarGrupo(grupo.id)}
 								aria-expanded={abierto}
 								sx={{
 									width: '100%',
-									height: 28,
-									px: 1.5,
-									justifyContent: 'space-between',
+									height: 34,
+									px: 1,
+									gap: 1.25,
+									justifyContent: 'flex-start',
 									borderRadius: esquinas.control,
-									// Grupo cerrado que contiene la pantalla actual: título en marino y peso 500.
-									color: tieneActiva && !abierto ? colores.marino : colores.texto3,
-									fontWeight: tieneActiva && !abierto ? 500 : 400,
-									fontSize: letra.chicaMas,
-									letterSpacing: '0.06em',
-									textTransform: 'uppercase',
-									'&:hover': { color: colores.tinta },
-									'&.Mui-focusVisible': { outline: `2px solid ${colores.marino}`, outlineOffset: -2 },
+									color: tieneActiva || abierto ? colores.tinta : colores.texto2,
+									fontWeight: tieneActiva || abierto ? 500 : 400,
+									fontSize: letra.cuerpo,
+									'&:hover': { backgroundColor: colores.resalte, color: colores.tinta },
+									...foco,
 								}}
 							>
+								<IconoMenu nombre={grupo.icono} recurso={grupo.recurso} sx={{ color: tieneActiva ? colores.accion : colores.texto3 }} />
 								<Box component="span" sx={{ flex: 1, minWidth: 0, textAlign: 'left', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>
 									{grupo.nombre}
-									{grupo.beta && (
-										<Box
-											component="span"
-											sx={{ ml: 0.75, px: 0.75, py: '1px', borderRadius: esquinas.pildora, bgcolor: colores.seleccion, color: colores.marino, fontSize: letra.minimaMas, letterSpacing: '0.04em', textTransform: 'lowercase', fontWeight: 500 }}
-										>
-											beta
-										</Box>
-									)}
+									{grupo.beta && <Beta />}
 								</Box>
-								<ExpandMoreIcon sx={{ fontSize: iconos.chico, transform: abierto ? 'rotate(180deg)' : 'none', transition: 'transform 150ms' }} />
+								{tieneActiva && !abierto && <PuntoActual />}
+								<ExpandMoreIcon sx={{ fontSize: iconos.chico, color: colores.texto3, transform: abierto ? 'rotate(180deg)' : 'none', transition: 'transform 150ms' }} />
 							</ButtonBase>
 							{abierto && grupo.items.map((item) => <ItemMenu key={item.id} item={item} activo={esActiva(item.ruta)} onIr={onIr} />)}
 						</Box>
@@ -198,9 +218,10 @@ const ContenidoMenu = ({ grupos, cargando, error, cerrado, onAlternar, onIr, esA
 				transformOrigin={{ vertical: 'top', horizontal: 'left' }}
 				slotProps={{ paper: { sx: { minWidth: 220, border: `1px solid ${colores.linea}`, boxShadow: sombras.menu } } }}
 			>
-				<Typography sx={{ px: 2, py: 1, fontSize: letra.chicaMas, letterSpacing: '0.06em', textTransform: 'uppercase', color: colores.texto3 }}>
+				{/* ListSubheader: el menú lo salta y el foco empieza en la primera opción */}
+				<ListSubheader role="none" disableSticky sx={{ px: 1.5, py: 0.75, lineHeight: 1.5, bgcolor: 'transparent', fontSize: letra.nota, fontWeight: 500, color: colores.texto3 }}>
 					{menuFlotante.grupo?.nombre}
-				</Typography>
+				</ListSubheader>
 				{menuFlotante.grupo?.items.map((item) => (
 					<MenuItem
 						key={item.id}
@@ -209,13 +230,17 @@ const ContenidoMenu = ({ grupos, cargando, error, cerrado, onAlternar, onIr, esA
 							setMenuFlotante({ ancla: null, grupo: null })
 							onIr(item)
 						}}
-						sx={{ fontSize: letra.cuerpo, gap: 1.25, color: colores.tinta }}
+						sx={{ fontSize: letra.cuerpo, fontWeight: esActiva(item.ruta) ? 500 : 400, gap: 1.25, color: colores.tinta }}
 					>
-						<Icono nombre={item.icono} sx={{ color: colores.texto3 }} />
+						<IconoMenu nombre={item.icono} sx={{ color: esActiva(item.ruta) ? colores.accion : colores.texto3 }} />
 						{item.nombre}
 					</MenuItem>
 				))}
 			</Menu>
+
+			<Box sx={{ flexShrink: 0, display: 'flex', justifyContent: 'center', px: 1, py: 1, borderTop: `1px solid ${colores.linea}` }}>
+				<Profile variante={cerrado ? 'compacta' : 'fila'} />
+			</Box>
 		</Box>
 	)
 }

@@ -100,7 +100,7 @@ const TarjetaSeccion = ({ seccion, indice, total, roles, puedeEditar, puedeCrear
 		>
 			{/* Encabezado de la sección */}
 			<Box sx={{ display: 'flex', alignItems: 'flex-start', gap: 1, px: 1.5, py: 1.25, bgcolor: colores.banda, borderBottom: `1px solid ${colores.linea}`, borderRadius: `${esquinas.tarjeta} ${esquinas.tarjeta} 0 0` }}>
-				<IconoMenu nombre={seccion.icono} sx={{ color: colores.marino, mt: '6px' }} />
+				<IconoMenu nombre={seccion.icono} recurso={seccion.recurso} sx={{ color: colores.marino, mt: '6px' }} />
 				<Box sx={{ minWidth: 0, flex: 1 }}>
 					<Typography component="h2" sx={{ fontSize: letra.lectura, fontWeight: 600, color: seccion.activo ? colores.tinta : colores.texto2, lineHeight: '32px' }}>
 						{seccion.nombre}
