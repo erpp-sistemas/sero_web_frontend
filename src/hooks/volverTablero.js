@@ -2,7 +2,7 @@
 // filtros, panel abierto y ?y= con la posición de la página). Vive en esta pestaña y se olvida al salir de las pantallas de detalle.
 // Son dos pasos: de una pantalla de detalle al tablero de donde salió ('tablero') y del Tablero de Gerente al de Dirección ('direccion').
 const CLAVES = { tablero: 'sero.volver.tablero', direccion: 'sero.volver.direccion' }
-const DESTINOS = ['/operacion', '/pagos-validos-beta', '/usuarios']
+const DESTINOS = ['/operacion', '/pagos-validos-beta', '/usuarios', '/plazas-servicios']
 export const esDestino = (ruta) => DESTINOS.some((d) => ruta === d || ruta.startsWith(`${d}/`))
 
 export const leerVolver = (paso = 'tablero') => {

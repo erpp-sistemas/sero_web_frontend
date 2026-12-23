@@ -20,8 +20,19 @@ const Paso = ({ cuenta, resultado, que }) => (
 )
 Paso.propTypes = { cuenta: PropTypes.node, resultado: PropTypes.node, que: PropTypes.node }
 
+// La respuesta con 60, 90 y 120 días a la vez (las opciones las manda el servidor); la de los días elegidos, resaltada.
+const PorDias = ({ opciones, dias }) => {
+	const con = opciones.filter((o) => o.corta)
+	return con.length ? (
+		<Typography sx={{ fontSize: 16, color: colores.texto2, mt: 0.5, ...tnum }}>
+			{con.map((o, i) => <Box component="span" key={o.dias} sx={o.dias === dias ? { color: colores.tinta, fontWeight: 500 } : undefined}>{i > 0 && <Box component="span" aria-hidden sx={{ color: colores.texto3, fontWeight: 400 }}>{' · '}</Box>}Con {enDias(o.dias)}: {o.corta}</Box>)}
+		</Typography>
+	) : null
+}
+PorDias.propTypes = { opciones: PropTypes.array.isRequired, dias: PropTypes.number.isRequired }
+
 const MasGente = ({ d, plazas }) => (
-	<Seccion id="mas-gente" titulo="¿Conviene más gente?" descripcion={`Cuántos gestores hacen falta para que ninguna cuenta pase más de ${enDias(d.dias)} sin visita. Con otros días, cambia.`}>
+	<Seccion id="mas-gente" titulo="¿Conviene más gente?" descripcion={`Cuántos gestores hacen falta para que ninguna cuenta pase más de ${enDias(d.dias)} sin visita.${plazas.some((p) => p.gente.por_dias.some((o) => o.corta)) ? ` Arriba, la respuesta con cada opción de días; abajo, la cuenta con ${enDias(d.dias)}.` : ''}`}>
 		<Box sx={{ display: 'grid', gap: 4 }}>
 			{plazas.map((p) => {
 				const g = p.gente
@@ -29,6 +40,7 @@ const MasGente = ({ d, plazas }) => (
 				return (
 					<Box key={`${p.id_plaza}-${p.id_servicio}`}>
 						<Typography component="h3" sx={{ fontWeight: 500, color: colores.tinta }}>{p.nombre}</Typography>
+						<PorDias opciones={g.por_dias} dias={d.dias} />
 						<Box sx={{ display: 'flex', gap: 1, alignItems: 'flex-start', my: 1 }}>
 							<Icono aria-hidden sx={{ color, fontSize: 24, flexShrink: 0 }} />
 							<Typography sx={{ fontSize: 18, fontWeight: 400, color: colores.tinta, lineHeight: 1.35, ...tnum }}>{g.texto}</Typography>
@@ -36,7 +48,7 @@ const MasGente = ({ d, plazas }) => (
 						<Box component="ol" aria-label={`La cuenta de ${p.nombre}`} sx={{ m: 0, p: 0, listStyle: 'none' }}>
 							{g.visitas_al_dia !== null && <Paso cuenta={`${numero(g.cuentas)} cuentas ÷ ${plural(g.dias_habiles, 'día hábil', 'días hábiles')} en ${enDias(d.dias)}`} resultado={numero(g.visitas_al_dia)} que="visitas al día" />}
 							{g.por_gestor && <Paso cuenta={`${numero(g.visitas_al_dia)} visitas ÷ ${numero(g.por_gestor)} que hace un gestor al día`} resultado={numero(g.necesarios)} que={g.necesarios === 1 ? 'gestor trabajando todos los días hábiles' : 'gestores trabajando todos los días hábiles'} />}
-							{g.salen !== undefined && <Paso cuenta={`Los que salieron en ${nombrePeriodo(d.periodo)}`} resultado={numero(g.salen)} que={`en promedio por día hábil (${numero(g.distintos)} distintos en ${plural(g.dias_periodo, 'día hábil', 'días hábiles')})`} />}
+							{g.salen !== undefined && <Paso cuenta={`Los que salieron ${d.periodo.meses === 1 ? 'en' : 'de'} ${nombrePeriodo(d.periodo)}`} resultado={numero(g.salen)} que={`en promedio por día hábil (${numero(g.distintos)} distintos en ${plural(g.dias_periodo, 'día hábil', 'días hábiles')})`} />}
 						</Box>
 					</Box>
 				)

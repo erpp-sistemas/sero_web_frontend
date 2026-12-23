@@ -6,6 +6,8 @@ import { enDias } from '../../../hooks/useDiasPagos'
 import { ORDEN_SEMAFORO, SEMAFORO, celda, fecha, nombrePeriodo, numero, pct, pctDe, pesos, textoAdeudo, tnum } from '../gerente/comun'
 import PanelLateral from '../gerente/PanelLateral'
 import { Punto } from '../gerente/piezas'
+import { Capturar } from './Comision'
+import { mesesSinPorcentaje, porcentajes, textoSinPorcentaje } from './textoComision'
 
 const tabla = { '& td, & th': { fontSize: 13, px: '8px', verticalAlign: 'top' } }
 
@@ -39,14 +41,14 @@ export const PanelSemaforo = ({ d, plaza, abrir, onCerrar }) => {
 }
 PanelSemaforo.propTypes = { d: PropTypes.object.isRequired, plaza: PropTypes.object, abrir: PropTypes.func, onCerrar: PropTypes.func.isRequired }
 
-export const PanelComision = ({ d, plazas, onCerrar }) => {
+export const PanelComision = ({ d, plazas, onCapturar, onCerrar }) => {
 	const con = plazas.filter((p) => p.comision)
 	const sin = plazas.filter((p) => !p.comision)
 	const t = d.total.comision
 	return (
 		<PanelLateral titulo="Comisión estimada" subtitulo={`Pagos válidos de ${nombrePeriodo(d.pagos.periodo)}, con ${enDias(d.dias)}`} onCerrar={onCerrar}>
 			<>
-				<Typography sx={{ color: colores.texto2, mb: 2 }}>Pagos válidos por el porcentaje de cada plaza. Es una estimación: la comisión real sale de las fichas que se entregan.</Typography>
+				<Typography sx={{ color: colores.texto2, mb: 2 }}>Pagos válidos de cada mes por el porcentaje capturado para ese mes. Es una estimación: la comisión real sale de las fichas que se entregan.</Typography>
 				{con.length > 0 && (
 					<TableContainer>
 						<Table size="small" aria-label="Comisión por plaza" sx={{ ...tabla, minWidth: 480 }}>
@@ -54,8 +56,8 @@ export const PanelComision = ({ d, plazas, onCerrar }) => {
 							<TableBody>
 								{con.map((p) => (
 									<TableRow key={`${p.id_plaza}-${p.id_servicio}`}>
-										<TableCell>{p.nombre}</TableCell>
-										{p.pagos.pagos ? <><TableCell sx={celda}>{pesos(p.pagos.monto)}</TableCell><TableCell sx={celda}>{numero(p.comision.porcentaje * 100)}%</TableCell><TableCell sx={celda}>{pesos(p.comision.comision)}</TableCell><TableCell sx={celda}>{pesos(p.comision.iva)}</TableCell></> : <TableCell colSpan={4} sx={{ color: colores.texto2 }}>Sin pagos cargados</TableCell>}
+										<TableCell>{p.nombre}<Typography component="span" sx={{ display: 'block', fontSize: 12, color: colores.texto2 }}>{p.comision.origen}. {mesesSinPorcentaje(p.comision)}</Typography></TableCell>
+										{p.pagos.pagos ? <><TableCell sx={celda}>{pesos(p.pagos.monto)}</TableCell><TableCell sx={celda}>{porcentajes(p.comision)}</TableCell><TableCell sx={celda}>{pesos(p.comision.comision)}</TableCell><TableCell sx={celda}>{pesos(p.comision.iva)}</TableCell></> : <TableCell colSpan={4} sx={{ color: colores.texto2 }}>Sin pagos cargados</TableCell>}
 									</TableRow>
 								))}
 								{con.length > 1 && <TableRow sx={{ '& td': { fontWeight: 500, color: colores.tinta } }}><TableCell colSpan={3}>Total</TableCell><TableCell sx={celda}>{pesos(t.comision)}</TableCell><TableCell sx={celda}>{pesos(t.iva)}</TableCell></TableRow>}
@@ -63,9 +65,9 @@ export const PanelComision = ({ d, plazas, onCerrar }) => {
 						</Table>
 					</TableContainer>
 				)}
-				{sin.length > 0 && <Typography sx={{ color: colores.texto2, mt: 2 }}>Sin porcentaje definido, fuera del total: {sin.map((p) => p.nombre).join(', ')}.</Typography>}
+				{sin.map((p) => <Typography key={`${p.id_plaza}-${p.id_servicio}`} component="div" sx={{ color: colores.texto2, mt: 1.5 }}><Box component="span" sx={{ color: colores.tinta }}>{p.nombre}</Box>: {textoSinPorcentaje(p, d.comision_falla).toLowerCase()}, no entra en el total. {!d.comision_falla && <Capturar p={p} onCapturar={onCapturar} />}</Typography>)}
 			</>
 		</PanelLateral>
 	)
 }
-PanelComision.propTypes = { d: PropTypes.object.isRequired, plazas: PropTypes.array.isRequired, onCerrar: PropTypes.func.isRequired }
+PanelComision.propTypes = { d: PropTypes.object.isRequired, plazas: PropTypes.array.isRequired, onCapturar: PropTypes.func, onCerrar: PropTypes.func.isRequired }

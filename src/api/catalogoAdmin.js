@@ -12,5 +12,12 @@ export const cambiarEstadoEnCatalogoRequest = (tipo, id, activo) => axios.patch(
 
 export const impactoRequest = (tipo, id) => axios.get(`/admin/catalogo/${tipo}/${id}/impacto`)
 
+// Porcentaje de comisión de una plaza, por servicio y con mes de inicio (solo Superadmin). cambio = { id_servicio, desde, porcentaje } o
+// { id_servicio, id_vigencia } para ver qué pasa al anular.
+export const comisionPlazaRequest = (idPlaza) => axios.get(`/admin/catalogo/plazas/${idPlaza}/comision`)
+export const simularComisionRequest = (idPlaza, cambio) => axios.post(`/admin/catalogo/plazas/${idPlaza}/comision/simular`, cambio)
+export const guardarComisionRequest = (idPlaza, datos) => axios.post(`/admin/catalogo/plazas/${idPlaza}/comision`, datos)
+export const anularComisionRequest = (idPlaza, idVigencia, datos) => axios.post(`/admin/catalogo/plazas/${idPlaza}/comision/${idVigencia}/anular`, datos)
+
 export const agregarCombinacionRequest = (idPlaza, idServicio, idProceso) =>
 	axios.post(`/admin/catalogo/plazas/${idPlaza}/combinaciones`, { id_servicio: idServicio, id_proceso: idProceso })

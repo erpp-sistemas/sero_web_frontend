@@ -29,6 +29,7 @@ import { colores } from '../../../tema/seroTheme'
 import { ChipEstado, Campo } from '../../usuarios/componentes/comunes'
 import { estiloInput } from '../../usuarios/componentes/utilidades'
 import { mensajeDeError } from '../../../api/usuariosAdmin'
+import ComisionPlaza from './ComisionPlaza'
 import { TIPOS, plural, textoHorario } from './utilidadesCatalogo'
 
 // Campos de cada tipo: valores del formulario ↔ API.
@@ -280,7 +281,7 @@ DialogoTarea.propTypes = { abierto: PropTypes.bool, tarea: PropTypes.object, pro
 
 // ---------------------------------------------------------------------------------------------
 
-const Detalle = ({ tipo, elemento, nuevo, catalogo, idPlazaContexto, puede, puedeCrearPlaza, onGuardar, onEstado, onCombinacion, onTarea, onVolver, onCancelarNuevo, onSeleccionar, onCambios }) => {
+const Detalle = ({ tipo, elemento, nuevo, catalogo, idPlazaContexto, puede, puedeCrearPlaza, puedeComision, servicioComision, onGuardar, onEstado, onCombinacion, onTarea, onVolver, onCancelarNuevo, onSeleccionar, onCambios }) => {
 	const t = TIPOS[tipo]
 	const original = useMemo(() => aFormulario(tipo, nuevo ? null : elemento), [tipo, elemento, nuevo])
 	const [form, setForm] = useState(original)
@@ -522,6 +523,12 @@ const Detalle = ({ tipo, elemento, nuevo, catalogo, idPlazaContexto, puede, pued
 				</Seccion>
 			)}
 
+			{!nuevo && tipo === 'plaza' && puedeComision && (
+				<Seccion titulo="Porcentaje de comisión">
+					<ComisionPlaza key={elemento.id_plaza} idPlaza={elemento.id_plaza} plaza={elemento.nombre} servicioInicial={servicioComision} />
+				</Seccion>
+			)}
+
 			{!nuevo && (tipo === 'servicio' || tipo === 'proceso') && (
 				<Seccion titulo="Dónde se usa">
 					<TablaSimple
@@ -620,6 +627,8 @@ Detalle.propTypes = {
 	idPlazaContexto: PropTypes.number,
 	puede: PropTypes.func.isRequired,
 	puedeCrearPlaza: PropTypes.bool,
+	puedeComision: PropTypes.bool,
+	servicioComision: PropTypes.number,
 	onGuardar: PropTypes.func.isRequired,
 	onEstado: PropTypes.func.isRequired,
 	onCombinacion: PropTypes.func.isRequired,

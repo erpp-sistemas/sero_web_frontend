@@ -3,7 +3,9 @@
 // Datos de GET /admin/catalogo; cambios por /admin/catalogo/* (token + permiso por acción). Nada se borra.
 // Tiene su propio árbol en lugar del selector de contexto de la barra superior: edita el catálogo (incluye lo inactivo y
 // lo que nadie tiene asignado), no elige dónde se trabaja (excepción anotada en DESIGN.md).
+// ?plaza=<id>&comision=<servicio>: abre esa plaza en su porcentaje de comisión (así llega el Tablero de Dirección).
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
+import { useSearchParams } from 'react-router-dom'
 import { Alert, Box, Button, Dialog, DialogActions, DialogContent, DialogTitle, Menu, MenuItem, Skeleton, Typography, useMediaQuery } from '@mui/material'
 import ExpandMoreIcon from '@mui/icons-material/ExpandMore'
 import AddIcon from '@mui/icons-material/Add'
@@ -39,7 +41,9 @@ const PlazasServicios = () => {
 	const [error, setError] = useState('')
 	const [buscar, setBuscar] = useState('')
 	const [filtro, setFiltro] = useState('activos')
-	const [seleccion, setSeleccion] = useState(null) // { tipo, id, idPlaza } | { tipo, nuevo: true }
+	const [busqueda, setBusqueda] = useSearchParams()
+	const plazaInicial = Number(busqueda.get('plaza')) || null
+	const [seleccion, setSeleccion] = useState(plazaInicial ? { tipo: 'plaza', id: plazaInicial } : null) // { tipo, id, idPlaza } | { tipo, nuevo: true }
 	const [aviso, setAviso] = useState('')
 	const [estado, setEstado] = useState(null) // { tipo, elemento, activar }
 	const [hayCambios, setHayCambios] = useState(false)
@@ -70,6 +74,7 @@ const PlazasServicios = () => {
 	const elegir = (nueva) => {
 		if (hayCambios) return setPendiente(nueva ?? { vacio: true })
 		setSeleccion(nueva)
+		if (plazaInicial) setBusqueda({}, { replace: true })
 		setAviso('')
 		return undefined
 	}
@@ -181,6 +186,8 @@ const PlazasServicios = () => {
 				idPlazaContexto={seleccion.idPlaza}
 				puede={puede}
 				puedeCrearPlaza={Boolean(catalogo.puede_crear_plaza)}
+				puedeComision={Boolean(catalogo.puede_crear_plaza)} // los dos, solo Superadmin
+				servicioComision={seleccion.id === plazaInicial ? Number(busqueda.get('comision')) || undefined : undefined}
 				onGuardar={guardar}
 				onEstado={(tipo, e, activar) => setEstado({ tipo, elemento: e, activar })}
 				onCombinacion={combinacion}

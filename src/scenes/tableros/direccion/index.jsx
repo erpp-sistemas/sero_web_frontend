@@ -24,11 +24,13 @@ import { errorDescarga, fecha, guardarArchivo, mayuscula, moverMes, nombreMes, n
 import IndiceSecciones from '../gerente/IndiceSecciones'
 import { Accion, Cambio, Cifra, Pill, Seccion } from '../gerente/piezas'
 import useRegresarA from '../useRegresarA'
+import { Capturar } from './Comision'
 import Focos from './Focos'
 import MasGente from './MasGente'
 import { PanelComision, PanelSemaforo } from './Paneles'
 import Plazas from './Plazas'
 import Tendencia from './Tendencia'
+import { mesesSinPorcentaje, textoSinPorcentaje } from './textoComision'
 import useDireccion from './useDireccion'
 
 const SECCIONES = [['focos', 'Focos rojos'], ['tendencia', 'Tendencia'], ['plazas', 'Plazas'], ['mas-gente', '¿Más gente?']]
@@ -82,26 +84,35 @@ const TableroDireccion = () => {
 		cambiar({ desde: a, hasta: b })
 	}
 
+	// Antes de salir se deja en la dirección todo lo que se ve; volver = de qué paso es el «‹ Volver al Tablero de Dirección» (hooks/volverTablero).
+	const salir = (volver) => {
+		const q = new URLSearchParams(search)
+		q.set('dias', String(dias.dias))
+		const area = areaDePagina()
+		q.set('y', String(Math.round(area?.scrollTop ?? 0)))
+		const url = `${pathname}?${q}`
+		guardarVolver({ url, nombre: 'Tablero de Dirección' }, volver)
+		navigate(url, { replace: true })
+		return (destino) => {
+			navigate(destino)
+			if (area) area.scrollTop = 0
+		}
+	}
+	const capturarComision = d?.puede_capturar_comision && puede('plazas', 'read') ? (p) => salir('tablero')(`/plazas-servicios?plaza=${p.id_plaza}&comision=${p.id_servicio}`) : null
+
 	// --- Ir al Tablero de Gerente de una plaza (null = no se puede: sin permiso o la persona no tiene asignada esa plaza y servicio, que es lo que
-	// ofrece el selector de la barra superior). Antes de salir se deja en la dirección todo lo que se ve.
+	// ofrece el selector de la barra superior).
 	const abrirGerente = (p) => {
 		const suya = asignado?.find?.((x) => x.id_plaza === p.id_plaza)?.servicios?.some((s) => s.id_servicio === p.id_servicio)
 		if (!puedeGerente || p.estado !== 'ok' || !suya) return null
 		return (seccion = '') => {
-			const q = new URLSearchParams(search)
-			q.set('dias', String(dias.dias))
-			const area = areaDePagina()
-			q.set('y', String(Math.round(area?.scrollTop ?? 0)))
-			const url = `${pathname}?${q}`
-			guardarVolver({ url, nombre: 'Tablero de Dirección' }, 'direccion')
-			navigate(url, { replace: true })
+			const ir = salir('direccion')
 			dispatch(setContexto({ id_plaza: p.id_plaza, id_servicio: p.id_servicio }))
 			const g = new URLSearchParams()
 			if (desde) { g.set('desde', desde); g.set('hasta', hasta) }
 			g.set('dias', String(dias.dias))
 			if (seccion) g.set('seccion', seccion)
-			navigate(`/tablero/gerente?${g}`)
-			if (area) area.scrollTop = 0
+			ir(`/tablero/gerente?${g}`)
 		}
 	}
 
@@ -139,14 +150,14 @@ const TableroDireccion = () => {
 		contenido = (
 			<Box aria-busy={!t.actual} sx={{ opacity: t.actual ? 1 : 0.45, transition: 'opacity 150ms', pointerEvents: t.actual ? 'auto' : 'none' }}>
 				{listas.length > 0 && <IndiceSecciones secciones={SECCIONES} />}
-				{listas.length > 0 && <Cifras d={d} contra={contra} verComision={() => cambiar({ panel: 'comision', plaza: '' })} verSemaforo={() => verSemaforo()} />}
+				{listas.length > 0 && <Cifras d={d} contra={contra} onCapturar={capturarComision} verComision={() => cambiar({ panel: 'comision', plaza: '' })} verSemaforo={() => verSemaforo()} />}
 				{listas.length > 0 && <Focos plazas={listas} abrirGerente={abrirGerente} />}
 				{listas.length > 0 && <Tendencia d={d} />}
-				<Plazas d={d} contra={contra} abrirGerente={abrirGerente} verSemaforo={verSemaforo} onReintentar={t.recargar} />
+				<Plazas d={d} contra={contra} abrirGerente={abrirGerente} verSemaforo={verSemaforo} onCapturar={capturarComision} onReintentar={t.recargar} />
 				{listas.length > 0 && <MasGente d={d} plazas={listas} />}
 				{listas.length > 0 && <Actualizado plazas={listas} />}
 				{panel === 'semaforo' && listas.length > 0 && <PanelSemaforo d={d} plaza={dePanel} abrir={dePanel ? abrirGerente(dePanel) : null} onCerrar={cerrarPanel} />}
-				{panel === 'comision' && d.ve_comision && listas.length > 0 && <PanelComision d={d} plazas={listas} onCerrar={cerrarPanel} />}
+				{panel === 'comision' && d.ve_comision && listas.length > 0 && <PanelComision d={d} plazas={listas} onCapturar={capturarComision} onCerrar={cerrarPanel} />}
 			</Box>
 		)
 	}
@@ -177,19 +188,25 @@ const TableroDireccion = () => {
 }
 
 // Nunca un $0.00 por falta de pagos: el servidor manda el último mes que sí tiene y aquí se dice de cuál es.
-const Cifras = ({ d, contra, verComision, verSemaforo }) => {
+const Cifras = ({ d, contra, onCapturar, verComision, verSemaforo }) => {
 	const { total: s, pagos } = d
 	const mes = pagos.otro_mes ? ` de ${nombreMes(pagos.periodo.mes_hasta, true)}` : ''
 	const sin = d.plazas.filter((p) => p.estado === 'sin_datos').map((p) => p.nombre)
 	const hay = s.pagos > 0
+	const listas = d.plazas.filter((p) => p.estado === 'ok')
+	const con = listas.filter((p) => p.comision)
+	const origenes = [...new Set(con.map((p) => p.comision.origen))]
+	const falta = listas.find((p) => !p.comision)
 	return (
 		<Box component="section" aria-label="Cifras principales">
 			<Box sx={{ display: 'grid', gridTemplateColumns: { xs: 'minmax(0, 1fr)', sm: 'repeat(2, minmax(0, 1fr))' }, '@media (min-width: 1440px)': { gridTemplateColumns: `repeat(${d.ve_comision ? 4 : 3}, minmax(0, 1fr))` }, columnGap: 4, rowGap: 3 }}>
 				<Cifra valor={hay ? pesos(s.monto) : 'Sin pagos'} etiqueta={`Pagos válidos${mes}`}
 					detalle={hay ? <>{pagos.otro_mes && <>{mayuscula(nombrePeriodo(d.periodo))} aún sin pagos cargados<br /></>}{plural(s.validos, 'pago', 'pagos')} de {numero(s.pagos)} cargados<br /><Cambio actual={s.monto} anterior={s.anterior.monto} contra={contra} dinero sinAntes="Sin pagos en el periodo anterior" /></> : `No hay pagos cargados de ${nombrePeriodo(d.periodo)} ni antes`} />
 				{d.ve_comision && (
-					<Cifra valor={!s.comision ? 'Sin porcentaje definido' : hay ? pesos(s.comision.comision) : '—'} etiqueta={`Comisión estimada${mes}, sin IVA`}
-						detalle={<>{s.comision && hay && <>IVA aparte: {pesos(s.comision.iva)}<br /></>}{s.comision && s.sin_porcentaje.length > 0 && <>No incluye {s.sin_porcentaje.join(', ')}: sin porcentaje definido<br /></>}{s.comision && hay && <Accion onClick={verComision}>Ver por plaza ›</Accion>}</>} />
+					<Cifra valor={!s.comision ? <Box component="span" sx={{ display: 'block', fontSize: 20, fontWeight: 400, lineHeight: 1.35, letterSpacing: 0, color: colores.texto2 }}>{textoSinPorcentaje(listas.length === 1 ? falta : null, d.comision_falla)}</Box> : hay ? pesos(s.comision.comision) : '—'} etiqueta={`Comisión estimada${mes}, sin IVA`}
+						detalle={<>{s.comision && hay && <>IVA aparte: {pesos(s.comision.iva)}<br /></>}{s.comision && <>{origenes.length === 1 ? origenes[0] : 'Con el porcentaje capturado de cada plaza'}<br /></>}{s.comision && s.sin_porcentaje.length > 0 && <>No incluye {s.sin_porcentaje.join(', ')}: sin porcentaje capturado<br /></>}
+							{con.map((p) => mesesSinPorcentaje(p.comision)).some(Boolean) && <>{con.length === 1 ? mesesSinPorcentaje(con[0].comision) : `Con meses sin porcentaje capturado, que no entran: ${s.con_meses_sin_porcentaje.join(', ')}`}<br /></>}
+							{!s.comision && !d.comision_falla && (listas.length === 1 ? <Capturar p={falta} onCapturar={onCapturar} /> : <Accion onClick={verComision}>Ver por plaza ›</Accion>)}{s.comision && hay && <Accion onClick={verComision}>Ver por plaza ›</Accion>}</>} />
 				)}
 				<Cifra valor={hay ? pesos(s.reportado) : 'Sin pagos'} etiqueta={`Recaudación reportada${mes}`} detalle={hay ? `${pct(s.pct_valido)} es válida` : null} />
 				<Cifra valor={pct(s.cartera.pct)} etiqueta="Cartera con gestión válida vigente, hoy" detalle={<>{numero(s.cartera.vigentes)} de {plural(s.cartera.cuentas, 'cuenta', 'cuentas')}<br /><Accion onClick={verSemaforo}>Ver por color ›</Accion></>} />
@@ -198,7 +215,7 @@ const Cifras = ({ d, contra, verComision, verSemaforo }) => {
 		</Box>
 	)
 }
-Cifras.propTypes = { d: PropTypes.object.isRequired, contra: PropTypes.string, verComision: PropTypes.func.isRequired, verSemaforo: PropTypes.func.isRequired }
+Cifras.propTypes = { d: PropTypes.object.isRequired, contra: PropTypes.string, onCapturar: PropTypes.func, verComision: PropTypes.func.isRequired, verSemaforo: PropTypes.func.isRequired }
 
 const Actualizado = ({ plazas }) => {
 	const hace = plazas.map((p) => p.actualizado_hace_min).filter((n) => n !== null && n !== undefined)
