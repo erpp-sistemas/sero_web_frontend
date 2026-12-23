@@ -16,7 +16,7 @@ const porVencer = (c) => c.rojo + c.naranja + c.amarillo + c.verde
 const ORDENES = [
 	{ clave: 'adeudo', texto: 'Más adeudo sin gestión o vencido', dinero: true, valor: (c) => c.adeudo_negro + c.adeudo_gris },
 	{ clave: 'sin', texto: 'Más cuentas sin gestión o vencidas', valor: (c) => c.negro + c.gris },
-	{ clave: 'vencer', texto: 'Más cuentas con 30 días o menos', valor: porVencer },
+	{ clave: 'vencer', texto: 'Más cuentas que vencen en 30 días o menos', valor: porVencer },
 	{ clave: 'cuentas', texto: 'Más cuentas', valor: (c) => c.cuentas },
 	{ clave: 'cobertura', texto: 'Menos visitadas en el periodo', valor: (c) => -(c.visitadas / c.cuentas) },
 ]
@@ -54,7 +54,7 @@ const Tarjeta = ({ k, d, dinero, activa, onClick, onVer, onBajar, bajando, sinDe
 			<Box aria-hidden sx={{ height: 4, bgcolor: s.hex, borderBottom: k === 'blanco' ? `1px solid ${colores.borde}` : 0, boxSizing: 'content-box' }} />
 			<ButtonBase aria-pressed={activa} onClick={onClick}
 				sx={{ flex: 1, display: 'flex', flexDirection: 'column', alignItems: 'stretch', justifyContent: 'flex-start', textAlign: 'left', px: 2, pt: 1.5, pb: 1, color: colores.tinta, '&:hover': { bgcolor: activa ? colores.accionSuaveHover : colores.banda }, '&:focus-visible': { boxShadow: `inset 0 0 0 2px ${colores.marino}` } }}>
-				<Box sx={{ display: 'flex', alignItems: 'center', gap: 0.75, fontSize: 14 }}>
+				<Box sx={{ display: 'flex', alignItems: 'baseline', gap: 0.75, fontSize: 14 }}>
 					<Punto color={k} /><Box component="span" sx={{ fontWeight: 500, flex: 1, minWidth: 0 }}>{s.texto}</Box><Box component="span" sx={{ fontSize: 12, color: colores.texto3 }}>{s.nombre}</Box>
 				</Box>
 				<Box component="span" sx={{ fontSize: 28, fontWeight: 300, lineHeight: 1.25, mt: 0.75, ...tnum }}>{numero(n)} <Box component="span" sx={{ fontSize: 13, fontWeight: 400, color: colores.texto2, display: 'inline-block', whiteSpace: 'nowrap' }}>{n === 1 ? 'cuenta' : 'cuentas'} · {pct(pctDe(n, d.total.cuentas))}</Box></Box>

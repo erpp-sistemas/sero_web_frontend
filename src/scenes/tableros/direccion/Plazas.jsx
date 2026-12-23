@@ -1,8 +1,8 @@
-// S08-e Comparación de plazas: una fila por plaza y servicio, con su semáforo debajo. En pantallas angostas, una ficha por plaza.
+// S08-e Comparación de plazas: una fila por plaza y servicio ("Morelia · Predial"), con su semáforo debajo. En pantallas angostas, una ficha por plaza.
 import PropTypes from 'prop-types'
 import { Box, ButtonBase, Table, TableBody, TableCell, TableContainer, TableHead, TableRow, Typography, useMediaQuery } from '@mui/material'
 import { colores } from '../../../tema/seroTheme'
-import { ORDEN_SEMAFORO, SEMAFORO, celda, fecha, nombrePeriodo, numero, pct, pesos, plural, textoAdeudo, tnum } from '../gerente/comun'
+import { ORDEN_SEMAFORO, SEMAFORO, celda, fecha, nombreMes, nombrePeriodo, numero, pct, pesos, plural, tnum } from '../gerente/comun'
 import { Accion, Punto, Seccion } from '../gerente/piezas'
 import { Comision } from './Comision'
 import { mesesSinPorcentaje } from './textoComision'
@@ -45,7 +45,7 @@ Cartera.propTypes = { c: PropTypes.object.isRequired }
 // Los 8 colores en cifras, cada uno con su nombre a la vista y su explicación al pasar el mouse.
 const Semaforo = ({ de, dias, hoy, valor, onVer }) => (
 	<ButtonBase onClick={onVer} aria-label={`Semáforo de ${de}: ${ORDEN_SEMAFORO.map((c) => `${SEMAFORO[c].texto} ${numero(valor(c))}`).join(', ')}. Ver el detalle`}
-		sx={{ display: { xs: 'grid', sm: 'flex' }, gridTemplateColumns: 'repeat(2, minmax(0, 1fr))', width: { xs: '100%', sm: 'auto' }, flexWrap: 'wrap', columnGap: 1.5, rowGap: 0.5, textAlign: 'left', justifyContent: 'flex-start', minHeight: 32, px: 0.75, mx: -0.75, borderRadius: '4px', fontSize: 13, color: colores.texto2, ...tnum, '&:hover': { bgcolor: colores.banda }, '&.Mui-focusVisible': { boxShadow: `inset 0 0 0 2px ${colores.marino}` } }}>
+		sx={{ display: { xs: 'grid', sm: 'flex' }, gridTemplateColumns: 'minmax(0, 1fr)', width: { xs: '100%', sm: 'auto' }, flexWrap: 'wrap', columnGap: 1.5, rowGap: 0.5, textAlign: 'left', justifyContent: 'flex-start', minHeight: 32, px: 0.75, mx: -0.75, borderRadius: '4px', fontSize: 13, color: colores.texto2, ...tnum, '&:hover': { bgcolor: colores.banda }, '&.Mui-focusVisible': { boxShadow: `inset 0 0 0 2px ${colores.marino}` } }}>
 		{ORDEN_SEMAFORO.map((c) => <Box component="span" key={c} title={`${SEMAFORO[c].nombre}. ${SEMAFORO[c].explica(dias, hoy, hoy)}`} sx={{ display: 'inline-flex', alignItems: 'center', gap: 0.75, whiteSpace: 'nowrap' }}><Punto color={c} />{SEMAFORO[c].texto}<Box component="span" sx={{ color: colores.tinta, fontWeight: 500 }}>{numero(valor(c))}</Box></Box>)}
 		<Box component="span" sx={{ color: colores.accion, fontWeight: 500, whiteSpace: 'nowrap' }}>Ver ›</Box>
 	</ButtonBase>
@@ -68,7 +68,7 @@ const Tabla = ({ d, contra, compara, abrirGerente, verSemaforo, onCapturar, onRe
 	const total = { pagos: { pagos: t.pagos, validos: t.validos, monto: t.monto, anterior: t.anterior } }
 	return (
 		<TableContainer sx={{ border: `1px solid ${colores.linea}`, borderRadius: '4px' }}>
-			<Table size="small" aria-label="Comparación de plazas" sx={{ '& td, & th': { fontSize: 13, px: '7px', py: '8px', verticalAlign: 'top' }, '& th': { verticalAlign: 'bottom', lineHeight: 1.25, whiteSpace: 'normal' }, minWidth: c ? 700 : 600 }}>
+			<Table size="small" aria-label="Comparación de plazas" sx={{ '& td, & th': { fontSize: 13, px: '6px', py: '8px', verticalAlign: 'top' }, '& th': { verticalAlign: 'bottom', lineHeight: 1.25, whiteSpace: 'normal' }, minWidth: c ? 700 : 600 }}>
 				<TableHead>
 					<TableRow>
 						<TableCell>Plaza</TableCell><TableCell sx={celda}>Días</TableCell><TableCell sx={celda}>Pagos válidos</TableCell>{compara && <TableCell sx={celda}>Contra el periodo anterior<Box component="span" sx={{ display: 'block', fontWeight: 400, fontSize: 12, color: colores.texto3, textTransform: 'none', letterSpacing: 0 }}>{contra}</Box></TableCell>}{c && <TableCell sx={celda}>Comisión estimada</TableCell>}
@@ -89,7 +89,7 @@ const Tabla = ({ d, contra, compara, abrirGerente, verSemaforo, onCapturar, onRe
 										<Semaforo de={p.nombre} dias={d.dias} hoy={d.hoy} valor={(k) => p.semaforo[k].cuentas} onVer={() => verSemaforo(claveDe(p))} />
 										<Pie p={p} />
 									</Box>
-									<Adeudo a={p.adeudo} />
+									{t.plazas > 1 && <Adeudo a={p.adeudo} />}
 									<Origen p={p} />
 								</TableCell>
 							</TableRow>,
@@ -111,8 +111,8 @@ Tabla.propTypes = { d: PropTypes.object.isRequired, contra: PropTypes.string, co
 const Pie = ({ p }) => <Typography component="span" sx={{ fontSize: 13, color: p.focos.length ? '#B42318' : colores.texto2 }}>{p.focos.length ? plural(p.focos.length, 'foco rojo', 'focos rojos') : 'Sin focos rojos'}</Typography>
 Pie.propTypes = { p: PropTypes.object.isRequired }
 
-// El adeudo cargado es el de un mes y no baja con los pagos: siempre se dice de cuál es (regla en el servidor, SP de la cartera).
-const Adeudo = ({ a }) => (a ? <Typography sx={{ fontSize: 13, color: colores.texto2, mt: 0.5, ...tnum }}>{a.mes && <Box component="span" sx={{ color: colores.tinta }}>{pesos(a.total)} · </Box>}{textoAdeudo(a)}</Typography> : null)
+// Con varias plazas, el de cada una en corto y con su mes; el total y su nota van en las cifras principales.
+const Adeudo = ({ a }) => (a ? <Typography sx={{ fontSize: 13, color: colores.texto2, mt: 0.5, ...tnum }}>{a.mes ? <>Adeudo de {nombreMes(a.mes, true)}: <Box component="span" sx={{ color: colores.tinta }}>{pesos(a.total)}</Box></> : 'Sin adeudo cargado'}</Typography> : null)
 Adeudo.propTypes = { a: PropTypes.object }
 
 // De dónde sale el porcentaje de la comisión.
@@ -141,7 +141,7 @@ const Fichas = ({ d, contra, compara, abrirGerente, verSemaforo, onCapturar, onR
 							<Dato nombre="Cartera vigente"><Cartera c={p.cartera} /></Dato><Dato nombre="Focos"><Pie p={p} /></Dato>
 						</Box>
 						<Box sx={{ mt: 1.5 }}><Semaforo de={p.nombre} dias={d.dias} hoy={d.hoy} valor={(k) => p.semaforo[k].cuentas} onVer={() => verSemaforo(claveDe(p))} /></Box>
-						<Adeudo a={p.adeudo} />
+						{d.total.plazas > 1 && <Adeudo a={p.adeudo} />}
 						<Origen p={p} />
 					</>
 				)}

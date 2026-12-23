@@ -20,7 +20,7 @@ import useMisPermisos from '../../../hooks/useMisPermisos'
 import { areaDePagina, guardarVolver } from '../../../hooks/volverTablero'
 import SelectorDias from '../../../components/pagos/SelectorDias'
 import { EncabezadoPagina, EstadoPantalla, EsqueletoTabla } from '../../usuarios/componentes/comunes'
-import { errorDescarga, fecha, guardarArchivo, mayuscula, moverMes, nombreMes, nombrePeriodo, numero, pct, pesos, plural } from '../gerente/comun'
+import { errorDescarga, fecha, guardarArchivo, mayuscula, moverMes, nombreMes, nombrePeriodo, numero, pct, pesos, plural, textoAdeudo } from '../gerente/comun'
 import IndiceSecciones from '../gerente/IndiceSecciones'
 import { Accion, Cambio, Cifra, Pill, Seccion } from '../gerente/piezas'
 import useRegresarA from '../useRegresarA'
@@ -199,7 +199,7 @@ const Cifras = ({ d, contra, onCapturar, verComision, verSemaforo }) => {
 	const falta = listas.find((p) => !p.comision)
 	return (
 		<Box component="section" aria-label="Cifras principales">
-			<Box sx={{ display: 'grid', gridTemplateColumns: { xs: 'minmax(0, 1fr)', sm: 'repeat(2, minmax(0, 1fr))' }, '@media (min-width: 1440px)': { gridTemplateColumns: `repeat(${d.ve_comision ? 4 : 3}, minmax(0, 1fr))` }, columnGap: 4, rowGap: 3 }}>
+			<Box sx={{ display: 'grid', gridTemplateColumns: { xs: 'minmax(0, 1fr)', sm: 'repeat(2, minmax(0, 1fr))' }, '@media (min-width: 1440px)': { gridTemplateColumns: `repeat(${d.ve_comision ? 3 : 4}, minmax(0, 1fr))` }, columnGap: 4, rowGap: 3 }}>
 				<Cifra valor={hay ? pesos(s.monto) : 'Sin pagos'} etiqueta={`Pagos válidos${mes}`}
 					detalle={hay ? <>{pagos.otro_mes && <>{mayuscula(nombrePeriodo(d.periodo))} aún sin pagos cargados<br /></>}{plural(s.validos, 'pago', 'pagos')} de {numero(s.pagos)} cargados<br /><Cambio actual={s.monto} anterior={s.anterior.monto} contra={contra} dinero sinAntes="Sin pagos en el periodo anterior" /></> : `No hay pagos cargados de ${nombrePeriodo(d.periodo)} ni antes`} />
 				{d.ve_comision && (
@@ -210,6 +210,7 @@ const Cifras = ({ d, contra, onCapturar, verComision, verSemaforo }) => {
 				)}
 				<Cifra valor={hay ? pesos(s.reportado) : 'Sin pagos'} etiqueta={`Recaudación reportada${mes}`} detalle={hay ? `${pct(s.pct_valido)} es válida` : null} />
 				<Cifra valor={pct(s.cartera.pct)} etiqueta="Cartera con gestión válida vigente, hoy" detalle={<>{numero(s.cartera.vigentes)} de {plural(s.cartera.cuentas, 'cuenta', 'cuentas')}<br /><Accion onClick={verSemaforo}>Ver por color ›</Accion></>} />
+				<Cifra valor={s.adeudo.mes ? pesos(s.adeudo.total) : 'Sin adeudo'} etiqueta="Adeudo de la cartera" detalle={<>{textoAdeudo(s.adeudo)}{s.adeudo.sin.length > 0 && <><br />No incluye {s.adeudo.sin.join(', ')}: no tiene adeudo de ese mes.</>}</>} />
 			</Box>
 			{sin.length > 0 && <Typography role="status" sx={{ fontSize: 13, color: '#9A5B00', mt: 2 }}>Estas cifras no incluyen {sin.join(', ')}: no se {sin.length === 1 ? 'pudo leer' : 'pudieron leer'}.</Typography>}
 		</Box>
@@ -225,8 +226,8 @@ Actualizado.propTypes = { plazas: PropTypes.array.isRequired }
 
 const Esqueleto = () => (
 	<Box aria-busy="true" aria-label="Cargando el tablero">
-		<Box sx={{ display: 'grid', gridTemplateColumns: { xs: 'minmax(0, 1fr)', sm: 'repeat(2, minmax(0, 1fr))' }, '@media (min-width: 1440px)': { gridTemplateColumns: 'repeat(4, minmax(0, 1fr))' }, gap: 4 }}>
-			{[0, 1, 2, 3].map((i) => <Box key={i}><Skeleton height={48} width="75%" /><Skeleton width="60%" /><Skeleton width="85%" /></Box>)}
+		<Box sx={{ display: 'grid', gridTemplateColumns: { xs: 'minmax(0, 1fr)', sm: 'repeat(2, minmax(0, 1fr))' }, '@media (min-width: 1440px)': { gridTemplateColumns: 'repeat(3, minmax(0, 1fr))' }, gap: 4 }}>
+			{[0, 1, 2, 3, 4].map((i) => <Box key={i}><Skeleton height={48} width="75%" /><Skeleton width="60%" /><Skeleton width="85%" /></Box>)}
 		</Box>
 		<Seccion id="focos" titulo="Focos rojos"><Box sx={{ display: 'grid', gap: 1 }}>{[0, 1, 2].map((i) => <Skeleton key={i} variant="rounded" height={52} />)}</Box></Seccion>
 		<Seccion id="plazas" titulo="Plazas"><EsqueletoTabla columnas={7} filas={3} /></Seccion>

@@ -40,17 +40,17 @@ export const textoAdeudo = (a) => {
 }
 
 // Semáforo de la cartera: los colores, nombres y orden de Reportes › Semáforo de cuentas (sus colores con transparencia, ya sobre blanco). Siempre con
-// nombre y número, nunca solo el color. tinta = texto legible sobre el color (AA: el más justo es el rojo, 4.75:1). frase = "472 con 7 días o menos".
+// nombre y número, nunca solo el color. tinta = texto legible sobre el color (AA: el más justo es el rojo, 4.75:1). frase = "472 que vencen en 7 días o menos". Los mismos nombres van en las descargas (servidor: TEXTO_COLOR).
 const OSCURA = '#0F1B2D'
 export const SEMAFORO = {
 	negro: { hex: '#333333', tinta: '#FFFFFF', nombre: 'Negro', texto: 'Sin gestión', frase: 'sin gestión', explica: () => 'Nunca se les ha hecho ninguna acción.' },
 	gris: { hex: '#C2C2C2', tinta: OSCURA, nombre: 'Gris', texto: 'Vencidas', frase: 'vencidas', explica: (dias) => `Ya pasaron los ${dias} días: si pagan, el pago ya no es válido.` },
-	rojo: { hex: '#FF3333', tinta: OSCURA, nombre: 'Rojo', texto: '7 días', frase: 'con 7 días o menos', explica: () => 'Les quedan 7 días o menos de gestión válida.' },
-	naranja: { hex: '#FF9333', tinta: OSCURA, nombre: 'Naranja', texto: '14 días', frase: 'con 8 a 14 días', explica: () => 'Les quedan de 8 a 14 días.' },
-	amarillo: { hex: '#FFF533', tinta: OSCURA, nombre: 'Amarillo', texto: '21 días', frase: 'con 15 a 21 días', explica: () => 'Les quedan de 15 a 21 días.' },
-	verde: { hex: '#4AFF33', tinta: OSCURA, nombre: 'Verde', texto: '30 días', frase: 'con 22 a 30 días', explica: () => 'Les quedan de 22 a 30 días.' },
-	azul: { hex: '#33D2FF', tinta: OSCURA, nombre: 'Azul', texto: 'En proceso', frase: 'en proceso', explica: () => 'Les quedan más de 30 días.' },
-	blanco: { hex: '#FFFFFF', tinta: OSCURA, nombre: 'Blanco', texto: 'Gestión actual', frase: 'con gestión actual', explica: (dias, f, hoy) => `Visitadas ${f === hoy ? 'hoy' : `el ${fecha(f)}`}: ese día empieza su validez.` },
+	rojo: { hex: '#FF3333', tinta: OSCURA, nombre: 'Rojo', texto: 'Vence en 7 días o menos', frase: 'que vencen en 7 días o menos', explica: () => 'Les quedan 7 días o menos de gestión válida.' },
+	naranja: { hex: '#FF9333', tinta: OSCURA, nombre: 'Naranja', texto: 'Vence en 8 a 14 días', frase: 'que vencen en 8 a 14 días', explica: () => 'Les quedan de 8 a 14 días de gestión válida.' },
+	amarillo: { hex: '#FFF533', tinta: OSCURA, nombre: 'Amarillo', texto: 'En 15 a 21', frase: 'que vencen en 15 a 21 días', explica: () => 'Les quedan de 15 a 21 días de gestión válida.' },
+	verde: { hex: '#4AFF33', tinta: OSCURA, nombre: 'Verde', texto: 'En 22 a 30', frase: 'que vencen en 22 a 30 días', explica: () => 'Les quedan de 22 a 30 días de gestión válida.' },
+	azul: { hex: '#33D2FF', tinta: OSCURA, nombre: 'Azul', texto: 'Más de 30 días', frase: 'con más de 30 días', explica: () => 'Les quedan más de 30 días de gestión válida.' },
+	blanco: { hex: '#FFFFFF', tinta: OSCURA, nombre: 'Blanco', texto: 'Visitada en la fecha', frase: 'visitadas en la fecha', explica: (dias, f, hoy) => `Visitadas ${f === hoy ? 'hoy' : `el ${fecha(f)}`}: ese día empieza su validez.` },
 }
 export const ORDEN_SEMAFORO = ['negro', 'gris', 'rojo', 'naranja', 'amarillo', 'verde', 'azul', 'blanco'] // el mismo del servidor
 export const BORDE_SEMAFORO = '#50617A' // para que blanco, amarillo y verde se distingan del fondo

@@ -34,7 +34,7 @@ export const PanelSemaforo = ({ d, plaza, abrir, onCerrar }) => {
 					</TableBody>
 				</Table>
 				{plaza?.adeudo && <Typography sx={{ fontSize: 13, color: colores.texto2, mt: 1.5 }}>{textoAdeudo(plaza.adeudo)}</Typography>}
-				{abrir && <Button variant="contained" onClick={() => abrir('territorio')} sx={{ mt: 2 }}>Ver las colonias en el Tablero de Gerente</Button>}
+				{abrir && <Button variant="contained" onClick={() => abrir('territorio')} sx={{ mt: 2 }}>Ver las colonias de {plaza.nombre} en el Tablero de Gerente</Button>}
 			</>
 		</PanelLateral>
 	)

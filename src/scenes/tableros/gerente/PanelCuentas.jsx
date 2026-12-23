@@ -17,7 +17,7 @@ import useBajarCuentas from './useBajarCuentas'
 
 const POR_PAGINA = 50 // la del servidor
 
-// Contando la fecha del semáforo, como sus nombres: "7 días" es de 1 a 7.
+// Contando la fecha del semáforo, como sus nombres: "Vence en 7 días o menos" es de 1 a 7.
 const lugar = (c) => (c.quedan === null || c.quedan === undefined || c.color === 'blanco' ? '' : c.quedan < 0 ? `venció hace ${enDias(-c.quedan)}` : c.quedan === 0 ? 'es su último día' : `le quedan ${enDias(c.quedan + 1)}`)
 
 const PanelCuentas = ({ filtro, pagina, onPagina, ctx, clave, d, onFiltro, onCerrar, puedeExportar, grande, enlaces }) => {

@@ -25,7 +25,7 @@ export const tareasDe = ({ resumen, gente, territorio, evidencia, enlaces, abrir
 			t.push({
 				clave: 'por_vencer',
 				titulo: `Vuelve a visitar ${plural(s.cuentas, 'cuenta que vence', 'cuentas que vencen')} esta semana`,
-				detalle: `En 7 días su última visita deja de contar y, si pagan, el pago ya no es válido.${s.adeudo !== null ? ` Adeudan ${pesos(s.adeudo)}.` : ''}${enPrimera ? ` Empieza por ${primera.colonia} (${numero(enPrimera)}).` : ''}`,
+				detalle: `En 7 días o menos su última visita deja de contar y, si pagan, el pago ya no es válido.${s.adeudo !== null ? ` Adeudan ${pesos(s.adeudo)}.` : ''}${enPrimera ? ` Empieza por ${primera.colonia} (${numero(enPrimera)}).` : ''}`,
 				acciones: [{ texto: 'Ver las cuentas', hacer: () => abrirLista({ color: 'rojo', hoy: true }) }, ...(enPrimera ? [{ texto: 'Ver la colonia', hacer: () => abrirLista({ colonia: primera.colonia, color: 'rojo', hoy: true }) }] : [])],
 			})
 		}
@@ -52,14 +52,18 @@ export const tareasDe = ({ resumen, gente, territorio, evidencia, enlaces, abrir
 			})
 		}
 	}
-	if (resumen && !resumen.pagos.pagos) {
+	// Lo que falta cargar a hoy, sin importar el periodo elegido: la misma regla que el foco del Tablero de Dirección (la calcula el servidor).
+	const faltan = resumen?.pagos.faltan
+	if (faltan) {
+		const { desde, hasta, ultimo_pago: ultimo } = faltan
 		t.push({
 			clave: 'pagos',
-			titulo: `Pide los pagos de ${nombreMes(resumen.periodo.mes_hasta)}`,
-			detalle: `Aún no hay pagos cargados del periodo.${resumen.pagos.ultimo_pago ? ` El último cargado es del ${fecha(resumen.pagos.ultimo_pago)}.` : ''}`,
+			titulo: `Pide los pagos ${desde && desde < hasta ? `desde ${nombreMes(desde, desde.slice(0, 4) !== hasta.slice(0, 4))}` : `de ${nombreMes(hasta)}`}`,
+			detalle: ultimo ? `No hay pagos cargados después del ${fecha(ultimo)}.` : 'Nunca se han cargado.',
 			acciones: [],
 		})
-	} else if (evidencia?.incompletas) {
+	}
+	if (evidencia?.incompletas) {
 		t.push({
 			clave: 'evidencia',
 			titulo: `Completa ${plural(evidencia.incompletas, 'visita', 'visitas')} del periodo`,
