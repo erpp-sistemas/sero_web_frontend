@@ -3,9 +3,11 @@
 //   - usePreferenciaDias: lo recordado y cómo recordarlo (Pagos válidos (beta), que aplica los días con "Calcular").
 //   - useDiasPagos: además lleva los días en la dirección (?dias=), que mandan sobre lo recordado: así un enlace o la pantalla a la
 //     que se va calculan con los mismos. Abrir un enlace no cambia lo recordado; solo elegir.
+// todas: un solo número para todas las plazas (Tablero de Dirección), recordado aparte de los de cada plaza.
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { useSearchParams } from 'react-router-dom'
 import { diasPagosRequest, recordarDiasPagosRequest } from '../api/diasPagos'
+import { diasDireccionRequest, recordarDiasDireccionRequest } from '../api/tableroDireccion'
 import { mensajeDeError } from '../api/usuariosAdmin'
 
 export const enDias = (n) => `${n} ${n === 1 ? 'día' : 'días'}`
@@ -14,8 +16,12 @@ export const diasValidos = (n, pref) => Number.isInteger(n) && Boolean(pref) && 
 // La misma ruta con los días, para los enlaces entre pantallas.
 export const conDias = (ruta, dias) => (dias ? `${ruta}${ruta.includes('?') ? '&' : '?'}dias=${dias}` : ruta)
 
-export const usePreferenciaDias = ({ idPlaza, idServicio, activo = true }) => {
-	const clave = activo && idPlaza && idServicio ? `${idPlaza}|${idServicio}` : null
+const TODAS = 'todas'
+const leerDias = (clave) => (clave === TODAS ? diasDireccionRequest() : diasPagosRequest(...clave.split('|')))
+const guardarDias = (clave, dias) => (clave === TODAS ? recordarDiasDireccionRequest(dias) : recordarDiasPagosRequest(...clave.split('|'), dias))
+
+export const usePreferenciaDias = ({ idPlaza, idServicio, todas = false, activo = true }) => {
+	const clave = !activo ? null : todas ? TODAS : idPlaza && idServicio ? `${idPlaza}|${idServicio}` : null
 	const [leido, setLeido] = useState(null) // { clave, pref } | { clave, error }
 	const [sinRecordar, setSinRecordar] = useState(false)
 	const vigente = useRef(clave)
@@ -23,9 +29,8 @@ export const usePreferenciaDias = ({ idPlaza, idServicio, activo = true }) => {
 
 	const leer = useCallback(() => {
 		if (!clave) return
-		const [plaza, servicio] = clave.split('|')
 		setSinRecordar(false)
-		diasPagosRequest(plaza, servicio)
+		leerDias(clave)
 			.then(({ data }) => { if (vigente.current === clave) setLeido({ clave, pref: data }) })
 			.catch((e) => { if (vigente.current === clave) setLeido({ clave, error: mensajeDeError(e, 'No se pudo leer con cuántos días calculas.') }) })
 	}, [clave])
@@ -33,9 +38,8 @@ export const usePreferenciaDias = ({ idPlaza, idServicio, activo = true }) => {
 
 	const recordar = useCallback((dias) => {
 		if (!clave) return
-		const [plaza, servicio] = clave.split('|')
 		setLeido((l) => (l?.clave === clave && l.pref ? { clave, pref: { ...l.pref, dias, recordado: true } } : l))
-		recordarDiasPagosRequest(plaza, servicio, dias)
+		guardarDias(clave, dias)
 			.then(() => { if (vigente.current === clave) setSinRecordar(false) })
 			.catch(() => { if (vigente.current === clave) setSinRecordar(true) })
 	}, [clave])
@@ -44,8 +48,8 @@ export const usePreferenciaDias = ({ idPlaza, idServicio, activo = true }) => {
 	return { clave, pref: actual?.pref ?? null, error: actual?.error ?? '', reintentar: () => { setLeido(null); leer() }, recordar, sinRecordar }
 }
 
-const useDiasPagos = ({ idPlaza, idServicio, activo = true }) => {
-	const preferencia = usePreferenciaDias({ idPlaza, idServicio, activo })
+const useDiasPagos = ({ idPlaza, idServicio, todas = false, activo = true }) => {
+	const preferencia = usePreferenciaDias({ idPlaza, idServicio, todas, activo })
 	const { clave, pref, recordar } = preferencia
 	const [busqueda, setBusqueda] = useSearchParams()
 	const enUrl = busqueda.get('dias')

@@ -1,7 +1,8 @@
 // S08-b, c y d Tablero de Gerente (/tablero/gerente). Plan: docs/sprints/S08-tableros-gerente-direccion-plan.md
 // La dirección guarda todo lo elegido: ?desde=AAAA-MM&hasta=AAAA-MM (sin ellos, este mes), proceso, dias; grupo y gente=todos (Gente); color, orden,
 // busca, chicas, tpag y fecha, la de referencia del semáforo (Territorio; sin ella, hoy); y el panel abierto: lista=1 con colonia, estado (un color) y pag, o panel=incompletas|esperan|fuera|gestor con
-// gestor, dia y todos. ?y= es la posición de la página al salir por un enlace (useEnlaces): al regresar se usa una vez y se quita.
+// gestor, dia y todos. ?y= es la posición de la página al salir por un enlace (useEnlaces): al regresar se usa una vez y se quita. ?seccion= la sección que
+// abre un foco del Tablero de Dirección; también se usa una vez.
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import PropTypes from 'prop-types'
 import { useSelector } from 'react-redux'
@@ -16,9 +17,9 @@ import { colores } from '../../../tema/seroTheme'
 import useContexto from '../../../hooks/useContexto'
 import useDiasPagos from '../../../hooks/useDiasPagos'
 import useMisPermisos from '../../../hooks/useMisPermisos'
-import { areaDePagina } from '../../../hooks/volverTablero'
 import SelectorDias from '../../../components/pagos/SelectorDias'
 import { EncabezadoPagina, EstadoPantalla, EsqueletoTabla } from '../../usuarios/componentes/comunes'
+import useRegresarA from '../useRegresarA'
 import Evidencia from './Evidencia'
 import Gente from './Gente'
 import IndiceSecciones from './IndiceSecciones'
@@ -32,7 +33,7 @@ import Territorio from './Territorio'
 import useDescargaGrande from './useDescargaGrande'
 import useEnlaces from './useEnlaces'
 import useParte from './useParte'
-import { ORDEN_SEMAFORO, fecha, irASeccion, mayuscula, moverMes, nombreMes, nombrePeriodo, numero, pct, pesos, plural } from './comun'
+import { ALTO_INDICE, ORDEN_SEMAFORO, fecha, irASeccion, mayuscula, moverMes, nombreMes, nombrePeriodo, numero, pct, pesos, plural } from './comun'
 import { Cambio, Cifra, Parte, Pill, Seccion } from './piezas'
 
 const MESES_MAXIMO = 12
@@ -42,29 +43,7 @@ const esMes = (t) => (/^20\d{2}-(0[1-9]|1[0-2])$/.test(t ?? '') ? t : '')
 const diaMexico = () => new Intl.DateTimeFormat('en-CA', { timeZone: 'America/Mexico_City', year: 'numeric', month: '2-digit', day: '2-digit' }).format(new Date())
 const esDia = (t) => (/^20\d{2}-\d{2}-\d{2}$/.test(t ?? '') && !Number.isNaN(Date.parse(`${t}T00:00:00Z`)) ? t : '')
 
-// Al regresar (?y=) la página vuelve a donde estaba en cuanto hay alto suficiente. Si la persona ya se mueve sola, se deja en paz.
-const useRegresarA = (y, quitar) => {
-	const caja = useRef(null)
-	useEffect(() => {
-		const area = areaDePagina()
-		if (!y || !area || !caja.current) return undefined
-		let fin = null
-		const terminar = () => { observador.disconnect(); clearTimeout(limite); ['wheel', 'touchstart', 'keydown', 'mousedown'].forEach((e) => window.removeEventListener(e, terminar)); clearTimeout(fin); quitar() }
-		const intentar = () => {
-			if (area.scrollHeight - area.clientHeight < y) return
-			area.scrollTop = y
-			clearTimeout(fin)
-			fin = setTimeout(terminar, 700) // lo que termine de cargar arriba todavía puede moverla
-		}
-		const observador = new ResizeObserver(intentar)
-		const limite = setTimeout(terminar, 20000)
-		observador.observe(caja.current)
-		;['wheel', 'touchstart', 'keydown', 'mousedown'].forEach((e) => window.addEventListener(e, terminar, { passive: true }))
-		intentar()
-		return () => { observador.disconnect(); clearTimeout(limite); clearTimeout(fin); ['wheel', 'touchstart', 'keydown', 'mousedown'].forEach((e) => window.removeEventListener(e, terminar)) }
-	}, [y]) // eslint-disable-line react-hooks/exhaustive-deps
-	return caja
-}
+const SECCIONES = [['que-hacer', 'Qué hacer'], ['pagos', 'Pagos'], ['gente', 'Gente'], ['territorio', 'Territorio'], ['evidencia', 'Evidencia']]
 
 const TableroGerente = () => {
 	const idUsuario = useSelector((s) => s.user.user_id)
@@ -96,7 +75,7 @@ const TableroGerente = () => {
 	const diaPanel = gestorPanel && /^20\d{2}-\d{2}-\d{2}$/.test(busqueda.get('dia') ?? '') ? busqueda.get('dia') : ''
 	const vista = useMemo(() => ({ orden: busqueda.get('orden') ?? '', busca: busqueda.get('busca') ?? '', chicas: busqueda.get('chicas') === '1', pagina: Number(busqueda.get('tpag')) || 1 }), [busqueda])
 	const ponerVista = (v) => cambiar({ ...('orden' in v ? { orden: v.orden } : {}), ...('busca' in v ? { busca: v.busca } : {}), ...('chicas' in v ? { chicas: v.chicas ? '1' : '' } : {}), ...('pagina' in v ? { tpag: v.pagina > 1 ? String(v.pagina) : '' } : {}) })
-	const caja = useRegresarA(Number(busqueda.get('y')) || 0, () => cambiar({ y: '' }))
+	const caja = useRegresarA({ y: Number(busqueda.get('y')) || 0, seccion: SECCIONES.some(([id]) => id === busqueda.get('seccion')) ? busqueda.get('seccion') : '', margen: ALTO_INDICE }, () => cambiar({ y: '', seccion: '' }))
 	const grande = useDescargaGrande()
 
 	const base = puedeVer && idPlaza && idServicio ? `${idPlaza}|${idServicio}` : ''
@@ -177,7 +156,7 @@ const TableroGerente = () => {
 	} else {
 		contenido = (
 			<>
-				<IndiceSecciones />
+				<IndiceSecciones secciones={SECCIONES} />
 				<Parte parte={resumen} nombre="las cifras principales" esqueleto={<EsqueletoCifras />}>
 					{(d) => (
 						<Box component="section" aria-label="Cifras principales" sx={{ display: 'grid', gridTemplateColumns: { xs: 'repeat(2, minmax(0, 1fr))', lg: 'minmax(260px, 1.5fr) repeat(3, minmax(0, 1fr))' }, columnGap: 4, rowGap: 3 }}>

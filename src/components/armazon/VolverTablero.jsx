@@ -1,4 +1,4 @@
-// S08: "‹ Volver al Tablero de Gerente", arriba de la pantalla a la que se llegó desde el tablero. Lo pone el armazón: las pantallas no cambian.
+// S08: "‹ Volver al Tablero de…", arriba de la pantalla a la que se llegó desde el tablero (y en el de Gerente, si se abrió desde el de Dirección). Lo pone el armazón: las pantallas no cambian.
 import { useEffect } from 'react'
 import { useLocation, useNavigate } from 'react-router-dom'
 import { Box, ButtonBase } from '@mui/material'
@@ -9,10 +9,14 @@ const VolverTablero = () => {
 	const { pathname } = useLocation()
 	const navigate = useNavigate()
 	const enDetalle = esDestino(pathname)
-	const enTablero = pathname.startsWith('/tablero/')
-	const volver = enDetalle ? leerVolver() : null
+	const enGerente = pathname === '/tablero/gerente'
+	const volver = enDetalle ? leerVolver() : enGerente ? leerVolver('direccion') : null
 	// Al ir a otra parte de la web (o de regreso en el tablero) ya no aplica: entrar después por el menú no debe mostrarlo.
-	useEffect(() => { if (!enDetalle) guardarVolver(null) }, [enDetalle, enTablero])
+	// El de Dirección se conserva mientras se va y se viene entre el de Gerente y sus pantallas de detalle.
+	useEffect(() => {
+		if (enDetalle ? !leerVolver() : !enGerente) guardarVolver(null, 'direccion')
+		if (!enDetalle) guardarVolver(null)
+	}, [enDetalle, enGerente])
 	if (!volver) return null
 	return (
 		<Box component="nav" aria-label="Regresar" sx={{ maxWidth: 1320, mx: 'auto', px: { xs: 2, md: 4 }, pt: 1, bgcolor: colores.blanco }}>

@@ -52,6 +52,7 @@ import AuditoriaEvidencia from './scenes/administracion/auditoriaEvidencia' // 2
 import PosicionesPredios from './scenes/operacion/posiciones' // S05-H5.14
 import PagosValidosBeta from './scenes/pagos-validos-beta' // S06
 import TableroGerente from './scenes/tableros/gerente' // S08-b
+import TableroDireccion from './scenes/tableros/direccion' // S08-e
 import WorkAttendance from './scenes/work-attendance'
 import AccountHistory from "./scenes/account-history"
 import ValidPayment from './scenes/valid-payment'
@@ -232,6 +233,7 @@ function App() {
                         <Route path="/operacion/posiciones" element={<PosicionesPredios />} />
                         <Route path="/pagos-validos-beta" element={<PagosValidosBeta />} />
                         <Route path="/tablero/gerente" element={<TableroGerente />} />
+                        <Route path="/tablero/direccion" element={<TableroDireccion />} />
                         <Route path="/task" element={<Navigate to="/plazas-servicios" replace />} />
                         <Route path="/service" element={<Navigate to="/plazas-servicios" replace />} />
                         <Route path="/process" element={<Navigate to="/plazas-servicios" replace />} />
