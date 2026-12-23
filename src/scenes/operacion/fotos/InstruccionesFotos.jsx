@@ -4,6 +4,7 @@ import { useState } from 'react'
 import { Box, Button, ButtonBase, Typography } from '@mui/material'
 import ExpandMoreIcon from '@mui/icons-material/ExpandMore'
 import { colores, esquinas, iconos, letra } from '../../../tema/nombres'
+import { RELLENO, estiloTarjeta } from '../../../components/piezas/estilos'
 import { mono } from './comun'
 
 const TEXTO = `Cómo mandar las fotos:
@@ -40,22 +41,22 @@ const InstruccionesFotos = () => {
 		setTimeout(() => setCopiado(''), 5000)
 	}
 	return (
-		<Box component="section" aria-labelledby="titulo-instrucciones" sx={{ border: `1px solid ${colores.linea}`, borderRadius: esquinas.tarjeta, bgcolor: colores.tarjeta, mb: 3 }}>
-			<ButtonBase onClick={alternar} aria-expanded={abierta} sx={{ width: '100%', justifyContent: 'flex-start', gap: 1, px: 2, py: 1.25 }}>
+		<Box component="section" aria-labelledby="titulo-instrucciones" sx={{ ...estiloTarjeta, mb: 2 }}>
+			<ButtonBase onClick={alternar} aria-expanded={abierta} sx={{ width: '100%', justifyContent: 'flex-start', gap: 1, px: RELLENO, py: 1.5, borderRadius: esquinas.tarjeta }}>
 				<ExpandMoreIcon sx={{ fontSize: iconos.medio, color: colores.marino, transform: abierta ? 'none' : 'rotate(-90deg)' }} />
 				<Typography id="titulo-instrucciones" sx={{ fontSize: letra.destacado, fontWeight: 500, color: colores.tinta }}>¿Cómo deben enviar las fotos?</Typography>
 			</ButtonBase>
 			{abierta && (
-				<Box sx={{ px: 2, pb: 2, display: 'flex', gap: 2, flexWrap: 'wrap', alignItems: 'flex-end', justifyContent: 'space-between' }}>
+				<Box sx={{ px: RELLENO, pb: RELLENO, display: 'flex', gap: 2, flexWrap: 'wrap', alignItems: 'flex-end', justifyContent: 'space-between' }}>
 					<Box>
 						<Typography sx={{ color: colores.texto2, mb: 0.5 }}>Una foto por mensaje. En el pie de foto: <b>CUENTA TIPO FECHA</b> (la fecha, día-mes, es el día de la visita).</Typography>
 						<Typography sx={{ ...mono, color: colores.tinta }}>101-1-338080 F 09-12 &nbsp;&nbsp;F = fachada</Typography>
 						<Typography sx={{ ...mono, color: colores.tinta }}>101-1-338080 E 09-12 &nbsp;&nbsp;E = evidencia</Typography>
 						<Typography sx={{ fontSize: letra.nota, color: colores.texto3, mt: 0.5 }}>Si todas son del mismo día, elige abajo la “Fecha de las visitas” y los archivos pueden llamarse solo <Box component="span" sx={mono}>101-1-338080 F.jpg</Box>.</Typography>
 					</Box>
-					<Box sx={{ textAlign: 'right' }}>
+					<Box sx={{ display: 'flex', flexDirection: 'row-reverse', alignItems: 'center', flexWrap: 'wrap', gap: 1.5 }}>
 						<Button variant="outlined" onClick={copiar}>Copiar instrucciones</Button>
-						<Typography aria-live="polite" sx={{ fontSize: letra.nota, color: colores.texto3, mt: 0.5, minHeight: 18 }}>{copiado}</Typography>
+						<Typography aria-live="polite" sx={{ fontSize: letra.nota, color: colores.texto3 }}>{copiado}</Typography>
 					</Box>
 				</Box>
 			)}

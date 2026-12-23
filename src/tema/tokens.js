@@ -102,6 +102,9 @@ const claro = {
 		datoDorado: '#AF8900',
 		datoGris: '#818FA2',
 		datoReportada: '#4A90C2',
+		// Puntos con número dentro (ruta de visitas y línea de tiempo): el número se lee a 4.5:1 sobre verde, ámbar y gris
+		puntoEspera: '#64738A',
+		sobrePunto: '#FFFFFF',
 		aroSemaforo: '#50617A', // para que blanco, amarillo y verde se distingan del fondo
 	},
 	sombras: {
@@ -169,6 +172,8 @@ const oscuro = {
 		datoDorado: '#B8901C',
 		datoGris: '#7E8796',
 		datoReportada: '#E0E0E3',
+		puntoEspera: '#8C95A4',
+		sobrePunto: '#121214',
 		aroSemaforo: '#A6A6AD',
 	},
 	sombras: {
@@ -241,6 +246,8 @@ const anterior = {
 		datoDorado: '#C9A227',
 		datoGris: '#A9B8CC',
 		datoReportada: '#4A90C2',
+		puntoEspera: '#9AA8BD', // nombre nuevo (S13-3)
+		sobrePunto: '#FFFFFF', // nombre nuevo (S13-3)
 		aroSemaforo: '#50617A', // para que blanco, amarillo y verde se distingan del fondo
 	},
 	// Tamaños de letra, en px. Los "Mas" son medios tamaños.

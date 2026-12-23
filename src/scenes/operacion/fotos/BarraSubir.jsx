@@ -3,7 +3,8 @@
 import { useEffect, useState } from 'react'
 import PropTypes from 'prop-types'
 import { Alert, Box, Button, LinearProgress, Typography } from '@mui/material'
-import { colores, esquinas, letra } from '../../../tema/nombres'
+import { colores, esquinas, letra, sombras } from '../../../tema/nombres'
+import { RELLENO, estiloTarjeta } from '../../../components/piezas/estilos'
 import { numero } from '../componentes/utilidades'
 import MotivoCambio from '../componentes/MotivoCambio'
 import { RECORDATORIO_FOTOS, revisarMotivo } from '../componentes/ajustesFotos'
@@ -13,7 +14,7 @@ import { mono } from './comun'
 export const Avance = ({ subida, onDetener, onCerrar }) => {
 	if (!subida) return null
 	return (
-		<Box sx={{ p: 2, border: `1px solid ${colores.linea}`, borderRadius: esquinas.tarjeta, bgcolor: colores.tarjeta, mb: 2 }} aria-live="polite">
+		<Box sx={{ ...estiloTarjeta, p: RELLENO, mb: 2 }} aria-live="polite">
 			<Typography sx={{ fontSize: letra.cuerpo, color: colores.tinta, mb: 1 }}>
 				{subida.enCurso ? `Subiendo la carga #${subida.id}: ` : `Carga #${subida.id}: `}
 				{numero(subida.hechas)} de {numero(subida.total)} fotos subidas{subida.errores.length ? ` · ${numero(subida.errores.length)} con error` : ''}
@@ -59,7 +60,7 @@ const BarraSubir = ({ cantidad, motivos, motivoPorDefecto, comentarioObligatorio
 
 	if (!cantidad) return null
 	return (
-		<Box component="section" aria-label="Subir las fotos" sx={{ position: 'sticky', bottom: 0, zIndex: 2, bgcolor: colores.lienzo, borderTop: `1px solid ${colores.borde}`, pt: 2, pb: 2, mt: 3 }}>
+		<Box component="section" aria-label="Subir las fotos" sx={{ ...estiloTarjeta, position: 'sticky', bottom: { xs: 8, md: 16 }, zIndex: 4, borderColor: colores.borde, boxShadow: sombras.lista, p: RELLENO, mt: 2 }}>
 			{children}
 			<Typography sx={{ fontSize: letra.apoyo, color: colores.tinta, mb: 1.5 }}>{RECORDATORIO_FOTOS}</Typography>
 			{error && <Alert severity="error" sx={{ mb: 1.5 }} onClose={() => setError('')}>{error}</Alert>}

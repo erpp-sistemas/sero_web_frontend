@@ -1,23 +1,11 @@
-// S05-H5.1: 4 indicadores de "Hoy en campo" (DESIGN.md › Cifra / KPI: número 300, etiqueta debajo, sin tarjeta pesada).
+// S05-H5.1: 4 indicadores de "Hoy en campo" (DESIGN.md › Cifra / KPI: cada una en su tarjeta, etiqueta debajo).
 import PropTypes from 'prop-types'
 import { Box, Skeleton, Tooltip, Typography } from '@mui/material'
-import { colores, letra, pesoLetra } from '../../../tema/nombres'
+import { colores, letra } from '../../../tema/nombres'
+import { Cifra } from '../../../components/piezas'
 import SelectorDias from '../../../components/pagos/SelectorDias'
 import { enDias } from '../../../hooks/useDiasPagos'
 import { montoTablero, motivoSinPagos, numero } from './utilidades'
-
-const Cifra = ({ valor, etiqueta, detalle, extra, children, renglon = false }) => (
-	<Box sx={{ minWidth: 0, py: { xs: 1, md: 0 }, ...(renglon ? { gridColumn: { xs: '1 / -1', lg: 'auto' } } : {}) }}>
-		<Typography sx={{ fontSize: { xs: letra.cifraMedia, md: letra.cifraMayor }, fontWeight: pesoLetra.titulo, lineHeight: 1.03, letterSpacing: '-0.02em', color: colores.tinta, fontFeatureSettings: '"tnum"' }}>
-			{valor}
-		</Typography>
-		<Typography sx={{ color: colores.texto2, mt: 1 }}>{etiqueta}</Typography>
-		{detalle && <Typography sx={{ fontSize: letra.apoyo, color: colores.texto3, mt: 0.25 }}>{detalle}</Typography>}
-		{extra && <Typography sx={{ fontSize: letra.apoyo, color: colores.texto3, mt: 0.25 }}>{extra}</Typography>}
-		{children}
-	</Box>
-)
-Cifra.propTypes = { valor: PropTypes.node, etiqueta: PropTypes.node, detalle: PropTypes.node, extra: PropTypes.node, children: PropTypes.node, renglon: PropTypes.bool }
 
 const Variacion = ({ pct, normal, esDia }) => {
 	if (pct === null || pct === undefined) return null
@@ -45,13 +33,10 @@ const Indicadores = ({ indicadores: i, pagos, pagosError, dias, alCierre = false
 		aria-label="Indicadores de hoy"
 		sx={{
 			display: 'grid',
-			// La tarjeta de pagos lleva el monto completo y los chips de días: renglón propio hasta 1200 px.
-			gridTemplateColumns: { xs: '1fr 1fr', md: 'repeat(3, minmax(0, 1fr))', lg: 'repeat(3, minmax(0, 1fr)) minmax(270px, 1.4fr)' },
-			columnGap: 4,
-			rowGap: 3,
-			pb: 4,
-			mb: 4,
-			borderBottom: `1px solid ${colores.linea}`,
+			// La tarjeta de pagos lleva el monto completo y los chips de días: más ancha.
+			gridTemplateColumns: { xs: '1fr', sm: '1fr 1fr', lg: 'repeat(3, minmax(0, 1fr)) minmax(270px, 1.4fr)' },
+			gap: 2,
+			mb: 2,
 		}}
 	>
 		{alCierre ? (
@@ -125,8 +110,7 @@ const Indicadores = ({ indicadores: i, pagos, pagosError, dias, alCierre = false
 			/>
 		)}
 		<Cifra
-			renglon
-			valor={pagos ? montoTablero(pagos.monto) : pagosError || dias.error ? '—' : <Skeleton width={120} sx={{ fontSize: letra.cifraMayor }} />}
+			valor={pagos ? montoTablero(pagos.monto) : pagosError || dias.error ? '—' : <Skeleton width={120} sx={{ fontSize: letra.cifraMedia }} />}
 			etiqueta="Pagos válidos del mes"
 			detalle={!pagos ? (pagosError ? 'No se pudieron calcular' : dias.error ? null : 'Calculando…') : motivoSinPagos(pagos, { periodo: 'este mes' }) ?? (
 				<Tooltip title={`Pagos del ${pagos.desde.slice(8)} al ${pagos.hasta.slice(8)} con gestión válida (hasta ${enDias(pagos.ventana_dias)} después de la visita), igual que Pagos válidos (beta).`}>
@@ -139,7 +123,7 @@ const Indicadores = ({ indicadores: i, pagos, pagosError, dias, alCierre = false
 				<SelectorDias key={dias.clave} preferencia={dias} valor={dias.dias} onCambio={dias.elegir} conBoton etiqueta="Días válidos después de la visita" etiquetaVisible={false} />
 			</Box>
 		</Cifra>
-		<Typography role="note" sx={{ gridColumn: '1 / -1', fontSize: letra.apoyo, color: colores.texto2 }}>{reglaVisitas(i.evaluando_dia)}</Typography>
+		<Typography role="note" sx={{ gridColumn: '1 / -1', fontSize: letra.apoyo, color: colores.texto2, px: 0.5 }}>{reglaVisitas(i.evaluando_dia)}</Typography>
 	</Box>
 )
 

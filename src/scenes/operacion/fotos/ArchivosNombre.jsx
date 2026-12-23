@@ -4,7 +4,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
 import PropTypes from 'prop-types'
 import {
-	Alert, Box, Button, ButtonBase, Checkbox, Dialog, DialogActions, DialogContent, DialogTitle, FormControlLabel, LinearProgress, MenuItem,
+	Alert, Box, Button, Checkbox, Dialog, DialogActions, DialogContent, DialogTitle, FormControlLabel, LinearProgress, MenuItem,
 	Radio, RadioGroup, Table, TableBody, TableCell, TableContainer, TableHead, TableRow, TextField, Typography,
 } from '@mui/material'
 import IconoCarpeta from '@mui/icons-material/PhotoLibraryOutlined'
@@ -14,6 +14,8 @@ import { mensajeDeError } from '../../../api/usuariosAdmin'
 import { operacionResolverFotosRequest } from '../../../api/operacion'
 import { Campo, ChipEstado } from '../../usuarios/componentes/comunes'
 import { numero } from '../componentes/utilidades'
+import { Pill, Tarjeta } from '../../../components/piezas'
+import { compacta, filaSolida, tablaEnTarjeta } from '../../../components/piezas/estilos'
 import BarraSubir, { Avance } from './BarraSubir'
 import FechaVisitas from './FechaVisitas'
 import { archivosArrastrados, leerArchivos } from './leerArchivos'
@@ -240,12 +242,13 @@ const ArchivosNombre = ({ contexto, datosCargas, carga, onCapturar, fechaVisitas
 
 	return (
 		<Box>
+			<Tarjeta sx={{ mb: 2 }}>
 			<FechaVisitas id="fecha-visitas-archivos" valor={fechaVisitas} onCambio={cambiarFecha} deshabilitado={Boolean(leyendo) || Boolean(carga.subida?.enCurso)} />
 			<Box
 				onDragOver={(e) => { e.preventDefault(); setArrastrando(true) }}
 				onDragLeave={() => setArrastrando(false)}
 				onDrop={soltar}
-				sx={{ border: `1px dashed ${arrastrando ? colores.marino : colores.borde}`, bgcolor: arrastrando ? colores.seleccion : colores.tarjeta, borderRadius: esquinas.tarjeta, p: 2.5, mb: 2 }}
+				sx={{ border: `1px dashed ${arrastrando ? colores.marino : colores.borde}`, bgcolor: arrastrando ? colores.seleccion : colores.banda, borderRadius: esquinas.control, p: 2 }}
 			>
 				<Typography sx={{ color: colores.tinta, mb: 0.5 }}>Arrastra aquí las fotos, una carpeta o un ZIP.</Typography>
 				<Typography sx={{ fontSize: letra.apoyo, color: colores.texto2, mb: 1.5 }}>El nombre de cada foto debe decir la cuenta, F o E y la fecha: <Box component="span" sx={mono}>101-1-338080 F 09-12.jpg</Box>. Sin fecha en el nombre, elige arriba la fecha de las visitas.</Typography>
@@ -256,6 +259,7 @@ const ArchivosNombre = ({ contexto, datosCargas, carga, onCapturar, fechaVisitas
 					<input ref={inputCarpeta} type="file" hidden multiple webkitdirectory="" onChange={tomar} aria-label="Carpeta de fotos con nombre" />
 				</Box>
 			</Box>
+			</Tarjeta>
 
 			{leyendo && (
 				<Box sx={{ mb: 2 }} aria-live="polite">
@@ -267,32 +271,26 @@ const ArchivosNombre = ({ contexto, datosCargas, carga, onCapturar, fechaVisitas
 			<Avance subida={carga.subida} onDetener={carga.detener} onCerrar={carga.limpiar} />
 
 			{filas.length > 0 && (
-				<>
+				<Tarjeta aria-label="Fotos elegidas">
 					<Box role="group" aria-label="Filtrar fotos" sx={{ display: 'flex', gap: 1, flexWrap: 'wrap', mb: 1 }}>
 						{FILTROS.map((f) => {
 							const n = filas.filter(f.aplica).length
-							const activo = filtro === f.clave
-							return (
-								<ButtonBase key={f.clave} aria-pressed={activo} onClick={() => { setFiltro(f.clave); setPagina(0) }}
-									sx={{ height: 28, px: 1.25, gap: 0.75, borderRadius: esquinas.pildora, fontSize: letra.apoyo, border: `1px solid ${activo ? colores.marino : colores.borde}`, bgcolor: activo ? colores.seleccion : colores.tarjeta, color: activo ? colores.tinta : colores.texto2 }}>
-									{f.texto}<Box component="span" sx={{ color: colores.texto3, fontFeatureSettings: '"tnum"' }}>({numero(n)})</Box>
-								</ButtonBase>
-							)
+							return <Pill key={f.clave} activo={filtro === f.clave} texto={f.texto} conteo={`(${numero(n)})`} onClick={() => { setFiltro(f.clave); setPagina(0) }} />
 						})}
 					</Box>
 					<Box sx={{ display: 'flex', gap: 2, alignItems: 'center', flexWrap: 'wrap', mb: 1.5 }}>
 						<Typography sx={{ fontSize: letra.apoyo, color: colores.texto2 }}>{definicion.explica}</Typography>
-						<Button size="small" variant="outlined" sx={{ height: 32, ml: 'auto' }} disabled={Boolean(leyendo) || carga.subida?.enCurso} onClick={empezarDeNuevo}>Empezar de nuevo</Button>
+						<Button size="small" sx={{ height: 32, ml: 'auto' }} disabled={Boolean(leyendo) || carga.subida?.enCurso} onClick={empezarDeNuevo}>Empezar de nuevo</Button>
 						{porRevisar.length > 0 && onCapturar && (
 							<Button size="small" onClick={() => onCapturar(porRevisar)}>Terminar las {numero(porRevisar.length)} por revisar en captura rápida ›</Button>
 						)}
 					</Box>
-					<TableContainer sx={{ border: `1px solid ${colores.linea}`, borderRadius: esquinas.tarjeta, overflowX: 'auto' }}>
-						<Table size="small" stickyHeader aria-label="Fotos elegidas" sx={{ minWidth: 700, tableLayout: 'fixed', '& td, & th': { py: '6px', px: '8px', fontSize: letra.apoyo } }}>
+					<TableContainer sx={tablaEnTarjeta}>
+						<Table size="small" stickyHeader aria-label="Fotos elegidas" sx={{ ...compacta, minWidth: 660, tableLayout: 'fixed' }}>
 							<TableHead>
 								<TableRow>
-									<TableCell sx={{ width: 40 }}><Box component="span" sx={{ position: 'absolute', width: 1, height: 1, overflow: 'hidden', clip: 'rect(0 0 0 0)' }}>Subir</Box></TableCell>
-									<TableCell sx={{ width: 64 }}>Foto</TableCell>
+									<TableCell sx={{ width: 56 }}><Box component="span" sx={{ position: 'absolute', width: 1, height: 1, overflow: 'hidden', clip: 'rect(0 0 0 0)' }}>Subir</Box></TableCell>
+									<TableCell sx={{ width: 72 }}>Foto</TableCell>
 									<TableCell sx={{ width: '24%' }}>Cuenta y tipo</TableCell>
 									<TableCell sx={{ width: '30%' }}>Visita</TableCell>
 									<TableCell>Estado</TableCell>
@@ -304,9 +302,9 @@ const ArchivosNombre = ({ contexto, datosCargas, carga, onCapturar, fechaVisitas
 									const [tono, corto] = f.subida ? ['exito', 'Subida'] : VISTA[f.estado] ?? ['neutro', f.estado]
 									const fijable = !f.subida && !['formato', 'grande', 'ya_subida', 'repetida'].includes(f.estado)
 									return (
-										<TableRow key={f.clave} hover>
-											<TableCell sx={{ px: '4px' }}>
-												<Checkbox size="small" checked={Boolean(f.incluir)} disabled={!f.se_puede_subir || f.subida || carga.subida?.enCurso}
+										<TableRow key={f.clave} hover sx={filaSolida}>
+											<TableCell>
+												<Checkbox size="small" sx={{ ml: '-10px' }} checked={Boolean(f.incluir)} disabled={!f.se_puede_subir || f.subida || carga.subida?.enCurso}
 													onChange={(e) => cambiar(f.clave, { incluir: e.target.checked })} inputProps={{ 'aria-label': `Subir ${f.nombre}` }} />
 											</TableCell>
 											<TableCell><Miniatura leer={f.leer} nombre={f.nombre} /></TableCell>
@@ -328,7 +326,7 @@ const ArchivosNombre = ({ contexto, datosCargas, carga, onCapturar, fechaVisitas
 												{!f.subida && f.estado !== 'ok' && <Typography sx={{ fontSize: letra.nota, color: colores.texto2, mt: 0.25 }}>{f.mensaje}</Typography>}
 												{f.nota && !f.subida && <Typography sx={{ fontSize: letra.nota, color: colores.texto3 }}>{f.nota}</Typography>}
 												{f.pide_comentario && !f.subida && <Typography sx={{ fontSize: letra.nota, color: colores.texto3 }}>Más de 90 días: pide comentario.</Typography>}
-												<Box sx={{ display: 'flex', gap: 0.5, flexWrap: 'wrap' }}>
+												<Box sx={{ display: 'flex', flexWrap: 'wrap', ml: -1, '& .MuiButton-root': { px: 1 } }}>
 													{(f.sugerencias ?? []).map((s) => <Button key={s} size="small" sx={{ height: 28, fontSize: letra.nota }} onClick={() => resolverDeNuevo(f, { cuenta: s })}>Usar {s}</Button>)}
 													{REVISAR.has(f.estado) && !f.subida && <Button size="small" sx={{ height: 28, fontSize: letra.nota }} onClick={() => setCorregir(f)}>Corregir ›</Button>}
 													{!carga.subida?.enCurso && <Button size="small" sx={{ height: 28, fontSize: letra.nota }} onClick={() => quitarFila(f.clave)} aria-label={`Quitar ${f.nombre} de la lista`}>Quitar de la lista</Button>}
@@ -347,7 +345,7 @@ const ArchivosNombre = ({ contexto, datosCargas, carga, onCapturar, fechaVisitas
 							<Button size="small" disabled={(pagina + 1) * POR_PAGINA >= filtradas.length} onClick={() => setPagina((p) => p + 1)}>Siguientes ›</Button>
 						</Box>
 					)}
-				</>
+				</Tarjeta>
 			)}
 
 			<BarraSubir

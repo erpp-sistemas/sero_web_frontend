@@ -13,7 +13,8 @@ import LockOutlinedIcon from '@mui/icons-material/LockOutlined'
 import PlaceOutlinedIcon from '@mui/icons-material/PlaceOutlined'
 import GroupsOutlinedIcon from '@mui/icons-material/GroupsOutlined'
 import TemaSero from '../../tema/TemaSero'
-import { altos, colores, esquinas, estiloPagina } from '../../tema/nombres'
+import { colores, estiloPagina } from '../../tema/nombres'
+import { SelectorVista, Tarjeta } from '../../components/piezas'
 import useMisPermisos from '../../hooks/useMisPermisos'
 import useDiasPagos, { conDias } from '../../hooks/useDiasPagos'
 import useContexto from '../../hooks/useContexto'
@@ -278,14 +279,10 @@ const Operacion = () => {
 	// --- Encabezado
 	const acciones = (
 		<>
-			<Box role="group" aria-label="Vista" sx={{ display: 'flex', border: `1px solid ${colores.borde}`, borderRadius: esquinas.control, overflow: 'hidden', bgcolor: colores.tarjeta, height: altos.control }}>
-				<Button aria-pressed="true" sx={{ height: '100%', borderRadius: 0, bgcolor: colores.seleccion, color: colores.tinta, fontWeight: 500, '&:hover': { bgcolor: colores.seleccion } }}>
-					Hoy
-				</Button>
-				<Button onClick={() => navigate(conDias('/operacion/desempeno', dias.dias))} sx={{ height: '100%', borderRadius: 0, borderLeft: `1px solid ${colores.borde}`, fontWeight: 400, color: colores.marino }}>
-					Desempeño
-				</Button>
-			</Box>
+			<SelectorVista
+				actual="hoy"
+				vistas={[{ clave: 'hoy', texto: 'Hoy' }, { clave: 'desempeno', texto: 'Desempeño', onClick: () => navigate(conDias('/operacion/desempeno', dias.dias)) }]}
+			/>
 			{puede('operacion_fotos', 'read') && (
 				<Button variant="outlined" onClick={() => navigate(conDias('/operacion/fotos', dias.dias))}>
 					Fotos de las visitas
@@ -362,7 +359,7 @@ const Operacion = () => {
 		contenido = (
 			<>
 				{errorRefresco && (
-					<Alert severity="warning" onClose={() => setErrorRefresco('')} sx={{ mb: 3 }}>
+					<Alert severity="warning" onClose={() => setErrorRefresco('')} sx={{ mb: 2 }}>
 						{errorRefresco}
 					</Alert>
 				)}
@@ -374,7 +371,7 @@ const Operacion = () => {
 					vacio={alCierre ? 'Todos trabajaron y nadie pasó del 20% de visitas incompletas' : undefined}
 				/>
 				<Indicadores indicadores={d.indicadores} pagos={pagosHoy?.data ?? null} pagosError={Boolean(pagosHoy?.error)} dias={dias} alCierre={alCierre} conteos={d.conteos} sinAsignar={d.gestores.filter((g) => !g.asignado && g.estado === (alCierre ? 'termino' : 'trabajando')).length} />
-				<Box ref={tablaRef} sx={{ scrollMarginTop: 16, mb: 5 }}>
+				<Box ref={tablaRef} sx={{ scrollMarginTop: 16, mb: 2 }}>
 					<TablaGestores
 						gestores={d.gestores}
 						filtro={filtro}
@@ -394,7 +391,7 @@ const Operacion = () => {
 						contextoExplica={contextoExplica}
 					/>
 				</Box>
-				<Box sx={{ display: 'grid', gridTemplateColumns: { xs: '1fr', lg: 'minmax(0, 1fr) minmax(0, 1fr)' }, gap: 4 }}>
+				<Box sx={{ display: 'grid', gridTemplateColumns: { xs: '1fr', lg: 'minmax(0, 1fr) minmax(0, 1fr)' }, gap: 2 }}>
 					<LimiteMapa alto={420}>
 						<MapaHoy
 							puntos={puntos}
@@ -431,18 +428,22 @@ const Operacion = () => {
 }
 
 const Esqueleto = () => (
-	<Box aria-busy="true" aria-label="Cargando la operación de hoy">
-		<Skeleton height={28} width={180} />
-		<Skeleton variant="rectangular" height={88} sx={{ mb: 4, borderRadius: esquinas.tarjeta }} />
-		<Box sx={{ display: 'grid', gridTemplateColumns: { xs: '1fr 1fr', md: 'repeat(4, 1fr)' }, gap: 4, mb: 4 }}>
+	<Box aria-busy="true" aria-label="Cargando la operación de hoy" sx={{ display: 'grid', gap: 2 }}>
+		<Tarjeta>
+			<Skeleton height={28} width={180} />
+			<Skeleton height={28} width="70%" />
+			<Skeleton height={28} width="60%" />
+		</Tarjeta>
+		<Box sx={{ display: 'grid', gridTemplateColumns: { xs: '1fr', sm: '1fr 1fr', lg: 'repeat(4, 1fr)' }, gap: 2 }}>
 			{Array.from({ length: 4 }).map((_, i) => (
-				<Box key={i}>
-					<Skeleton height={56} width="60%" />
+				<Tarjeta key={i}>
+					<Skeleton height={44} width="50%" />
 					<Skeleton width="80%" />
-				</Box>
+					<Skeleton width="60%" />
+				</Tarjeta>
 			))}
 		</Box>
-		{Array.from({ length: 8 }).map((_, i) => <Skeleton key={i} height={32} />)}
+		<Tarjeta>{Array.from({ length: 8 }).map((_, i) => <Skeleton key={i} height={32} />)}</Tarjeta>
 	</Box>
 )
 

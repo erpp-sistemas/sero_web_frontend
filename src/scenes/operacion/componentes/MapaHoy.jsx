@@ -10,6 +10,7 @@ import mapboxgl from 'mapbox-gl'
 import 'mapbox-gl/dist/mapbox-gl.css'
 import { MAPBOX_TOKEN } from '../../../config/mapbox'
 import { colores, esquinas, letra } from '../../../tema/nombres'
+import { Tarjeta } from '../../../components/piezas'
 import useColores from '../../../tema/useColores'
 import { DETALLE_WEBGL, crearMapa, quitarMapa } from '../../../utils/mapaSeguro'
 import { AvisoMapa } from '../../../components/mapa/LimiteMapa'
@@ -63,6 +64,7 @@ const MapaHoy = ({ puntos, claveEncuadre, subtitulo = 'Cada punto es dónde regi
 	const listo = useRef(false)
 	const ultimoEncuadre = useRef(null)
 	const puntosRef = useRef(puntos)
+	const camara = useRef(null) // S13-3: al cambiar de tema el mapa se vuelve a crear donde estaba
 	const c = useColores()
 	// falla: null | 'token' (sin llave o rechazada) | 'webgl' (el navegador no pudo iniciarlo) | 'perdido' (perdió el contexto)
 	const [falla, setFalla] = useState(MAPBOX_TOKEN ? null : 'token')
@@ -75,8 +77,8 @@ const MapaHoy = ({ puntos, claveEncuadre, subtitulo = 'Cada punto es dónde regi
 		const m = crearMapa({
 			container: contenedor.current,
 			style: c.mapa,
-			center: [-101.19, 19.70],
-			zoom: 11,
+			center: camara.current?.center ?? [-101.19, 19.70],
+			zoom: camara.current?.zoom ?? 11,
 			attributionControl: true,
 		}, { onFalla: setFalla })
 		if (!m) return undefined
@@ -120,7 +122,8 @@ const MapaHoy = ({ puntos, claveEncuadre, subtitulo = 'Cada punto es dónde regi
 				m.on('mouseenter', FUENTE, () => { m.getCanvas().style.cursor = 'pointer' })
 				m.on('mouseleave', FUENTE, () => { m.getCanvas().style.cursor = '' })
 				listo.current = true
-				encuadrar(m, puntosRef.current)
+				if (!camara.current) encuadrar(m, puntosRef.current)
+				camara.current = null
 			})
 		} catch (error) {
 			quitarMapa(m)
@@ -128,6 +131,7 @@ const MapaHoy = ({ puntos, claveEncuadre, subtitulo = 'Cada punto es dónde regi
 			throw error
 		}
 		return () => {
+			if (listo.current) camara.current = { center: m.getCenter(), zoom: m.getZoom() }
 			listo.current = false
 			quitarMapa(m)
 			mapa.current = null
@@ -154,13 +158,7 @@ const MapaHoy = ({ puntos, claveEncuadre, subtitulo = 'Cada punto es dónde regi
 	}, [puntos, claveEncuadre, c])
 
 	return (
-		<Box component="section" aria-labelledby="titulo-mapa" sx={{ minWidth: 0 }}>
-			<Typography id="titulo-mapa" variant="h2" component="h2" sx={{ color: colores.tinta, mb: 0.5 }}>
-				Última visita de cada gestor
-			</Typography>
-			<Typography sx={{ fontSize: letra.apoyo, color: colores.texto3, mb: 1.5 }}>
-				{subtitulo}
-			</Typography>
+		<Tarjeta id="titulo-mapa" titulo="Última visita de cada gestor" descripcion={subtitulo} sx={{ height: '100%' }}>
 			{falla === 'token' ? (
 				<AvisoMapa alto={360} titulo="Mapa no disponible" />
 			) : falla ? (
@@ -173,13 +171,13 @@ const MapaHoy = ({ puntos, claveEncuadre, subtitulo = 'Cada punto es dónde regi
 			) : (
 				<Box ref={contenedor} role="region" aria-label="Mapa de la última visita de cada gestor" sx={{ height: 360, border: `1px solid ${colores.linea}`, borderRadius: esquinas.control, overflow: 'hidden' }} />
 			)}
-			<Box sx={{ display: 'flex', flexWrap: 'wrap', gap: 2, mt: 1 }}>
+			<Box sx={{ display: 'flex', flexWrap: 'wrap', gap: 2, mt: 1.5 }}>
 				<Leyenda estado="trabajando" texto="Trabajando" />
 				<Leyenda estado="sin_actividad" texto="Sin actividad" />
 				<Leyenda estado="termino" texto="Terminó" />
 				{puntos.length === 0 && <Typography component="span" sx={{ fontSize: letra.nota, color: colores.texto3 }}>Aún no hay visitas hoy.</Typography>}
 			</Box>
-		</Box>
+		</Tarjeta>
 	)
 }
 

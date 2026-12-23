@@ -16,7 +16,7 @@ import { mensajeDeError } from '../../../api/usuariosAdmin'
 import { posicionesFueraDeLaWebRequest, posicionesRegistrarExternosRequest } from '../../../api/posiciones'
 import { Campo, EsqueletoTabla, EstadoPantalla } from '../../usuarios/componentes/comunes'
 import { visuallyHidden } from '@mui/utils'
-import { accionesFijas, accionesFijasEncabezado, casilla, compacta, coordenadas, cuando, metrosTexto, mono } from './comun'
+import { accionesFijas, accionesFijasEncabezado, casilla, compacta, coordenadas, cuando, filaSolida, metrosTexto, mono } from './comun'
 
 const DialogoRegistrar = ({ filas, contexto, motivos, onCerrar, onHecho }) => {
 	const [motivo, setMotivo] = useState('')
@@ -143,7 +143,7 @@ const FueraDeLaWeb = ({ contexto, motivos, puedeCorregir, onCambio, version = 0 
 							</TableHead>
 							<TableBody>
 								{datos.filas.map((f) => (
-									<TableRow key={f.id_domicilio} hover selected={seleccion.has(f.id_domicilio)}>
+									<TableRow key={f.id_domicilio} hover selected={seleccion.has(f.id_domicilio)} sx={filaSolida}>
 										{puedeCorregir && (
 											<TableCell padding="checkbox">
 												<Checkbox size="small" sx={casilla} checked={seleccion.has(f.id_domicilio)} onChange={() => marcar(f.id_domicilio)} inputProps={{ 'aria-label': `Elegir ${f.cuenta}` }} />

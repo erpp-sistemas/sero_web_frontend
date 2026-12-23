@@ -1,11 +1,12 @@
 // S05-H5.6: gráfica de barras de ECharts para Desempeño (DESIGN.md › Gráficas: serie 1 marino; "nosotros vs. resto"
-// datoPrincipal vs datoComparar). horizontal = categorías en el eje vertical (distribuciones); si no, columnas (por día, por hora).
-// serieComparar: segunda serie opcional (p. ej. el periodo anterior), en gris claro.
+// datoPrincipal vs datoGris, 3:1). horizontal = categorías en el eje vertical (distribuciones); si no, columnas (por día, por hora).
+// serieComparar: segunda serie opcional (p. ej. el periodo anterior), en gris.
 import { useEffect, useRef } from 'react'
 import PropTypes from 'prop-types'
 import { Box } from '@mui/material'
 import * as echarts from 'echarts'
 import useColores from '../../../tema/useColores'
+import { ayudaDeGrafica } from '../../../components/piezas/graficas'
 
 const formato = (v) => (v === null || v === undefined ? '—' : new Intl.NumberFormat('es-MX', { maximumFractionDigits: 0 }).format(v))
 
@@ -59,14 +60,15 @@ const GraficaBarras = ({ categorias, serie, nombreSerie, serieComparar, nombreCo
 			},
 		]
 		if (serieComparar) {
-			series.push({ name: nombreComparar, type: 'bar', barMaxWidth: 28, itemStyle: { color: c.datoComparar, borderRadius: c.esquinas.minima }, data: serieComparar })
+			series.push({ name: nombreComparar, type: 'bar', barMaxWidth: 28, itemStyle: { color: c.datoGris, borderRadius: c.esquinas.minima }, data: serieComparar })
 		}
 		g.setOption({
 			animation: false,
 			textStyle: { fontFamily: c.fuente, color: c.texto3 },
-			grid: horizontal ? { left: 160, right: 48, top: 8, bottom: 8 } : { left: 44, right: 12, top: serieComparar ? 32 : 12, bottom: 28 },
+			// en teléfono la leyenda ocupa dos renglones
+			grid: horizontal ? { left: 160, right: 48, top: 8, bottom: 8 } : { left: 44, right: 12, top: serieComparar ? (g.getWidth() < 380 ? 54 : 32) : 12, bottom: 28 },
 			legend: serieComparar ? { top: 0, left: 0, itemWidth: 12, itemHeight: 12, textStyle: { color: c.texto2, fontSize: c.letra.nota } } : undefined,
-			tooltip: { trigger: 'axis', axisPointer: { type: 'shadow' }, valueFormatter: formato },
+			tooltip: { ...ayudaDeGrafica(c), trigger: 'axis', axisPointer: { type: 'shadow' }, valueFormatter: formato },
 			xAxis: horizontal ? { ...ejeValores, show: false } : ejeCategorias,
 			yAxis: horizontal ? ejeCategorias : ejeValores,
 			series,

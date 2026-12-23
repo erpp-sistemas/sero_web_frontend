@@ -2,7 +2,8 @@
 import { useState } from 'react'
 import PropTypes from 'prop-types'
 import { Alert, Box, Button, Table, TableBody, TableCell, TableContainer, TableHead, TableRow, Typography } from '@mui/material'
-import { colores, esquinas, letra } from '../../../tema/nombres'
+import { colores, letra } from '../../../tema/nombres'
+import { compacta, estiloTarjeta, fijaDerecha, fijaDerechaEncabezado, fijaIzquierda, fijaIzquierdaEncabezado, filaSolida } from '../../../components/piezas/estilos'
 import { ChipEstado, EsqueletoTabla, EstadoPantalla } from '../../usuarios/componentes/comunes'
 import { numero } from '../componentes/utilidades'
 import DialogoDeshacer from '../componentes/DialogoDeshacer'
@@ -33,24 +34,24 @@ const MisCargas = ({ datos, contexto, onCambio }) => {
 	else if (!datos.lotes.length) contenido = <EstadoPantalla icono={PhotoLibraryOutlinedIcon} titulo="Todavía no has subido fotos aquí" descripcion="Cuando subas fotos, aquí verás cada carga y podrás deshacerla." />
 	else {
 		contenido = (
-			<TableContainer sx={{ border: `1px solid ${colores.linea}`, borderRadius: esquinas.tarjeta, overflowX: 'auto' }}>
-				<Table size="small" aria-label="Mis cargas" sx={{ minWidth: 700, '& td, & th': { height: 32, py: '6px', px: '8px', fontSize: letra.apoyo } }}>
+			<TableContainer sx={{ ...estiloTarjeta, overflowX: 'auto' }}>
+				<Table size="small" aria-label="Mis cargas" sx={{ ...compacta, minWidth: 680, '& td, & th': { ...compacta['& td, & th'], px: '10px' } }}>
 					<TableHead>
 						<TableRow>
-							<TableCell>Carga</TableCell>
+							<TableCell sx={fijaIzquierdaEncabezado}>Carga</TableCell>
 							<TableCell>Creada</TableCell>
 							<TableCell>Forma y motivo</TableCell>
 							<TableCell>Estado</TableCell>
 							<TableCell sx={{ textAlign: 'right' }}>Subidas</TableCell>
 							<TableCell sx={{ textAlign: 'right' }}>Aplicadas</TableCell>
-							<TableCell sx={{ textAlign: 'right' }}>Deshechas o quitadas</TableCell>
-							<TableCell><Box component="span" sx={{ position: 'absolute', width: 1, height: 1, overflow: 'hidden', clip: 'rect(0 0 0 0)' }}>Acciones</Box></TableCell>
+							<TableCell sx={{ textAlign: 'right', whiteSpace: 'normal', minWidth: 92 }}>Deshechas o quitadas</TableCell>
+							<TableCell sx={fijaDerechaEncabezado}><Box component="span" sx={{ position: 'absolute', width: 1, height: 1, overflow: 'hidden', clip: 'rect(0 0 0 0)' }}>Acciones</Box></TableCell>
 						</TableRow>
 					</TableHead>
 					<TableBody>
 						{datos.lotes.map((l) => (
-							<TableRow key={l.id} hover>
-								<TableCell sx={mono}>#{l.id}</TableCell>
+							<TableRow key={l.id} hover sx={filaSolida}>
+								<TableCell sx={{ ...mono, ...fijaIzquierda }}>#{l.id}</TableCell>
 								<TableCell sx={{ whiteSpace: 'nowrap', fontFeatureSettings: '"tnum"' }}>{fechaHora(l.creado_en)}</TableCell>
 								<TableCell sx={{ maxWidth: 190 }}>
 									<Typography sx={{ fontSize: letra.apoyo, color: colores.tinta }}>{NOMBRE_FORMA[l.forma] ?? 'Carga anterior'}</Typography>
@@ -60,7 +61,7 @@ const MisCargas = ({ datos, contexto, onCambio }) => {
 								<TableCell sx={{ textAlign: 'right', fontFeatureSettings: '"tnum"' }}>{numero(l.subidas)} / {numero(l.total)}</TableCell>
 								<TableCell sx={{ textAlign: 'right', fontFeatureSettings: '"tnum"' }}>{numero(l.aplicadas)}</TableCell>
 								<TableCell sx={{ textAlign: 'right', fontFeatureSettings: '"tnum"' }}>{numero(l.estado === 'terminada' ? l.quitadas_o_deshechas : l.deshechas)}</TableCell>
-								<TableCell sx={{ textAlign: 'right', whiteSpace: 'nowrap' }}>
+								<TableCell sx={{ textAlign: 'right', whiteSpace: 'nowrap', ...fijaDerecha }}>
 									{l.puede_deshacer && <Button size="small" sx={{ height: 32, fontSize: letra.apoyo }} onClick={() => setDeshacer({ carga: { id: l.id, aplicadas: l.aplicadas } })}>Deshacer carga</Button>}
 								</TableCell>
 							</TableRow>

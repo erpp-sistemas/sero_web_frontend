@@ -1,16 +1,17 @@
 // S05-H5.6 Operación › Desempeño › un gestor en el periodo (/operacion/desempeno/gestor/:id_usuario?desde&hasta).
 // Un renglón por día con visitas o asistencia; clic en el día → detalle del gestor en ese día (/operacion/gestor/:id?fecha=).
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
-import PropTypes from 'prop-types'
 import { useNavigate, useParams, useSearchParams } from 'react-router-dom'
-import { Box, Button, ButtonBase, Table, TableBody, TableCell, TableContainer, TableHead, TableRow, Tooltip, Typography } from '@mui/material'
+import { Box, Button, ButtonBase, Table, TableBody, TableCell, TableContainer, TableHead, TableRow, Tooltip } from '@mui/material'
 import ArrowBackIcon from '@mui/icons-material/ArrowBack'
 import ErrorOutlineIcon from '@mui/icons-material/ErrorOutline'
 import LockOutlinedIcon from '@mui/icons-material/LockOutlined'
 import PlaceOutlinedIcon from '@mui/icons-material/PlaceOutlined'
 import EventBusyOutlinedIcon from '@mui/icons-material/EventBusyOutlined'
 import TemaSero from '../../tema/TemaSero'
-import { colores, esquinas, estiloPagina, iconos, letra, pesoLetra } from '../../tema/nombres'
+import { colores, esquinas, estiloPagina, letra } from '../../tema/nombres'
+import { Cifra, Tarjeta } from '../../components/piezas'
+import { compacta, estiloTarjeta, fijaIzquierda, fijaIzquierdaEncabezado, filaSolida } from '../../components/piezas/estilos'
 import useMisPermisos from '../../hooks/useMisPermisos'
 import { conDias, diasDeTexto } from '../../hooks/useDiasPagos'
 import useContexto from '../../hooks/useContexto'
@@ -27,14 +28,6 @@ const fechaCompleta = (f) => (f ? `${f.slice(8, 10)}/${f.slice(5, 7)}/${f.slice(
 const pctTexto = (v) => (v === null || v === undefined ? '—' : `${new Intl.NumberFormat('es-MX', { maximumFractionDigits: 1 }).format(v)}%`)
 const celdaNumero = { textAlign: 'right', fontFeatureSettings: '"tnum"', whiteSpace: 'nowrap' }
 const tenue = (t = '—') => <Box component="span" sx={{ color: colores.texto3 }}>{t}</Box>
-
-const Cifra = ({ valor, etiqueta }) => (
-	<Box>
-		<Typography sx={{ fontSize: { xs: letra.cifraMedia, md: letra.cifraMayor }, fontWeight: pesoLetra.titulo, lineHeight: 1.03, letterSpacing: '-0.02em', color: colores.tinta, fontFeatureSettings: '"tnum"' }}>{valor}</Typography>
-		<Typography sx={{ color: colores.texto2, mt: 1 }}>{etiqueta}</Typography>
-	</Box>
-)
-Cifra.propTypes = { valor: PropTypes.node, etiqueta: PropTypes.node }
 
 const DesempenoGestor = () => {
 	const navigate = useNavigate()
@@ -98,13 +91,13 @@ const DesempenoGestor = () => {
 	else {
 		contenido = (
 			<>
-				<Box sx={{ display: 'grid', gridTemplateColumns: { xs: '1fr 1fr', md: 'repeat(4, minmax(0, 1fr))' }, gap: 4, mb: 4 }}>
+				<Box sx={{ display: 'grid', gridTemplateColumns: { xs: '1fr 1fr', md: 'repeat(4, minmax(0, 1fr))' }, gap: 2, mb: 2 }}>
 					<Cifra valor={numero(conVisitas.length)} etiqueta="Días con visitas" />
 					<Cifra valor={numero(suma('visitas'))} etiqueta="Gestiones" />
 					<Cifra valor={pctTexto(evaluadas ? Math.round((suma('completas') / evaluadas) * 1000) / 10 : null)} etiqueta="Visitas completas" />
 					<Cifra valor={numero(suma('localizados'))} etiqueta="Predios localizados" />
 				</Box>
-				<Box sx={{ mb: 4 }}>
+				<Tarjeta sx={{ mb: 2 }}>
 					<GraficaBarras
 						etiqueta="Gestiones por día"
 						categorias={d.dias.map((x) => `${x.fecha.slice(8, 10)}/${x.fecha.slice(5, 7)}`)}
@@ -113,12 +106,12 @@ const DesempenoGestor = () => {
 						alto={220}
 						onClic={(k) => navigate(conDias(`/operacion/gestor/${d.id_usuario}?fecha=${d.dias[k].fecha}`, dias))}
 					/>
-				</Box>
-				<TableContainer sx={{ border: `1px solid ${colores.linea}`, borderRadius: esquinas.tarjeta, overflowX: 'auto' }}>
-					<Table size="small" aria-label="Días del gestor" sx={{ minWidth: 1000, '& td, & th': { height: 32, py: '6px', px: '12px', fontSize: letra.apoyo } }}>
+				</Tarjeta>
+				<TableContainer sx={{ ...estiloTarjeta, overflowX: 'auto' }}>
+					<Table size="small" aria-label="Días del gestor" sx={{ minWidth: 1000, ...compacta }}>
 						<TableHead>
 							<TableRow>
-								<TableCell>Día</TableCell>
+								<TableCell sx={fijaIzquierdaEncabezado}>Día</TableCell>
 								<TableCell>Entrada – salida</TableCell>
 								<TableCell>Primera – última visita</TableCell>
 								<TableCell sx={celdaNumero}>Visitas</TableCell>
@@ -133,8 +126,8 @@ const DesempenoGestor = () => {
 						</TableHead>
 						<TableBody>
 							{d.dias.map((x) => (
-								<TableRow key={x.fecha} hover>
-									<TableCell>
+								<TableRow key={x.fecha} hover sx={filaSolida}>
+									<TableCell sx={fijaIzquierda}>
 										<ButtonBase onClick={() => navigate(conDias(`/operacion/gestor/${d.id_usuario}?fecha=${x.fecha}`, dias))} sx={{ fontSize: letra.apoyo, fontWeight: 500, color: colores.tinta, borderRadius: esquinas.control, '&:hover': { color: colores.marino, textDecoration: 'underline' } }}>
 											<Tooltip title={fechaLarga(x.fecha)}>
 												<Box component="span" sx={{ whiteSpace: 'nowrap', fontFeatureSettings: '"tnum"' }}>{diaCorto(x.fecha)}</Box>
@@ -190,13 +183,11 @@ const DesempenoGestor = () => {
 	return (
 		<TemaSero>
 			<Box sx={estiloPagina}>
-				<ButtonBase onClick={volver} sx={{ color: colores.marino, fontSize: letra.cuerpo, gap: 0.5, mb: 2, borderRadius: esquinas.control, px: 0.5, '&:hover': { bgcolor: colores.banda } }}>
-					<ArrowBackIcon sx={{ fontSize: iconos.medio }} /> Desempeño
-				</ButtonBase>
 				<EncabezadoPagina
 					eyebrow="Operación · Desempeño"
 					titulo={d?.nombre ?? 'Gestor'}
 					descripcion={`Del ${fechaCompleta(desde)} al ${fechaCompleta(hasta)}. Clic en un día para ver sus visitas, ruta y fotos.`}
+					acciones={<Button variant="outlined" startIcon={<ArrowBackIcon />} onClick={volver}>Desempeño</Button>}
 				/>
 				{contenido}
 			</Box>

@@ -9,11 +9,12 @@ import mapboxgl from 'mapbox-gl'
 import 'mapbox-gl/dist/mapbox-gl.css'
 import { MAPBOX_TOKEN } from '../../../config/mapbox'
 import { colores, esquinas, iconos, letra } from '../../../tema/nombres'
+import { Tarjeta } from '../../../components/piezas'
 import useColores from '../../../tema/useColores'
 import { DETALLE_WEBGL, crearMapa, quitarMapa } from '../../../utils/mapaSeguro'
 import { AvisoMapa } from '../../../components/mapa/LimiteMapa'
 
-const COLOR_VISITA = { completa: 'exito', incompleta: 'aviso', por_sincronizar: 'datoNeutro' } // nombres de tema/tokens.js
+const COLOR_VISITA = { completa: 'exito', incompleta: 'aviso', por_sincronizar: 'puntoEspera' } // nombres de tema/tokens.js
 
 // resaltadas: Set con los números del filtro elegido (null = todas); las demás se atenúan.
 const datosMapa = (visitas, seleccionada, resaltadas, c) => {
@@ -52,6 +53,7 @@ const RutaVisitas = ({ visitas, seleccionada, onElegir, clave, resaltadas = null
 	const visitasRef = useRef(visitas)
 	const onElegirRef = useRef(onElegir)
 	const encuadre = useRef(null)
+	const camara = useRef(null) // S13-3: al cambiar de tema el mapa se vuelve a crear donde estaba
 	// falla: null | 'token' (sin llave o rechazada) | 'webgl' (el navegador no pudo iniciarlo) | 'perdido' (perdió el contexto)
 	const [falla, setFalla] = useState(MAPBOX_TOKEN ? null : 'token')
 	const [intento, setIntento] = useState(0)
@@ -74,7 +76,7 @@ const RutaVisitas = ({ visitas, seleccionada, onElegir, clave, resaltadas = null
 	useEffect(() => {
 		if (!MAPBOX_TOKEN || !contenedor.current) return undefined
 		mapboxgl.accessToken = MAPBOX_TOKEN
-		const m = crearMapa({ container: contenedor.current, style: c.mapa, center: [-101.19, 19.7], zoom: 12 }, { onFalla: setFalla })
+		const m = crearMapa({ container: contenedor.current, style: c.mapa, center: camara.current?.center ?? [-101.19, 19.7], zoom: camara.current?.zoom ?? 12 }, { onFalla: setFalla })
 		if (!m) return undefined
 		mapa.current = m
 		// Si algo falla al prepararlo, se quita aquí (React no corre la limpieza de un efecto que falló).
@@ -109,7 +111,7 @@ const RutaVisitas = ({ visitas, seleccionada, onElegir, clave, resaltadas = null
 					type: 'symbol',
 					source: 'ruta-puntos',
 					layout: { 'text-field': ['to-string', ['get', 'numero']], 'text-size': c.letra.minima, 'text-allow-overlap': true, 'text-font': ['DIN Pro Medium', 'Arial Unicode MS Regular'] },
-					paint: { 'text-color': c.sobreAccion, 'text-opacity': ['case', ['==', ['get', 'atenuada'], 1], 0.35, 1] },
+					paint: { 'text-color': c.sobrePunto, 'text-opacity': ['case', ['==', ['get', 'atenuada'], 1], 0.35, 1] },
 				})
 				m.on('click', 'ruta-puntos', (e) => {
 					const n = e.features?.[0]?.properties?.numero
@@ -118,7 +120,8 @@ const RutaVisitas = ({ visitas, seleccionada, onElegir, clave, resaltadas = null
 				m.on('mouseenter', 'ruta-puntos', () => { m.getCanvas().style.cursor = 'pointer' })
 				m.on('mouseleave', 'ruta-puntos', () => { m.getCanvas().style.cursor = '' })
 				listo.current = true
-				encuadrar(m, visitasRef.current)
+				if (!camara.current) encuadrar(m, visitasRef.current)
+				camara.current = null
 				encuadre.current = clave
 			})
 		} catch (error) {
@@ -127,6 +130,7 @@ const RutaVisitas = ({ visitas, seleccionada, onElegir, clave, resaltadas = null
 			throw error
 		}
 		return () => {
+			if (listo.current) camara.current = { center: m.getCenter(), zoom: m.getZoom() }
 			listo.current = false
 			quitarMapa(m)
 			mapa.current = null
@@ -163,10 +167,7 @@ const RutaVisitas = ({ visitas, seleccionada, onElegir, clave, resaltadas = null
 
 	const sinUbicacion = visitas.filter((v) => v.latitud === null).length
 	return (
-		<Box component="section" aria-labelledby="titulo-ruta" sx={{ minWidth: 0 }}>
-			<Typography id="titulo-ruta" variant="h2" component="h2" sx={{ color: colores.tinta, mb: 1 }}>
-				Ruta de visitas
-			</Typography>
+		<Tarjeta id="titulo-ruta" titulo="Ruta de visitas">
 			<Box sx={{ display: 'flex', gap: 1, alignItems: 'flex-start', bgcolor: colores.seleccion, borderRadius: esquinas.control, px: 1.5, py: 1, mb: 1.5 }}>
 				<InfoOutlinedIcon sx={{ fontSize: iconos.medio, color: colores.marino, mt: '1px' }} aria-hidden />
 				<Typography sx={{ fontSize: letra.apoyo, color: colores.tinta }}>
@@ -183,12 +184,12 @@ const RutaVisitas = ({ visitas, seleccionada, onElegir, clave, resaltadas = null
 					onReintentar={() => { setFalla(null); setIntento((i) => i + 1) }}
 				/>
 			) : (
-				<Box ref={contenedor} role="region" aria-label="Mapa de la ruta de visitas del día" sx={{ height: 420, border: `1px solid ${colores.linea}`, borderRadius: esquinas.tarjeta, overflow: 'hidden' }} />
+				<Box ref={contenedor} role="region" aria-label="Mapa de la ruta de visitas del día" sx={{ height: 420, border: `1px solid ${colores.linea}`, borderRadius: esquinas.control, overflow: 'hidden' }} />
 			)}
-			<Box sx={{ display: 'flex', flexWrap: 'wrap', gap: 2, mt: 1, fontSize: letra.nota, color: colores.texto2 }}>
+			<Box sx={{ display: 'flex', flexWrap: 'wrap', gap: 2, mt: 1.5, fontSize: letra.nota, color: colores.texto2 }}>
 				{[['completa', 'Completa'], ['incompleta', 'Incompleta'], ['por_sincronizar', 'Espera sus fotos']].map(([k, t]) => (
 					<Box key={k} component="span" sx={{ display: 'inline-flex', alignItems: 'center', gap: 0.75 }}>
-						<Box component="span" aria-hidden sx={{ width: 14, height: 14, borderRadius: '50%', bgcolor: colores[COLOR_VISITA[k]], color: colores.sobreAccion, fontSize: letra.punto, display: 'inline-flex', alignItems: 'center', justifyContent: 'center' }}>1</Box>
+						<Box component="span" aria-hidden sx={{ width: 14, height: 14, borderRadius: '50%', bgcolor: colores[COLOR_VISITA[k]], color: colores.sobrePunto, fontSize: letra.punto, display: 'inline-flex', alignItems: 'center', justifyContent: 'center' }}>1</Box>
 						{t}
 					</Box>
 				))}
@@ -198,7 +199,7 @@ const RutaVisitas = ({ visitas, seleccionada, onElegir, clave, resaltadas = null
 				</Box>
 				{sinUbicacion > 0 && <Box component="span">{sinUbicacion} sin ubicación (no aparecen en el mapa)</Box>}
 			</Box>
-		</Box>
+		</Tarjeta>
 	)
 }
 

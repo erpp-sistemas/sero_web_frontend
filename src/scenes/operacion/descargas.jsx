@@ -4,7 +4,7 @@
 // listas; cada persona ve solo las suyas. Permiso operacion.export.
 import { useCallback, useEffect, useMemo, useState } from 'react'
 import { useNavigate, useSearchParams } from 'react-router-dom'
-import { Alert, Box, Button, ButtonBase, FormControlLabel, LinearProgress, Radio, RadioGroup, Skeleton, Table, TableBody, TableCell, TableContainer, TableHead, TableRow, TextField, Typography } from '@mui/material'
+import { Alert, Box, Button, FormControlLabel, LinearProgress, Radio, RadioGroup, Skeleton, Table, TableBody, TableCell, TableContainer, TableHead, TableRow, TextField, Typography } from '@mui/material'
 import ArrowBackIcon from '@mui/icons-material/ArrowBack'
 import FileDownloadOutlinedIcon from '@mui/icons-material/FileDownloadOutlined'
 import ErrorOutlineIcon from '@mui/icons-material/ErrorOutline'
@@ -12,6 +12,8 @@ import LockOutlinedIcon from '@mui/icons-material/LockOutlined'
 import PlaceOutlinedIcon from '@mui/icons-material/PlaceOutlined'
 import TemaSero from '../../tema/TemaSero'
 import { colores, esquinas, estiloPagina, letra } from '../../tema/nombres'
+import { Pill, Tarjeta } from '../../components/piezas'
+import { RELLENO, compacta, estiloTarjeta, fijaDerecha, fijaDerechaEncabezado, fijaIzquierda, fijaIzquierdaEncabezado, filaSolida, tablaAlFinal } from '../../components/piezas/estilos'
 import useMisPermisos from '../../hooks/useMisPermisos'
 import { conDias, diasDeTexto } from '../../hooks/useDiasPagos'
 import useContexto from '../../hooks/useContexto'
@@ -166,8 +168,8 @@ const Descargas = () => {
 		const enCurso = hayEnCurso
 		contenido = (
 			<>
-				<Box component="section" aria-labelledby="titulo-pedir" sx={{ border: `1px solid ${colores.linea}`, borderRadius: esquinas.tarjeta, bgcolor: colores.tarjeta, p: 3, mb: 5 }}>
-					<Typography id="titulo-pedir" sx={{ fontSize: letra.destacado, fontWeight: 500, color: colores.tinta, mb: 0.5 }}>
+				<Box component="section" aria-labelledby="titulo-pedir" sx={{ ...estiloTarjeta, p: RELLENO, mb: 2 }}>
+					<Typography id="titulo-pedir" variant="h2" component="h2" sx={{ color: colores.tinta, mb: 0.5 }}>
 						Gestiones de {proceso.nombre_proceso} · {servicio.nombre_servicio} · {plaza.nombre_plaza}
 					</Typography>
 					<Typography sx={{ fontSize: letra.apoyo, color: colores.texto2, mb: 2.5, maxWidth: 760 }}>
@@ -176,16 +178,7 @@ const Descargas = () => {
 					<Box role="group" aria-label="Periodos rápidos" sx={{ display: 'flex', gap: 1, flexWrap: 'wrap', mb: 2 }}>
 						{atajos.map((p) => {
 							const activo = p.desde === desde && p.hasta === hasta
-							return (
-								<ButtonBase
-									key={p.clave}
-									onClick={() => { setDesde(p.desde); setHasta(p.hasta) }}
-									aria-pressed={activo}
-									sx={{ height: 28, px: 1.25, borderRadius: esquinas.pildora, fontSize: letra.apoyo, border: `1px solid ${activo ? colores.marino : colores.borde}`, bgcolor: activo ? colores.seleccion : colores.tarjeta, color: activo ? colores.tinta : colores.texto2 }}
-								>
-									{p.texto}
-								</ButtonBase>
-							)
+							return <Pill key={p.clave} activo={activo} texto={p.texto} onClick={() => { setDesde(p.desde); setHasta(p.hasta) }} />
 						})}
 					</Box>
 					<Box sx={{ display: 'grid', gridTemplateColumns: { xs: '1fr', sm: '180px 180px minmax(0, 1fr)' }, gap: 2, alignItems: 'start' }}>
@@ -224,33 +217,33 @@ const Descargas = () => {
 					)}
 				</Box>
 
-				<Typography variant="h2" component="h2" sx={{ color: colores.tinta, mb: 1.5 }}>Tus descargas</Typography>
+				<Tarjeta id="titulo-tus-descargas" titulo="Tus descargas">
 				{errorLista && <Alert severity="error" action={<Button onClick={cargar}>Reintentar</Button>} sx={{ mb: 2 }}>{errorLista}</Alert>}
 				{!lista && !errorLista && Array.from({ length: 3 }).map((_, i) => <Skeleton key={i} height={40} />)}
 				{lista && lista.length === 0 && (
-					<EstadoPantalla icono={FileDownloadOutlinedIcon} titulo="Todavía no has pedido descargas" descripcion="Elige el periodo y el formato arriba." />
+					<Typography sx={{ color: colores.texto2 }}>Todavía no has pedido descargas. Elige el periodo y el formato arriba.</Typography>
 				)}
 				{lista && lista.length > 0 && (
-					<TableContainer sx={{ border: `1px solid ${colores.linea}`, borderRadius: esquinas.tarjeta }}>
-						<Table size="small" aria-label="Tus descargas">
+					<TableContainer sx={tablaAlFinal}>
+						<Table size="small" aria-label="Tus descargas" sx={compacta}>
 							<TableHead>
 								<TableRow>
-									<TableCell>Pedida</TableCell>
+									<TableCell sx={fijaIzquierdaEncabezado}>Pedida</TableCell>
 									<TableCell>Proceso</TableCell>
 									<TableCell>Periodo</TableCell>
 									<TableCell>Formato</TableCell>
 									<TableCell>Estado</TableCell>
 									<TableCell align="right">Filas</TableCell>
 									<TableCell align="right">Tamaño</TableCell>
-									<TableCell />
+									<TableCell sx={fijaDerechaEncabezado} />
 								</TableRow>
 							</TableHead>
 							<TableBody>
 								{lista.map((d) => {
 									const e = ESTADOS[d.estado] ?? ESTADOS.fallo
 									return (
-										<TableRow key={d.id}>
-											<TableCell sx={{ whiteSpace: 'nowrap', fontFeatureSettings: '"tnum"' }}>{fechaHora(d.creada_en)}</TableCell>
+										<TableRow key={d.id} sx={filaSolida}>
+											<TableCell sx={{ whiteSpace: 'nowrap', fontFeatureSettings: '"tnum"', ...fijaIzquierda }}>{fechaHora(d.creada_en)}</TableCell>
 											<TableCell>
 												{d.tipo === 'asignar' ? 'Cuentas para asignar (Tablero de Gerente)' : d.tipo === 'padron' ? 'Padrón con coordenadas' : d.proceso ?? d.id_proceso}{d.columnas ? ` · ${d.columnas} columnas` : ''}
 												<Box component="span" sx={{ display: 'block', fontSize: letra.nota, color: colores.texto3 }}>{d.plaza} · {d.servicio}</Box>
@@ -264,13 +257,13 @@ const Descargas = () => {
 											</TableCell>
 											<TableCell align="right" sx={{ fontFeatureSettings: '"tnum"' }}>{d.filas === null ? '—' : numero(d.filas)}</TableCell>
 											<TableCell align="right" sx={{ fontFeatureSettings: '"tnum"', whiteSpace: 'nowrap' }}>{tamano(d.tamano_bytes)}</TableCell>
-											<TableCell align="right" sx={{ whiteSpace: 'nowrap' }}>
+											<TableCell align="right" sx={{ whiteSpace: 'nowrap', ...fijaDerecha }}>
 												{d.estado === 'lista' && (
 													<>
 														<Button size="small" startIcon={<FileDownloadOutlinedIcon />} onClick={() => bajar(d)} disabled={bajando === d.id} sx={{ height: 32 }}>
 															{bajando === d.id ? 'Bajando…' : 'Descargar'}
 														</Button>
-														<Box sx={{ fontSize: letra.nota, color: colores.texto3, mt: 0.5 }}>Disponible hasta el {fechaCorta(d.vence)} a las {d.vence.slice(11, 16)}</Box>
+														<Box sx={{ fontSize: letra.nota, color: colores.texto3, whiteSpace: 'normal', maxWidth: 150, ml: 'auto' }}>Disponible hasta el {fechaCorta(d.vence)} a las {d.vence.slice(11, 16)}</Box>
 													</>
 												)}
 											</TableCell>
@@ -281,6 +274,7 @@ const Descargas = () => {
 						</Table>
 					</TableContainer>
 				)}
+				</Tarjeta>
 			</>
 		)
 	}

@@ -1,11 +1,12 @@
 // S05-H5.1 (ajustes 2026-12-01): visitas ACUMULADAS de hoy contra el acumulado de un día promedio (20 días hábiles),
 // en bloques de 10 min de 7 a 19 h, con una frase arriba. Reemplaza "Visitas por hora".
-// Colores de DESIGN.md: hoy datoPrincipal, promedio datoComparar ("nosotros vs. resto"). Se actualiza sin recrear la gráfica.
+// Colores de DESIGN.md: hoy datoPrincipal, promedio datoGris (3:1) ("nosotros vs. resto"). Se actualiza sin recrear la gráfica.
 import { useEffect, useRef } from 'react'
 import PropTypes from 'prop-types'
-import { Box, Typography } from '@mui/material'
+import { Box } from '@mui/material'
 import * as echarts from 'echarts'
-import { colores, letra } from '../../../tema/nombres'
+import { Tarjeta } from '../../../components/piezas'
+import { ayudaDeGrafica } from '../../../components/piezas/graficas'
 import useColores from '../../../tema/useColores'
 
 const VisitasAcumuladas = ({ datos, diasPromedio, frase }) => {
@@ -35,7 +36,7 @@ const VisitasAcumuladas = ({ datos, diasPromedio, frase }) => {
 			textStyle: { fontFamily: c.fuente, color: c.texto3 },
 			grid: { left: 44, right: 12, top: 32, bottom: 28 },
 			legend: { top: 0, left: 0, itemWidth: 16, itemHeight: 2, textStyle: { color: c.texto2, fontSize: c.letra.nota } },
-			tooltip: { trigger: 'axis', valueFormatter: formato },
+			tooltip: { ...ayudaDeGrafica(c), trigger: 'axis', valueFormatter: formato },
 			xAxis: {
 				type: 'category',
 				boundaryGap: false,
@@ -58,8 +59,8 @@ const VisitasAcumuladas = ({ datos, diasPromedio, frase }) => {
 					name: `Día promedio (${diasPromedio} días hábiles)`,
 					type: 'line',
 					showSymbol: false,
-					lineStyle: { color: c.datoComparar, width: 2 },
-					itemStyle: { color: c.datoComparar },
+					lineStyle: { color: c.datoGris, width: 2 },
+					itemStyle: { color: c.datoGris },
 					data: datos.map((d) => d.promedio),
 				},
 			],
@@ -67,13 +68,9 @@ const VisitasAcumuladas = ({ datos, diasPromedio, frase }) => {
 	}, [datos, diasPromedio, c])
 
 	return (
-		<Box component="section" aria-labelledby="titulo-acumulado" sx={{ minWidth: 0 }}>
-			<Typography id="titulo-acumulado" variant="h2" component="h2" sx={{ color: colores.tinta, mb: 0.5 }}>
-				Visitas acumuladas
-			</Typography>
-			<Typography sx={{ fontSize: letra.cuerpo, color: colores.tinta, mb: 1.5 }}>{frase}</Typography>
-			<Box ref={nodo} role="img" aria-label={`Visitas acumuladas de hoy contra un día promedio. ${frase}`} sx={{ height: 280, width: '100%' }} />
-		</Box>
+		<Tarjeta id="titulo-acumulado" titulo="Visitas acumuladas" descripcion={frase}>
+			<Box ref={nodo} role="img" aria-label={`Visitas acumuladas de hoy contra un día promedio. ${frase}`} sx={{ height: 340, width: '100%' }} />
+		</Tarjeta>
 	)
 }
 

@@ -17,7 +17,8 @@ import PlaceOutlinedIcon from '@mui/icons-material/PlaceOutlined'
 import PersonOffOutlinedIcon from '@mui/icons-material/PersonOffOutlined'
 import InfoOutlinedIcon from '@mui/icons-material/InfoOutlined'
 import TemaSero from '../../tema/TemaSero'
-import { colores, esquinas, estiloPagina, iconos, letra, pesoLetra } from '../../tema/nombres'
+import { colores, esquinas, estiloPagina, iconos, letra } from '../../tema/nombres'
+import { Cifra, Pill, Tarjeta } from '../../components/piezas'
 import useMisPermisos from '../../hooks/useMisPermisos'
 import { conDias, diasDeTexto } from '../../hooks/useDiasPagos'
 import useContexto from '../../hooks/useContexto'
@@ -48,23 +49,6 @@ const Enlace = ({ children, onClick, etiqueta }) => (
 	</ButtonBase>
 )
 Enlace.propTypes = { children: PropTypes.node, onClick: PropTypes.func, etiqueta: PropTypes.string }
-
-const Cifra = ({ valor, etiqueta, detalle, onValor, etiquetaValor }) => (
-	<Box sx={{ minWidth: 0 }}>
-		<Typography component="div" sx={{ fontSize: { xs: letra.cifraChica, md: letra.cifraMedia }, fontWeight: pesoLetra.titulo, lineHeight: 1.05, color: colores.tinta, fontFeatureSettings: '"tnum"' }}>
-			{onValor ? (
-				<ButtonBase onClick={onValor} aria-label={etiquetaValor} sx={{ font: 'inherit', color: 'inherit', borderRadius: esquinas.control, '&:hover': { textDecoration: 'underline' } }}>
-					{valor}
-				</ButtonBase>
-			) : (
-				valor
-			)}
-		</Typography>
-		<Typography sx={{ color: colores.texto2, mt: 0.75 }}>{etiqueta}</Typography>
-		{detalle && <Typography component="div" sx={{ fontSize: letra.apoyo, color: colores.texto3, mt: 0.25 }}>{detalle}</Typography>}
-	</Box>
-)
-Cifra.propTypes = { valor: PropTypes.node, etiqueta: PropTypes.node, detalle: PropTypes.node, onValor: PropTypes.func, etiquetaValor: PropTypes.string }
 
 const DetalleGestor = () => {
 	const { id_usuario: idUsuario } = useParams()
@@ -242,9 +226,9 @@ const DetalleGestor = () => {
 		const paraRevisar = d.visitas.filter((v) => ['lejos', 'rapidas', 'huecos'].some((c) => filtroVisitas(c).aplica(v))).length
 		contenido = (
 			<>
-				{aviso && <Alert severity="warning" onClose={() => setAviso('')} sx={{ mb: 3 }}>{aviso}</Alert>}
-				{hecho && <Alert severity="success" onClose={() => setHecho('')} sx={{ mb: 3 }}>{hecho}</Alert>}
-				<Box component="section" aria-label="Resumen del día" sx={{ display: 'grid', gridTemplateColumns: { xs: '1fr 1fr', md: 'repeat(4, minmax(0, 1fr))' }, gap: 3, pb: 4, mb: 4, borderBottom: `1px solid ${colores.linea}` }}>
+				{aviso && <Alert severity="warning" onClose={() => setAviso('')} sx={{ mb: 2 }}>{aviso}</Alert>}
+				{hecho && <Alert severity="success" onClose={() => setHecho('')} sx={{ mb: 2 }}>{hecho}</Alert>}
+				<Box component="section" aria-label="Resumen del día" sx={{ display: 'grid', gridTemplateColumns: { xs: '1fr', sm: '1fr 1fr', lg: 'repeat(4, minmax(0, 1fr))' }, gap: 2, mb: 3 }}>
 					<Cifra
 						valor={numero(r.visitas)}
 						onValor={() => setFiltro('todas')}
@@ -314,15 +298,7 @@ const DetalleGestor = () => {
 								const activo = f.clave === filtro
 								if (n === 0 && !activo && f.clave !== 'todas') return null
 								return (
-									<ButtonBase
-										key={f.clave}
-										onClick={() => setFiltro(f.clave)}
-										aria-pressed={activo}
-										sx={{ height: 28, px: 1.25, gap: 0.75, borderRadius: esquinas.pildora, fontSize: letra.apoyo, border: `1px solid ${activo ? colores.marino : colores.borde}`, bgcolor: activo ? colores.seleccion : colores.tarjeta, color: activo ? colores.tinta : colores.texto2 }}
-									>
-										{f.texto}
-										<Box component="span" sx={{ color: colores.texto3 }}>{n}</Box>
-									</ButtonBase>
+									<Pill key={f.clave} texto={f.texto} conteo={n} activo={activo} onClick={() => setFiltro(f.clave)} />
 								)
 							})}
 						</Box>
@@ -332,19 +308,17 @@ const DetalleGestor = () => {
 								<Typography sx={{ fontSize: letra.apoyo }}>{definicion.explica}</Typography>
 							</Box>
 						)}
-						<Box sx={{ display: 'grid', gridTemplateColumns: { xs: '1fr', lg: 'minmax(0, 1fr) minmax(0, 1fr)' }, gap: 4, alignItems: 'start', mt: definicion.explica ? 0 : 2 }}>
+						<Box sx={{ display: 'grid', gridTemplateColumns: { xs: '1fr', lg: 'minmax(0, 1fr) minmax(0, 1fr)' }, gap: 2, alignItems: 'start', mt: definicion.explica ? 0 : 2 }}>
 							<Box sx={{ position: { lg: 'sticky' }, top: { lg: 16 } }}>
 								<LimiteMapa alto={480}>
 									<RutaVisitas visitas={d.visitas} seleccionada={seleccionada} onElegir={elegirDesdeMapa} clave={clave} resaltadas={resaltadas} />
 								</LimiteMapa>
 							</Box>
-							<Box component="section" aria-labelledby="titulo-linea" sx={{ minWidth: 0 }}>
-								<Typography id="titulo-linea" variant="h2" component="h2" sx={{ color: colores.tinta, mb: 0.5 }}>
-									Línea de tiempo{filtro === 'todas' ? '' : ` · ${definicion.texto.toLowerCase()} (${visitasFiltradas.length})`}
-								</Typography>
-								<Typography sx={{ fontSize: letra.apoyo, color: colores.texto2, mb: 1.5 }}>
-									Principal: la foto de cada tipo que usan Pagos Válidos y las fichas nuevas (la de hora más reciente del día). “Hora asignada”: la foto no traía su hora y el sistema le puso una para ordenarla.
-								</Typography>
+							<Tarjeta
+								id="titulo-linea"
+								titulo={`Línea de tiempo${filtro === 'todas' ? '' : ` · ${definicion.texto.toLowerCase()} (${visitasFiltradas.length})`}`}
+								descripcion="Principal: la foto de cada tipo que usan Pagos Válidos y las fichas nuevas (la de hora más reciente del día). “Hora asignada”: la foto no traía su hora y el sistema le puso una para ordenarla."
+							>
 								<LineaTiempo
 									visitas={visitasFiltradas}
 									reglas={d.reglas}
@@ -360,7 +334,7 @@ const DetalleGestor = () => {
 									onUbicacion={(visita, accion) => setUbicacion({ visita, accion })}
 									onDeshacer={setDeshacer}
 								/>
-							</Box>
+							</Tarjeta>
 						</Box>
 					</>
 				)}
@@ -419,18 +393,18 @@ const DetalleGestor = () => {
 }
 
 const Esqueleto = () => (
-	<Box aria-busy="true" aria-label="Cargando el detalle del gestor">
-		<Box sx={{ display: 'grid', gridTemplateColumns: { xs: '1fr 1fr', md: 'repeat(4, 1fr)' }, gap: 3, mb: 4 }}>
+	<Box aria-busy="true" aria-label="Cargando el detalle del gestor" sx={{ display: 'grid', gap: 2 }}>
+		<Box sx={{ display: 'grid', gridTemplateColumns: { xs: '1fr', sm: '1fr 1fr', lg: 'repeat(4, 1fr)' }, gap: 2 }}>
 			{Array.from({ length: 4 }).map((_, i) => (
-				<Box key={i}>
-					<Skeleton height={48} width="50%" />
+				<Tarjeta key={i}>
+					<Skeleton height={44} width="50%" />
 					<Skeleton width="80%" />
-				</Box>
+				</Tarjeta>
 			))}
 		</Box>
-		<Box sx={{ display: 'grid', gridTemplateColumns: { xs: '1fr', lg: '1fr 1fr' }, gap: 4 }}>
-			<Skeleton variant="rectangular" height={420} sx={{ borderRadius: esquinas.tarjeta }} />
-			<Box>{Array.from({ length: 8 }).map((_, i) => <Skeleton key={i} height={56} />)}</Box>
+		<Box sx={{ display: 'grid', gridTemplateColumns: { xs: '1fr', lg: '1fr 1fr' }, gap: 2 }}>
+			<Tarjeta><Skeleton variant="rectangular" height={420} sx={{ borderRadius: esquinas.control }} /></Tarjeta>
+			<Tarjeta>{Array.from({ length: 8 }).map((_, i) => <Skeleton key={i} height={56} />)}</Tarjeta>
 		</Box>
 	</Box>
 )

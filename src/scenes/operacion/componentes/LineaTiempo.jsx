@@ -47,11 +47,11 @@ const UbicacionVisita = ({ visita: v, puede, onPedir }) => {
 			)}
 			{puede?.corregir && (
 				<Box sx={{ display: 'flex', gap: 1 }}>
-					<Button size="small" sx={{ height: 26, fontSize: letra.nota, color: colores.marino, px: 1 }} onClick={parar(() => onPedir(v, 'corregir'))}>
+					<Button size="small" sx={{ height: 28, fontSize: letra.nota, color: colores.marino, px: 1, ml: -1 }} onClick={parar(() => onPedir(v, 'corregir'))}>
 						{v.sin_ubicacion ? 'Agregar ubicación de la visita' : 'Corregir ubicación de la visita'}
 					</Button>
 					{v.ubicacion_corregida && (
-						<Button size="small" sx={{ height: 26, fontSize: letra.nota, color: colores.marino, px: 1 }} onClick={parar(() => onPedir(v, 'restaurar'))}>Volver a la original</Button>
+						<Button size="small" sx={{ height: 28, fontSize: letra.nota, color: colores.marino, px: 1 }} onClick={parar(() => onPedir(v, 'restaurar'))}>Volver a la original</Button>
 					)}
 				</Box>
 			)}
@@ -111,7 +111,7 @@ const LineaTiempo = ({ visitas, reglas, seleccionada, onElegir, onVerFoto, puede
 	}
 
 	return (
-		<Box component="ol" aria-label="Visitas en orden" sx={{ listStyle: 'none', m: 0, p: 0 }}>
+		<Box component="ol" aria-label="Visitas en orden" sx={{ listStyle: 'none', mx: { xs: -1, md: -1.25 }, my: 0, p: 0 }}>
 			{visitas.map((v) => {
 				const activa = v.numero === seleccionada
 				const revisar = []
@@ -125,10 +125,10 @@ const LineaTiempo = ({ visitas, reglas, seleccionada, onElegir, onVerFoto, puede
 							onClick={() => onElegir(v.numero)}
 							sx={{
 								display: 'grid',
-								gridTemplateColumns: '32px 48px minmax(0, 1fr)',
-								gap: 1.5,
+								gridTemplateColumns: { xs: '24px 40px minmax(0, 1fr)', sm: '28px 44px minmax(0, 1fr)' },
+								gap: { xs: 1, sm: 1.5 },
 								py: 1.25,
-								px: 1,
+								px: { xs: 1, md: 1.25 },
 								borderTop: `1px solid ${colores.linea}`,
 								cursor: 'pointer',
 								bgcolor: activa ? colores.seleccion : 'transparent',
@@ -136,7 +136,7 @@ const LineaTiempo = ({ visitas, reglas, seleccionada, onElegir, onVerFoto, puede
 								'&:hover': { bgcolor: activa ? colores.seleccion : colores.banda },
 							}}
 						>
-							<Box aria-hidden sx={{ width: 24, height: 24, borderRadius: '50%', bgcolor: v.estado === 'completa' ? colores.exito : v.estado === 'incompleta' ? colores.aviso : colores.datoNeutro, color: colores.sobreAccion, fontSize: letra.chica, display: 'flex', alignItems: 'center', justifyContent: 'center', mt: '1px' }}>
+							<Box aria-hidden sx={{ width: 24, height: 24, borderRadius: '50%', bgcolor: v.estado === 'completa' ? colores.exito : v.estado === 'incompleta' ? colores.aviso : colores.puntoEspera, color: colores.sobrePunto, fontSize: letra.chica, fontWeight: 500, display: 'flex', alignItems: 'center', justifyContent: 'center', mt: '1px' }}>
 								{v.numero}
 							</Box>
 							<Typography sx={{ ...mono, color: colores.texto2, pt: '3px' }}>{hora(v.hora)}</Typography>
@@ -183,7 +183,7 @@ const LineaTiempo = ({ visitas, reglas, seleccionada, onElegir, onVerFoto, puede
 					</Box>
 				)
 			})}
-			<Typography component="li" sx={{ fontSize: letra.nota, color: colores.texto3, pt: 1.5, borderTop: `1px solid ${colores.linea}` }}>
+			<Typography component="li" sx={{ fontSize: letra.nota, color: colores.texto3, px: { xs: 1, md: 1.25 }, pt: 1.5, borderTop: `1px solid ${colores.linea}` }}>
 				Distancias en línea recta entre las ubicaciones guardadas (la corregida, si la hay). “Para revisar”: más de {reglas.lejos_metros} m de la posición del predio (solo si es confiable), o menos de {reglas.rapida_segundos / 60} min y más de {reglas.rapida_metros} m desde la anterior, o más de {reglas.hueco_minutos} min sin visitas antes. No cambian los pagos válidos.
 			</Typography>
 		</Box>

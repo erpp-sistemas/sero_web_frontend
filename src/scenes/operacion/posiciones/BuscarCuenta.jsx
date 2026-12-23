@@ -16,6 +16,8 @@ import { posicionCorregirRequest, posicionCuentaRequest, posicionDeshacerRequest
 import { Campo, ChipEstado, EstadoPantalla } from '../../usuarios/componentes/comunes'
 import useMisPermisos from '../../../hooks/useMisPermisos'
 import MapaPunto from '../componentes/MapaPunto'
+import { Tarjeta } from '../../../components/piezas'
+import { RELLENO, estiloTarjeta, fijaDerecha, fijaDerechaEncabezado, fijaIzquierda, fijaIzquierdaEncabezado, filaSolida, tablaAlFinal } from '../../../components/piezas/estilos'
 import { ESTADOS_POSICION, compacta, coordenadas, cuando, metrosEntre, metrosTexto, mono, revisarCoordenada } from './comun'
 
 const AVISO_METROS = 500
@@ -162,12 +164,12 @@ const BuscarCuenta = ({ contexto, motivos, puedeCorregir, onCambio }) => {
 	}
 
 	const formulario = (
-		<Box component="form" onSubmit={buscar} sx={{ display: 'flex', gap: 1.5, alignItems: 'flex-end', mb: 3, flexWrap: 'wrap' }}>
+		<Box component="form" onSubmit={buscar} sx={{ ...estiloTarjeta, p: RELLENO, display: 'flex', gap: 1.5, alignItems: 'flex-end', mb: 2, flexWrap: 'wrap' }}>
 			<Campo id="buscar-cuenta" etiqueta="Cuenta" sx={{ width: 260 }}>
 				<TextField id="buscar-cuenta" size="small" fullWidth value={texto} onChange={(e) => setTexto(e.target.value)} placeholder="Ej. 101-1-100800" inputProps={{ style: mono, maxLength: 50 }} />
 			</Campo>
-			{/* Revisión UX 2026-12: "Buscar" es la acción principal de esta sección cuando hay texto */}
-			<Button type="submit" variant={texto.trim() ? 'contained' : 'outlined'} startIcon={<SearchIcon />} disabled={!texto.trim()}>Buscar</Button>
+			{/* Revisión UX 2026-12: "Buscar" es la acción principal cuando hay texto; con la cuenta ya abierta lo es "Guardar posición" (S13-3) */}
+			<Button type="submit" variant={texto.trim() && !(datos && texto.trim() === datos.cuenta) ? 'contained' : 'outlined'} startIcon={<SearchIcon />} disabled={!texto.trim()}>Buscar</Button>
 		</Box>
 	)
 
@@ -177,11 +179,12 @@ const BuscarCuenta = ({ contexto, motivos, puedeCorregir, onCambio }) => {
 	if (estado === 'error') return <>{formulario}<EstadoPantalla icono={ErrorOutlineIcon} titulo="No se pudo cargar la cuenta" descripcion={errorCarga} accion={<Button variant="outlined" onClick={() => cargar(cuentaUrl)}>Reintentar</Button>} /></>
 
 	const d = datos
+	const hayDeshacer = puedeCorregir && d.historial.some((c) => c.id === d.id_cambio_deshacible)
 	const est = ESTADOS_POSICION[d.estado] ?? ESTADOS_POSICION.con_posicion
 	return (
 		<>
 			{formulario}
-			<Box sx={{ border: `1px solid ${colores.linea}`, borderRadius: esquinas.tarjeta, bgcolor: colores.tarjeta, p: 3, mb: 4 }}>
+			<Box sx={{ ...estiloTarjeta, p: RELLENO, mb: 2 }}>
 				<Box sx={{ display: 'flex', gap: 1.5, alignItems: 'center', flexWrap: 'wrap', mb: 0.5 }}>
 					<Typography component="h2" sx={{ fontSize: letra.destacado, fontWeight: 500, color: colores.tinta, ...mono }}>{d.cuenta}</Typography>
 					<ChipEstado tipo={est.tipo}>{est.texto}</ChipEstado>
@@ -213,7 +216,7 @@ const BuscarCuenta = ({ contexto, motivos, puedeCorregir, onCambio }) => {
 					</Box>
 					<Box>
 						{d.sugerencia ? (
-							<Box sx={{ bgcolor: colores.banda, border: `1px solid ${colores.linea}`, borderRadius: esquinas.tarjeta, p: 2, mb: 2 }}>
+							<Box sx={{ bgcolor: colores.banda, border: `1px solid ${colores.linea}`, borderRadius: esquinas.control, p: 2, mb: 2 }}>
 								<Typography sx={{ fontSize: letra.nota, color: colores.texto3, fontWeight: 500 }}>Posición sugerida</Typography>
 								<Typography sx={{ fontSize: letra.apoyo, color: colores.tinta, mt: 0.5 }}>
 									<Box component="span" sx={mono}>{coordenadas(d.sugerencia.latitud, d.sugerencia.longitud)}</Box>
@@ -226,7 +229,7 @@ const BuscarCuenta = ({ contexto, motivos, puedeCorregir, onCambio }) => {
 								{d.sugerencia.detalle_origen && <Typography sx={{ fontSize: letra.nota, color: colores.texto2 }}>{d.sugerencia.detalle_origen}</Typography>}
 								<Typography sx={{ fontSize: letra.nota, color: colores.texto3, mt: 0.5 }}>Dónde estaba el gestor cuando encontró el predio, en una visita completa con foto de fachada.</Typography>
 								{puedeCorregir && (
-									<Button size="small" sx={{ mt: 1, height: 32, ml: -1 }} onClick={() => { setLat(String(d.sugerencia.latitud)); setLon(String(d.sugerencia.longitud)); if (!motivo) setMotivo('visitas_coinciden') }}>
+									<Button size="small" sx={{ mt: 1, height: 32, ml: -2 }} onClick={() => { setLat(String(d.sugerencia.latitud)); setLon(String(d.sugerencia.longitud)); if (!motivo) setMotivo('visitas_coinciden') }}>
 										Usar sugerencia
 									</Button>
 								)}
@@ -272,35 +275,35 @@ const BuscarCuenta = ({ contexto, motivos, puedeCorregir, onCambio }) => {
 				</Box>
 			</Box>
 
-			<Typography variant="h2" component="h2" sx={{ color: colores.tinta, mb: 1.5 }}>Historial de la cuenta</Typography>
+			<Tarjeta id="titulo-historial" titulo="Historial de la cuenta">
 			{d.historial.length === 0 ? (
 				<Typography sx={{ fontSize: letra.cuerpo, color: colores.texto2 }}>Sin cambios desde esta pantalla.</Typography>
 			) : (
-				<TableContainer sx={{ border: `1px solid ${colores.linea}`, borderRadius: esquinas.tarjeta }}>
+				<TableContainer sx={tablaAlFinal}>
 					<Table size="small" aria-label="Historial de la cuenta" sx={compacta}>
 						<TableHead>
 							<TableRow>
-								<TableCell>Cuándo</TableCell>
+								<TableCell sx={fijaIzquierdaEncabezado}>Cuándo</TableCell>
 								<TableCell>Quién</TableCell>
 								<TableCell>Origen</TableCell>
 								<TableCell>Antes → después</TableCell>
 								<TableCell align="right">Metros</TableCell>
 								<TableCell>Motivo</TableCell>
 								<TableCell>Comentario</TableCell>
-								<TableCell />
+								<TableCell sx={hayDeshacer ? fijaDerechaEncabezado : undefined} />
 							</TableRow>
 						</TableHead>
 						<TableBody>
 							{d.historial.map((c) => (
-								<TableRow key={c.id}>
-									<TableCell sx={{ whiteSpace: 'nowrap', fontFeatureSettings: '"tnum"' }}>{cuando(c.aplicado_en)}</TableCell>
+								<TableRow key={c.id} sx={filaSolida}>
+									<TableCell sx={{ whiteSpace: 'nowrap', fontFeatureSettings: '"tnum"', ...fijaIzquierda }}>{cuando(c.aplicado_en)}</TableCell>
 									<TableCell>{c.usuario}</TableCell>
 									<TableCell>{c.origen_texto}{c.id_lote ? ` · carga ${c.id_lote}` : ''}{c.deshecho ? ' (deshecho)' : ''}</TableCell>
 									<TableCell sx={{ ...mono, whiteSpace: 'nowrap' }}>{coordenadas(c.latitud_antes, c.longitud_antes)} → {coordenadas(c.latitud_despues, c.longitud_despues)}</TableCell>
-									<TableCell align="right" sx={{ fontFeatureSettings: '"tnum"' }}>{metrosTexto(c.metros)}</TableCell>
+									<TableCell align="right" sx={{ whiteSpace: 'nowrap', fontFeatureSettings: '"tnum"' }}>{metrosTexto(c.metros)}</TableCell>
 									<TableCell>{c.motivo_texto}</TableCell>
 									<TableCell sx={{ maxWidth: 260 }}>{c.comentario ?? ''}</TableCell>
-									<TableCell align="right">
+									<TableCell align="right" sx={hayDeshacer ? fijaDerecha : undefined}>
 										{puedeCorregir && c.id === d.id_cambio_deshacible && (
 											<Button size="small" sx={{ height: 32 }} onClick={() => setDeshacer(c)}>Deshacer</Button>
 										)}
@@ -311,6 +314,7 @@ const BuscarCuenta = ({ contexto, motivos, puedeCorregir, onCambio }) => {
 					</Table>
 				</TableContainer>
 			)}
+			</Tarjeta>
 			<DialogoDeshacerPosicion
 				cambio={deshacer}
 				contexto={contexto}

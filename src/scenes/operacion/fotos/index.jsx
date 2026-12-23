@@ -22,7 +22,6 @@ import UnaPorUna from './UnaPorUna'
 import MisCargas from './MisCargas'
 import ArchivosNombre from './ArchivosNombre'
 import CapturaRapida from './CapturaRapida'
-import FechaVisitas from './FechaVisitas'
 import InstruccionesFotos from './InstruccionesFotos'
 import { ACEPTA } from './comun'
 
@@ -120,7 +119,7 @@ const FotosVisitas = () => {
 					</Alert>
 				)}
 				<InstruccionesFotos />
-				<Tabs value={pestana} onChange={(_, v) => irA(v)} aria-label="Formas de subir fotos" variant="scrollable" sx={{ mb: 3, borderBottom: `1px solid ${colores.linea}` }}>
+				<Tabs value={pestana} onChange={(_, v) => irA(v)} aria-label="Formas de subir fotos" variant="scrollable" sx={{ mb: 2, borderBottom: `1px solid ${colores.linea}` }}>
 					{pestanas.map((p) => <Tab key={p.clave} value={p.clave} label={p.clave === 'cargas' && misCargas?.lotes?.length ? `${p.texto} (${misCargas.lotes.length})` : p.texto} sx={{ textTransform: 'none' }} />)}
 				</Tabs>
 				{/* Se ocultan en vez de desmontarse: lo que está "por subir" no se pierde al cambiar de pestaña. */}

@@ -22,8 +22,13 @@ export const webglDisponible = () => {
 	}
 }
 
+// Mapas quitados a propósito: al quitarlos sueltan su contexto y el navegador avisa un momento después; ese aviso no es una
+// falla. Sin esto, al cambiar de tema el mapa nuevo se cambiaba por "El mapa dejó de responder" (S13-3).
+const quitados = new WeakSet()
+
 export const quitarMapa = (mapa) => {
 	if (!mapa) return
+	quitados.add(mapa)
 	try {
 		mapa.remove()
 	} catch {
@@ -59,8 +64,8 @@ export const crearMapa = (opciones, { onFalla }) => {
 	}
 	mapa.on('error', (e) => {
 		const mensaje = String(e?.error?.message ?? '')
-		if (/webgl/i.test(mensaje)) onFalla('webgl')
+		if (/webgl/i.test(mensaje) && !quitados.has(mapa)) onFalla('webgl')
 	})
-	mapa.getCanvas().addEventListener('webglcontextlost', () => onFalla('perdido'), { once: true })
+	mapa.getCanvas().addEventListener('webglcontextlost', () => { if (!quitados.has(mapa)) onFalla('perdido') }, { once: true })
 	return mapa
 }

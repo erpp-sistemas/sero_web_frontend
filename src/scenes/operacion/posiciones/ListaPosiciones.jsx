@@ -5,7 +5,7 @@ import { Fragment, useCallback, useEffect, useMemo, useRef, useState } from 'rea
 import PropTypes from 'prop-types'
 import { useSearchParams } from 'react-router-dom'
 import {
-	Alert, Autocomplete, Box, Button, ButtonBase, Checkbox, Dialog, DialogActions, DialogContent, DialogTitle, MenuItem,
+	Alert, Autocomplete, Box, Button, Checkbox, Dialog, DialogActions, DialogContent, DialogTitle, MenuItem,
 	Table, TableBody, TableCell, TableContainer, TableHead, TablePagination, TableRow, TextField, Typography,
 } from '@mui/material'
 import FileDownloadOutlinedIcon from '@mui/icons-material/FileDownloadOutlined'
@@ -16,7 +16,9 @@ import { mensajeDeError } from '../../../api/usuariosAdmin'
 import { posicionesColoniasRequest, posicionesListaRequest, posicionesUsarSugerenciasRequest } from '../../../api/posiciones'
 import { Campo, EsqueletoTabla, EstadoPantalla } from '../../usuarios/componentes/comunes'
 import { visuallyHidden } from '@mui/utils'
-import { accionesFijas, accionesFijasEncabezado, casilla, compacta, coordenadas, metrosTexto, mono } from './comun'
+import { Pill, Tarjeta } from '../../../components/piezas'
+import { fijaIzquierda, fijaIzquierdaEncabezado, tablaEnTarjeta } from '../../../components/piezas/estilos'
+import { accionesFijas, accionesFijasEncabezado, casilla, compacta, coordenadas, filaSolida, metrosTexto, mono } from './comun'
 import { descargarPlantilla } from './plantilla'
 import MapaPunto from '../componentes/MapaPunto'
 import { AYUDA_SUGERIDA } from './comun'
@@ -37,12 +39,9 @@ const OPCIONES_SUGERENCIA = [
 	{ clave: 'sin', texto: 'Sin sugerencia', conteo: 'sin_sugerencia' },
 ]
 
-const Pill = ({ activo, texto, onClick }) => (
-	<ButtonBase onClick={onClick} aria-pressed={activo} sx={{ height: 32, px: 1.5, borderRadius: esquinas.pildora, fontSize: letra.apoyo, border: `1px solid ${activo ? colores.marino : colores.borde}`, bgcolor: activo ? colores.seleccion : colores.tarjeta, color: activo ? colores.tinta : colores.texto2 }}>
-		{texto}
-	</ButtonBase>
-)
-Pill.propTypes = { activo: PropTypes.bool, texto: PropTypes.string, onClick: PropTypes.func }
+const ANCHO_CASILLA = 52
+const casillaFija = { width: ANCHO_CASILLA, minWidth: ANCHO_CASILLA, maxWidth: ANCHO_CASILLA }
+const sinRaya = { left: { xs: 'auto', sm: 0 }, boxShadow: 'none' }
 
 const DialogoSugerencias = ({ filas, contexto, motivos, onCerrar, onHecho }) => {
 	const [motivo, setMotivo] = useState('visitas_coinciden')
@@ -195,8 +194,8 @@ const ListaPosiciones = ({ tipo, contexto, motivos, puedeCorregir, puedeExportar
 	}
 
 	const filtrosUi = (
-		<Box sx={{ display: 'flex', flexDirection: 'column', gap: 1.5, mb: 2 }}>
-			<Typography sx={{ fontSize: letra.apoyo, color: colores.texto2 }}>{TEXTOS[tipo].ayuda(nombrePlaza)}</Typography>
+		<Tarjeta aria-label="Filtros" sx={{ display: 'flex', flexDirection: 'column', gap: 1.5, mb: 2 }}>
+			<Typography sx={{ color: colores.tinta }}>{TEXTOS[tipo].ayuda(nombrePlaza)}</Typography>
 			<Box sx={{ display: 'flex', gap: 1.5, flexWrap: 'wrap', alignItems: 'center' }}>
 				<Autocomplete
 					size="small" options={colonias} value={filtros.colonia || null} onChange={(_, v) => cambiar({ colonia: v ?? '' })}
@@ -216,20 +215,21 @@ const ListaPosiciones = ({ tipo, contexto, motivos, puedeCorregir, puedeExportar
 					<Pill
 						key={o.clave}
 						activo={filtros.sugerencia === o.clave}
-						texto={conteos ? `${o.texto} (${new Intl.NumberFormat('es-MX').format(conteos[o.conteo] ?? 0)})` : o.texto}
+						texto={o.texto}
+						conteo={conteos ? `(${new Intl.NumberFormat('es-MX').format(conteos[o.conteo] ?? 0)})` : undefined}
 						onClick={() => cambiar({ sugerencia: o.clave })}
 					/>
 				))}
 			</Box>
 			<Typography sx={{ fontSize: letra.nota, color: colores.texto3 }}>{AYUDA_SUGERIDA}</Typography>
-		</Box>
+		</Tarjeta>
 	)
 
 	// Revisión UX 2026-12 (regla b): al elegir filas, una barra arriba de la tabla con "N seleccionadas" y la acción en
 	// botón principal. Sin selección, el total y la descarga.
 	const unaVisita = [...seleccion.values()].filter((f) => !f.sugerencia?.verificada).length
 	const barra = puedeCorregir && seleccion.size > 0 ? (
-		<Box role="region" aria-label="Cuentas seleccionadas" sx={{ display: 'flex', gap: 1.5, alignItems: 'center', flexWrap: 'wrap', mb: 1.5, px: 2, py: 1, bgcolor: colores.seleccion, border: `1px solid ${colores.borde}`, borderRadius: esquinas.tarjeta }}>
+		<Box role="region" aria-label="Cuentas seleccionadas" sx={{ display: 'flex', gap: 1.5, alignItems: 'center', flexWrap: 'wrap', mb: 1.5, px: 2, py: 1, bgcolor: colores.seleccion, border: `1px solid ${colores.borde}`, borderRadius: esquinas.control }}>
 			<Typography sx={{ fontSize: letra.cuerpo, color: colores.tinta, fontWeight: 500, fontFeatureSettings: '"tnum"' }}>
 				{seleccion.size} {seleccion.size === 1 ? 'seleccionada' : 'seleccionadas'}
 			</Typography>
@@ -249,22 +249,25 @@ const ListaPosiciones = ({ tipo, contexto, motivos, puedeCorregir, puedeExportar
 		</Box>
 	)
 
+	// La casilla y la cuenta se quedan a la izquierda; en teléfono, solo la cuenta.
+	const izquierda = puedeCorregir ? { xs: 0, sm: `${ANCHO_CASILLA}px` } : 0
 	let tabla
 	if (error) tabla = <EstadoPantalla icono={ErrorOutlineIcon} titulo="No se pudo cargar la lista" descripcion={error} accion={<Button variant="outlined" onClick={cargar}>Reintentar</Button>} />
 	else if (!d) tabla = <EsqueletoTabla columnas={puedeCorregir ? 5 : 4} />
 	else if (!d.filas.length) tabla = <EstadoPantalla icono={CheckCircleOutlineIcon} titulo="Nada por aquí" descripcion={TEXTOS[tipo].vacio} />
 	else {
 		tabla = (
-			<TableContainer sx={{ border: `1px solid ${colores.linea}`, borderRadius: esquinas.tarjeta, maxHeight: 640 }}>
+			<>
+			<TableContainer sx={{ ...tablaEnTarjeta, maxHeight: 640 }}>
 				<Table size="small" stickyHeader aria-label="Cuentas" sx={compacta}>
 					<TableHead>
 						<TableRow>
 							{puedeCorregir && (
-								<TableCell padding="checkbox">
+								<TableCell sx={{ ...casillaFija, ...fijaIzquierdaEncabezado, ...sinRaya }}>
 									<Checkbox size="small" sx={casilla} checked={todasMarcadas} indeterminate={!todasMarcadas && confiables.some((f) => seleccion.has(f.cuenta))} onChange={marcarPagina} disabled={!confiables.length} inputProps={{ 'aria-label': 'Elegir las confiables de esta página' }} />
 								</TableCell>
 							)}
-							<TableCell>Cuenta</TableCell>
+							<TableCell sx={{ ...fijaIzquierdaEncabezado, left: izquierda }}>Cuenta</TableCell>
 							<TableCell>Domicilio</TableCell>
 							<TableCell>Posición actual</TableCell>
 							<TableCell>Posición sugerida</TableCell>
@@ -279,15 +282,15 @@ const ListaPosiciones = ({ tipo, contexto, motivos, puedeCorregir, puedeExportar
 								selected={seleccion.has(f.cuenta)}
 								onClick={(e) => { if (!e.target.closest('button, input, a')) setAbierta(abierta === f.cuenta ? null : f.cuenta) }}
 								aria-expanded={abierta === f.cuenta}
-								sx={{ cursor: 'pointer' }}
+								sx={{ ...filaSolida, cursor: 'pointer' }}
 							>
 								{puedeCorregir && (
-									<TableCell padding="checkbox">
+									<TableCell sx={{ ...casillaFija, ...fijaIzquierda, ...sinRaya }}>
 										<Checkbox size="small" sx={casilla} checked={seleccion.has(f.cuenta)} onChange={() => marcar(f)} disabled={!f.sugerencia} inputProps={{ 'aria-label': `Elegir ${f.cuenta}` }} />
 									</TableCell>
 								)}
-								<TableCell sx={{ ...mono, whiteSpace: 'nowrap' }}>{f.cuenta}</TableCell>
-								<TableCell sx={{ minWidth: 180, maxWidth: 260 }}>
+								<TableCell sx={{ ...mono, whiteSpace: 'nowrap', ...fijaIzquierda, left: izquierda }}>{f.cuenta}</TableCell>
+								<TableCell sx={{ minWidth: 150, maxWidth: 260 }}>
 									<Box sx={{ overflow: 'hidden', display: '-webkit-box', WebkitLineClamp: 2, WebkitBoxOrient: 'vertical', lineHeight: 1.35 }} title={f.domicilio}>{f.domicilio || '—'}</Box>
 								</TableCell>
 								<TableCell sx={{ whiteSpace: 'nowrap' }}>
@@ -308,9 +311,12 @@ const ListaPosiciones = ({ tipo, contexto, motivos, puedeCorregir, puedeExportar
 									) : <Box component="span" sx={{ color: colores.texto3 }}>Sin sugerencia</Box>}
 								</TableCell>
 								<TableCell align="right" sx={{ whiteSpace: 'nowrap', ...accionesFijas }}>
+									{/* Una bajo la otra si la pantalla es angosta: deja ver más columnas */}
+									<Box sx={{ display: 'flex', flexDirection: { xs: 'column', lg: 'row' }, alignItems: 'flex-end', justifyContent: 'flex-end' }}>
 									{/* Regla a: acciones de fila como texto, nunca botón relleno */}
-									{puedeCorregir && f.sugerencia && <Button size="small" sx={{ height: 32 }} onClick={() => setDialogo([f])}>Usar sugerencia</Button>}
-									<Button size="small" sx={{ height: 32 }} onClick={() => irACuenta(f.cuenta)}>{puedeCorregir ? 'Corregir ›' : 'Ver ›'}</Button>
+									{puedeCorregir && f.sugerencia && <Button size="small" sx={{ height: 32, px: 1 }} onClick={() => setDialogo([f])}>Usar sugerencia</Button>}
+									<Button size="small" sx={{ height: 32, px: 1 }} onClick={() => irACuenta(f.cuenta)}>{puedeCorregir ? 'Corregir ›' : 'Ver ›'}</Button>
+									</Box>
 								</TableCell>
 							</TableRow>
 							{abierta === f.cuenta && (
@@ -335,15 +341,17 @@ const ListaPosiciones = ({ tipo, contexto, motivos, puedeCorregir, puedeExportar
 						))}
 					</TableBody>
 				</Table>
+			</TableContainer>
 				<TablePagination
-					component="div" count={d.total} page={filtros.pagina - 1} rowsPerPage={filtros.por_pagina} rowsPerPageOptions={[50, 100]}
+					component="div" sx={{ mb: -1.5 }} count={d.total} page={filtros.pagina - 1} rowsPerPage={filtros.por_pagina} rowsPerPageOptions={[50, 100]}
 					onPageChange={(_, p) => cambiar({ pagina: p + 1 })} onRowsPerPageChange={(e) => cambiar({ por_pagina: Number(e.target.value) })}
 					labelRowsPerPage="Por página" labelDisplayedRows={({ from, to, count }) => `${from}–${to} de ${new Intl.NumberFormat('es-MX').format(count)}`}
 				/>
-			</TableContainer>
+			</>
 		)
 	}
 
+	const enTarjeta = Boolean(!error && d?.filas.length)
 	return (
 		<>
 			{filtrosUi}
@@ -358,8 +366,7 @@ const ListaPosiciones = ({ tipo, contexto, motivos, puedeCorregir, puedeExportar
 					)}
 				</Alert>
 			)}
-			{barra}
-			{tabla}
+			{enTarjeta ? <Tarjeta aria-label="Cuentas">{barra}{tabla}</Tarjeta> : tabla}
 			<DialogoSugerencias
 				filas={dialogo}
 				contexto={contexto}

@@ -12,6 +12,7 @@ import { mensajeDeError } from '../../../api/usuariosAdmin'
 import { operacionCuentasFotosRequest, operacionGestoresFotosRequest, operacionResolverFotosRequest } from '../../../api/operacion'
 import { Campo, ChipEstado, EstadoPantalla } from '../../usuarios/componentes/comunes'
 import { numero } from '../componentes/utilidades'
+import { Tarjeta } from '../../../components/piezas'
 import BarraSubir, { Avance } from './BarraSubir'
 import { archivosArrastrados, leerArchivos } from './leerArchivos'
 import { Miniatura } from './ArchivosNombre'
@@ -388,12 +389,13 @@ const CapturaRapida = ({ contexto, datosCargas, carga, entrega, activa, fechaVis
 
 	return (
 		<Box onKeyDown={teclado}>
+			<Tarjeta sx={{ mb: 2 }}>
 			<FechaVisitas id="fecha-visitas-captura" valor={fechaVisitas} onCambio={onFecha} deshabilitado={Boolean(leyendo) || Boolean(carga.subida?.enCurso)} />
 			<Box
 				onDragOver={(e) => { e.preventDefault(); setArrastrando(true) }}
 				onDragLeave={() => setArrastrando(false)}
 				onDrop={soltar}
-				sx={{ border: `1px dashed ${arrastrando ? colores.marino : colores.borde}`, bgcolor: arrastrando ? colores.seleccion : colores.tarjeta, borderRadius: esquinas.tarjeta, p: 2, mb: 2 }}
+				sx={{ border: `1px dashed ${arrastrando ? colores.marino : colores.borde}`, bgcolor: arrastrando ? colores.seleccion : colores.banda, borderRadius: esquinas.control, p: 2 }}
 			>
 				<Typography sx={{ color: colores.tinta, mb: 1.5 }}>Arrastra aquí las fotos, una carpeta o un ZIP.</Typography>
 			<Box sx={{ display: 'flex', gap: 1.5, flexWrap: 'wrap', alignItems: 'center' }}>
@@ -405,12 +407,12 @@ const CapturaRapida = ({ contexto, datosCargas, carga, entrega, activa, fechaVis
 			</Box>
 			</Box>
 			{leyendo && (
-				<Box sx={{ mb: 2 }} aria-live="polite">
+				<Box sx={{ mt: 2 }} aria-live="polite">
 					<Typography sx={{ fontSize: letra.apoyo, color: colores.texto2, mb: 0.5 }}>{leyendo.paso}{leyendo.total ? `: ${numero(leyendo.hechas)} de ${numero(leyendo.total)}` : ''}</Typography>
 					<LinearProgress variant={leyendo.total ? 'determinate' : 'indeterminate'} value={leyendo.total ? (leyendo.hechas / leyendo.total) * 100 : 0} sx={{ height: 6, borderRadius: esquinas.pildora }} />
 				</Box>
 			)}
-			<Box component="details" sx={{ mb: 2 }}>
+			<Box component="details" sx={{ mt: 2 }}>
 				<Box component="summary" sx={{ fontSize: letra.cuerpo, color: colores.marino, cursor: 'pointer' }}>Ayuda para encontrar la cuenta (opcional): gestor y días{conFiltro ? ' · activa' : ''}</Box>
 				<Box sx={{ display: 'flex', gap: 2, flexWrap: 'wrap', mt: 1.5 }}>
 					<TextField select size="small" label="Gestor" value={filtro.gestor} onChange={(e) => setFiltro((f) => ({ ...f, gestor: e.target.value }))} sx={{ minWidth: 240 }}>
@@ -422,6 +424,7 @@ const CapturaRapida = ({ contexto, datosCargas, carga, entrega, activa, fechaVis
 					<Typography sx={{ fontSize: letra.nota, color: colores.texto3, alignSelf: 'center' }}>Primero se ofrecen las cuentas a las que les falta una foto.</Typography>
 				</Box>
 			</Box>
+			</Tarjeta>
 
 			{mensaje && <Alert severity={mensaje.tipo} onClose={() => setMensaje(null)} sx={{ mb: 2 }}>{mensaje.texto}</Alert>}
 			<Avance subida={carga.subida} onDetener={carga.detener} onCerrar={carga.limpiar} />
@@ -429,7 +432,7 @@ const CapturaRapida = ({ contexto, datosCargas, carga, entrega, activa, fechaVis
 			{!foto ? (
 				<EstadoPantalla icono={IconoCarpeta} titulo="Elige las fotos que vas a capturar" descripcion="Verás cada foto en grande: escribe la cuenta, F o E y Enter." />
 			) : (
-				<>
+				<Tarjeta aria-label="Capturar las fotos">
 					<Box sx={{ display: 'flex', justifyContent: 'space-between', gap: 2, flexWrap: 'wrap', mb: 1 }}>
 						<Typography sx={{ fontSize: letra.cuerpo, color: colores.tinta }} aria-live="polite">
 							{numero(fotos.length)} {fotos.length === 1 ? 'foto' : 'fotos'} · {numero(listas.length)} {listas.length === 1 ? 'lista' : 'listas'} · {numero(porCapturar)} por capturar · {numero(saltadas)} {saltadas === 1 ? 'saltada' : 'saltadas'}
@@ -439,7 +442,7 @@ const CapturaRapida = ({ contexto, datosCargas, carga, entrega, activa, fechaVis
 					<LinearProgress variant="determinate" value={fotos.length ? ((listas.length + saltadas) / fotos.length) * 100 : 0} aria-label="Avance de la captura" sx={{ height: 6, borderRadius: esquinas.pildora, mb: 2, bgcolor: colores.seleccion, '& .MuiLinearProgress-bar': { bgcolor: colores.marino } }} />
 					{terminado && <Alert severity="success" sx={{ mb: 2 }}>Terminaste de capturar. Revisa abajo y presiona “Subir” (o Ctrl+Enter).</Alert>}
 					<Box ref={zona} sx={{ display: 'grid', gridTemplateColumns: { xs: '1fr', md: 'minmax(0, 1.2fr) minmax(0, 1fr)' }, gap: 3, alignItems: 'start' }}>
-						<Box sx={{ bgcolor: colores.banda, border: `1px solid ${colores.linea}`, borderRadius: esquinas.tarjeta, height: 420, display: 'flex', alignItems: 'center', justifyContent: 'center', overflow: 'hidden' }}>
+						<Box sx={{ bgcolor: colores.banda, border: `1px solid ${colores.linea}`, borderRadius: esquinas.control, height: 420, display: 'flex', alignItems: 'center', justifyContent: 'center', overflow: 'hidden' }}>
 							{malo ? <Typography sx={{ color: colores.error, p: 2, textAlign: 'center' }}>{malo} Presiona Enter o Esc para seguir.</Typography>
 								: url ? <Box component="img" src={url} alt={`Foto ${indice + 1}: ${foto.nombre}`} sx={{ maxWidth: giro % 180 ? 420 : '100%', maxHeight: giro % 180 ? '70%' : '100%', objectFit: 'contain', transform: `rotate(${giro}deg)` }} />
 									: <Skeleton variant="rectangular" width="100%" height="100%" />}
@@ -455,10 +458,10 @@ const CapturaRapida = ({ contexto, datosCargas, carga, entrega, activa, fechaVis
 									inputProps={{ role: 'combobox', 'aria-expanded': sugerencias.length > 0, 'aria-controls': 'captura-sugerencias', 'aria-activedescendant': sugerida >= 0 ? `captura-op-${sugerida}` : undefined, inputMode: 'numeric' }}
 								/>
 								{sugerencias.length > 0 && (
-									<Box id="captura-sugerencias" role="listbox" sx={{ bgcolor: colores.tarjeta, border: `1px solid ${colores.borde}`, borderRadius: esquinas.tarjeta, boxShadow: sombras.lista, mt: 0.5, p: 0.5, maxHeight: 220, overflowY: 'auto' }}>
+									<Box id="captura-sugerencias" role="listbox" sx={{ bgcolor: colores.flotante, border: `1px solid ${colores.borde}`, borderRadius: esquinas.tarjeta, boxShadow: sombras.lista, mt: 0.5, p: 0.5, maxHeight: 220, overflowY: 'auto' }}>
 										{sugerencias.map((s, i) => (
 											<ButtonBase key={s.cuenta} id={`captura-op-${i}`} role="option" aria-selected={i === sugerida} tabIndex={-1} onClick={() => elegirSugerencia(s)}
-												sx={{ display: 'block', width: '100%', textAlign: 'left', px: 1.5, py: 0.75, borderRadius: esquinas.control, bgcolor: i === sugerida ? colores.seleccion : colores.tarjeta, '&:hover': { bgcolor: colores.seleccion } }}>
+												sx={{ display: 'block', width: '100%', textAlign: 'left', px: 1.5, py: 0.75, borderRadius: esquinas.control, bgcolor: i === sugerida ? colores.seleccion : 'transparent', '&:hover': { bgcolor: colores.seleccion } }}>
 												<Typography sx={{ ...mono, color: colores.tinta }}>{s.cuenta}{s.falta?.length ? ` · falta ${s.falta.map((t) => TIPO_TEXTO[t].toLowerCase()).join(' y ')}` : ''}</Typography>
 												<Typography sx={{ fontSize: letra.nota, color: colores.texto3 }}>{s.direccion ?? 'Sin dirección'}</Typography>
 											</ButtonBase>
@@ -497,15 +500,15 @@ const CapturaRapida = ({ contexto, datosCargas, carga, entrega, activa, fechaVis
 							</Box>
 						</Box>
 					</Box>
-				</>
+				</Tarjeta>
 			)}
 
 			{listas.length > 0 && (
-				<Box sx={{ mt: 3 }}>
-					<Typography sx={{ fontSize: letra.apoyo, color: colores.texto2, mb: 1 }}>Capturadas, por subir</Typography>
+				<Tarjeta aria-label="Capturadas, por subir" sx={{ mt: 2 }}>
+					<Typography sx={{ fontWeight: 500, color: colores.tinta, mb: 1.5 }}>Capturadas, por subir</Typography>
 					<Box sx={{ display: 'flex', gap: 1.5, flexWrap: 'wrap' }}>
 						{listas.map((f) => (
-							<Box key={f.clave} sx={{ display: 'flex', gap: 1, alignItems: 'center', border: `1px solid ${colores.linea}`, borderRadius: esquinas.tarjeta, bgcolor: colores.tarjeta, p: 0.5 }}>
+							<Box key={f.clave} sx={{ display: 'flex', gap: 1, alignItems: 'center', border: `1px solid ${colores.linea}`, borderRadius: esquinas.control, p: 0.75 }}>
 								<Miniatura leer={f.leer} nombre={f.nombre} />
 								<Box>
 									<Typography sx={{ ...mono, fontSize: letra.nota }}>{hechas[f.clave].cuenta}</Typography>
@@ -515,7 +518,7 @@ const CapturaRapida = ({ contexto, datosCargas, carga, entrega, activa, fechaVis
 							</Box>
 						))}
 					</Box>
-				</Box>
+				</Tarjeta>
 			)}
 
 			<BarraSubir

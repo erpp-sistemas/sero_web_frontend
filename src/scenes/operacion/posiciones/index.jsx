@@ -86,7 +86,7 @@ const Posiciones = () => {
 		const etiqueta = (v) => (v.clave === 'carga' && !puede('predio_posicion', 'create') ? 'Sugerencias aplicadas' : v.lista && conteos?.[v.clave] && conteos[v.clave].total !== null && conteos[v.clave].total !== undefined ? `${textoDe(v)} (${numero(conteos[v.clave].total)})` : textoDe(v))
 		contenido = (
 			<>
-				<Tabs value={vista} onChange={cambiarVista} aria-label="Vistas de posiciones" variant="scrollable" sx={{ borderBottom: `1px solid ${colores.linea}`, mb: 3, '& .MuiTab-root': { textTransform: 'none', fontSize: letra.apoyoMas, minHeight: 44, minWidth: 0, px: 1 } }}>
+				<Tabs value={vista} onChange={cambiarVista} aria-label="Vistas de posiciones" variant="scrollable" sx={{ borderBottom: `1px solid ${colores.linea}`, mb: 2, '& .MuiTab-root': { textTransform: 'none', fontSize: letra.apoyoMas, minHeight: 44, minWidth: 0, px: 1 } }}>
 					{VISTAS.filter((v) => !v.permisos || v.permisos.some((a) => puede('predio_posicion', a))).map((v) => <Tab key={v.clave} value={v.clave} label={etiqueta(v)} />)}
 				</Tabs>
 				{vista === 'buscar' && <BuscarCuenta {...comunes} />}

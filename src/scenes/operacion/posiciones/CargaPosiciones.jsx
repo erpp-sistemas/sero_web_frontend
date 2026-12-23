@@ -7,16 +7,18 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
 import PropTypes from 'prop-types'
 import {
-	Alert, Box, Button, ButtonBase, Dialog, DialogActions, DialogContent, DialogTitle, MenuItem, Table, TableBody, TableCell,
+	Alert, Box, Button, Dialog, DialogActions, DialogContent, DialogTitle, MenuItem, Skeleton, Table, TableBody, TableCell,
 	TableContainer, TableHead, TablePagination, TableRow, TextField, Typography,
 } from '@mui/material'
 import FileDownloadOutlinedIcon from '@mui/icons-material/FileDownloadOutlined'
-import { colores, esquinas, letra } from '../../../tema/nombres'
+import { colores, letra } from '../../../tema/nombres'
 import { mensajeDeError } from '../../../api/usuariosAdmin'
 import {
 	posicionesAplicarCargaRequest, posicionesPlantillaRequest, posicionesCargaRequest, posicionesCargasRequest, posicionesDeshacerCargaRequest, posicionesSubirCargaRequest,
 } from '../../../api/posiciones'
 import { Campo, ChipEstado, EsqueletoTabla } from '../../usuarios/componentes/comunes'
+import { Pill, Tarjeta } from '../../../components/piezas'
+import { RELLENO, estiloTarjeta, fijaDerecha, fijaDerechaEncabezado, fijaIzquierda, fijaIzquierdaEncabezado, filaSolida, tablaAlFinal, tablaEnTarjeta } from '../../../components/piezas/estilos'
 import { compacta, coordenadas, cuando, metrosTexto, mono } from './comun'
 
 const MAX_MB = 15
@@ -42,12 +44,7 @@ const FILTROS = [
 	{ clave: 'mas_de_500', texto: 'Más de 500 m' }, { clave: 'aplicada', texto: 'Aplicadas' }, { clave: 'saltada', texto: 'Saltadas' }, { clave: 'no_deshecha', texto: 'No deshechas' },
 ]
 
-const Pill = ({ activo, texto, onClick }) => (
-	<ButtonBase onClick={onClick} aria-pressed={activo} sx={{ height: 32, px: 1.5, borderRadius: esquinas.pildora, fontSize: letra.apoyo, border: `1px solid ${activo ? colores.marino : colores.borde}`, bgcolor: activo ? colores.seleccion : colores.tarjeta, color: activo ? colores.tinta : colores.texto2 }}>
-		{texto}
-	</ButtonBase>
-)
-Pill.propTypes = { activo: PropTypes.bool, texto: PropTypes.string, onClick: PropTypes.func }
+
 
 const DialogoDeshacerCarga = ({ carga, contexto, onCerrar, onHecho }) => {
 	const [comentario, setComentario] = useState('')
@@ -167,7 +164,7 @@ const DetalleCarga = ({ idCarga, contexto, puedeCargar, puedeDeshacer, puedeExpo
 	const c = datos.carga
 	const est = ESTADO_CARGA[c.estado] ?? ESTADO_CARGA.vencida
 	return (
-		<Box component="section" aria-labelledby="titulo-detalle-carga" sx={{ border: `1px solid ${colores.linea}`, borderRadius: esquinas.tarjeta, bgcolor: colores.tarjeta, p: 3, mb: 4 }}>
+		<Box component="section" aria-labelledby="titulo-detalle-carga" sx={{ ...estiloTarjeta, p: RELLENO, mb: 2 }}>
 			<Box sx={{ display: 'flex', gap: 1.5, alignItems: 'center', flexWrap: 'wrap', mb: 1 }}>
 				<Typography id="titulo-detalle-carga" component="h3" sx={{ fontSize: letra.destacado, fontWeight: 500, color: colores.tinta }}>
 					{c.origen === 'sugerencia' ? `Sugerencias aplicadas · lote ${c.id}` : `Carga ${c.id} · ${c.archivo ?? ''}`}
@@ -199,12 +196,13 @@ const DetalleCarga = ({ idCarga, contexto, puedeCargar, puedeDeshacer, puedeExpo
 			{datos.filas.length === 0 ? (
 				<Typography sx={{ fontSize: letra.cuerpo, color: colores.texto2 }}>Ninguna fila con este filtro.</Typography>
 			) : (
-				<TableContainer sx={{ border: `1px solid ${colores.linea}`, borderRadius: esquinas.tarjeta, maxHeight: 520 }}>
+				<>
+				<TableContainer sx={{ ...tablaEnTarjeta, maxHeight: 520 }}>
 					<Table size="small" stickyHeader aria-label="Filas de la carga" sx={compacta}>
 						<TableHead>
 							<TableRow>
 								<TableCell align="right">Fila</TableCell>
-								<TableCell>Cuenta</TableCell>
+								<TableCell sx={fijaIzquierdaEncabezado}>Cuenta</TableCell>
 								<TableCell>Qué se hará</TableCell>
 								<TableCell>Antes</TableCell>
 								<TableCell>Nueva</TableCell>
@@ -218,13 +216,13 @@ const DetalleCarga = ({ idCarga, contexto, puedeCargar, puedeDeshacer, puedeExpo
 							{datos.filas.map((f) => {
 								const e = ESTADO_FILA[f.estado] ?? ESTADO_FILA.error
 								return (
-									<TableRow key={f.fila} hover>
+									<TableRow key={f.fila} hover sx={filaSolida}>
 										<TableCell align="right" sx={{ fontFeatureSettings: '"tnum"' }}>{f.fila}</TableCell>
-										<TableCell sx={{ ...mono, whiteSpace: 'nowrap' }}>{f.cuenta || '—'}</TableCell>
+										<TableCell sx={{ ...mono, whiteSpace: 'nowrap', ...fijaIzquierda }}>{f.cuenta || '—'}</TableCell>
 										<TableCell sx={{ whiteSpace: 'nowrap', color: f.estado === 'sin_cambio' ? colores.texto3 : colores.tinta }}>{f.que_pasa}</TableCell>
 										<TableCell sx={{ ...mono, whiteSpace: 'nowrap' }}>{f.latitud_vista === null ? '—' : coordenadas(f.latitud_vista, f.longitud_vista)}</TableCell>
 										<TableCell sx={{ ...mono, whiteSpace: 'nowrap' }}>{f.latitud === null ? '—' : coordenadas(f.latitud, f.longitud)}</TableCell>
-										<TableCell align="right" sx={{ fontFeatureSettings: '"tnum"', color: f.mas_de_500 ? colores.aviso : undefined }}>{metrosTexto(f.metros)}</TableCell>
+										<TableCell align="right" sx={{ whiteSpace: 'nowrap', fontFeatureSettings: '"tnum"', color: f.mas_de_500 ? colores.aviso : undefined }}>{metrosTexto(f.metros)}</TableCell>
 										<TableCell>{f.motivo_texto}</TableCell>
 										<TableCell><ChipEstado tipo={e.tipo}>{e.texto}</ChipEstado></TableCell>
 										<TableCell sx={{ maxWidth: 320 }}>{f.estado === 'sin_cambio' ? '' : f.error ?? ''}</TableCell>
@@ -233,11 +231,12 @@ const DetalleCarga = ({ idCarga, contexto, puedeCargar, puedeDeshacer, puedeExpo
 							})}
 						</TableBody>
 					</Table>
+				</TableContainer>
 					<TablePagination
-						component="div" count={datos.total} page={pagina - 1} rowsPerPage={100} rowsPerPageOptions={[100]} onPageChange={(_, p) => setPagina(p + 1)}
+						component="div" sx={{ mb: -1.5 }} count={datos.total} page={pagina - 1} rowsPerPage={100} rowsPerPageOptions={[100]} onPageChange={(_, p) => setPagina(p + 1)}
 						labelDisplayedRows={({ from, to, count }) => `${from}–${to} de ${numero(count)}`}
 					/>
-				</TableContainer>
+				</>
 			)}
 			<DialogoDeshacerCarga
 				carga={deshacer}
@@ -337,10 +336,10 @@ const CargaPosiciones = ({ contexto, motivos, puedeCargar, puedeCorregir, puedeE
 			)}
 
 			{puedeCargar && (
-				<Box sx={{ display: 'grid', gridTemplateColumns: { xs: '1fr', md: puedeExportar ? 'minmax(0, 1fr) minmax(0, 1.3fr)' : '1fr' }, gap: 3, mb: 4 }}>
+				<Box sx={{ display: 'grid', gridTemplateColumns: { xs: '1fr', md: puedeExportar ? 'minmax(0, 1fr) minmax(0, 1.3fr)' : '1fr' }, gap: 2, mb: 2 }}>
 					{/* Revisión UX 2026-12 (#6): sin permiso de descargar no se muestra la sección de la plantilla. */}
 					{puedeExportar && (
-					<Box component="section" aria-labelledby="titulo-plantilla" sx={{ border: `1px solid ${colores.linea}`, borderRadius: esquinas.tarjeta, bgcolor: colores.tarjeta, p: 3 }}>
+					<Box component="section" aria-labelledby="titulo-plantilla" sx={{ ...estiloTarjeta, p: RELLENO }}>
 						<Typography id="titulo-plantilla" component="h3" sx={{ fontSize: letra.destacado, fontWeight: 500, color: colores.tinta, mb: 0.5 }}>1. Plantilla</Typography>
 						<Typography sx={{ fontSize: letra.apoyo, color: colores.texto2, mb: 2 }}>
 							Llena solo las columnas verdes (LLENA ESTO): Latitud nueva y Longitud nueva, o “Sí” en Usar sugerencia. Las grises son solo referencia.
@@ -360,7 +359,7 @@ const CargaPosiciones = ({ contexto, motivos, puedeCargar, puedeCorregir, puedeE
 						{plantilla?.estado === 'error' && <Alert severity="error" sx={{ mt: 1.5 }}>{plantilla.texto}</Alert>}
 					</Box>
 					)}
-					<Box component="section" aria-labelledby="titulo-subir" sx={{ border: `1px solid ${colores.linea}`, borderRadius: esquinas.tarjeta, bgcolor: colores.tarjeta, p: 3 }}>
+					<Box component="section" aria-labelledby="titulo-subir" sx={{ ...estiloTarjeta, p: RELLENO }}>
 						<Typography id="titulo-subir" component="h3" sx={{ fontSize: letra.destacado, fontWeight: 500, color: colores.tinta, mb: 0.5 }}>{puedeExportar ? '2. ' : ''}Subir el archivo</Typography>
 						<Typography sx={{ fontSize: letra.apoyo, color: colores.texto2, mb: 2 }}>
 							Excel (.xlsx) o CSV de hasta {MAX_MB} MB y 60,000 filas, con la plantilla de la izquierda. Primero ves una vista previa que dice qué se hará con cada fila; nada cambia hasta aplicar.
@@ -389,16 +388,16 @@ const CargaPosiciones = ({ contexto, motivos, puedeCargar, puedeCorregir, puedeE
 				</Box>
 			)}
 
-			<Typography variant="h2" component="h2" sx={{ color: colores.tinta, mb: 1.5 }}>Cargas y sugerencias aplicadas</Typography>
+			<Tarjeta id="titulo-cargas" titulo="Cargas y sugerencias aplicadas">
 			{errorLista && <Alert severity="error" action={<Button onClick={cargarLista}>Reintentar</Button>} sx={{ mb: 2 }}>{errorLista}</Alert>}
-			{!cargas && !errorLista && <EsqueletoTabla columnas={5} filas={3} />}
+			{!cargas && !errorLista && <Box sx={{ mt: 1 }}>{Array.from({ length: 3 }).map((_, i) => <Skeleton key={i} height={32} />)}</Box>}
 			{cargas && cargas.length === 0 && <Typography sx={{ fontSize: letra.cuerpo, color: colores.texto2 }}>Todavía no hay cargas en este servicio.</Typography>}
 			{cargas && cargas.length > 0 && (
-				<TableContainer sx={{ border: `1px solid ${colores.linea}`, borderRadius: esquinas.tarjeta }}>
+				<TableContainer sx={tablaAlFinal}>
 					<Table size="small" aria-label="Cargas" sx={compacta}>
 						<TableHead>
 							<TableRow>
-								<TableCell align="right">Lote</TableCell>
+								<TableCell align="right" sx={fijaIzquierdaEncabezado}>Lote</TableCell>
 								<TableCell>Cuándo</TableCell>
 								<TableCell>Quién</TableCell>
 								<TableCell>Qué</TableCell>
@@ -406,15 +405,15 @@ const CargaPosiciones = ({ contexto, motivos, puedeCargar, puedeCorregir, puedeE
 								<TableCell align="right">Filas</TableCell>
 								<TableCell align="right">Aplicadas</TableCell>
 								<TableCell align="right">Deshechas</TableCell>
-								<TableCell />
+								<TableCell sx={fijaDerechaEncabezado} />
 							</TableRow>
 						</TableHead>
 						<TableBody>
 							{cargas.map((c) => {
 								const e = ESTADO_CARGA[c.estado] ?? ESTADO_CARGA.vencida
 								return (
-									<TableRow key={c.id} hover selected={abierta === c.id}>
-										<TableCell align="right" sx={{ fontFeatureSettings: '"tnum"' }}>{c.id}</TableCell>
+									<TableRow key={c.id} hover selected={abierta === c.id} sx={filaSolida}>
+										<TableCell align="right" sx={{ fontFeatureSettings: '"tnum"', ...fijaIzquierda }}>{c.id}</TableCell>
 										<TableCell sx={{ whiteSpace: 'nowrap', fontFeatureSettings: '"tnum"' }}>{cuando(c.creado_en)}</TableCell>
 										<TableCell>{c.usuario}</TableCell>
 										<TableCell>{c.origen === 'sugerencia' ? 'Usar sugerencia en varias' : c.archivo}</TableCell>
@@ -422,7 +421,7 @@ const CargaPosiciones = ({ contexto, motivos, puedeCargar, puedeCorregir, puedeE
 										<TableCell align="right" sx={{ fontFeatureSettings: '"tnum"' }}>{numero(c.filas)}</TableCell>
 										<TableCell align="right" sx={{ fontFeatureSettings: '"tnum"' }}>{numero(c.aplicadas)}</TableCell>
 										<TableCell align="right" sx={{ fontFeatureSettings: '"tnum"' }}>{numero(c.deshechas)}</TableCell>
-										<TableCell align="right"><Button size="small" sx={{ height: 28 }} onClick={() => { setAvisoDetalle(null); setAbierta(c.id) }}>Ver ›</Button></TableCell>
+										<TableCell align="right" sx={fijaDerecha}><Button size="small" sx={{ height: 28 }} onClick={() => { setAvisoDetalle(null); setAbierta(c.id) }}>Ver ›</Button></TableCell>
 									</TableRow>
 								)
 							})}
@@ -430,6 +429,7 @@ const CargaPosiciones = ({ contexto, motivos, puedeCargar, puedeCorregir, puedeE
 					</Table>
 				</TableContainer>
 			)}
+			</Tarjeta>
 		</>
 	)
 }

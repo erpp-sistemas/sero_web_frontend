@@ -12,7 +12,7 @@ const SRC = path.join(path.dirname(fileURLToPath(import.meta.url)), '..', 'src')
 const CARPETAS = [
 	'scenes/operacion', 'scenes/tableros', 'scenes/pagos-validos-beta', 'scenes/usuarios', 'scenes/roles-permisos',
 	'scenes/plazas-servicios', 'scenes/configuracion', 'scenes/configuracion-menu', 'scenes/administracion', 'scenes/login',
-	'components/armazon', 'components/configuracion', 'components/pagos', 'components/mapa', 'components/permisos',
+	'components/armazon', 'components/configuracion', 'components/pagos', 'components/mapa', 'components/permisos', 'components/piezas',
 ]
 
 const NOMBRES_CSS = 'white|black|red|green|blue|gr[ae]y|orange|yellow|pink|purple|navy|silver|gold|teal|brown'

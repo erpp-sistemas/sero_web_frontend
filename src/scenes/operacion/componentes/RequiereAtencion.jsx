@@ -6,6 +6,7 @@ import ErrorOutlineIcon from '@mui/icons-material/ErrorOutline'
 import WarningAmberOutlinedIcon from '@mui/icons-material/WarningAmberOutlined'
 import CheckCircleOutlineIcon from '@mui/icons-material/CheckCircleOutline'
 import { colores, esquinas, iconos, letra } from '../../../tema/nombres'
+import { estiloTarjeta } from '../../../components/piezas/estilos'
 
 const ICONO = {
 	error: { Icono: ErrorOutlineIcon, color: colores.error },
@@ -13,13 +14,13 @@ const ICONO = {
 }
 
 const RequiereAtencion = ({ alertas, diaInhabil, onFiltrar, titulo = 'Requiere tu atención', vacio = 'Todo en orden por ahora' }) => (
-	<Box component="section" aria-labelledby="titulo-atencion" sx={{ mb: 4 }}>
-		<Typography id="titulo-atencion" variant="overline" component="h2" sx={{ display: 'block', mb: 1 }}>
+	<Box component="section" aria-labelledby="titulo-atencion" sx={{ ...estiloTarjeta, mb: 2, overflow: 'hidden' }}>
+		<Typography id="titulo-atencion" variant="h2" component="h2" sx={{ color: colores.tinta, px: { xs: 2, md: 2.5 }, pt: { xs: 2, md: 2.5 }, pb: 1 }}>
 			{titulo}
 		</Typography>
-		<Box sx={{ border: `1px solid ${colores.linea}`, borderRadius: esquinas.tarjeta, bgcolor: colores.tarjeta }}>
+		<Box>
 			{alertas.length === 0 ? (
-				<Box sx={{ display: 'flex', alignItems: 'center', gap: 1.5, px: 2, py: 1.5 }}>
+				<Box sx={{ display: 'flex', alignItems: 'center', gap: 1.5, px: { xs: 2, md: 2.5 }, pt: 0.5, pb: 2 }}>
 					<CheckCircleOutlineIcon sx={{ fontSize: iconos.normal, color: colores.exito }} />
 					<Typography sx={{ color: colores.tinta }}>
 						{vacio}{diaInhabil ? '. Hoy es día inhábil: no hay alertas de entrada.' : '.'}
@@ -36,7 +37,8 @@ const RequiereAtencion = ({ alertas, diaInhabil, onFiltrar, titulo = 'Requiere t
 								alignItems: { xs: 'flex-start', sm: 'center' },
 								flexDirection: { xs: 'column', sm: 'row' },
 								gap: { xs: 0.5, sm: 1.5 },
-								px: 2,
+								pl: { xs: 2, md: 2.5 },
+								pr: { xs: 2, md: 1.5 },
 								py: 1.25,
 								borderTop: i === 0 ? 'none' : `1px solid ${colores.linea}`,
 							}}
@@ -47,7 +49,7 @@ const RequiereAtencion = ({ alertas, diaInhabil, onFiltrar, titulo = 'Requiere t
 							</Box>
 							<ButtonBase
 								onClick={() => onFiltrar(a.filtro)}
-								sx={{ color: colores.marino, fontSize: letra.cuerpo, px: 1, py: 0.5, ml: { xs: 4, sm: 0 }, borderRadius: esquinas.control, '&:hover': { bgcolor: colores.banda } }}
+								sx={{ color: colores.marino, fontSize: letra.apoyo, fontWeight: 500, px: 1, minHeight: 32, ml: { xs: 4, sm: 0 }, borderRadius: esquinas.control, '&:hover': { bgcolor: colores.accionSuave } }}
 							>
 								Ver en la tabla ›
 							</ButtonBase>

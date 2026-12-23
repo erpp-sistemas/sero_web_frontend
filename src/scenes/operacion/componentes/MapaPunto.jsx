@@ -27,6 +27,8 @@ const MapaPunto = ({ original, actual, domicilio, sugerencia, nuevo, alHacerClic
 	const contenedor = useRef(null)
 	const mapa = useRef(null)
 	const marcas = useRef([])
+	const cargado = useRef(false) // el mapa de ahora ya cargó (`listo` sigue en verdadero un momento al cambiar de tema)
+	const camara = useRef(null) // S13-3: al cambiar de tema el mapa se vuelve a crear donde estaba
 	const clic = useRef(alHacerClic)
 	clic.current = alHacerClic
 	const [falla, setFalla] = useState(MAPBOX_TOKEN ? null : 'token')
@@ -37,13 +39,15 @@ const MapaPunto = ({ original, actual, domicilio, sugerencia, nuevo, alHacerClic
 		if (!MAPBOX_TOKEN || !contenedor.current) return undefined
 		mapboxgl.accessToken = MAPBOX_TOKEN
 		const centro = nuevo ?? actual ?? original ?? domicilio ?? sugerencia ?? { lat: 19.7, lon: -101.19 }
-		const m = crearMapa({ container: contenedor.current, style: c.mapa, center: [centro.lon, centro.lat], zoom: 16 }, { onFalla: setFalla })
+		const m = crearMapa({ container: contenedor.current, style: c.mapa, center: camara.current?.center ?? [centro.lon, centro.lat], zoom: camara.current?.zoom ?? 16 }, { onFalla: setFalla })
 		if (!m) return undefined
 		mapa.current = m
 		m.addControl(new mapboxgl.NavigationControl({ showCompass: false }), 'top-right')
 		m.on('click', (e) => clic.current?.({ lat: Math.round(e.lngLat.lat * 1e7) / 1e7, lon: Math.round(e.lngLat.lng * 1e7) / 1e7 }))
-		m.on('load', () => setListo(true))
+		cargado.current = false
+		m.on('load', () => { cargado.current = true; setListo(true) })
 		return () => {
+			if (cargado.current) camara.current = { center: m.getCenter(), zoom: m.getZoom() }
 			setListo(false)
 			marcas.current.forEach((x) => x.remove())
 			marcas.current = []
@@ -61,7 +65,7 @@ const MapaPunto = ({ original, actual, domicilio, sugerencia, nuevo, alHacerClic
 	// Marcas y encuadre.
 	useEffect(() => {
 		const m = mapa.current
-		if (!m || !listo) return
+		if (!m || !listo || !cargado.current) return
 		marcas.current.forEach((x) => x.remove())
 		marcas.current = []
 		const puntos = []
@@ -80,7 +84,8 @@ const MapaPunto = ({ original, actual, domicilio, sugerencia, nuevo, alHacerClic
 		poner(actual, marca('V', { fondo: c.tarjeta, borde: c.marino, color: c.marino, forma: 'circulo' }, c))
 		poner(nuevo, marca('N', { fondo: c.accionRelleno, borde: c.tinta, color: c.sobreAccion, forma: 'circulo' }, c), Boolean(clic.current))
 		if (m.getCanvas()) m.getCanvas().style.cursor = clic.current ? 'crosshair' : ''
-		if (puntos.length > 1) {
+		if (camara.current) camara.current = null
+		else if (puntos.length > 1) {
 			const limites = new mapboxgl.LngLatBounds()
 			puntos.forEach((p) => limites.extend(p))
 			m.fitBounds(limites, { padding: 50, maxZoom: 18, duration: 0 })

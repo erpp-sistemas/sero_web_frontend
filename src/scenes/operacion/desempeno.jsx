@@ -13,7 +13,9 @@ import LockOutlinedIcon from '@mui/icons-material/LockOutlined'
 import PlaceOutlinedIcon from '@mui/icons-material/PlaceOutlined'
 import GroupsOutlinedIcon from '@mui/icons-material/GroupsOutlined'
 import TemaSero from '../../tema/TemaSero'
-import { altos, colores, esquinas, estiloPagina, letra, pesoLetra } from '../../tema/nombres'
+import { colores, esquinas, estiloPagina, letra } from '../../tema/nombres'
+import { Cifra, Pill, SelectorVista, Tarjeta } from '../../components/piezas'
+import { compacta, fijaIzquierda, fijaIzquierdaEncabezado, filaSolida, tablaAlFinal, tablaEnTarjeta } from '../../components/piezas/estilos'
 import useMisPermisos from '../../hooks/useMisPermisos'
 import useDiasPagos, { conDias, enDias } from '../../hooks/useDiasPagos'
 import SelectorDias from '../../components/pagos/SelectorDias'
@@ -55,50 +57,7 @@ const DIMENSIONES = [
 	{ clave: 'motivo_no_pago', titulo: 'Motivos de no pago' },
 ]
 
-const Pill = ({ activo, texto, onClick }) => (
-	<ButtonBase
-		onClick={onClick}
-		aria-pressed={activo}
-		sx={{
-			height: 32,
-			px: 1.5,
-			borderRadius: esquinas.pildora,
-			fontSize: letra.apoyo,
-			border: `1px solid ${activo ? colores.marino : colores.borde}`,
-			bgcolor: activo ? colores.seleccion : colores.tarjeta,
-			color: activo ? colores.tinta : colores.texto2,
-			'&:hover': { bgcolor: activo ? colores.seleccion : colores.banda },
-		}}
-	>
-		{texto}
-	</ButtonBase>
-)
-Pill.propTypes = { activo: PropTypes.bool, texto: PropTypes.string, onClick: PropTypes.func }
-
-const Cifra = ({ valor, etiqueta, detalle, ancha = false }) => (
-	<Box sx={{ minWidth: 0, ...(ancha ? { gridColumn: { xs: 'span 2', lg: 'auto' } } : {}) }}>
-		<Typography sx={{ fontSize: { xs: letra.cifraMedia, md: letra.cifraMayor }, fontWeight: pesoLetra.titulo, lineHeight: 1.03, letterSpacing: '-0.02em', color: colores.tinta, fontFeatureSettings: '"tnum"' }}>
-			{valor}
-		</Typography>
-		<Typography sx={{ color: colores.texto2, mt: 1 }}>{etiqueta}</Typography>
-		{detalle && <Typography component="div" sx={{ fontSize: letra.apoyo, color: colores.texto3, mt: 0.25 }}>{detalle}</Typography>}
-	</Box>
-)
-Cifra.propTypes = { valor: PropTypes.node, etiqueta: PropTypes.node, detalle: PropTypes.node, ancha: PropTypes.bool }
-
-const Seccion = ({ id, titulo, descripcion, children, acciones }) => (
-	<Box component="section" aria-labelledby={id} sx={{ pt: 4, mt: 4, borderTop: `1px solid ${colores.linea}`, minWidth: 0 }}>
-		<Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-end', gap: 2, mb: 2, flexWrap: 'wrap' }}>
-			<Box>
-				<Typography id={id} variant="h2" component="h2" sx={{ color: colores.tinta }}>{titulo}</Typography>
-				{descripcion && <Typography sx={{ color: colores.texto2, mt: 0.5 }}>{descripcion}</Typography>}
-			</Box>
-			{acciones}
-		</Box>
-		{children}
-	</Box>
-)
-Seccion.propTypes = { id: PropTypes.string.isRequired, titulo: PropTypes.string.isRequired, descripcion: PropTypes.node, children: PropTypes.node, acciones: PropTypes.node }
+const Seccion = (props) => <Tarjeta {...props} sx={{ mb: 2 }} />
 
 const Variacion = ({ actual, anterior }) => {
 	if (!anterior) return <span>Sin gestiones en el periodo anterior</span>
@@ -113,7 +72,6 @@ const Variacion = ({ actual, anterior }) => {
 Variacion.propTypes = { actual: PropTypes.number, anterior: PropTypes.number }
 
 const celdaNumero = { textAlign: 'right', fontFeatureSettings: '"tnum"', whiteSpace: 'nowrap' }
-const tablaCompacta = { '& td, & th': { height: 32, py: '6px', px: '12px', fontSize: letra.apoyo } }
 const tenue = (texto = '—') => <Box component="span" sx={{ color: colores.texto3 }}>{texto}</Box>
 
 const Desempeno = () => {
@@ -265,14 +223,10 @@ const Desempeno = () => {
 	// --- Encabezado
 	const acciones = (
 		<>
-			<Box role="group" aria-label="Vista" sx={{ display: 'flex', border: `1px solid ${colores.borde}`, borderRadius: esquinas.control, overflow: 'hidden', bgcolor: colores.tarjeta, height: altos.control }}>
-				<Button onClick={() => navigate(conDias('/operacion', dias.dias))} sx={{ height: '100%', borderRadius: 0, fontWeight: 400, color: colores.marino }}>
-					Hoy
-				</Button>
-				<Button aria-pressed="true" sx={{ height: '100%', borderRadius: 0, borderLeft: `1px solid ${colores.borde}`, bgcolor: colores.seleccion, color: colores.tinta, fontWeight: 500, '&:hover': { bgcolor: colores.seleccion } }}>
-					Desempeño
-				</Button>
-			</Box>
+			<SelectorVista
+				actual="desempeno"
+				vistas={[{ clave: 'hoy', texto: 'Hoy', onClick: () => navigate(conDias('/operacion', dias.dias)) }, { clave: 'desempeno', texto: 'Desempeño' }]}
+			/>
 			{puede('operacion', 'export') && (
 				<Button variant="outlined" startIcon={<FileDownloadOutlinedIcon />} onClick={exportar} disabled={!d || (!p && !dias.error) || exportando}>
 					{exportando ? 'Exportando…' : 'Exportar'}
@@ -282,7 +236,7 @@ const Desempeno = () => {
 	)
 
 	const filtros = (
-		<Box sx={{ mb: 4 }}>
+		<Tarjeta sx={{ mb: 2, py: { xs: 1.5, md: 1.75 } }}>
 			<Box role="group" aria-label="Periodo" sx={{ display: 'flex', flexWrap: 'wrap', gap: 1, alignItems: 'center' }}>
 				{accesos.map((a) => (
 					<Pill key={a.clave} activo={atajo === a.clave && !rango.abierto} texto={a.texto} onClick={() => { setRango({ abierto: false, desde: a.desde, hasta: a.hasta, error: '' }); elegir(a.desde, a.hasta) }} />
@@ -297,10 +251,10 @@ const Desempeno = () => {
 					<TextField type="date" size="small" label="Desde" value={rango.desde} onChange={(e) => setRango((r) => ({ ...r, desde: e.target.value }))} InputLabelProps={{ shrink: true }} />
 					<TextField type="date" size="small" label="Hasta" value={rango.hasta} onChange={(e) => setRango((r) => ({ ...r, hasta: e.target.value }))} InputLabelProps={{ shrink: true }}
 						error={Boolean(rango.error)} helperText={rango.error || `Hasta ${DIAS_MAXIMO} días.`} />
-					<Button variant="outlined" onClick={aplicarRango} sx={{ height: altos.control }}>Ver periodo</Button>
+					<Button variant="outlined" onClick={aplicarRango} >Ver periodo</Button>
 				</Box>
 			)}
-		</Box>
+		</Tarjeta>
 	)
 
 	// --- Contenido
@@ -378,11 +332,11 @@ const Contenido = ({ d, pagos, dias, pagosDe, verGestor, verTodos, setVerTodos, 
 	return (
 		<>
 			{faltan.length > 0 && (
-				<Alert severity="info" sx={{ mb: 3 }}>
+				<Alert severity="info" sx={{ mb: 2 }}>
 					{faltan.length === 1 ? `El ${fechaCompleta(faltan[0])} todavía se está calculando` : `${faltan.length} días del periodo todavía se están calculando`}; vuelve en unos minutos para verlos completos.
 				</Alert>
 			)}
-			<Box component="section" aria-label="Indicadores del periodo" sx={{ display: 'grid', gridTemplateColumns: { xs: '1fr 1fr', md: 'repeat(3, minmax(0, 1fr))', lg: 'repeat(4, minmax(0, 1fr)) minmax(270px, 1.6fr)' }, columnGap: 4, rowGap: 3 }}>
+			<Box component="section" aria-label="Indicadores del periodo" sx={{ display: 'grid', gridTemplateColumns: { xs: '1fr', sm: '1fr 1fr', lg: 'repeat(4, minmax(0, 1fr)) minmax(262px, 1.6fr)' }, gap: 2, mb: 2 }}>
 				<Cifra valor={numero(i.gestiones)} etiqueta="Gestiones" detalle={<Variacion actual={i.gestiones} anterior={i.gestiones_anterior} />} />
 				<Cifra valor={numero(i.gestores_activos)} etiqueta="Gestores con visitas" detalle={`${numero(i.dias_habiles)} días hábiles en el periodo`} />
 				<Cifra
@@ -398,8 +352,8 @@ const Contenido = ({ d, pagos, dias, pagosDe, verGestor, verTodos, setVerTodos, 
 				/>
 				<Cifra valor={numero(i.localizados)} etiqueta="Predios localizados" detalle={`${numero(i.no_localizados)} no localizados · ${numero(i.domicilios_verificados)} domicilios verificados`} />
 				<Cifra
-					ancha // el monto completo y los chips de días
-					valor={pagos?.data ? montoTablero(pagos.data.monto) : pagos?.error || dias.error ? '—' : <Skeleton width={120} sx={{ fontSize: letra.cifraMayor }} />}
+					sx={{ gridColumn: { sm: 'span 2', lg: 'auto' } }} // el monto completo y los chips de días
+					valor={pagos?.data ? montoTablero(pagos.data.monto) : pagos?.error || dias.error ? '—' : <Skeleton width={120} sx={{ fontSize: letra.cifraMedia }} />}
 					etiqueta="Pagos válidos"
 					detalle={(
 						<>
@@ -432,9 +386,9 @@ const Contenido = ({ d, pagos, dias, pagosDe, verGestor, verTodos, setVerTodos, 
 				{revisar.length === 0 ? (
 					<Typography sx={{ color: colores.texto2 }}>Nadie pasa los umbrales en este periodo.</Typography>
 				) : (
-					<Box component="ul" sx={{ m: 0, p: 0, listStyle: 'none', display: 'grid', gap: 1 }}>
-						{revisar.map((g) => (
-							<Box component="li" key={g.id_usuario} sx={{ display: 'flex', gap: 1.5, alignItems: 'baseline', flexWrap: 'wrap', py: 1, borderBottom: `1px solid ${colores.linea}` }}>
+					<Box component="ul" sx={{ m: 0, p: 0, listStyle: 'none', }}>
+						{revisar.map((g, k) => (
+							<Box component="li" key={g.id_usuario} sx={{ display: 'flex', gap: 1.5, alignItems: 'baseline', flexWrap: 'wrap', py: 1.25, borderTop: k ? `1px solid ${colores.linea}` : 'none' }}>
 								<ButtonBase onClick={() => verGestor(g)} sx={{ fontSize: letra.cuerpo, fontWeight: 500, color: colores.tinta, borderRadius: esquinas.control, '&:hover': { color: colores.marino, textDecoration: 'underline' } }}>
 									{g.nombre}
 								</ButtonBase>
@@ -452,11 +406,11 @@ const Contenido = ({ d, pagos, dias, pagosDe, verGestor, verTodos, setVerTodos, 
 					<Pill activo={soloIncompletas} texto={`Con visitas incompletas · ${numero(conIncompletas.length)}`} onClick={() => onIncompletas(true)} />
 				</Box>
 				{lista.length === 0 && <Typography sx={{ color: colores.texto2, mb: 1.5 }}>Nadie tiene visitas incompletas en este periodo.</Typography>}
-				<TableContainer sx={{ border: `1px solid ${colores.linea}`, borderRadius: esquinas.tarjeta, overflowX: 'auto' }}>
-					<Table size="small" stickyHeader aria-label="Desempeño por gestor" sx={{ minWidth: 980, ...tablaCompacta }}>
+				<TableContainer sx={lista.length > 15 || otrosPagos.gestores > 0 ? tablaEnTarjeta : tablaAlFinal}>
+					<Table size="small" stickyHeader aria-label="Desempeño por gestor" sx={{ minWidth: 980, ...compacta }}>
 						<TableHead>
 							<TableRow>
-								<TableCell>Gestor</TableCell>
+								<TableCell sx={fijaIzquierdaEncabezado}>Gestor</TableCell>
 								<TableCell sx={celdaNumero}>Días</TableCell>
 								<TableCell sx={celdaNumero}>Gestiones</TableCell>
 								<TableCell sx={celdaNumero}>% completas</TableCell>
@@ -477,10 +431,10 @@ const Contenido = ({ d, pagos, dias, pagosDe, verGestor, verTodos, setVerTodos, 
 								const pg = pagosDe.get(normalizar(g.nombre))
 								const a = g.asistencia
 								return (
-									<TableRow key={g.id_usuario} hover>
-										<TableCell sx={{ maxWidth: 260 }}>
+									<TableRow key={g.id_usuario} hover sx={filaSolida}>
+										<TableCell sx={{ ...fijaIzquierda, maxWidth: { xs: 170, sm: 260 } }}>
 											<ButtonBase onClick={() => verGestor(g)} sx={{ fontSize: letra.apoyo, fontWeight: 500, color: colores.tinta, textAlign: 'left', borderRadius: esquinas.control, '&:hover': { color: colores.marino, textDecoration: 'underline' } }}>
-												<Box component="span" sx={{ whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis', maxWidth: 240, display: 'block' }}>{g.nombre}</Box>
+												<Box component="span" sx={{ whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis', maxWidth: { xs: 146, sm: 220 }, display: 'block' }}>{g.nombre}</Box>
 											</ButtonBase>
 											{!g.asignado && <Typography component="span" sx={{ display: 'block', fontSize: letra.nota, color: colores.texto3 }}>No asignado a este proceso</Typography>}
 										</TableCell>
@@ -523,18 +477,18 @@ const Contenido = ({ d, pagos, dias, pagosDe, verGestor, verTodos, setVerTodos, 
 					</Typography>
 				)}
 				{lista.length > 15 && (
-					<ButtonBase onClick={() => setVerTodos(!verTodos)} sx={{ mt: 1.5, color: colores.marino, fontSize: letra.cuerpo, px: 1, py: 0.5, borderRadius: esquinas.control, '&:hover': { bgcolor: colores.banda } }}>
+					<ButtonBase onClick={() => setVerTodos(!verTodos)} sx={{ mt: 1, ml: -1, color: colores.marino, fontSize: letra.apoyo, fontWeight: 500, px: 1, minHeight: 32, borderRadius: esquinas.control, '&:hover': { bgcolor: colores.accionSuave } }}>
 						{verTodos ? 'Ver solo los primeros 15 ›' : `Ver todos (${lista.length}) ›`}
 					</ButtonBase>
 				)}
 			</Seccion>
 
 			<Seccion id="titulo-asistencia" titulo="Asistencia" descripcion="Registro de entrada y salida en los días hábiles del periodo (gestores asignados al proceso).">
-				<TableContainer sx={{ border: `1px solid ${colores.linea}`, borderRadius: esquinas.tarjeta, overflowX: 'auto' }}>
-					<Table size="small" aria-label="Asistencia por gestor" sx={{ minWidth: 640, ...tablaCompacta }}>
+				<TableContainer sx={tablaAlFinal}>
+					<Table size="small" aria-label="Asistencia por gestor" sx={{ minWidth: 640, ...compacta }}>
 						<TableHead>
 							<TableRow>
-								<TableCell>Gestor</TableCell>
+								<TableCell sx={fijaIzquierdaEncabezado}>Gestor</TableCell>
 								<TableCell sx={celdaNumero}>Con entrada</TableCell>
 								<TableCell sx={celdaNumero}>Entrada y salida</TableCell>
 								<TableCell sx={celdaNumero}>Sin salida</TableCell>
@@ -545,8 +499,8 @@ const Contenido = ({ d, pagos, dias, pagosDe, verGestor, verTodos, setVerTodos, 
 						</TableHead>
 						<TableBody>
 							{d.gestores.filter((g) => g.asignado).sort((a, b) => (a.asistencia.pct ?? 0) - (b.asistencia.pct ?? 0)).map((g) => (
-								<TableRow key={g.id_usuario} hover>
-									<TableCell sx={{ fontWeight: 500 }}>{g.nombre}</TableCell>
+								<TableRow key={g.id_usuario} hover sx={filaSolida}>
+									<TableCell sx={{ ...fijaIzquierda, fontWeight: 500 }}>{g.nombre}</TableCell>
 									<TableCell sx={celdaNumero}>{numero(g.asistencia.con_entrada)}</TableCell>
 									<TableCell sx={celdaNumero}>{numero(g.asistencia.completas)}</TableCell>
 									<TableCell sx={{ ...celdaNumero, color: g.asistencia.sin_salida ? colores.aviso : colores.tinta }}>{numero(g.asistencia.sin_salida)}</TableCell>
@@ -590,11 +544,11 @@ const Contenido = ({ d, pagos, dias, pagosDe, verGestor, verTodos, setVerTodos, 
 				{bateria.length === 0 ? (
 					<Typography sx={{ color: colores.texto2 }}>Sin lecturas de batería en el periodo.</Typography>
 				) : (
-					<TableContainer sx={{ border: `1px solid ${colores.linea}`, borderRadius: esquinas.tarjeta, overflowX: 'auto' }}>
-						<Table size="small" aria-label="Batería por gestor" sx={{ minWidth: 560, ...tablaCompacta }}>
+					<TableContainer sx={tablaAlFinal}>
+						<Table size="small" aria-label="Batería por gestor" sx={{ minWidth: 560, ...compacta }}>
 							<TableHead>
 								<TableRow>
-									<TableCell>Gestor</TableCell>
+									<TableCell sx={fijaIzquierdaEncabezado}>Gestor</TableCell>
 									<TableCell sx={celdaNumero}>Al empezar</TableCell>
 									<TableCell sx={celdaNumero}>Al terminar</TableCell>
 									<TableCell sx={celdaNumero}>Días que terminó con menos de 20%</TableCell>
@@ -602,8 +556,8 @@ const Contenido = ({ d, pagos, dias, pagosDe, verGestor, verTodos, setVerTodos, 
 							</TableHead>
 							<TableBody>
 								{bateria.map((b) => (
-									<TableRow key={b.id} hover>
-										<TableCell sx={{ fontWeight: 500 }}>{b.nombre}</TableCell>
+									<TableRow key={b.id} hover sx={filaSolida}>
+										<TableCell sx={{ ...fijaIzquierda, fontWeight: 500 }}>{b.nombre}</TableCell>
 										<TableCell sx={celdaNumero}>{b.inicio === null ? tenue() : `${b.inicio}%`}</TableCell>
 										<TableCell sx={{ ...celdaNumero, color: b.fin !== null && b.fin < 20 ? colores.error : colores.tinta }}>{b.fin === null ? tenue() : `${b.fin}%`}</TableCell>
 										<TableCell sx={{ ...celdaNumero, color: b.bajos ? colores.error : colores.tinta }}>{numero(b.bajos)} de {numero(b.dias)}</TableCell>
@@ -630,17 +584,17 @@ Contenido.propTypes = {
 }
 
 const Esqueleto = () => (
-	<Box aria-busy="true" aria-label="Cargando el desempeño">
-		<Box sx={{ display: 'grid', gridTemplateColumns: { xs: '1fr 1fr', md: 'repeat(5, 1fr)' }, gap: 4, mb: 4 }}>
+	<Box aria-busy="true" aria-label="Cargando el desempeño" sx={{ display: 'grid', gap: 2 }}>
+		<Box sx={{ display: 'grid', gridTemplateColumns: { xs: '1fr', sm: '1fr 1fr', lg: 'repeat(5, 1fr)' }, gap: 2 }}>
 			{Array.from({ length: 5 }).map((_, k) => (
-				<Box key={k}>
-					<Skeleton height={56} width="60%" />
+				<Tarjeta key={k}>
+					<Skeleton height={44} width="60%" />
 					<Skeleton width="80%" />
-				</Box>
+				</Tarjeta>
 			))}
 		</Box>
-		<Skeleton variant="rectangular" height={260} sx={{ mb: 4, borderRadius: esquinas.tarjeta }} />
-		{Array.from({ length: 8 }).map((_, k) => <Skeleton key={k} height={32} />)}
+		<Tarjeta><Skeleton variant="rectangular" height={260} sx={{ borderRadius: esquinas.control }} /></Tarjeta>
+		<Tarjeta>{Array.from({ length: 8 }).map((_, k) => <Skeleton key={k} height={32} />)}</Tarjeta>
 	</Box>
 )
 

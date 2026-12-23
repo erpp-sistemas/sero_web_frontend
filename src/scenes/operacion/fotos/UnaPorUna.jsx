@@ -18,6 +18,7 @@ import VisorFotos from '../componentes/VisorFotos'
 import DialogoAjusteFoto from '../componentes/DialogoAjusteFoto'
 import DialogoDeshacer from '../componentes/DialogoDeshacer'
 import { hora } from '../componentes/utilidades'
+import { RELLENO, estiloTarjeta } from '../../../components/piezas/estilos'
 import BarraSubir, { Avance } from './BarraSubir'
 import { ACEPTA, TIPO_TEXTO, claveVisita, diaConNombre, huella, mono, revisarArchivo } from './comun'
 
@@ -178,12 +179,13 @@ const UnaPorUna = ({ contexto, datosCargas, carga, cuenta, onCuenta, activa = tr
 
 	return (
 		<Box>
-			<Box component="form" onSubmit={(e) => { e.preventDefault(); elegir(texto) }} sx={{ display: 'flex', gap: 1.5, alignItems: 'flex-end', flexWrap: 'wrap', mb: 2 }}>
+			<Box component="form" onSubmit={(e) => { e.preventDefault(); elegir(texto) }} sx={{ ...estiloTarjeta, p: RELLENO, display: 'flex', gap: 1.5, alignItems: 'flex-end', flexWrap: 'wrap', mb: 2 }}>
 				<Autocomplete
 					freeSolo
 					open={menuAbierto && activa && opciones.length > 0}
 					onOpen={() => setMenuAbierto(true)}
 					onClose={() => setMenuAbierto(false)}
+					size="small"
 					autoHighlight={false}
 					options={opciones}
 					filterOptions={(x) => x}
@@ -219,8 +221,8 @@ const UnaPorUna = ({ contexto, datosCargas, carga, cuenta, onCuenta, activa = tr
 			)}
 			{datos && !cargando && (
 				<>
-					<Box sx={{ mb: 1.5 }}>
-						<Typography sx={{ ...mono, fontSize: letra.destacado, color: colores.tinta }}>{datos.cuenta}</Typography>
+					<Box sx={{ mt: 3, mb: 1 }}>
+						<Typography component="h2" sx={{ ...mono, fontSize: letra.subtitulo, fontWeight: 500, color: colores.tinta }}>{datos.cuenta}</Typography>
 						{datos.direccion && <Typography sx={{ fontSize: letra.apoyo, color: colores.texto3 }}>{datos.direccion}</Typography>}
 					</Box>
 					{datos.ajenas.length > 0 && <Typography sx={{ fontSize: letra.apoyo, color: colores.texto2, mb: 1.5 }}>También tiene visitas que no puedes ver aquí: {datos.ajenas.join(', ')}.</Typography>}
@@ -241,7 +243,7 @@ const UnaPorUna = ({ contexto, datosCargas, carga, cuenta, onCuenta, activa = tr
 								const clave = claveVisita(v)
 								const otras = v.fotos.filter((f) => !['fachada', 'evidencia'].includes(f.clase))
 								return (
-									<Box component="article" key={clave} aria-label={`Visita del ${diaConNombre(v.dia)}`} sx={{ border: `1px solid ${colores.linea}`, borderRadius: esquinas.tarjeta, bgcolor: colores.tarjeta, p: 2, mb: 2 }}>
+									<Box component="article" key={clave} aria-label={`Visita del ${diaConNombre(v.dia)}`} sx={{ ...estiloTarjeta, p: RELLENO, mb: 2 }}>
 										<Box sx={{ display: 'flex', gap: 1, flexWrap: 'wrap', alignItems: 'center', mb: 1 }}>
 											<Typography component="h3" sx={{ fontSize: letra.destacado, fontWeight: 500, color: colores.tinta, fontFeatureSettings: '"tnum"' }}>{diaConNombre(v.dia)} {hora(v.hora)}</Typography>
 											<Typography sx={{ fontSize: letra.cuerpo, color: colores.texto2 }}>{v.gestor} · {v.estatus_predio ?? 'Sin estatus'} · {v.proceso}</Typography>

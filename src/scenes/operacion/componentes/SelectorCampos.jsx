@@ -67,7 +67,7 @@ export const EsqueletoSelector = () => (
 		</Box>
 		<Box sx={{ display: 'grid', gridTemplateColumns: { xs: '1fr', md: '1fr 1fr' }, gap: 2 }}>
 			{[0, 1].map((lado) => (
-				<Box key={lado} sx={{ border: `1px solid ${colores.linea}`, borderRadius: esquinas.tarjeta, bgcolor: colores.tarjeta, p: 1.5 }}>
+				<Box key={lado} sx={{ border: `1px solid ${colores.linea}`, borderRadius: esquinas.control, p: 1.5 }}>
 					<Skeleton variant="rounded" height={36} sx={{ mb: 1.5 }} />
 					{Array.from({ length: 7 }).map((_, i) => (
 						<Box key={i} sx={{ display: 'flex', alignItems: 'center', gap: 1.25, py: 0.75 }}>
@@ -147,25 +147,25 @@ const SelectorCampos = ({ contexto, catalogo, valor, onChange, onRecargarCatalog
 	return (
 		<Box component="section" aria-labelledby="titulo-columnas" sx={{ mt: 3 }}>
 			<Box sx={{ display: 'flex', gap: 1.5, alignItems: 'flex-end', flexWrap: 'wrap', mb: 1.5 }}>
-				<Typography id="titulo-columnas" sx={{ fontSize: letra.destacado, fontWeight: 500, color: colores.tinta, flex: 1, minWidth: 160 }}>Columnas</Typography>
+				<Typography id="titulo-columnas" sx={{ fontSize: letra.destacado, fontWeight: 500, color: colores.tinta, flex: { xs: '1 1 100%', lg: 1 }, minWidth: 160 }}>Columnas</Typography>
 				<TextField select size="small" label="Plantilla" value={plantillaId} onChange={(e) => usarPlantilla(e.target.value)} sx={{ minWidth: 280 }} SelectProps={{ displayEmpty: true }} InputLabelProps={{ shrink: true }}>
 					<MenuItem value="">Sin plantilla</MenuItem>
 					{catalogo.plantillas.map((p) => (
 						<MenuItem key={p.id} value={String(p.id)}>{p.nombre}{p.propia ? (p.compartida ? ' · tuya, compartida' : ' · tuya') : ` · de ${p.autor}`}</MenuItem>
 					))}
 				</TextField>
-				<Button variant="outlined" onClick={() => { setPlantillaId(''); onChange(catalogo.basico) }}>Volver a lo básico</Button>
+				<Button onClick={() => { setPlantillaId(''); onChange(catalogo.basico) }}>Volver a lo básico</Button>
 				<Button variant="outlined" onClick={() => setGuardando(true)} disabled={!valor.length}>Guardar como plantilla…</Button>
 				{plantilla?.propia && (
 					<>
 						<Button variant="outlined" onClick={guardarCambios} disabled={!valor.length}>Guardar cambios</Button>
-						<Button variant="outlined" color="error" onClick={quitar}>Quitar plantilla</Button>
+						<Button color="error" onClick={quitar}>Quitar plantilla</Button>
 					</>
 				)}
 			</Box>
 			{aviso && <Alert severity={aviso.tipo} onClose={() => setAviso(null)} sx={{ mb: 1.5 }}>{aviso.texto}</Alert>}
 			<Box sx={{ display: 'grid', gridTemplateColumns: { xs: '1fr', md: 'minmax(0, 1fr) minmax(0, 1fr)' }, gap: 2 }}>
-				<Box sx={{ border: `1px solid ${colores.linea}`, borderRadius: esquinas.tarjeta, bgcolor: colores.tarjeta, p: 1.5 }}>
+				<Box sx={{ border: `1px solid ${colores.linea}`, borderRadius: esquinas.control, p: 1.5 }}>
 					<Box sx={{ display: 'flex', gap: 1, alignItems: 'center', flexWrap: 'wrap', mb: 1 }}>
 						<TextField
 							size="small" placeholder="Buscar columna" value={buscar} onChange={(e) => setBuscar(e.target.value)} sx={{ flex: 1, minWidth: 180 }}
@@ -211,7 +211,7 @@ const SelectorCampos = ({ contexto, catalogo, valor, onChange, onRecargarCatalog
 						})}
 					</Box>
 				</Box>
-				<Box sx={{ border: `1px solid ${colores.linea}`, borderRadius: esquinas.tarjeta, bgcolor: colores.tarjeta, p: 1.5 }}>
+				<Box sx={{ border: `1px solid ${colores.linea}`, borderRadius: esquinas.control, p: 1.5 }}>
 					<Typography sx={{ fontSize: letra.apoyo, color: colores.texto2, mb: 1, fontFeatureSettings: '"tnum"' }}>
 						Orden en el archivo · se descargarán {valor.length} {valor.length === 1 ? 'columna' : 'columnas'} (máximo {catalogo.max_columnas})
 					</Typography>

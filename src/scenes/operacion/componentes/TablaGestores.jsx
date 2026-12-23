@@ -4,32 +4,12 @@ import PropTypes from 'prop-types'
 import { Box, ButtonBase, Table, TableBody, TableCell, TableContainer, TableHead, TableRow, Tooltip, Typography } from '@mui/material'
 import BatteryAlertIcon from '@mui/icons-material/BatteryAlert'
 import { colores, esquinas, iconos, letra } from '../../../tema/nombres'
+import { Pill, Tarjeta } from '../../../components/piezas'
+import { compacta, fijaIzquierda, fijaIzquierdaEncabezado, filaSolida, tablaEnTarjeta } from '../../../components/piezas/estilos'
 import { ChipEstado } from '../../usuarios/componentes/comunes'
 import { ESTADOS_GESTOR, FILTROS, ORDENES, duracion, haceMinutos, hora, numero, ordenarGestores, textoEstado, tiempoCorto } from './utilidades'
 
 const FILAS_INICIALES = 10
-
-const Pill = ({ activo, texto, conteo, onClick }) => (
-	<ButtonBase
-		onClick={onClick}
-		aria-pressed={activo}
-		sx={{
-			height: 28,
-			px: 1.25,
-			gap: 0.75,
-			borderRadius: esquinas.pildora,
-			fontSize: letra.apoyo,
-			border: `1px solid ${activo ? colores.marino : colores.borde}`,
-			bgcolor: activo ? colores.seleccion : colores.tarjeta,
-			color: activo ? colores.tinta : colores.texto2,
-			'&:hover': { bgcolor: activo ? colores.seleccion : colores.banda },
-		}}
-	>
-		{texto}
-		<Box component="span" sx={{ color: colores.texto3, fontFeatureSettings: '"tnum"' }}>{conteo}</Box>
-	</ButtonBase>
-)
-Pill.propTypes = { activo: PropTypes.bool, texto: PropTypes.string, conteo: PropTypes.number, onClick: PropTypes.func }
 
 const celdaNumero = { textAlign: 'right', fontFeatureSettings: '"tnum"' }
 
@@ -42,21 +22,18 @@ const TablaGestores = ({ gestores, filtro, onFiltro, verTodos, onVerTodos, onAbr
 	const pills = FILTROS.map((f) => ({ ...f, conteo: gestores.filter(f.aplica).length })).filter((f) => f.clave === 'todos' || f.conteo > 0 || f.clave === filtro)
 
 	return (
-		<Box component="section" aria-labelledby="titulo-gestores" sx={{ minWidth: 0 }}>
-			<Typography id="titulo-gestores" variant="h2" component="h2" sx={{ color: colores.tinta, mb: 1.5 }}>
-				Gestores
-			</Typography>
+		<Tarjeta id="titulo-gestores" titulo="Gestores">
 			<Box sx={{ display: 'flex', flexWrap: 'wrap', alignItems: 'flex-start', justifyContent: 'space-between', gap: 1.5, mb: 1.5 }}>
 				<Box role="group" aria-label="Filtrar por estado" sx={{ display: 'flex', flexWrap: 'wrap', gap: 1 }}>
 					{pills.map((f) => (
-						<Pill key={f.clave} activo={f.clave === filtro} texto={f.texto} conteo={f.conteo} onClick={() => onFiltro(f.clave)} />
+						<Pill key={f.clave} alto={28} activo={f.clave === filtro} texto={f.texto} conteo={f.conteo} onClick={() => onFiltro(f.clave)} />
 					))}
 				</Box>
 				{onOrden && (
-					<Box role="group" aria-label="Ordenar" sx={{ display: 'flex', gap: 1, alignItems: 'center' }}>
+					<Box role="group" aria-label="Ordenar" sx={{ display: 'flex', flexWrap: 'wrap', gap: 1, alignItems: 'center' }}>
 						<Typography component="span" sx={{ fontSize: letra.nota, color: colores.texto3, fontWeight: 500 }}>Orden</Typography>
 						{ORDENES.map((o) => (
-							<Pill key={o.clave} activo={o.clave === orden} texto={o.texto} onClick={() => onOrden(o.clave)} />
+							<Pill key={o.clave} alto={28} activo={o.clave === orden} texto={o.texto} onClick={() => onOrden(o.clave)} />
 						))}
 					</Box>
 				)}
@@ -72,11 +49,11 @@ const TablaGestores = ({ gestores, filtro, onFiltro, verTodos, onVerTodos, onAbr
 					</Typography>
 				)}
 			</Box>
-			<TableContainer sx={{ border: `1px solid ${colores.linea}`, borderRadius: esquinas.tarjeta, overflowX: 'auto' }}>
-				<Table size="small" stickyHeader aria-label="Gestores de hoy" sx={{ minWidth: 720, '& td, & th': { height: 32, py: '6px', px: '12px', fontSize: letra.apoyo } }}>
+			<TableContainer sx={tablaEnTarjeta}>
+				<Table size="small" stickyHeader aria-label="Gestores de hoy" sx={{ minWidth: 720, ...compacta }}>
 					<TableHead>
 						<TableRow>
-							<TableCell>Gestor</TableCell>
+							<TableCell sx={fijaIzquierdaEncabezado}>Gestor</TableCell>
 							<TableCell>Estado</TableCell>
 							<TableCell>Entrada</TableCell>
 							{alCierre && <TableCell>Primera visita</TableCell>}
@@ -105,15 +82,16 @@ const TablaGestores = ({ gestores, filtro, onFiltro, verTodos, onVerTodos, onAbr
 									hover
 									selected={activo}
 									sx={{
+										...filaSolida,
 										'&.Mui-selected, &.Mui-selected:hover': { bgcolor: colores.seleccion, boxShadow: `inset 2px 0 0 ${colores.accion}` },
 									}}
 								>
-									<TableCell sx={{ maxWidth: 240 }}>
+									<TableCell sx={{ ...fijaIzquierda, maxWidth: { xs: 170, sm: 240 } }}>
 										<ButtonBase
 											onClick={() => onAbrirGestor(g)}
 											sx={{ fontSize: letra.apoyo, fontWeight: 500, color: colores.tinta, textAlign: 'left', borderRadius: esquinas.control, '&:hover': { color: colores.marino, textDecoration: 'underline' } }}
 										>
-											<Box component="span" sx={{ whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis', maxWidth: 220, display: 'block' }}>
+											<Box component="span" sx={{ whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis', maxWidth: { xs: 146, sm: 220 }, display: 'block' }}>
 												{g.nombre}
 											</Box>
 										</ButtonBase>
@@ -228,11 +206,11 @@ const TablaGestores = ({ gestores, filtro, onFiltro, verTodos, onVerTodos, onAbr
 				Incompletas: les falta una foto o la ubicación. Entre visitas: tiempo promedio y el más largo entre una visita y la siguiente. Fotos: si ya subió las del día.{alCierre ? '' : ' Batería: última lectura de hoy.'}
 			</Typography>
 			{filtrados.length > FILAS_INICIALES && (
-				<ButtonBase onClick={() => onVerTodos(!verTodos)} sx={{ mt: 1.5, color: colores.marino, fontSize: letra.cuerpo, px: 1, py: 0.5, borderRadius: esquinas.control, '&:hover': { bgcolor: colores.banda } }}>
+				<ButtonBase onClick={() => onVerTodos(!verTodos)} sx={{ mt: 1, ml: -1, color: colores.marino, fontSize: letra.apoyo, fontWeight: 500, px: 1, minHeight: 32, borderRadius: esquinas.control, '&:hover': { bgcolor: colores.accionSuave } }}>
 					{verTodos ? 'Ver solo los primeros 10 ›' : `Ver todos (${filtrados.length}) ›`}
 				</ButtonBase>
 			)}
-		</Box>
+		</Tarjeta>
 	)
 }
 
