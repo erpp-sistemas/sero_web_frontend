@@ -1,10 +1,10 @@
 // S08-b Gente: quién necesita atención (no trabaja o no cumple), quién apoyo (trabaja pero no le rinde) y quién va bien, con el motivo escrito.
 // Los umbrales los manda el servidor (config/senalesGente.js) y se explican en la línea de cada grupo.
 import PropTypes from 'prop-types'
-import { Box, Table, TableBody, TableCell, TableContainer, TableHead, TableRow, Tooltip, Typography } from '@mui/material'
+import { Box, Table, TableBody, TableCell, TableContainer, TableHead, TableRow, Typography } from '@mui/material'
 import { colores } from '../../../tema/seroTheme'
 import { ChipEstado } from '../../usuarios/componentes/comunes'
-import { celda, fecha, numero, pct, pesos, plural } from './comun'
+import { celda, fecha, numero, pct, pesos, plural, rangoTexto } from './comun'
 import { Accion, Pill, Seccion } from './piezas'
 
 const GRUPOS = [
@@ -14,12 +14,24 @@ const GRUPOS = [
 	{ clave: 'pocos_datos', texto: 'Pocos datos', chip: ['neutro', 'Pocos datos'], explica: (u) => `Trabajaron menos de ${u.min_jornadas} días en el periodo: no alcanza para comparar.` },
 ]
 const FILAS = 10
+const chico = { display: 'block', fontSize: 12, color: colores.texto3, whiteSpace: 'normal' }
+// Encabezado que dice qué es el dato y con qué se compara; la celda repite sus propias cifras.
+const Titulo = ({ children, que, equipo }) => (
+	<TableCell sx={{ ...celda, whiteSpace: 'normal', minWidth: 120, verticalAlign: 'top' }}>
+		{children}
+		<Box component="span" sx={{ ...chico, mt: 0.25, fontWeight: 400, letterSpacing: 0, textTransform: 'none', lineHeight: 1.35 }}>{que}{equipo && <Box component="span" sx={{ display: 'block', color: colores.texto2 }}>{equipo}</Box>}</Box>
+	</TableCell>
+)
+Titulo.propTypes = { children: PropTypes.node.isRequired, que: PropTypes.string.isRequired, equipo: PropTypes.string }
 
 const Gente = ({ d, filtro, onFiltro, todos, onTodos, verGestor }) => {
 	const cuantos = (g) => d.gestores.filter((x) => x.grupo === g).length
 	const lista = filtro ? d.gestores.filter((g) => g.grupo === filtro) : d.gestores
 	const visibles = todos ? lista : lista.slice(0, FILAS)
 	const grupo = GRUPOS.find((g) => g.clave === filtro)
+	const antes = d.periodo.anterior
+	const huboAntes = d.gestores.some((g) => g.por_jornada_antes) // si nadie visitó, se dice una vez abajo y no en cada renglón
+	const equipo = (v, texto) => (v === null || v === undefined ? '' : `La mitad del equipo ${texto} o más`)
 	const conPagos = d.gestores.some((g) => g.pagos_validos > 0)
 	return (
 		<Seccion id="gente" titulo="Gente" descripcion="Con quién hablar, a quién apoyar y por qué. Clic en un nombre para ver sus días sin salir de aquí.">
@@ -36,9 +48,10 @@ const Gente = ({ d, filtro, onFiltro, todos, onTodos, verGestor }) => {
 								<TableHead>
 									<TableRow>
 										<TableCell>Gestor</TableCell><TableCell>Qué pasa</TableCell>
-										<TableCell sx={celda}><Tooltip title={`Visitas por día trabajado. La mitad del equipo hace ${numero(d.equipo.por_jornada)} o más.`}><span>Visitas por día</span></Tooltip></TableCell>
-										<TableCell sx={celda}>Completas</TableCell><TableCell sx={celda}>Localizados</TableCell>
-										{conPagos && <TableCell sx={celda}>Pagos válidos</TableCell>}
+										<Titulo que="Promedio de los días en que trabajó" equipo={equipo(d.equipo.por_jornada, `hace ${numero(d.equipo.por_jornada)}`)}>Visitas por día</Titulo>
+										<Titulo que="Visitas con las fotos y la ubicación que se piden" equipo={equipo(d.equipo.pct_completas, `tiene ${pct(d.equipo.pct_completas)}`)}>Visitas completas</Titulo>
+										<Titulo que="Visitas en que encontró el predio" equipo={equipo(d.equipo.pct_localizados, `tiene ${pct(d.equipo.pct_localizados)}`)}>Localizados</Titulo>
+										{conPagos && <TableCell sx={{ ...celda, whiteSpace: 'normal', verticalAlign: 'top' }}>Pagos válidos</TableCell>}
 									</TableRow>
 								</TableHead>
 								<TableBody>
@@ -55,9 +68,15 @@ const Gente = ({ d, filtro, onFiltro, todos, onTodos, verGestor }) => {
 													<ChipEstado tipo={def.chip[0]}>{def.chip[1]}</ChipEstado>
 													{motivos.length > 0 && <Box component="ul" sx={{ m: 0, mt: 0.5, p: 0, listStyle: 'none', color: colores.texto2 }}>{motivos.map((m) => <li key={m}>{m}</li>)}</Box>}
 												</TableCell>
-												<TableCell sx={celda}>{g.jornadas ? numero(g.por_jornada) : '—'}<Typography sx={{ fontSize: 12, color: colores.texto3 }}>{plural(g.jornadas, 'día', 'días')}</Typography>{g.por_jornada_antes ? <Typography sx={{ fontSize: 12, color: colores.texto3 }}>antes {numero(g.por_jornada_antes)}</Typography> : null}</TableCell>
-												<TableCell sx={celda}>{pct(g.pct_completas)}</TableCell>
-												<TableCell sx={celda}>{pct(g.pct_localizados)}</TableCell>
+												<TableCell sx={celda}>
+													{g.jornadas ? <>{numero(g.por_jornada)} al día<Box component="span" sx={chico}>en {plural(g.jornadas_ritmo, 'día trabajado', 'días trabajados')}</Box></> : 'Sin visitas'}
+													{huboAntes && <Box component="span" sx={chico}>{g.por_jornada_antes ? `antes: ${numero(g.por_jornada_antes)} al día (${rangoTexto(antes.desde, antes.hasta)})` : `antes: sin visitas (${rangoTexto(antes.desde, antes.hasta)})`}</Box>}
+												</TableCell>
+												<TableCell sx={celda}>
+													{g.evaluadas ? <>{pct(g.pct_completas)}<Box component="span" sx={chico}>{numero(g.completas)} de {plural(g.evaluadas, 'visita', 'visitas')}</Box></> : '—'}
+													{g.visitas > g.evaluadas && <Box component="span" sx={chico}>{plural(g.visitas - g.evaluadas, 'más espera', 'más esperan')} fotos</Box>}
+												</TableCell>
+												<TableCell sx={celda}>{g.visitas ? <>{pct(g.pct_localizados)}<Box component="span" sx={chico}>{numero(g.localizados)} de {plural(g.visitas, 'visita', 'visitas')}</Box></> : '—'}</TableCell>
 												{conPagos && <TableCell sx={celda}>{numero(g.pagos_validos)}{d.ve_dinero && <Typography sx={{ fontSize: 12, color: colores.texto3 }}>{pesos(g.monto_valido)}</Typography>}</TableCell>}
 											</TableRow>
 										)
@@ -67,7 +86,7 @@ const Gente = ({ d, filtro, onFiltro, todos, onTodos, verGestor }) => {
 						</TableContainer>
 					)}
 					{lista.length > FILAS && <Accion onClick={() => onTodos(!todos)} sx={{ mt: 1, mx: 0 }}>{todos ? `Ver solo los primeros ${FILAS}` : `Ver los ${numero(lista.length)}`} ›</Accion>}
-					{d.dia_cierre && <Typography sx={{ fontSize: 13, color: colores.texto3, mt: 1 }}>Los motivos cuentan solo días terminados, hasta el {fecha(d.dia_cierre)}.</Typography>}
+					{d.dia_cierre && <Typography sx={{ fontSize: 13, color: colores.texto3, mt: 1 }}>Las visitas por día, lo del equipo y los motivos cuentan solo días terminados, hasta el {fecha(d.dia_cierre)}{d.dia_cierre < d.periodo.hasta ? '; lo completo y lo localizado de cada gestor ya incluye hoy' : ''}.{!huboAntes && ` No se compara con antes: ${rangoTexto(antes.desde, antes.hasta)} nadie de la lista registró visitas.`}</Typography>}
 					{!conPagos && !d.otros_pagos.n && <Typography sx={{ fontSize: 13, color: colores.texto3, mt: 1 }}>La columna de pagos válidos aparece cuando haya pagos cargados del periodo.</Typography>}
 					{d.otros_pagos.n > 0 && (
 						<Typography sx={{ fontSize: 13, color: colores.texto3, mt: 1 }}>

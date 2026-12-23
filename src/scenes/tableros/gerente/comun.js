@@ -12,6 +12,14 @@ export const celda = { textAlign: 'right', whiteSpace: 'nowrap', ...tnum }
 
 const MESES = ['enero', 'febrero', 'marzo', 'abril', 'mayo', 'junio', 'julio', 'agosto', 'septiembre', 'octubre', 'noviembre', 'diciembre']
 export const nombreMes = (m, conAnio = false) => (m ? `${MESES[Number(m.slice(5, 7)) - 1]}${conAnio ? ` de ${m.slice(0, 4)}` : ''}` : '')
+// "del 9 al 30 de noviembre", "del 1 de octubre al 30 de noviembre"; el año solo si cambia en medio.
+export const rangoTexto = (desde, hasta) => {
+	const dia = (f) => Number(f.slice(8, 10))
+	const otroAnio = desde.slice(0, 4) !== hasta.slice(0, 4)
+	const fin = `${dia(hasta)} de ${nombreMes(hasta, otroAnio)}`
+	if (desde === hasta) return `del ${fin}`
+	return `del ${dia(desde)}${desde.slice(0, 7) === hasta.slice(0, 7) ? '' : ` de ${nombreMes(desde, otroAnio)}`} al ${fin}`
+}
 export const mesCorto = (m) => `${nombreMes(m).slice(0, 3)} ${m.slice(2, 4)}`
 export const moverMes = (m, n) => {
 	const total = Number(m.slice(0, 4)) * 12 + Number(m.slice(5, 7)) - 1 + n
