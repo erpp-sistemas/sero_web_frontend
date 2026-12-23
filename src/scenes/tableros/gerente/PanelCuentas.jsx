@@ -1,22 +1,24 @@
-// S08-c: detalle de una colonia o de un estado del semáforo. Su mapa, sus cuentas por páginas (las más urgentes primero) y "Descargar para
+// S08-c: detalle de una colonia o de un color del semáforo. Su mapa, sus cuentas por páginas (las más urgentes primero) y "Descargar para
 // asignar" con lo que se ve; si son muchas, el archivo se prepara en segundo plano.
 import { useEffect, useRef, useState } from 'react'
 import PropTypes from 'prop-types'
 import { Alert, Box, Button, LinearProgress, Skeleton, Table, TableBody, TableCell, TableHead, TableRow, Typography } from '@mui/material'
 import FileDownloadOutlinedIcon from '@mui/icons-material/FileDownloadOutlined'
-import { tableroAsignarRequest, tableroCuentasRequest } from '../../../api/tableroGerente'
+import { tableroCuentasRequest } from '../../../api/tableroGerente'
 import { mensajeDeError } from '../../../api/usuariosAdmin'
 import LimiteMapa from '../../../components/mapa/LimiteMapa'
 import { enDias } from '../../../hooks/useDiasPagos'
 import { colores } from '../../../tema/seroTheme'
-import { ORDEN_SEMAFORO, SEMAFORO, SEMANAS, celda, errorDescarga, fecha, guardarArchivo, numero, pct, pctDe, pesos, plural, textoAdeudo, tnum } from './comun'
+import { ORDEN_SEMAFORO, SEMAFORO, celda, fecha, numero, pct, pctDe, pesos, plural, textoAdeudo, tnum } from './comun'
 import MapaPuntos from './MapaPuntos'
 import PanelLateral from './PanelLateral'
 import { Accion, Paginas, Pill, Punto } from './piezas'
+import useBajarCuentas from './useBajarCuentas'
 
 const POR_PAGINA = 50 // la del servidor
 
-const lugar = (q) => (q === null || q === undefined ? '' : q < 0 ? `venció hace ${enDias(-q)}` : q === 0 ? 'vence hoy' : `le quedan ${enDias(q)}`)
+// Contando la fecha del semáforo, como sus nombres: "7 días" es de 1 a 7.
+const lugar = (c) => (c.quedan === null || c.quedan === undefined || c.color === 'blanco' ? '' : c.quedan < 0 ? `venció hace ${enDias(-c.quedan)}` : c.quedan === 0 ? 'es su último día' : `le quedan ${enDias(c.quedan + 1)}`)
 
 const PanelCuentas = ({ filtro, pagina, onPagina, ctx, clave, d, onFiltro, onCerrar, puedeExportar, grande, enlaces }) => {
 	const colonia = filtro.colonia ? d?.colonias.find((c) => c.colonia === filtro.colonia) : null
@@ -28,11 +30,10 @@ const PanelCuentas = ({ filtro, pagina, onPagina, ctx, clave, d, onFiltro, onCer
 	const vigente = useRef(claveLista)
 	vigente.current = claveLista
 	const [lista, setLista] = useState(null) // { clave, cuentas, total, pagina, ve_adeudo } | { clave, error }
-	const [bajando, setBajando] = useState(false)
-	const [error, setError] = useState('')
+	const { bajando, error, bajar: bajarCuentas, quitarError } = useBajarCuentas({ ctx, grande })
 	const pedir = () => {
 		const mia = claveLista
-		setError('')
+		quitarError()
 		tableroCuentasRequest(ctx, filtro, pagina)
 			.then(({ data }) => { if (vigente.current === mia) setLista({ ...data, clave: mia, filtro: claveMapa }) })
 			.catch((e) => { if (vigente.current === mia) setLista({ clave: mia, filtro: claveMapa, error: mensajeDeError(e, 'No se pudieron cargar las cuentas.') }) })
@@ -45,20 +46,14 @@ const PanelCuentas = ({ filtro, pagina, onPagina, ctx, clave, d, onFiltro, onCer
 	const pasarA = (p) => { onPagina(p); tabla.current?.scrollIntoView({ block: 'start' }) }
 	const enPagina = l ? Math.min(pagina, Math.max(1, Math.ceil((l.total ?? 0) / POR_PAGINA))) : pagina
 	useEffect(() => { if (l && !l.error && l.total && enPagina !== pagina) onPagina(enPagina) }, [enPagina, pagina, l]) // eslint-disable-line react-hooks/exhaustive-deps
-	const semana = SEMANAS.find((s) => s.clave === filtro.semana)
-	const deQue = semana ? `Cuentas que ${semana.frase}` : filtro.color ? `Cuentas ${SEMAFORO[filtro.color].plural}` : 'Cuentas de la colonia'
+	const deQue = filtro.color ? `Cuentas ${SEMAFORO[filtro.color].frase}` : 'Cuentas de la colonia'
+	const pasada = d && d.fecha !== d.hoy
 
 	const muchas = Boolean(l?.total) && l.total > (l.descarga_directa ?? Infinity)
-	const bajar = async () => {
-		if (muchas) { setBajando(true); setError(await grande.pedir(ctx, filtro, filtro.colonia ?? deQue)); setBajando(false); return }
-		setBajando(true)
-		setError('')
-		try { guardarArchivo(await tableroAsignarRequest(ctx, filtro), `cuentas-para-asignar-${ctx.dias}-dias-${d?.hoy ?? ''}.xlsx`) } catch (e) { setError(await errorDescarga(e)) } finally { setBajando(false) }
-	}
 
 	return (
 		<PanelLateral titulo={filtro.colonia ?? deQue} onCerrar={onCerrar} contenido={contenido}
-			subtitulo={`${filtro.colonia && (filtro.color || filtro.semana) ? `${deQue} · ` : ''}${l ? (l.error ? '' : plural(l.total, 'cuenta', 'cuentas')) : 'Cargando…'}`}>
+			subtitulo={`${filtro.colonia && filtro.color ? `${deQue} · ` : ''}${pasada ? `al ${fecha(d.fecha)} · ` : ''}${l ? (l.error ? '' : plural(l.total, 'cuenta', 'cuentas')) : 'Cargando…'}`}>
 			<>
 				{colonia && (
 					<Typography sx={{ fontSize: 13, color: colores.texto2, mb: 1.5, ...tnum }}>
@@ -70,27 +65,27 @@ const PanelCuentas = ({ filtro, pagina, onPagina, ctx, clave, d, onFiltro, onCer
 					</Typography>
 				)}
 				{base && filtro.colonia && (
-					<Box role="group" aria-label="Estado de las cuentas" sx={{ display: 'flex', flexWrap: 'wrap', gap: 1, mb: 1.5 }}>
-						<Pill activo={!filtro.color && !filtro.semana} onClick={() => onFiltro({ colonia: filtro.colonia })}>Todas · {numero(base.cuentas)}</Pill>
+					<Box role="group" aria-label="Color de las cuentas" sx={{ display: 'flex', flexWrap: 'wrap', gap: 1, mb: 1.5 }}>
+						<Pill activo={!filtro.color} onClick={() => onFiltro({ colonia: filtro.colonia })}>Todas · {numero(base.cuentas)}</Pill>
 						{ORDEN_SEMAFORO.filter((k) => base[k] || filtro.color === k).map((k) => (
-							<Pill key={k} activo={filtro.color === k || (k === 'amarillo' && Boolean(filtro.semana))} onClick={() => onFiltro({ colonia: filtro.colonia, color: k })}><Punto color={k} lado={8} />{SEMAFORO[k].texto} · {numero(base[k])}</Pill>
+							<Pill key={k} activo={filtro.color === k} onClick={() => onFiltro({ colonia: filtro.colonia, color: k })}><Punto color={k} lado={8} />{SEMAFORO[k].texto} · {numero(base[k])}</Pill>
 						))}
 					</Box>
 				)}
 				{filtro.colonia && <LimiteMapa alto={280}><MapaPuntos ctx={ctx} filtro={filtro} clave={claveMapa} /></LimiteMapa>}
 				{puedeExportar && (
 					<Box sx={{ mb: 2 }}>
-						<Button variant="contained" startIcon={<FileDownloadOutlinedIcon />} disabled={!l?.total || bajando || (muchas && grande.enCurso)} onClick={bajar}>{bajando ? 'Preparando…' : 'Descargar para asignar'}</Button>
+						<Button variant="contained" startIcon={<FileDownloadOutlinedIcon />} disabled={!l?.total || Boolean(bajando) || (muchas && grande.enCurso)} onClick={() => bajarCuentas(filtro, { total: l.total, directa: l.descarga_directa, que: filtro.colonia ?? deQue })}>{bajando ? 'Preparando…' : 'Descargar para asignar'}</Button>
 						<Typography sx={{ fontSize: 13, color: colores.texto3, mt: 0.75 }}>Un Excel con {l?.total ? `estas ${plural(l.total, 'cuenta', 'cuentas')}` : 'estas cuentas'}: eliges el gestor y la tarea de una lista y lo subes en Asignación › Manual.{muchas && ' Son muchas: se prepara aparte y te avisa aquí cuando esté; puedes seguir usando el tablero.'}</Typography>
 						<DescargaGrande grande={grande} />
 					</Box>
 				)}
-				{error && <Alert severity="error" sx={{ mb: 2 }} onClose={() => setError('')}>{error}</Alert>}
+				{error && <Alert severity="error" sx={{ mb: 2 }} onClose={quitarError}>{error}</Alert>}
 				{l?.adeudo?.mes && <Typography sx={{ fontSize: 12, color: colores.texto3, mb: 1 }}>{textoAdeudo(l.adeudo)}</Typography>}
 				<Box ref={tabla} sx={{ scrollMarginTop: 72 }} />
 				{!l ? <Box aria-busy="true" aria-label="Cargando las cuentas">{Array.from({ length: 8 }).map((_, i) => <Skeleton key={i} height={44} />)}</Box>
 					: l.error ? <Alert severity="error" action={<Button color="inherit" size="small" onClick={() => { setLista(null); pedir() }}>Reintentar</Button>}>{l.error}</Alert>
-						: l.total === 0 ? <Typography sx={{ color: colores.texto2 }}>Ninguna cuenta con este estado.</Typography> : (
+						: l.total === 0 ? <Typography sx={{ color: colores.texto2 }}>Ninguna cuenta de este color.</Typography> : (
 							<Box aria-busy={cambiandoPagina} sx={{ opacity: cambiandoPagina ? 0.45 : 1 }}>
 								<Table size="small" aria-label="Cuentas" sx={{ '& td, & th': { fontSize: 13, px: '8px', verticalAlign: 'top' }, tableLayout: 'fixed' }}>
 									<TableHead><TableRow><TableCell sx={{ width: '44%' }}>Cuenta</TableCell><TableCell>Última visita</TableCell>{l.ve_adeudo && <TableCell sx={{ ...celda, width: 124 }}>Adeudo</TableCell>}</TableRow></TableHead>
@@ -104,7 +99,7 @@ const PanelCuentas = ({ filtro, pagina, onPagina, ctx, clave, d, onFiltro, onCer
 												</TableCell>
 												<TableCell>
 													<Box component="span" sx={{ display: 'inline-flex', alignItems: 'center', gap: 0.75, color: colores.tinta }}><Punto color={c.color} lado={8} />{SEMAFORO[c.color].texto}</Box>
-													{c.ultima_visita && <Typography sx={{ fontSize: 12, color: colores.texto2, ...tnum }}>{fecha(c.ultima_visita)} · {lugar(c.quedan)}</Typography>}
+													{c.ultima_visita && <Typography sx={{ fontSize: 12, color: colores.texto2, ...tnum }}>{fecha(c.ultima_visita)}{lugar(c) && ` · ${lugar(c)}`}</Typography>}
 													{c.gestor && <Typography sx={{ fontSize: 12, color: colores.texto3 }}>{c.gestor}</Typography>}
 													{c.asignada_a && <Typography sx={{ fontSize: 12, color: colores.texto3 }}>Asignada a {c.asignada_a}</Typography>}
 												</TableCell>

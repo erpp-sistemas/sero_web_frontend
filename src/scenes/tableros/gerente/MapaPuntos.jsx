@@ -11,22 +11,22 @@ import { AvisoMapa } from '../../../components/mapa/LimiteMapa'
 import { MAPBOX_TOKEN } from '../../../config/mapbox'
 import { colores } from '../../../tema/seroTheme'
 import { DETALLE_WEBGL, crearMapa, quitarMapa } from '../../../utils/mapaSeguro'
-import { ORDEN_SEMAFORO, SEMAFORO, numero, plural } from './comun'
+import { BORDE_SEMAFORO, ORDEN_SEMAFORO, SEMAFORO, numero, plural } from './comun'
 
 const FUENTE = 'cuentas'
 const ALTO = 280
-const COLORES = ORDEN_SEMAFORO // mismo orden que el servidor: verde, amarillo, rojo, gris
+const COLORES = ORDEN_SEMAFORO // mismo orden que el servidor
 const TOTAL = ['+', ...COLORES.map((k) => ['get', k])]
 const MAYOR = ['max', ...COLORES.map((k) => ['get', k])]
-const RELLENO = ['case', ...COLORES.slice(0, -1).flatMap((k) => [['==', ['get', k], MAYOR], SEMAFORO[k].hex]), SEMAFORO.gris.hex]
+const RELLENO = ['case', ...COLORES.slice(0, -1).flatMap((k) => [['==', ['get', k], MAYOR], SEMAFORO[k].hex]), SEMAFORO[COLORES.at(-1)].hex]
 
-// Número legible sobre cada color: blanco en verde y rojo, oscuro en ámbar y gris.
-const NUMERO = ['case', ['==', ['get', 'verde'], MAYOR], '#FFFFFF', ['==', ['get', 'amarillo'], MAYOR], colores.tinta, ['==', ['get', 'rojo'], MAYOR], '#FFFFFF', colores.tinta]
+// Número legible sobre cada color.
+const NUMERO = ['case', ...COLORES.slice(0, -1).flatMap((k) => [['==', ['get', k], MAYOR], SEMAFORO[k].tinta]), SEMAFORO[COLORES.at(-1)].tinta]
 
 const geojson = (d) => ({
 	type: 'FeatureCollection',
 	features: d.agrupado
-		? d.grupos.map(([lat, lon, v, a, r, g, cuenta]) => ({ type: 'Feature', geometry: { type: 'Point', coordinates: [lon, lat] }, properties: { verde: v, amarillo: a, rojo: r, gris: g, ...(cuenta ? { cuenta } : {}) } }))
+		? d.grupos.map(([lat, lon, ...n]) => ({ type: 'Feature', geometry: { type: 'Point', coordinates: [lon, lat] }, properties: { ...Object.fromEntries(COLORES.map((k, i) => [k, n[i]])), ...(n[COLORES.length] ? { cuenta: n[COLORES.length] } : {}) } }))
 		: d.puntos.map(([lat, lon, c, cuenta]) => ({ type: 'Feature', geometry: { type: 'Point', coordinates: [lon, lat] }, properties: { ...Object.fromEntries(COLORES.map((k, i) => [k, i === c ? 1 : 0])), cuenta } })),
 })
 // Se encuadra lo que está junto: un punto mal capturado (a veces en otro estado) no debe alejar el mapa. Lejos = más de 4 veces la distancia al
@@ -51,7 +51,7 @@ const etiqueta = (p) => {
 	titulo.textContent = p.cuenta ?? plural(n, 'cuenta', 'cuentas')
 	const detalle = document.createElement('div')
 	detalle.style.color = colores.texto2
-	detalle.textContent = p.cuenta ? SEMAFORO[COLORES.find((k) => p[k])]?.texto ?? '' : COLORES.filter((k) => p[k]).map((k) => `${numero(p[k])} ${SEMAFORO[k].plural}`).join(' · ')
+	detalle.textContent = p.cuenta ? SEMAFORO[COLORES.find((k) => p[k])]?.texto ?? '' : COLORES.filter((k) => p[k]).map((k) => `${numero(p[k])} ${SEMAFORO[k].frase}`).join(' · ')
 	nodo.append(titulo, detalle)
 	return nodo
 }
@@ -87,7 +87,7 @@ const MapaPuntos = ({ ctx, filtro, clave }) => {
 			m.addSource(FUENTE, { type: 'geojson', data: datos, cluster: true, clusterRadius: 44, clusterMaxZoom: 16, clusterProperties: Object.fromEntries(COLORES.map((k) => [k, ['+', ['get', k]]])) })
 			m.addLayer({
 				id: FUENTE, type: 'circle', source: FUENTE,
-				paint: { 'circle-radius': ['step', TOTAL, 6, 2, 12, 20, 16, 100, 20, 1000, 26], 'circle-color': RELLENO, 'circle-opacity': 0.85, 'circle-stroke-color': '#FFFFFF', 'circle-stroke-width': 1.5 },
+				paint: { 'circle-radius': ['step', TOTAL, 6, 2, 12, 20, 16, 100, 20, 1000, 26], 'circle-color': RELLENO, 'circle-opacity': 0.85, 'circle-stroke-color': BORDE_SEMAFORO, 'circle-stroke-width': 1 },
 			})
 			m.addLayer({
 				id: `${FUENTE}-n`, type: 'symbol', source: FUENTE, filter: ['>', TOTAL, 1],
@@ -122,7 +122,7 @@ const MapaPuntos = ({ ctx, filtro, clave }) => {
 				: falla ? <AvisoMapa alto={ALTO} titulo={falla === 'perdido' ? 'El mapa dejó de responder' : 'No se pudo cargar el mapa en este navegador'} detalle={DETALLE_WEBGL} onReintentar={() => { setFalla(null); setIntento((i) => i + 1) }} />
 					: <Box ref={contenedor} role="region" aria-label="Mapa de las cuentas de la colonia. Las mismas cuentas están en la tabla." sx={{ height: ALTO, border: `1px solid ${colores.linea}`, borderRadius: '4px', overflow: 'hidden' }} />}
 			<Typography sx={{ fontSize: 12, color: colores.texto3, mt: 0.5 }}>
-				{d.agrupado ? `Son muchas cuentas: el mapa las junta por zonas de unos ${numero(d.metros)} m.` : 'Donde hay varias juntas, el número dice cuántas; clic para acercar.'} El color es el estado que más se repite.
+				{d.agrupado ? `Son muchas cuentas: el mapa las junta por zonas de unos ${numero(d.metros)} m.` : 'Donde hay varias juntas, el número dice cuántas; clic para acercar.'} El color es el que más se repite.
 				{sin > 0 && ` ${numero(sin)} no ${sin === 1 ? 'aparece porque no tiene' : 'aparecen porque no tienen'} posición.`}
 				{marco.lejos > 0 && ` ${numero(marco.lejos)} ${marco.lejos === 1 ? 'está' : 'están'} lejos de las demás: puede ser una posición mal capturada; aleja el mapa para ${marco.lejos === 1 ? 'verla' : 'verlas'}.`}
 			</Typography>

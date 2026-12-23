@@ -2,9 +2,9 @@
 import PropTypes from 'prop-types'
 import { Alert, Box, Button, ButtonBase, Skeleton, Typography } from '@mui/material'
 import { colores } from '../../../tema/seroTheme'
-import { SEMAFORO, numero, pct, pesos, tnum } from './comun'
+import { BORDE_SEMAFORO, SEMAFORO, numero, pct, pesos, tnum } from './comun'
 
-export const Punto = ({ color, lado = 10 }) => <Box component="span" aria-hidden sx={{ display: 'inline-block', width: lado, height: lado, borderRadius: '50%', bgcolor: SEMAFORO[color].hex, flexShrink: 0 }} />
+export const Punto = ({ color, lado = 10 }) => <Box component="span" aria-hidden sx={{ display: 'inline-block', width: lado, height: lado, borderRadius: '50%', bgcolor: SEMAFORO[color].hex, border: `1px solid ${BORDE_SEMAFORO}`, flexShrink: 0 }} />
 Punto.propTypes = { color: PropTypes.string.isRequired, lado: PropTypes.number }
 
 export const Pill = ({ activo, onClick, children, disabled }) => (

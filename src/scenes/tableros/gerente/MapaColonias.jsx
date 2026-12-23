@@ -1,5 +1,5 @@
-// S08-c: un círculo por colonia, en el centro de sus cuentas. Tamaño = cuántas cuentas (del color elegido, o todas); color = el estado elegido o el
-// que más cuentas tiene. El borde blanco separa los que se encima. Mismo cuidado que MapaHoy con WebGL (utils/mapaSeguro.js).
+// S08-c: un círculo por colonia, en el centro de sus cuentas. Tamaño = cuántas cuentas (del color elegido, o todas); color = el elegido o el que más
+// cuentas tiene en la colonia (no el más urgente: una sola cuenta en rojo pintaría toda la colonia; plan, 3 c-2). El borde separa los que se enciman. Mismo cuidado que MapaHoy con WebGL (utils/mapaSeguro.js).
 import { useEffect, useMemo, useRef, useState } from 'react'
 import PropTypes from 'prop-types'
 import { Box, Typography } from '@mui/material'
@@ -9,12 +9,11 @@ import { MAPBOX_TOKEN } from '../../../config/mapbox'
 import { colores } from '../../../tema/seroTheme'
 import { DETALLE_WEBGL, crearMapa, quitarMapa } from '../../../utils/mapaSeguro'
 import { AvisoMapa } from '../../../components/mapa/LimiteMapa'
-import { ORDEN_SEMAFORO, SEMAFORO, numero } from './comun'
+import { BORDE_SEMAFORO, ORDEN_SEMAFORO, SEMAFORO, colorDominante, numero } from './comun'
 import { Punto } from './piezas'
 
 const FUENTE = 'colonias'
 const ALTO = 400
-const dominante = (c) => ORDEN_SEMAFORO.reduce((m, k) => (c[k] > c[m] ? k : m), 'verde')
 
 const geojson = (colonias, color, elegida) => {
 	const lista = colonias.filter((c) => c.lat && c.lon && (color ? c[color] : c.cuentas) > 0)
@@ -27,7 +26,7 @@ const geojson = (colonias, color, elegida) => {
 				type: 'Feature',
 				geometry: { type: 'Point', coordinates: [c.lon, c.lat] },
 				// El área (no el radio) crece con las cuentas.
-				properties: { colonia: c.colonia, n, radio: 4 + 26 * Math.sqrt(n / mayor), relleno: SEMAFORO[color || dominante(c)].hex, elegida: c.colonia === elegida ? 1 : 0, texto: ORDEN_SEMAFORO.filter((k) => c[k]).map((k) => `${numero(c[k])} ${SEMAFORO[k].plural}`).join(' · ') },
+				properties: { colonia: c.colonia, n, radio: 4 + 26 * Math.sqrt(n / mayor), relleno: SEMAFORO[color || colorDominante(c)].hex, elegida: c.colonia === elegida ? 1 : 0, texto: ORDEN_SEMAFORO.filter((k) => c[k]).map((k) => `${numero(c[k])} ${SEMAFORO[k].frase}`).join(' · ') },
 			}
 		}),
 	}
@@ -73,8 +72,8 @@ const MapaColonias = ({ colonias, color, elegida, onColonia, claveEncuadre }) =>
 					id: FUENTE, type: 'circle', source: FUENTE,
 					layout: { 'circle-sort-key': ['-', 0, ['get', 'radio']] }, // los chicos encima: siempre se pueden tocar
 					paint: {
-						'circle-radius': ['get', 'radio'], 'circle-color': ['get', 'relleno'], 'circle-opacity': 0.75,
-						'circle-stroke-color': ['case', ['==', ['get', 'elegida'], 1], colores.tinta, '#FFFFFF'], 'circle-stroke-width': ['case', ['==', ['get', 'elegida'], 1], 3, 1.5],
+						'circle-radius': ['get', 'radio'], 'circle-color': ['get', 'relleno'], 'circle-opacity': 0.85,
+						'circle-stroke-color': ['case', ['==', ['get', 'elegida'], 1], colores.tinta, BORDE_SEMAFORO], 'circle-stroke-width': ['case', ['==', ['get', 'elegida'], 1], 3, 1],
 					},
 				})
 				m.on('mousemove', FUENTE, (e) => {
@@ -125,7 +124,7 @@ const MapaColonias = ({ colonias, color, elegida, onColonia, claveEncuadre }) =>
 					: <Box ref={contenedor} role="region" aria-label="Mapa de colonias. Las mismas colonias están en la tabla." sx={{ height: ALTO, border: `1px solid ${colores.linea}`, borderRadius: '4px', overflow: 'hidden' }} />}
 			<Box sx={{ display: 'flex', flexWrap: 'wrap', columnGap: 2, rowGap: 0.5, mt: 1, fontSize: 12, color: colores.texto2 }}>
 				{(color ? [color] : ORDEN_SEMAFORO).map((k) => <Box key={k} component="span" sx={{ display: 'inline-flex', alignItems: 'center', gap: 0.75 }}><Punto color={k} /> {SEMAFORO[k].texto}</Box>)}
-				<span>{color ? `Más grande = más cuentas ${SEMAFORO[color].plural}.` : 'Más grande = más cuentas. El color es el estado que más se repite en la colonia.'}{sinPunto > 0 && ` ${numero(sinPunto)} ${sinPunto === 1 ? 'colonia no aparece' : 'colonias no aparecen'}: sus cuentas no tienen posición.`}</span>
+				<span>{color ? `Más grande = más cuentas ${SEMAFORO[color].frase}.` : 'Más grande = más cuentas. El color es el que más cuentas tiene en la colonia; para ver dónde están las de otro color, elige su tarjeta.'}{sinPunto > 0 && ` ${numero(sinPunto)} ${sinPunto === 1 ? 'colonia no aparece' : 'colonias no aparecen'}: sus cuentas no tienen posición.`}</span>
 			</Box>
 			<Typography sx={{ fontSize: 12, color: colores.texto3, mt: 0.5 }}>Clic en una colonia para ver sus cuentas.</Typography>
 		</Box>

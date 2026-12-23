@@ -1,4 +1,4 @@
-// S08-b: las cosas de "Qué hacer esta semana", desde lo mismo que muestran las demás secciones (hasta 5, en orden de lo que cuesta no hacerlas).
+// S08-b: las cosas de "Qué hacer esta semana" (territorio = siempre el semáforo de HOY, aunque abajo se vea otra fecha), desde lo mismo que muestran las demás secciones (hasta 5, en orden de lo que cuesta no hacerlas).
 import { fecha, nombreMes, numero, pesos, plural } from './comun'
 
 const suma = (lista, f) => lista.reduce((s, x) => s + f(x), 0)
@@ -18,15 +18,15 @@ export const tareasDe = ({ resumen, gente, territorio, evidencia, enlaces, abrir
 		}
 	}
 	if (territorio) {
-		const s = territorio.total.semanas['7']
-		if (s?.cuentas) {
-			const primera = [...territorio.colonias].sort((a, b) => (b.por_semana?.['7'] ?? 0) - (a.por_semana?.['7'] ?? 0))[0]
-			const enPrimera = primera?.por_semana?.['7'] ?? 0
+		const s = { cuentas: territorio.total.rojo, adeudo: territorio.total.adeudo_rojo }
+		if (s.cuentas) {
+			const primera = [...territorio.colonias].sort((a, b) => b.rojo - a.rojo)[0]
+			const enPrimera = primera?.rojo ?? 0
 			t.push({
 				clave: 'por_vencer',
 				titulo: `Vuelve a visitar ${plural(s.cuentas, 'cuenta que vence', 'cuentas que vencen')} esta semana`,
-				detalle: `En 7 días su última visita deja de contar y, si pagan, el pago ya no es válido.${territorio.ve_dinero ? ` Adeudan ${pesos(s.adeudo)}.` : ''}${enPrimera ? ` Empieza por ${primera.colonia} (${numero(enPrimera)}).` : ''}`,
-				acciones: [{ texto: 'Ver las cuentas', hacer: () => abrirLista({ semana: '7' }) }, ...(enPrimera ? [{ texto: 'Ver la colonia', hacer: () => abrirLista({ colonia: primera.colonia, semana: '7' }) }] : [])],
+				detalle: `En 7 días su última visita deja de contar y, si pagan, el pago ya no es válido.${s.adeudo !== null ? ` Adeudan ${pesos(s.adeudo)}.` : ''}${enPrimera ? ` Empieza por ${primera.colonia} (${numero(enPrimera)}).` : ''}`,
+				acciones: [{ texto: 'Ver las cuentas', hacer: () => abrirLista({ color: 'rojo', hoy: true }) }, ...(enPrimera ? [{ texto: 'Ver la colonia', hacer: () => abrirLista({ colonia: primera.colonia, color: 'rojo', hoy: true }) }] : [])],
 			})
 		}
 	}
@@ -42,13 +42,13 @@ export const tareasDe = ({ resumen, gente, territorio, evidencia, enlaces, abrir
 		}
 	}
 	if (territorio) {
-		const c = [...territorio.colonias].filter((x) => x.gris >= territorio.colonia_chica).sort((a, b) => (territorio.ve_dinero ? b.adeudo_gris - a.adeudo_gris : b.gris - a.gris))[0]
+		const c = [...territorio.colonias].filter((x) => x.negro >= territorio.colonia_chica).sort((a, b) => b.adeudo_negro - a.adeudo_negro || b.negro - a.negro)[0]
 		if (c) {
 			t.push({
 				clave: 'nunca',
 				titulo: `Manda a alguien a ${c.colonia}`,
-				detalle: `${plural(c.gris, 'cuenta nunca visitada', 'cuentas nunca visitadas')}${territorio.ve_dinero ? `, que deben ${pesos(c.adeudo_gris)}: es la colonia con más adeudo sin visitar` : ': es la colonia con más cuentas sin visitar'}.`,
-				acciones: [{ texto: 'Ver las cuentas', hacer: () => abrirLista({ colonia: c.colonia, color: 'gris' }) }],
+				detalle: `${plural(c.negro, 'cuenta sin gestión', 'cuentas sin gestión')}${c.adeudo_negro !== null ? `, que deben ${pesos(c.adeudo_negro)}: es la colonia con más adeudo sin visitar` : ': es la colonia con más cuentas sin visitar'}.`,
+				acciones: [{ texto: 'Ver las cuentas', hacer: () => abrirLista({ colonia: c.colonia, color: 'negro', hoy: true }) }],
 			})
 		}
 	}
