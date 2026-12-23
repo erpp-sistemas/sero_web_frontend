@@ -2,7 +2,7 @@
 import { useEffect, useState } from 'react'
 import PropTypes from 'prop-types'
 import { Alert, Button, Dialog, DialogActions, DialogContent, DialogTitle, MenuItem, OutlinedInput, Select, Typography } from '@mui/material'
-import { colores, letra, pesoLetra } from '../../../tema/nombres'
+import { altos, colores, letra, pesoLetra } from '../../../tema/nombres'
 import { mensajeDeError } from '../../../api/usuariosAdmin'
 import { Campo } from '../../usuarios/componentes/comunes'
 import { estiloInput } from '../../usuarios/componentes/utilidades'
@@ -79,7 +79,7 @@ const DialogoRol = ({ modo, rol, roles, idRolActor, nivelActor, onCerrar, onCrea
 					)}
 					{modo === 'nuevo' && (
 						<Campo id="rol-base" etiqueta="Rol base" obligatorio ayuda="El que conserva en reportes y en la app. Su nivel es el del rol base.">
-							<Select id="rol-base" value={idBase} onChange={(e) => setIdBase(e.target.value)} displayEmpty fullWidth size="small" sx={{ height: 40 }}>
+							<Select id="rol-base" value={idBase} onChange={(e) => setIdBase(e.target.value)} displayEmpty fullWidth size="small" sx={{ height: altos.control }}>
 								<MenuItem value="" disabled>
 									Elige un rol
 								</MenuItem>
@@ -93,7 +93,7 @@ const DialogoRol = ({ modo, rol, roles, idRolActor, nivelActor, onCerrar, onCrea
 					)}
 					{(modo === 'nuevo' || modo === 'copiar') && (
 						<Campo id="rol-copiar" etiqueta={modo === 'nuevo' ? 'Empezar con los permisos de' : 'Copiar los permisos de'} ayuda={modo === 'nuevo' ? 'Si no eliges, empieza con los del rol base.' : 'Reemplaza lo marcado en la matriz; nada se guarda hasta que revises y guardes.'}>
-							<Select id="rol-copiar" value={copiarDe} onChange={(e) => setCopiarDe(e.target.value)} displayEmpty fullWidth size="small" sx={{ height: 40 }}>
+							<Select id="rol-copiar" value={copiarDe} onChange={(e) => setCopiarDe(e.target.value)} displayEmpty fullWidth size="small" sx={{ height: altos.control }}>
 								<MenuItem value="" disabled={modo === 'copiar'}>
 									{modo === 'nuevo' ? 'Los del rol base' : 'Elige un rol'}
 								</MenuItem>

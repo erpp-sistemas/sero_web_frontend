@@ -8,7 +8,9 @@ import * as MUIIcons from '@mui/icons-material'
 import KeyboardDoubleArrowLeftIcon from '@mui/icons-material/KeyboardDoubleArrowLeft'
 import KeyboardDoubleArrowRightIcon from '@mui/icons-material/KeyboardDoubleArrowRight'
 import ExpandMoreIcon from '@mui/icons-material/ExpandMore'
-import { colores, esquinas, iconos, letra, medidas, sombras } from '../../tema/nombres'
+import Logo from '../../tema/Logo' // S13
+import { useHoja } from '../../tema/hojas'
+import { colores, esquinas, fuentes, iconos, letra, medidas, sombras } from '../../tema/nombres'
 import { rutaAbsoluta } from '../../hooks/useMenusUsuario'
 
 const CLAVE_GRUPOS = 'sero.menu.gruposAbiertos'
@@ -39,7 +41,7 @@ const ItemMenu = ({ item, activo, onIr }) => (
 			px: 1.5,
 			gap: 1.25,
 			justifyContent: 'flex-start',
-			borderRadius: esquinas.tarjeta,
+			borderRadius: esquinas.control,
 			color: activo ? colores.tinta : colores.texto2,
 			backgroundColor: activo ? colores.seleccion : 'transparent',
 			fontSize: letra.cuerpo,
@@ -81,7 +83,7 @@ const ContenidoMenu = ({ grupos, cargando, error, cerrado, onAlternar, onIr, esA
 			>
 				{!cerrado && (
 					<ButtonBase onClick={() => onIr({ ruta: '/home' })} aria-label="Ir al inicio" sx={{ borderRadius: esquinas.control }}>
-						<img src="/sero-logo.png" alt="SERO" style={{ height: 24, width: 'auto', display: 'block' }} />
+						<Logo alto={24} />
 					</ButtonBase>
 				)}
 				{mostrarAlternar && (
@@ -133,7 +135,7 @@ const ContenidoMenu = ({ grupos, cargando, error, cerrado, onAlternar, onIr, esA
 										mx: 'auto',
 										mb: 0.5,
 										display: 'flex',
-										borderRadius: esquinas.tarjeta,
+										borderRadius: esquinas.control,
 										backgroundColor: tieneActiva ? colores.seleccion : 'transparent',
 										color: tieneActiva ? colores.marino : colores.texto3,
 										'&::before': tieneActiva
@@ -158,7 +160,7 @@ const ContenidoMenu = ({ grupos, cargando, error, cerrado, onAlternar, onIr, esA
 									height: 28,
 									px: 1.5,
 									justifyContent: 'space-between',
-									borderRadius: esquinas.tarjeta,
+									borderRadius: esquinas.control,
 									// Grupo cerrado que contiene la pantalla actual: título en marino y peso 500.
 									color: tieneActiva && !abierto ? colores.marino : colores.texto3,
 									fontWeight: tieneActiva && !abierto ? 500 : 400,
@@ -234,6 +236,7 @@ ContenidoMenu.propTypes = {
 const MenuLateral = ({ grupos, cargando, error, cerrado, onAlternar, esMovil, abiertoMovil, onCerrarMovil }) => {
 	const navigate = useNavigate()
 	const location = useLocation()
+	const tema = useHoja()
 
 	const esActiva = useMemo(() => (ruta) => rutaAbsoluta(ruta) === location.pathname, [location.pathname])
 
@@ -275,7 +278,7 @@ const MenuLateral = ({ grupos, cargando, error, cerrado, onAlternar, esMovil, ab
 		// eslint-disable-next-line react-hooks/exhaustive-deps
 	}, [location.pathname])
 
-	const fondo = { backgroundColor: colores.banda, borderRight: `1px solid ${colores.linea}` }
+	const fondo = { backgroundColor: colores.menuLateral, color: colores.tinta, fontFamily: fuentes.texto, borderRight: `1px solid ${colores.linea}` }
 
 	if (esMovil) {
 		return (
@@ -289,6 +292,7 @@ const MenuLateral = ({ grupos, cargando, error, cerrado, onAlternar, esMovil, ab
 	return (
 		<Box
 			component="aside"
+			data-tema={tema}
 			sx={{
 				...fondo,
 				width: ancho,

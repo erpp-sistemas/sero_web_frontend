@@ -6,7 +6,20 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <!-- <meta http-equiv="Content-Security-Policy" content="upgrade-insecure-requests" /> -->
     <title>SER0</title>
-    <!-- S02-H2.1: tipografía del diseño nuevo (docs/DESIGN.md) -->
+    <!-- S13-1b: pone el fondo del tema antes de que cargue la web, para que en oscuro no se vea un destello blanco.
+         Usa la misma clave que src/tema/modo.js (CLAVE_ULTIMO) y el lienzo oscuro de src/tema/tokens.js; tests/tema.test.mjs lo comprueba. -->
+    <script>
+      try {
+        var tema = localStorage.getItem('sero.tema.ultimo')
+        if (tema === 'oscuro' || (tema === 'sistema' && matchMedia('(prefers-color-scheme: dark)').matches)) document.documentElement.dataset.modo = 'oscuro'
+      } catch (e) { /* sin almacenamiento local: claro */ }
+    </script>
+    <style>
+      html[data-modo='oscuro'], html[data-modo='oscuro'] body { background-color: #121214; }
+    </style>
+    <!-- S13-1b: Geist, letra del diseño nuevo, servida desde el proyecto (src/tema/letra.css) -->
+    <link rel="preload" as="font" type="font/woff2" href="/src/assets/letra/geist-latin-wght-normal.woff2" crossorigin />
+    <!-- Inter Tight: solo pantallas que siguen con el tema anterior. JetBrains Mono: cuentas y coordenadas -->
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@300;400;500&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" />

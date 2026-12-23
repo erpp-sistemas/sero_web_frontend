@@ -30,7 +30,7 @@ const Columna = ({ titulo, opciones, idSeleccionado, campoId, campoNombre, onEle
 							onClick={() => onElegir(op)}
 							sx={{
 								mx: 1,
-								borderRadius: esquinas.tarjeta,
+								borderRadius: esquinas.control,
 								fontSize: letra.cuerpo,
 								color: elegido ? colores.tinta : colores.texto2,
 								'&.Mui-selected, &.Mui-selected:hover': { backgroundColor: colores.seleccion },
@@ -99,7 +99,7 @@ const SelectorContexto = ({ soloPlaza = false, sinProceso = false }) => {
 					gap: 0.5,
 					maxWidth: '100%',
 					minWidth: 0,
-					borderRadius: esquinas.tarjeta,
+					borderRadius: esquinas.control,
 					border: `1px solid ${colores.linea}`,
 					color: colores.tinta,
 					fontSize: letra.cuerpo,

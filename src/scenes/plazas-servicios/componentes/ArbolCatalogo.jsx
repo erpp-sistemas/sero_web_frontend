@@ -8,7 +8,7 @@ import { Box, ButtonBase, InputAdornment, OutlinedInput, Typography } from '@mui
 import SearchIcon from '@mui/icons-material/Search'
 import ChevronRightIcon from '@mui/icons-material/ChevronRight'
 import ExpandMoreIcon from '@mui/icons-material/ExpandMore'
-import { colores, esquinas, letra } from '../../../tema/nombres'
+import { altos, colores, esquinas, letra } from '../../../tema/nombres'
 import { focoVisible } from '../../usuarios/componentes/utilidades'
 import { ChipEstado } from '../../usuarios/componentes/comunes'
 import { normalizar, plural } from './utilidadesCatalogo'
@@ -124,7 +124,7 @@ Nodo.propTypes = {
 }
 
 const Titulo = ({ children }) => (
-	<Typography component="h2" sx={{ fontSize: letra.nota, textTransform: 'uppercase', letterSpacing: '0.04em', color: colores.texto3, px: 1.5, pt: 2, pb: 0.5 }}>
+	<Typography component="h2" sx={{ fontSize: letra.nota, fontWeight: 500, color: colores.texto3, px: 1.5, pt: 2, pb: 0.5 }}>
 		{children}
 	</Typography>
 )
@@ -162,7 +162,7 @@ const ArbolCatalogo = ({ catalogo, buscar, onBuscar, filtro, onFiltro, seleccion
 						<SearchIcon fontSize="small" sx={{ color: colores.texto3 }} />
 					</InputAdornment>
 				}
-				sx={{ width: '100%', height: 36, bgcolor: colores.tarjeta }}
+				sx={{ width: '100%', height: altos.control, bgcolor: colores.tarjeta }}
 			/>
 			<Box role="group" aria-label="Estado" sx={{ display: 'flex', gap: 1, mt: 1.5, flexWrap: 'wrap' }}>
 				{FILTROS_ESTADO.map((f) => (

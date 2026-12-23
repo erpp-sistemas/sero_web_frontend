@@ -6,7 +6,7 @@ import { useMemo, useState } from 'react'
 import PropTypes from 'prop-types'
 import { Box, Checkbox, InputAdornment, OutlinedInput, Tooltip, Typography } from '@mui/material'
 import SearchIcon from '@mui/icons-material/Search'
-import { colores, esquinas, letra } from '../../tema/nombres'
+import { altos, colores, esquinas, letra } from '../../tema/nombres'
 import { columnasUsadas, ACCIONES, accionPropia, nombrePropio } from './arbolPermisos'
 
 const MARCAS = {
@@ -19,7 +19,7 @@ const normalizar = (t) => (t ?? '').normalize('NFD').replace(/[̀-ͯ]/g, '').toL
 const Celda = ({ permiso, etiqueta, valor, marca, bloqueo, deshabilitado, onCambiar }) => {
 	if (!permiso) {
 		return (
-			<Box component="td" sx={{ textAlign: 'center', color: colores.deshabilitado, borderBottom: `1px solid ${colores.linea}`, px: 1 }}>
+			<Box component="td" sx={{ textAlign: 'center', color: colores.texto3, borderBottom: `1px solid ${colores.linea}`, px: 1 }}>
 				<span aria-hidden>—</span>
 				<Box component="span" sx={visuallyHidden}>No aplica</Box>
 			</Box>
@@ -33,7 +33,7 @@ const Celda = ({ permiso, etiqueta, valor, marca, bloqueo, deshabilitado, onCamb
 			disabled={deshabilitado || Boolean(bloqueo)}
 			onChange={(e) => onCambiar(permiso, e.target.checked)}
 			inputProps={{ 'aria-label': `${etiqueta}${m ? ` (${m.nombre.toLowerCase()})` : ''}${bloqueo ? `. ${bloqueo}` : ''}` }}
-			sx={{ p: 0.5, color: colores.borde, '&.Mui-checked': { color: colores.marino }, '&.Mui-checked.Mui-disabled': { color: colores.texto3 } }}
+			sx={{ p: 0.5, color: colores.texto3, '&.Mui-checked': { color: colores.marino }, '&.Mui-checked.Mui-disabled': { color: colores.texto3 } }}
 		/>
 	)
 	return (
@@ -116,7 +116,7 @@ const CuadriculaPermisos = ({ grupos, acciones = ACCIONES, valor, onCambiar, mar
 			)
 		})
 
-	const encabezado = { position: 'sticky', top: 0, zIndex: 1, bgcolor: colores.banda, borderBottom: `1px solid ${colores.linea}`, fontSize: letra.nota, fontWeight: 400, color: colores.texto3, textTransform: 'uppercase', letterSpacing: '0.04em', px: 1, py: 1 }
+	const encabezado = { position: 'sticky', top: 0, zIndex: 1, bgcolor: colores.banda, borderBottom: `1px solid ${colores.linea}`, fontSize: letra.nota, fontWeight: 500, color: colores.texto3, px: 1, py: 1 }
 
 	return (
 		<Box>
@@ -131,7 +131,7 @@ const CuadriculaPermisos = ({ grupos, acciones = ACCIONES, valor, onCambiar, mar
 						<SearchIcon fontSize="small" sx={{ color: colores.texto3 }} />
 					</InputAdornment>
 				}
-				sx={{ mb: 1.5, width: { xs: '100%', sm: 320 }, height: 36, bgcolor: colores.tarjeta }}
+				sx={{ mb: 1.5, width: { xs: '100%', sm: 320 }, height: altos.control, bgcolor: colores.tarjeta }}
 			/>
 			{leyenda && <Leyenda textos={leyenda} />}
 			<Box sx={{ border: `1px solid ${colores.linea}`, borderRadius: esquinas.tarjeta, maxHeight: alto, overflow: 'auto', bgcolor: colores.tarjeta }}>
@@ -142,7 +142,7 @@ const CuadriculaPermisos = ({ grupos, acciones = ACCIONES, valor, onCambiar, mar
 								Pantalla
 							</Box>
 							{columnas.map((c) => (
-								<Box component="th" scope="col" key={c.codigo} sx={{ ...encabezado, textAlign: 'center', width: 80, lineHeight: 1.2, fontSize: letra.chica, letterSpacing: '0.02em', px: 0.5 }}>
+								<Box component="th" scope="col" key={c.codigo} sx={{ ...encabezado, textAlign: 'center', width: 80, lineHeight: 1.2, fontSize: letra.chica, px: 0.5 }}>
 									{c.nombre}
 									{c.es_especial && (
 										<Box component="span" sx={{ display: 'block', textTransform: 'none', letterSpacing: 0, color: colores.aviso, fontSize: letra.chica }}>
@@ -163,7 +163,7 @@ const CuadriculaPermisos = ({ grupos, acciones = ACCIONES, valor, onCambiar, mar
 						)}
 						{visibles.map((g) => [
 							<Box component="tr" key={g.codigo} sx={{ bgcolor: colores.banda }}>
-								<Box component="th" scope="row" sx={{ textAlign: 'left', px: 2, py: 0.5, borderBottom: `1px solid ${colores.linea}`, fontSize: letra.nota, fontWeight: 400, color: colores.texto3, textTransform: 'uppercase', letterSpacing: '0.04em' }}>
+								<Box component="th" scope="row" sx={{ textAlign: 'left', px: 2, py: 0.5, borderBottom: `1px solid ${colores.linea}`, fontSize: letra.nota, fontWeight: 500, color: colores.texto3 }}>
 									{g.nombre}
 									<Box component="span" sx={visuallyHidden}> (grupo del menú)</Box>
 								</Box>

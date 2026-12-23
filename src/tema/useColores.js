@@ -4,7 +4,7 @@ import { useHoja } from './hojas'
 import { temas } from './tokens'
 
 const reales = (t) => ({ ...t.colores, letra: t.letra, esquinas: t.esquinas, fuente: t.fuentes.texto, mapa: t.mapa })
-const VALORES = { claro: reales(temas.claro), anterior: reales(temas.anterior) }
+const VALORES = { claro: reales(temas.claro), oscuro: reales(temas.oscuro), anterior: reales(temas.anterior) }
 
 const useColores = () => VALORES[useHoja()] ?? VALORES.claro
 

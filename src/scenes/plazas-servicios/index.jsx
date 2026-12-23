@@ -325,7 +325,7 @@ const PlazasServicios = () => {
 							setPendiente(null)
 							setAviso('')
 						}}
-						sx={{ color: colores.error, borderColor: colores.errorLinea }}
+						sx={{ color: colores.error, bgcolor: colores.errorFondo, '&:hover': { bgcolor: colores.errorFondo, borderColor: colores.errorLinea } }}
 					>
 						Descartar cambios
 					</Button>

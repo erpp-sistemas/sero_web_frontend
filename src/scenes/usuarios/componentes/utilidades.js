@@ -1,5 +1,5 @@
 // S02-H2.4: constantes y funciones de las pantallas de usuarios (separadas de los componentes por fast refresh).
-import { colores, letra } from '../../../tema/nombres'
+import { altos, colores, letra } from '../../../tema/nombres'
 
 export const ESTADOS = {
 	exito: { texto: colores.exito, fondo: colores.exitoFondo },
@@ -11,11 +11,11 @@ export const ESTADOS = {
 
 // Estilo de inputs de 40px (DESIGN.md: Input). El foco y el error vienen del tema.
 export const estiloInput = {
-	height: 40,
+	height: altos.control,
 	fontSize: letra.cuerpo,
 	color: colores.tinta,
 	bgcolor: colores.tarjeta,
-	'& input': { height: 40, boxSizing: 'border-box', py: 0, px: 1.5 },
+	'& input': { height: altos.control, boxSizing: 'border-box', py: 0, px: 1.5 },
 }
 
 // Botón con anillo de foco visible.

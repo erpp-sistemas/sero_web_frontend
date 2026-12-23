@@ -112,7 +112,7 @@ const DialogoEstado = ({ abierto, tipo, elemento, activar, onCerrar, onConfirmar
 									{tipo === 'plaza' ? '' : ` · en ${plural(impacto.plazas, 'plaza', 'plazas')}`}
 								</Typography>
 								{conPlazas && impacto.por_plaza.length > 0 && (
-									<Box sx={{ mt: 1.5, border: `1px solid ${colores.linea}`, borderRadius: esquinas.tarjeta, overflowX: 'auto' }}>
+									<Box sx={{ mt: 1.5, border: `1px solid ${colores.linea}`, borderRadius: esquinas.tarjeta, bgcolor: colores.tarjeta, overflowX: 'auto' }}>
 										<Table size="small" aria-label="Uso por plaza">
 											<TableHead>
 												<TableRow>
@@ -173,7 +173,7 @@ const DialogoEstado = ({ abierto, tipo, elemento, activar, onCerrar, onConfirmar
 						variant="contained"
 						onClick={confirmar}
 						disabled={guardando || cargando}
-						sx={{ bgcolor: colores.error, color: colores.sobreAccion, '&:hover': { bgcolor: colores.errorPresionado } }}
+						sx={{ bgcolor: colores.errorRelleno, color: colores.sobreAccion, '&:hover': { bgcolor: colores.errorPresionado } }}
 					>
 						{guardando ? 'Desactivando…' : 'Desactivar'}
 					</Button>

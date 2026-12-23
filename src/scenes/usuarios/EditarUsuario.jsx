@@ -39,7 +39,7 @@ import ErrorOutlineIcon from '@mui/icons-material/ErrorOutline'
 import LockOutlinedIcon from '@mui/icons-material/LockOutlined'
 import PersonOffOutlinedIcon from '@mui/icons-material/PersonOffOutlined'
 import TemaSero from '../../tema/TemaSero'
-import { colores, esquinas, letra, pesoLetra, sombras } from '../../tema/nombres'
+import { altos, colores, esquinas, letra, pesoLetra, sombras } from '../../tema/nombres'
 import useMisPermisos from '../../hooks/useMisPermisos'
 import { subirArchivo } from '../../api/uploads'
 import {
@@ -635,7 +635,7 @@ const EditarUsuario = () => {
 		// S02-H2.6: activar y desactivar piden usuarios.deactivate (decisión 5; lo tiene quien tenía usuarios.update)
 		!esNuevo && original && misPermisos.puede('usuarios', 'deactivate') && !fueraDeNivel ? (
 			original.activo ? (
-				<Button variant="outlined" onClick={() => setDialogo('desactivar')} disabled={guardando || original.id_usuario === misPermisos.idUsuario} sx={{ color: colores.error, borderColor: colores.errorLinea, ...focoVisible }}>
+				<Button variant="outlined" onClick={() => setDialogo('desactivar')} disabled={guardando || original.id_usuario === misPermisos.idUsuario} sx={{ color: colores.error, bgcolor: colores.errorFondo, '&:hover': { bgcolor: colores.errorFondo, borderColor: colores.errorLinea }, ...focoVisible }}>
 					Desactivar
 				</Button>
 			) : (
@@ -726,7 +726,7 @@ const EditarUsuario = () => {
 										<Typography sx={{ fontSize: letra.lectura, fontWeight: 500, color: colores.tinta }}>¿Es parecida a alguien que ya existe?</Typography>
 										<Typography sx={{ fontSize: letra.apoyo, color: colores.texto2 }}>Copia su rol, jefe, plazas, procesos y accesos; tú solo escribes nombre, correo y contraseña.</Typography>
 									</Box>
-									<Button variant="outlined" startIcon={<ContentCopyOutlinedIcon />} onClick={() => setDialogo('copiar')} sx={{ height: 36, bgcolor: colores.tarjeta, ...focoVisible }}>
+									<Button variant="outlined" startIcon={<ContentCopyOutlinedIcon />} onClick={() => setDialogo('copiar')} sx={{ height: altos.control, bgcolor: colores.tarjeta, ...focoVisible }}>
 										Copiar de otra persona
 									</Button>
 								</Box>
@@ -760,7 +760,7 @@ const EditarUsuario = () => {
 										<OutlinedInput id="usuario-fecha_nacimiento" type="date" value={form.fecha_nacimiento} onChange={(e) => poner('fecha_nacimiento')(e.target.value)} fullWidth disabled={soloLectura} sx={estiloInput} />
 									</Campo>
 									<Campo id="usuario-id_sexo" etiqueta="Sexo" obligatorio error={errores.id_sexo}>
-										<Select id="usuario-id_sexo" value={form.id_sexo} onChange={(e) => poner('id_sexo')(e.target.value)} displayEmpty fullWidth disabled={soloLectura} error={Boolean(errores.id_sexo)} sx={{ height: 40, fontSize: letra.cuerpo }} inputProps={{ 'aria-labelledby': undefined }}>
+										<Select id="usuario-id_sexo" value={form.id_sexo} onChange={(e) => poner('id_sexo')(e.target.value)} displayEmpty fullWidth disabled={soloLectura} error={Boolean(errores.id_sexo)} sx={{ height: altos.control, fontSize: letra.cuerpo }} inputProps={{ 'aria-labelledby': undefined }}>
 											<MenuItem value="" disabled>
 												Elige
 											</MenuItem>
@@ -872,7 +872,7 @@ const EditarUsuario = () => {
 													'&:focus-within': { outline: `2px solid ${colores.marino}`, outlineOffset: 2 },
 												}}
 											>
-												<Radio checked={elegido} onChange={() => cambiarRol(r.id_rol)} value={r.id_rol} name="rol" disabled={soloLectura} size="small" sx={{ p: 0.25, color: colores.borde, '&.Mui-checked': { color: colores.marino } }} />
+												<Radio checked={elegido} onChange={() => cambiarRol(r.id_rol)} value={r.id_rol} name="rol" disabled={soloLectura} size="small" sx={{ p: 0.25, color: colores.texto3, '&.Mui-checked': { color: colores.marino } }} />
 												<Box>
 													<Typography sx={{ fontSize: letra.cuerpo, fontWeight: 500, color: colores.tinta }}>
 														{r.nombre}
@@ -900,7 +900,7 @@ const EditarUsuario = () => {
 											disabled={soloLectura}
 											size="small"
 											fullWidth
-											sx={{ height: 40, bgcolor: colores.tarjeta }}
+											sx={{ height: altos.control, bgcolor: colores.tarjeta }}
 										>
 											<MenuItem value="">Los del rol {rolElegido.nombre}</MenuItem>
 											{personalizadosDelRol.map((r) => (
@@ -1041,7 +1041,7 @@ const EditarUsuario = () => {
 
 						{/* Resumen lateral */}
 						<Box component="aside" aria-label="Resumen" sx={{ position: { lg: 'sticky' }, top: { lg: 24 }, border: `1px solid ${colores.linea}`, borderRadius: esquinas.tarjeta, p: 3, bgcolor: colores.banda }}>
-							<Typography sx={{ fontSize: letra.nota, textTransform: 'uppercase', letterSpacing: '0.04em', color: colores.texto3, mb: 1.5 }}>Resumen</Typography>
+							<Typography sx={{ fontSize: letra.nota, fontWeight: 500, color: colores.texto3, mb: 1.5 }}>Resumen</Typography>
 							<Box component="ul" sx={{ m: 0, pl: 2.5, display: 'grid', gap: 1, fontSize: letra.cuerpo, color: colores.tinta, '& li::marker': { color: colores.texto3 } }}>
 								<li>{form.nombre.trim() ? `${nombreCompleto(form)}` : 'Sin nombre todavía'}{!esNuevo && original && !original.activo ? ' (desactivado)' : ''}.</li>
 								<li>{rolElegido ? `Es ${rolElegido.nombre}${personalizadoElegido ? `, con los permisos web de “${personalizadoElegido.nombre}”` : ''}.` : 'Sin rol.'}</li>
@@ -1120,7 +1120,7 @@ const EditarUsuario = () => {
 
 // Fila con apagador (acceso web / app). Si está desactivado a propósito, dice por qué.
 const FilaApagador = ({ id, titulo, descripcion, encendido, motivo, ocupado, onCambiar }) => (
-	<Box sx={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 2, p: 1.5, border: `1px solid ${colores.linea}`, borderRadius: esquinas.tarjeta }}>
+	<Box sx={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 2, p: 1.5, border: `1px solid ${colores.linea}`, borderRadius: esquinas.tarjeta, bgcolor: colores.tarjeta }}>
 		<Box sx={{ minWidth: 0 }}>
 			<Typography component="label" htmlFor={id} sx={{ fontSize: letra.cuerpo, fontWeight: 500, color: colores.tinta }}>
 				{titulo}
@@ -1164,7 +1164,7 @@ const DialogoConfirmar = ({ abierto, titulo, texto, confirmar, peligro, ocupado,
 			<Button variant="outlined" onClick={onCerrar} disabled={ocupado}>
 				Cancelar
 			</Button>
-			<Button variant="contained" onClick={onConfirmar} disabled={ocupado} sx={peligro ? { bgcolor: colores.error, color: colores.sobreAccion, '&:hover': { bgcolor: colores.errorHover } } : undefined}>
+			<Button variant="contained" onClick={onConfirmar} disabled={ocupado} sx={peligro ? { bgcolor: colores.errorRelleno, color: colores.sobreAccion, '&:hover': { bgcolor: colores.errorHover } } : undefined}>
 				{ocupado ? 'Un momento…' : confirmar}
 			</Button>
 		</DialogActions>

@@ -1,6 +1,7 @@
 import ReactDOM from 'react-dom/client'
 import App from './App.jsx'
 import './index.css'
+import './tema/letra.css' // S13-1b: Geist
 import { BrowserRouter } from 'react-router-dom'
 import mapboxgl from 'mapbox-gl'
 import { PersistGate } from 'redux-persist/integration/react';

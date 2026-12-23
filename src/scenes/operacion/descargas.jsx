@@ -166,7 +166,7 @@ const Descargas = () => {
 		const enCurso = hayEnCurso
 		contenido = (
 			<>
-				<Box component="section" aria-labelledby="titulo-pedir" sx={{ border: `1px solid ${colores.linea}`, borderRadius: esquinas.tarjeta, p: 3, mb: 5 }}>
+				<Box component="section" aria-labelledby="titulo-pedir" sx={{ border: `1px solid ${colores.linea}`, borderRadius: esquinas.tarjeta, bgcolor: colores.tarjeta, p: 3, mb: 5 }}>
 					<Typography id="titulo-pedir" sx={{ fontSize: letra.destacado, fontWeight: 500, color: colores.tinta, mb: 0.5 }}>
 						Gestiones de {proceso.nombre_proceso} · {servicio.nombre_servicio} · {plaza.nombre_plaza}
 					</Typography>

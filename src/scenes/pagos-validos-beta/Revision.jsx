@@ -19,7 +19,7 @@ import ChevronLeftIcon from '@mui/icons-material/ChevronLeft'
 import ChevronRightIcon from '@mui/icons-material/ChevronRight'
 import AddPhotoAlternateOutlinedIcon from '@mui/icons-material/AddPhotoAlternateOutlined'
 import ZoomInOutlinedIcon from '@mui/icons-material/ZoomInOutlined'
-import { colores, esquinas, letra, sombras } from '../../tema/nombres'
+import { altos, colores, esquinas, letra, sombras } from '../../tema/nombres'
 import { enDias } from '../../hooks/useDiasPagos'
 import { mensajeDeError } from '../../api/usuariosAdmin'
 import { pagosBetaCopiarFachadaRequest, pagosBetaMarcaRequest, pagosBetaRevisionRequest, pagosBetaUsarPrincipalRequest } from '../../api/pagosValidosBeta'
@@ -93,7 +93,7 @@ const DialogoNoSirve = ({ foto, motivos, onCerrar, onConfirmar }) => {
 				<Box role="radiogroup" aria-label="Motivo" sx={{ display: 'flex', flexDirection: 'column', gap: 1 }}>
 					{motivos.map((m, i) => (
 						<ButtonBase key={m.clave} role="radio" aria-checked={motivo === m.clave} onClick={() => setMotivo(m.clave)}
-							sx={{ justifyContent: 'flex-start', gap: 1.5, px: 1.5, height: 40, borderRadius: esquinas.control, border: `1px solid ${motivo === m.clave ? colores.marino : colores.borde}`, bgcolor: motivo === m.clave ? colores.seleccion : colores.tarjeta, fontSize: letra.cuerpo }}>
+							sx={{ justifyContent: 'flex-start', gap: 1.5, px: 1.5, height: altos.control, borderRadius: esquinas.control, border: `1px solid ${motivo === m.clave ? colores.marino : colores.borde}`, bgcolor: motivo === m.clave ? colores.seleccion : colores.tarjeta, fontSize: letra.cuerpo }}>
 							<Box component="span" sx={{ ...mono, color: colores.texto3 }}>{i + 1}</Box>{m.texto}
 						</ButtonBase>
 					))}
@@ -520,7 +520,7 @@ const Revision = ({ filtros, fila, focos, focoLista, fotoInicial, posicion, onAn
 
 					{/* D6: fachada de una visita pasada (solo fachada, predio localizado, hasta 12 meses). */}
 					{datos.fachadas_pasadas.length > 0 && datos.puede?.copiar_fachada && enFecha && (
-						<Box component="section" aria-labelledby="pv-pasadas" sx={{ border: `1px solid ${colores.linea}`, borderRadius: esquinas.tarjeta, p: 1.5, mb: 2 }}>
+						<Box component="section" aria-labelledby="pv-pasadas" sx={{ border: `1px solid ${colores.linea}`, borderRadius: esquinas.tarjeta, bgcolor: colores.tarjeta, p: 1.5, mb: 2 }}>
 							<Typography id="pv-pasadas" component="h3" sx={{ fontSize: letra.cuerpo, fontWeight: 500, color: colores.tinta }}>Fachadas de visitas pasadas de esta cuenta ({datos.fachadas_pasadas.length})</Typography>
 							<Typography sx={{ fontSize: letra.nota, color: colores.texto3, mb: 1 }}>Solo la fachada se puede reutilizar (el predio no cambia); la evidencia nunca, porque prueba lo que se hizo ese día. Predio localizado, hasta {datos.meses_fachada} meses antes.</Typography>
 							<Box sx={{ display: 'flex', gap: 1.5, flexWrap: 'wrap' }}>
@@ -584,7 +584,7 @@ const Revision = ({ filtros, fila, focos, focoLista, fotoInicial, posicion, onAn
 
 			{/* Ubicación de la visita y posición del predio (la que usa la ficha), con su corrección sin salir del módulo. */}
 			{!cargando && datos?.gestion && (
-				<Box component="section" aria-labelledby="pv-ubicacion" sx={{ display: 'grid', gridTemplateColumns: { xs: '1fr', md: 'minmax(0, 1.3fr) minmax(0, 1fr)' }, gap: 2, border: `1px solid ${colores.linea}`, borderRadius: esquinas.tarjeta, p: 1.5, mb: 2 }}>
+				<Box component="section" aria-labelledby="pv-ubicacion" sx={{ display: 'grid', gridTemplateColumns: { xs: '1fr', md: 'minmax(0, 1.3fr) minmax(0, 1fr)' }, gap: 2, border: `1px solid ${colores.linea}`, borderRadius: esquinas.tarjeta, bgcolor: colores.tarjeta, p: 1.5, mb: 2 }}>
 					<LimiteMapa alto={240}>
 						<MapaPunto actual={ubic} domicilio={dom} alto={240} etiquetaMapa={`Mapa de la visita y del predio de la cuenta ${cuenta}`} />
 					</LimiteMapa>

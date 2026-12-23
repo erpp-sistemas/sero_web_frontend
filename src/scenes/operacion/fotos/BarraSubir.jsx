@@ -13,7 +13,7 @@ import { mono } from './comun'
 export const Avance = ({ subida, onDetener, onCerrar }) => {
 	if (!subida) return null
 	return (
-		<Box sx={{ p: 2, border: `1px solid ${colores.linea}`, borderRadius: esquinas.tarjeta, mb: 2 }} aria-live="polite">
+		<Box sx={{ p: 2, border: `1px solid ${colores.linea}`, borderRadius: esquinas.tarjeta, bgcolor: colores.tarjeta, mb: 2 }} aria-live="polite">
 			<Typography sx={{ fontSize: letra.cuerpo, color: colores.tinta, mb: 1 }}>
 				{subida.enCurso ? `Subiendo la carga #${subida.id}: ` : `Carga #${subida.id}: `}
 				{numero(subida.hechas)} de {numero(subida.total)} fotos subidas{subida.errores.length ? ` · ${numero(subida.errores.length)} con error` : ''}

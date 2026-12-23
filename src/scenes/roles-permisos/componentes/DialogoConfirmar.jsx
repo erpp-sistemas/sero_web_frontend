@@ -30,7 +30,7 @@ const DialogoConfirmar = ({ abierto, titulo, texto, confirmar, peligro, onCerrar
 					variant="contained"
 					onClick={ejecutar}
 					disabled={enviando}
-					sx={peligro ? { bgcolor: colores.error, color: colores.sobreAccion, '&:hover': { bgcolor: colores.errorPresionado } } : undefined}
+					sx={peligro ? { bgcolor: colores.errorRelleno, color: colores.sobreAccion, '&:hover': { bgcolor: colores.errorPresionado } } : undefined}
 				>
 					{enviando ? 'Un momento…' : confirmar}
 				</Button>

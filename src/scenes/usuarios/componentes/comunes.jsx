@@ -21,7 +21,7 @@ export const EncabezadoPagina = ({ eyebrow, titulo, descripcion, acciones }) => 
 	>
 		<Box sx={{ minWidth: 0, flex: { sm: '1 1 360px' } }}>
 			{eyebrow && (
-				<Typography variant="overline" component="p" sx={{ textTransform: 'uppercase', lineHeight: 1.45, display: 'block' }}>
+				<Typography variant="overline" component="p" sx={{ lineHeight: 1.45, display: 'block' }}>
 					{eyebrow}
 				</Typography>
 			)}
@@ -57,7 +57,7 @@ export const EstadoPantalla = ({ icono: Icono, titulo, descripcion, accion }) =>
 			bgcolor: colores.tarjeta,
 		}}
 	>
-		{Icono && <Icono sx={{ fontSize: iconos.aviso, color: colores.deshabilitado }} />}
+		{Icono && <Icono sx={{ fontSize: iconos.aviso, color: colores.texto3 }} />}
 		<Typography sx={{ fontSize: letra.destacado, fontWeight: 500, color: colores.tinta, mt: 1.5 }}>{titulo}</Typography>
 		{descripcion && <Typography sx={{ color: colores.texto2, mt: 0.5, maxWidth: 420 }}>{descripcion}</Typography>}
 		{accion && <Box sx={{ mt: 2 }}>{accion}</Box>}
@@ -139,7 +139,7 @@ Campo.propTypes = {
 // Revisión UX 2026-12 (regla c de DESIGN.md): mientras carga una tabla, su forma (encabezado y filas), nunca un bloque
 // en blanco ni un spinner.
 export const EsqueletoTabla = ({ columnas = 4, filas = 8 }) => (
-	<Box aria-busy="true" aria-label="Cargando la tabla" sx={{ border: `1px solid ${colores.linea}`, borderRadius: esquinas.tarjeta, overflow: 'hidden' }}>
+	<Box aria-busy="true" aria-label="Cargando la tabla" sx={{ border: `1px solid ${colores.linea}`, borderRadius: esquinas.tarjeta, bgcolor: colores.tarjeta, overflow: 'hidden' }}>
 		<Box sx={{ display: 'grid', gridTemplateColumns: `repeat(${columnas}, minmax(0, 1fr))`, gap: 2, px: 2, py: 1.25, bgcolor: colores.banda, borderBottom: `1px solid ${colores.linea}` }}>
 			{Array.from({ length: columnas }).map((_, i) => <Skeleton key={i} width="50%" sx={{ fontSize: letra.nota }} />)}
 		</Box>

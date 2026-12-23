@@ -99,10 +99,10 @@ const TarjetaSeccion = ({ seccion, indice, total, roles, puedeEditar, puedeCrear
 			sx={{ border: `1px solid ${colores.linea}`, borderRadius: esquinas.tarjeta, bgcolor: colores.tarjeta, mb: 1.5 }}
 		>
 			{/* Encabezado de la sección */}
-			<Box sx={{ display: 'flex', alignItems: 'flex-start', gap: 1, px: 1.5, py: 1.25, bgcolor: colores.banda, borderBottom: `1px solid ${colores.linea}`, opacity: seccion.activo ? 1 : 0.75 }}>
+			<Box sx={{ display: 'flex', alignItems: 'flex-start', gap: 1, px: 1.5, py: 1.25, bgcolor: colores.banda, borderBottom: `1px solid ${colores.linea}`, borderRadius: `${esquinas.tarjeta} ${esquinas.tarjeta} 0 0` }}>
 				<IconoMenu nombre={seccion.icono} sx={{ color: colores.marino, mt: '6px' }} />
 				<Box sx={{ minWidth: 0, flex: 1 }}>
-					<Typography component="h2" sx={{ fontSize: letra.lectura, fontWeight: 600, color: colores.tinta, lineHeight: '32px' }}>
+					<Typography component="h2" sx={{ fontSize: letra.lectura, fontWeight: 600, color: seccion.activo ? colores.tinta : colores.texto2, lineHeight: '32px' }}>
 						{seccion.nombre}
 						<Typography component="span" sx={{ fontSize: letra.nota, fontWeight: 400, color: colores.texto3, ml: 1 }}>
 							{n === 1 ? '1 opción' : `${n} opciones`}
@@ -145,11 +145,11 @@ const TarjetaSeccion = ({ seccion, indice, total, roles, puedeEditar, puedeCrear
 						<Box
 							component="li"
 							key={o.id_sub_menu}
-							sx={{ display: 'flex', alignItems: 'flex-start', gap: 1, px: 1.5, py: 1, borderTop: i ? `1px solid ${colores.linea}` : 'none', opacity: o.activo && seccion.activo ? 1 : 0.7 }}
+							sx={{ display: 'flex', alignItems: 'flex-start', gap: 1, px: 1.5, py: 1, borderTop: i ? `1px solid ${colores.linea}` : 'none' }}
 						>
 							<IconoMenu nombre={o.icono} sx={{ color: colores.texto2, mt: '6px', ml: 2 }} />
 							<Box sx={{ minWidth: 0, flex: 1 }}>
-								<Typography sx={{ fontSize: letra.cuerpo, color: colores.tinta, lineHeight: '32px' }}>
+								<Typography sx={{ fontSize: letra.cuerpo, color: o.activo && seccion.activo ? colores.tinta : colores.texto2, lineHeight: '32px' }}>
 									{o.nombre}
 									<Typography component="span" sx={{ fontSize: letra.nota, color: colores.texto3, ml: 1 }}>{o.ruta}</Typography>
 								</Typography>

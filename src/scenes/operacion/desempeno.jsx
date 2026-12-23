@@ -13,7 +13,7 @@ import LockOutlinedIcon from '@mui/icons-material/LockOutlined'
 import PlaceOutlinedIcon from '@mui/icons-material/PlaceOutlined'
 import GroupsOutlinedIcon from '@mui/icons-material/GroupsOutlined'
 import TemaSero from '../../tema/TemaSero'
-import { colores, esquinas, estiloPagina, letra, pesoLetra } from '../../tema/nombres'
+import { altos, colores, esquinas, estiloPagina, letra, pesoLetra } from '../../tema/nombres'
 import useMisPermisos from '../../hooks/useMisPermisos'
 import useDiasPagos, { conDias, enDias } from '../../hooks/useDiasPagos'
 import SelectorDias from '../../components/pagos/SelectorDias'
@@ -265,11 +265,11 @@ const Desempeno = () => {
 	// --- Encabezado
 	const acciones = (
 		<>
-			<Box role="group" aria-label="Vista" sx={{ display: 'flex', border: `1px solid ${colores.borde}`, borderRadius: esquinas.control, overflow: 'hidden', height: 40 }}>
-				<Button onClick={() => navigate(conDias('/operacion', dias.dias))} sx={{ height: 38, borderRadius: 0, fontWeight: 400, color: colores.marino }}>
+			<Box role="group" aria-label="Vista" sx={{ display: 'flex', border: `1px solid ${colores.borde}`, borderRadius: esquinas.control, overflow: 'hidden', bgcolor: colores.tarjeta, height: altos.control }}>
+				<Button onClick={() => navigate(conDias('/operacion', dias.dias))} sx={{ height: '100%', borderRadius: 0, fontWeight: 400, color: colores.marino }}>
 					Hoy
 				</Button>
-				<Button aria-pressed="true" sx={{ height: 38, borderRadius: 0, borderLeft: `1px solid ${colores.borde}`, bgcolor: colores.seleccion, color: colores.tinta, fontWeight: 500, '&:hover': { bgcolor: colores.seleccion } }}>
+				<Button aria-pressed="true" sx={{ height: '100%', borderRadius: 0, borderLeft: `1px solid ${colores.borde}`, bgcolor: colores.seleccion, color: colores.tinta, fontWeight: 500, '&:hover': { bgcolor: colores.seleccion } }}>
 					Desempeño
 				</Button>
 			</Box>
@@ -297,7 +297,7 @@ const Desempeno = () => {
 					<TextField type="date" size="small" label="Desde" value={rango.desde} onChange={(e) => setRango((r) => ({ ...r, desde: e.target.value }))} InputLabelProps={{ shrink: true }} />
 					<TextField type="date" size="small" label="Hasta" value={rango.hasta} onChange={(e) => setRango((r) => ({ ...r, hasta: e.target.value }))} InputLabelProps={{ shrink: true }}
 						error={Boolean(rango.error)} helperText={rango.error || `Hasta ${DIAS_MAXIMO} días.`} />
-					<Button variant="outlined" onClick={aplicarRango} sx={{ height: 40 }}>Ver periodo</Button>
+					<Button variant="outlined" onClick={aplicarRango} sx={{ height: altos.control }}>Ver periodo</Button>
 				</Box>
 			)}
 		</Box>

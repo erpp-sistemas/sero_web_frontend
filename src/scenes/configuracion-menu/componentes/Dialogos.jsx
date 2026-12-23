@@ -63,7 +63,7 @@ Pie.propTypes = { enviando: PropTypes.bool, onCerrar: PropTypes.func, texto: Pro
 
 // Cuadrícula de íconos de la lista cerrada (radio por ícono, con su nombre como etiqueta accesible).
 export const SelectorIcono = ({ iconos, valor, onCambiar }) => (
-	<Box role="radiogroup" aria-label="Ícono" sx={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(44px, 1fr))', gap: 0.5, maxHeight: 220, overflow: 'auto', p: 0.5, border: `1px solid ${colores.linea}`, borderRadius: esquinas.tarjeta }}>
+	<Box role="radiogroup" aria-label="Ícono" sx={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(44px, 1fr))', gap: 0.5, maxHeight: 220, overflow: 'auto', p: 0.5, border: `1px solid ${colores.linea}`, borderRadius: esquinas.tarjeta, bgcolor: colores.tarjeta }}>
 		{iconos.map((i) => {
 			const elegido = i === valor
 			return (
@@ -75,7 +75,7 @@ export const SelectorIcono = ({ iconos, valor, onCambiar }) => (
 						onClick={() => onCambiar(i)}
 						sx={{
 							height: 40,
-							borderRadius: esquinas.tarjeta,
+							borderRadius: esquinas.control,
 							border: `1px solid ${elegido ? colores.accion : 'transparent'}`,
 							bgcolor: elegido ? colores.accionSuave : 'transparent',
 							'&:hover': { bgcolor: colores.accionSuave },
@@ -262,7 +262,7 @@ export const DialogoAgregar = ({ abierto, seccion, pantallas, onCerrar, onGuarda
 					startAdornment={<InputAdornment position="start"><SearchIcon sx={{ fontSize: iconos.medio, color: colores.texto3 }} /></InputAdornment>}
 					sx={estiloInput}
 				/>
-				<Box role="radiogroup" aria-label="Pantallas del catálogo" sx={{ mt: 1.5, maxHeight: 340, overflow: 'auto', border: `1px solid ${colores.linea}`, borderRadius: esquinas.tarjeta }}>
+				<Box role="radiogroup" aria-label="Pantallas del catálogo" sx={{ mt: 1.5, maxHeight: 340, overflow: 'auto', border: `1px solid ${colores.linea}`, borderRadius: esquinas.tarjeta, bgcolor: colores.tarjeta }}>
 					{lista.length === 0 && <Typography sx={{ p: 2, fontSize: letra.cuerpo, color: colores.texto3 }}>Ninguna pantalla coincide.</Typography>}
 					{lista.map((p) => {
 						const e = ESTADO_PANTALLA[p.estado] ?? ESTADO_PANTALLA.sin_opcion
@@ -272,14 +272,14 @@ export const DialogoAgregar = ({ abierto, seccion, pantallas, onCerrar, onGuarda
 								component="label"
 								sx={{
 									display: 'flex', alignItems: 'center', gap: 1.5, px: 1.5, py: 1, borderBottom: `1px solid ${colores.linea}`,
-									cursor: p.se_puede_agregar ? 'pointer' : 'default', opacity: p.se_puede_agregar ? 1 : 0.7,
+									cursor: p.se_puede_agregar ? 'pointer' : 'default',
 									bgcolor: elegida === p.recurso ? colores.accionSuave : 'transparent',
 								}}
 							>
 								<Radio checked={elegida === p.recurso} onChange={() => setElegida(p.recurso)} disabled={!p.se_puede_agregar} inputProps={{ 'aria-label': p.nombre }} size="small" />
 								<IconoMenu nombre={p.icono} sx={{ color: colores.texto2 }} />
 								<Box sx={{ minWidth: 0, flex: 1 }}>
-									<Typography sx={{ fontSize: letra.cuerpo, color: colores.tinta }}>{p.nombre_actual ?? p.nombre}</Typography>
+									<Typography sx={{ fontSize: letra.cuerpo, color: p.se_puede_agregar ? colores.tinta : colores.texto2 }}>{p.nombre_actual ?? p.nombre}</Typography>
 									<Typography sx={{ fontSize: letra.nota, color: colores.texto3 }}>{p.ruta}</Typography>
 								</Box>
 								<ChipEstado tipo={e.tipo}>{e.texto(p)}</ChipEstado>

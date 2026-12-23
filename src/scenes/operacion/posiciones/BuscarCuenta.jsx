@@ -181,7 +181,7 @@ const BuscarCuenta = ({ contexto, motivos, puedeCorregir, onCambio }) => {
 	return (
 		<>
 			{formulario}
-			<Box sx={{ border: `1px solid ${colores.linea}`, borderRadius: esquinas.tarjeta, p: 3, mb: 4 }}>
+			<Box sx={{ border: `1px solid ${colores.linea}`, borderRadius: esquinas.tarjeta, bgcolor: colores.tarjeta, p: 3, mb: 4 }}>
 				<Box sx={{ display: 'flex', gap: 1.5, alignItems: 'center', flexWrap: 'wrap', mb: 0.5 }}>
 					<Typography component="h2" sx={{ fontSize: letra.destacado, fontWeight: 500, color: colores.tinta, ...mono }}>{d.cuenta}</Typography>
 					<ChipEstado tipo={est.tipo}>{est.texto}</ChipEstado>
@@ -214,7 +214,7 @@ const BuscarCuenta = ({ contexto, motivos, puedeCorregir, onCambio }) => {
 					<Box>
 						{d.sugerencia ? (
 							<Box sx={{ bgcolor: colores.banda, border: `1px solid ${colores.linea}`, borderRadius: esquinas.tarjeta, p: 2, mb: 2 }}>
-								<Typography sx={{ fontSize: letra.nota, color: colores.texto3, textTransform: 'uppercase', letterSpacing: '0.04em' }}>Posición sugerida</Typography>
+								<Typography sx={{ fontSize: letra.nota, color: colores.texto3, fontWeight: 500 }}>Posición sugerida</Typography>
 								<Typography sx={{ fontSize: letra.apoyo, color: colores.tinta, mt: 0.5 }}>
 									<Box component="span" sx={mono}>{coordenadas(d.sugerencia.latitud, d.sugerencia.longitud)}</Box>
 								</Typography>

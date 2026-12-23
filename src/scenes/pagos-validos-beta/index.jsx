@@ -345,7 +345,7 @@ const PagosValidosBeta = () => {
 		contenido = (
 			<>
 				{/* Filtros: periodo (un mes), días válidos y procesos. "Calcular" es la acción de esta sección. */}
-				<Box component="section" aria-label="Qué calcular" sx={{ border: `1px solid ${colores.linea}`, borderRadius: esquinas.tarjeta, p: 2.5, mb: 3, display: 'flex', flexDirection: 'column', gap: 2 }}>
+				<Box component="section" aria-label="Qué calcular" sx={{ border: `1px solid ${colores.linea}`, borderRadius: esquinas.tarjeta, bgcolor: colores.tarjeta, p: 2.5, mb: 3, display: 'flex', flexDirection: 'column', gap: 2 }}>
 					<Box sx={{ display: 'flex', gap: 3, flexWrap: 'wrap', alignItems: 'flex-end' }}>
 						<Box sx={{ display: 'flex', gap: 1.5, alignItems: 'flex-end', flexWrap: 'wrap' }}>
 							<TextField id="pv-desde" type="date" size="small" label="Pagos desde" value={desde} onChange={(e) => setDesde(e.target.value)} InputLabelProps={{ shrink: true }} sx={{ width: 170 }} />

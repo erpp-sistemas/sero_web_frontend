@@ -67,7 +67,7 @@ const BuscadorPantallas = ({ pantallas }) => {
 					height: 36,
 					px: 1.5,
 					gap: 1,
-					borderRadius: esquinas.tarjeta,
+					borderRadius: esquinas.control,
 					border: `1px solid ${colores.linea}`,
 					color: colores.texto3,
 					fontSize: letra.cuerpo,
@@ -88,7 +88,7 @@ const BuscadorPantallas = ({ pantallas }) => {
 						fontSize: letra.chica,
 						px: 0.75,
 						py: 0.25,
-						borderRadius: esquinas.tarjeta,
+						borderRadius: esquinas.control,
 						border: `1px solid ${colores.linea}`,
 						backgroundColor: colores.banda,
 					}}
@@ -129,7 +129,7 @@ const BuscadorPantallas = ({ pantallas }) => {
 								selected={i === indice}
 								onMouseEnter={() => setIndice(i)}
 								onClick={() => ir(p)}
-								sx={{ borderRadius: esquinas.tarjeta, gap: 1, '&.Mui-selected, &.Mui-selected:hover': { backgroundColor: colores.seleccion } }}
+								sx={{ borderRadius: esquinas.control, gap: 1, '&.Mui-selected, &.Mui-selected:hover': { backgroundColor: colores.seleccion } }}
 							>
 								<Typography sx={{ fontSize: letra.cuerpo, color: colores.tinta }}>{p.nombre}</Typography>
 								<Typography sx={{ fontSize: letra.nota, color: colores.texto3, ml: 'auto' }}>{p.grupo}</Typography>

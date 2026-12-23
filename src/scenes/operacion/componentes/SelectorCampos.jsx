@@ -67,7 +67,7 @@ export const EsqueletoSelector = () => (
 		</Box>
 		<Box sx={{ display: 'grid', gridTemplateColumns: { xs: '1fr', md: '1fr 1fr' }, gap: 2 }}>
 			{[0, 1].map((lado) => (
-				<Box key={lado} sx={{ border: `1px solid ${colores.linea}`, borderRadius: esquinas.tarjeta, p: 1.5 }}>
+				<Box key={lado} sx={{ border: `1px solid ${colores.linea}`, borderRadius: esquinas.tarjeta, bgcolor: colores.tarjeta, p: 1.5 }}>
 					<Skeleton variant="rounded" height={36} sx={{ mb: 1.5 }} />
 					{Array.from({ length: 7 }).map((_, i) => (
 						<Box key={i} sx={{ display: 'flex', alignItems: 'center', gap: 1.25, py: 0.75 }}>
@@ -165,7 +165,7 @@ const SelectorCampos = ({ contexto, catalogo, valor, onChange, onRecargarCatalog
 			</Box>
 			{aviso && <Alert severity={aviso.tipo} onClose={() => setAviso(null)} sx={{ mb: 1.5 }}>{aviso.texto}</Alert>}
 			<Box sx={{ display: 'grid', gridTemplateColumns: { xs: '1fr', md: 'minmax(0, 1fr) minmax(0, 1fr)' }, gap: 2 }}>
-				<Box sx={{ border: `1px solid ${colores.linea}`, borderRadius: esquinas.tarjeta, p: 1.5 }}>
+				<Box sx={{ border: `1px solid ${colores.linea}`, borderRadius: esquinas.tarjeta, bgcolor: colores.tarjeta, p: 1.5 }}>
 					<Box sx={{ display: 'flex', gap: 1, alignItems: 'center', flexWrap: 'wrap', mb: 1 }}>
 						<TextField
 							size="small" placeholder="Buscar columna" value={buscar} onChange={(e) => setBuscar(e.target.value)} sx={{ flex: 1, minWidth: 180 }}
@@ -211,7 +211,7 @@ const SelectorCampos = ({ contexto, catalogo, valor, onChange, onRecargarCatalog
 						})}
 					</Box>
 				</Box>
-				<Box sx={{ border: `1px solid ${colores.linea}`, borderRadius: esquinas.tarjeta, p: 1.5 }}>
+				<Box sx={{ border: `1px solid ${colores.linea}`, borderRadius: esquinas.tarjeta, bgcolor: colores.tarjeta, p: 1.5 }}>
 					<Typography sx={{ fontSize: letra.apoyo, color: colores.texto2, mb: 1, fontFeatureSettings: '"tnum"' }}>
 						Orden en el archivo · se descargarán {valor.length} {valor.length === 1 ? 'columna' : 'columnas'} (máximo {catalogo.max_columnas})
 					</Typography>

@@ -43,7 +43,7 @@ const ExcepcionesPermisos = ({ permisos, base, excepciones, onCambiar, deshabili
 	const listaExcepciones = (lista, tipo, titulo) =>
 		lista.length > 0 && (
 			<Box sx={{ mb: 1.5 }}>
-				<Typography sx={{ fontSize: letra.nota, color: colores.texto3, textTransform: 'uppercase', letterSpacing: '0.04em', mb: 0.5 }}>{titulo}</Typography>
+				<Typography sx={{ fontSize: letra.nota, color: colores.texto3, fontWeight: 500, mb: 0.5 }}>{titulo}</Typography>
 				<Box sx={{ maxHeight: 240, overflowY: 'auto' }}>
 					{lista.map((codigo) => (
 						<Box key={codigo} sx={{ display: 'flex', alignItems: 'center', gap: 1, minHeight: 36, borderBottom: `1px solid ${colores.linea}` }}>
@@ -83,7 +83,7 @@ const ExcepcionesPermisos = ({ permisos, base, excepciones, onCambiar, deshabili
 			<ButtonBase
 				onClick={() => setVerTodos((v) => !v)}
 				aria-expanded={verTodos}
-				sx={{ display: 'flex', alignItems: 'center', gap: 0.5, color: colores.marino, fontSize: letra.cuerpo, py: 0.5, borderRadius: esquinas.tarjeta, ...focoVisible }}
+				sx={{ display: 'flex', alignItems: 'center', gap: 0.5, color: colores.marino, fontSize: letra.cuerpo, py: 0.5, borderRadius: esquinas.control, ...focoVisible }}
 			>
 				{verTodos ? <ExpandMoreIcon fontSize="small" /> : <ChevronRightIcon fontSize="small" />}
 				{verTodos ? 'Ocultar todos los permisos' : 'Ver y cambiar todos los permisos'}

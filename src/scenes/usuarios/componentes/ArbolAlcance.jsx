@@ -6,7 +6,7 @@ import { Box, ButtonBase, Checkbox, InputAdornment, OutlinedInput, Typography } 
 import SearchIcon from '@mui/icons-material/Search'
 import ExpandMoreIcon from '@mui/icons-material/ExpandMore'
 import ChevronRightIcon from '@mui/icons-material/ChevronRight'
-import { colores, esquinas, letra } from '../../../tema/nombres'
+import { altos, colores, esquinas, letra } from '../../../tema/nombres'
 import { claveAlcance, focoVisible } from './utilidades'
 
 const normalizar = (t) =>
@@ -36,7 +36,7 @@ const Fila = ({ nivel, etiqueta, conteo, estado, onCambiar, abierto, onAlternar,
 			indeterminate={estado === 'parcial'}
 			onChange={(e) => onCambiar(e.target.checked)}
 			disabled={deshabilitado}
-			sx={{ p: 0.5, color: colores.borde, '&.Mui-checked, &.MuiCheckbox-indeterminate': { color: colores.marino } }}
+			sx={{ p: 0.5, color: colores.texto3, '&.Mui-checked, &.MuiCheckbox-indeterminate': { color: colores.marino } }}
 		/>
 		<Typography component="label" htmlFor={id} sx={{ fontSize: letra.cuerpo, color: colores.tinta, cursor: deshabilitado ? 'default' : 'pointer', flex: 1, minWidth: 0, py: 0.5 }}>
 			{etiqueta}
@@ -124,9 +124,9 @@ const ArbolAlcance = ({ arbol, seleccion, onCambiar, deshabilitado, permitidas =
 						<SearchIcon fontSize="small" sx={{ color: colores.texto3 }} />
 					</InputAdornment>
 				}
-				sx={{ height: 36, fontSize: letra.cuerpo, width: '100%', mb: 1 }}
+				sx={{ height: altos.control, fontSize: letra.cuerpo, width: '100%', mb: 1 }}
 			/>
-			<Box sx={{ border: `1px solid ${colores.linea}`, borderRadius: esquinas.tarjeta, maxHeight: 360, overflowY: 'auto', py: 0.5 }}>
+			<Box sx={{ border: `1px solid ${colores.linea}`, borderRadius: esquinas.tarjeta, bgcolor: colores.tarjeta, maxHeight: 360, overflowY: 'auto', py: 0.5 }}>
 				{arbolVisible.length === 0 && (
 					<Typography sx={{ p: 2, color: colores.texto2, fontSize: letra.cuerpo }}>{arbol.length ? 'Nada coincide con la búsqueda.' : 'No hay plazas activas con servicios y procesos.'}</Typography>
 				)}

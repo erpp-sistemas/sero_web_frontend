@@ -211,7 +211,7 @@ const ListaPosiciones = ({ tipo, contexto, motivos, puedeCorregir, puedeExportar
 				)}
 			</Box>
 			<Box role="group" aria-label="Sugerencia" sx={{ display: 'flex', gap: 1, flexWrap: 'wrap', alignItems: 'center' }}>
-				<Typography component="span" sx={{ fontSize: letra.nota, color: colores.texto3, textTransform: 'uppercase', letterSpacing: '0.04em', mr: 0.5 }}>Posición sugerida</Typography>
+				<Typography component="span" sx={{ fontSize: letra.nota, color: colores.texto3, fontWeight: 500, mr: 0.5 }}>Posición sugerida</Typography>
 				{OPCIONES_SUGERENCIA.map((o) => (
 					<Pill
 						key={o.clave}

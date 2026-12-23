@@ -15,7 +15,7 @@ const NavConfiguracion = ({ secciones }) => {
 	return (
 		// Va pegada a la barra superior (mt -2: el contenido empieza 16px abajo) y se queda visible al bajar. En pantallas
 		// angostas o bajas no se fija, para no quitarle espacio al contenido.
-		<Box component="nav" aria-label="Configuración" sx={{ mt: -2, position: 'static', '@media (min-width: 900px) and (min-height: 700px)': { position: 'sticky', top: 0, zIndex: 30 }, bgcolor: colores.lienzo, borderBottom: `1px solid ${colores.linea}`, px: { xs: 2, md: 3 } }}>
+		<Box component="nav" aria-label="Configuración" sx={{ mt: -2, position: 'static', '@media (min-width: 900px) and (min-height: 700px)': { position: 'sticky', top: 0, zIndex: 30 }, bgcolor: colores.tarjeta, borderBottom: `1px solid ${colores.linea}`, px: { xs: 2, md: 3 } }}>
 			<Box sx={{ display: 'flex', alignItems: 'center', gap: 0.5, minWidth: 0 }}>
 				{/* Ícono en lugar del texto: así las seis secciones caben a 1024 px sin desplazarse. */}
 				<Tooltip title="Todas las opciones de Configuración">
@@ -42,7 +42,7 @@ const NavConfiguracion = ({ secciones }) => {
 								sx={{
 									px: 1.25,
 									py: 0.5,
-									borderRadius: esquinas.tarjeta,
+									borderRadius: esquinas.control,
 									fontSize: letra.apoyo,
 									color: activa ? colores.accion : colores.texto2,
 									bgcolor: activa ? colores.accionSuave : 'transparent',

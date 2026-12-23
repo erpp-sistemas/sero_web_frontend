@@ -76,7 +76,7 @@ const Miniatura = ({ token, alt, ancho = 88, alto = 66, revisada = false, onClic
 		return () => { vivo = false; obs.disconnect() }
 	}, [token])
 
-	const marco = { width: ancho, height: alto, borderRadius: esquinas.tarjeta, overflow: 'hidden', position: 'relative', flexShrink: 0, bgcolor: colores.banda, border: `1px solid ${colores.linea}`, display: 'flex', alignItems: 'center', justifyContent: 'center' }
+	const marco = { width: ancho, height: alto, borderRadius: esquinas.miniatura, overflow: 'hidden', position: 'relative', flexShrink: 0, bgcolor: colores.banda, border: `1px solid ${colores.linea}`, display: 'flex', alignItems: 'center', justifyContent: 'center' }
 	let dentro
 	if (estado === 'sin') {
 		dentro = <Typography sx={{ fontSize: letra.chica, lineHeight: 1.25, textAlign: 'center', px: 0.5, color: falta?.tono === 'neutro' ? colores.texto3 : colores.aviso }}>{falta?.texto ?? 'Sin foto'}</Typography>

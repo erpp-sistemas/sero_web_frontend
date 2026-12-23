@@ -167,7 +167,7 @@ const DetalleCarga = ({ idCarga, contexto, puedeCargar, puedeDeshacer, puedeExpo
 	const c = datos.carga
 	const est = ESTADO_CARGA[c.estado] ?? ESTADO_CARGA.vencida
 	return (
-		<Box component="section" aria-labelledby="titulo-detalle-carga" sx={{ border: `1px solid ${colores.linea}`, borderRadius: esquinas.tarjeta, p: 3, mb: 4 }}>
+		<Box component="section" aria-labelledby="titulo-detalle-carga" sx={{ border: `1px solid ${colores.linea}`, borderRadius: esquinas.tarjeta, bgcolor: colores.tarjeta, p: 3, mb: 4 }}>
 			<Box sx={{ display: 'flex', gap: 1.5, alignItems: 'center', flexWrap: 'wrap', mb: 1 }}>
 				<Typography id="titulo-detalle-carga" component="h3" sx={{ fontSize: letra.destacado, fontWeight: 500, color: colores.tinta }}>
 					{c.origen === 'sugerencia' ? `Sugerencias aplicadas · lote ${c.id}` : `Carga ${c.id} · ${c.archivo ?? ''}`}
@@ -340,7 +340,7 @@ const CargaPosiciones = ({ contexto, motivos, puedeCargar, puedeCorregir, puedeE
 				<Box sx={{ display: 'grid', gridTemplateColumns: { xs: '1fr', md: puedeExportar ? 'minmax(0, 1fr) minmax(0, 1.3fr)' : '1fr' }, gap: 3, mb: 4 }}>
 					{/* Revisión UX 2026-12 (#6): sin permiso de descargar no se muestra la sección de la plantilla. */}
 					{puedeExportar && (
-					<Box component="section" aria-labelledby="titulo-plantilla" sx={{ border: `1px solid ${colores.linea}`, borderRadius: esquinas.tarjeta, p: 3 }}>
+					<Box component="section" aria-labelledby="titulo-plantilla" sx={{ border: `1px solid ${colores.linea}`, borderRadius: esquinas.tarjeta, bgcolor: colores.tarjeta, p: 3 }}>
 						<Typography id="titulo-plantilla" component="h3" sx={{ fontSize: letra.destacado, fontWeight: 500, color: colores.tinta, mb: 0.5 }}>1. Plantilla</Typography>
 						<Typography sx={{ fontSize: letra.apoyo, color: colores.texto2, mb: 2 }}>
 							Llena solo las columnas verdes (LLENA ESTO): Latitud nueva y Longitud nueva, o “Sí” en Usar sugerencia. Las grises son solo referencia.
@@ -360,7 +360,7 @@ const CargaPosiciones = ({ contexto, motivos, puedeCargar, puedeCorregir, puedeE
 						{plantilla?.estado === 'error' && <Alert severity="error" sx={{ mt: 1.5 }}>{plantilla.texto}</Alert>}
 					</Box>
 					)}
-					<Box component="section" aria-labelledby="titulo-subir" sx={{ border: `1px solid ${colores.linea}`, borderRadius: esquinas.tarjeta, p: 3 }}>
+					<Box component="section" aria-labelledby="titulo-subir" sx={{ border: `1px solid ${colores.linea}`, borderRadius: esquinas.tarjeta, bgcolor: colores.tarjeta, p: 3 }}>
 						<Typography id="titulo-subir" component="h3" sx={{ fontSize: letra.destacado, fontWeight: 500, color: colores.tinta, mb: 0.5 }}>{puedeExportar ? '2. ' : ''}Subir el archivo</Typography>
 						<Typography sx={{ fontSize: letra.apoyo, color: colores.texto2, mb: 2 }}>
 							Excel (.xlsx) o CSV de hasta {MAX_MB} MB y 60,000 filas, con la plantilla de la izquierda. Primero ves una vista previa que dice qué se hará con cada fila; nada cambia hasta aplicar.

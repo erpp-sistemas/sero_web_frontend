@@ -14,10 +14,10 @@ const ICONO = {
 
 const RequiereAtencion = ({ alertas, diaInhabil, onFiltrar, titulo = 'Requiere tu atención', vacio = 'Todo en orden por ahora' }) => (
 	<Box component="section" aria-labelledby="titulo-atencion" sx={{ mb: 4 }}>
-		<Typography id="titulo-atencion" variant="overline" component="h2" sx={{ textTransform: 'uppercase', display: 'block', mb: 1 }}>
+		<Typography id="titulo-atencion" variant="overline" component="h2" sx={{ display: 'block', mb: 1 }}>
 			{titulo}
 		</Typography>
-		<Box sx={{ border: `1px solid ${colores.linea}`, borderRadius: esquinas.tarjeta }}>
+		<Box sx={{ border: `1px solid ${colores.linea}`, borderRadius: esquinas.tarjeta, bgcolor: colores.tarjeta }}>
 			{alertas.length === 0 ? (
 				<Box sx={{ display: 'flex', alignItems: 'center', gap: 1.5, px: 2, py: 1.5 }}>
 					<CheckCircleOutlineIcon sx={{ fontSize: iconos.normal, color: colores.exito }} />

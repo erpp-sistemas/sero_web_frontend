@@ -39,7 +39,7 @@ const VistaPrevia = ({ estado, idRol, onCambiarRol }) => {
 					<Box key={g.id} sx={{ mb: 0.5 }}>
 						<Box sx={{ display: 'flex', alignItems: 'center', gap: 1, px: 1.5, py: 0.5 }}>
 							<IconoMenu nombre={g.icono} sx={{ fontSize: iconos.medio, color: colores.marino }} />
-							<Typography sx={{ fontSize: letra.nota, fontWeight: 600, letterSpacing: '0.04em', textTransform: 'uppercase', color: colores.texto2 }}>{g.nombre}</Typography>
+							<Typography sx={{ fontSize: letra.nota, fontWeight: 600, color: colores.texto2 }}>{g.nombre}</Typography>
 						</Box>
 						{g.items.map((it) => (
 							<Box key={it.id} sx={{ display: 'flex', alignItems: 'center', gap: 1, pl: 4, pr: 1.5, py: 0.25 }}>

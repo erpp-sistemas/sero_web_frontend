@@ -66,7 +66,7 @@ export const Miniatura = ({ leer, nombre, alto = 36, ancho = 48 }) => {
 	}, [leer, nombre])
 	return url
 		? <Box component="img" src={url} alt="" sx={{ width: ancho, height: alto, objectFit: 'cover', borderRadius: esquinas.miniatura, border: `1px solid ${colores.linea}` }} />
-		: <Box sx={{ width: ancho, height: alto, borderRadius: esquinas.tarjeta, bgcolor: colores.banda, border: `1px solid ${colores.linea}` }} />
+		: <Box sx={{ width: ancho, height: alto, borderRadius: esquinas.miniatura, bgcolor: colores.banda, border: `1px solid ${colores.linea}` }} />
 }
 Miniatura.propTypes = { leer: PropTypes.func.isRequired, nombre: PropTypes.string.isRequired, alto: PropTypes.number, ancho: PropTypes.number }
 

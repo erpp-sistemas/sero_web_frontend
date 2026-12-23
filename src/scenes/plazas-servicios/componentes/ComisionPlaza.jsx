@@ -4,7 +4,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
 import PropTypes from 'prop-types'
 import { Alert, Box, Button, Dialog, DialogActions, DialogContent, DialogTitle, MenuItem, OutlinedInput, Select, Skeleton, Typography } from '@mui/material'
-import { colores, esquinas, letra } from '../../../tema/nombres'
+import { altos, colores, esquinas, letra } from '../../../tema/nombres'
 import { enDias } from '../../../hooks/useDiasPagos'
 import { anularComisionRequest, comisionPlazaRequest, guardarComisionRequest, simularComisionRequest } from '../../../api/catalogoAdmin'
 import { mensajeDeError } from '../../../api/usuariosAdmin'
@@ -83,13 +83,13 @@ const DialogoComision = ({ que, idPlaza, plaza, limites, onCerrar, onHecho }) =>
 									inputProps={{ inputMode: 'decimal', maxLength: 6, 'aria-invalid': Boolean(texto && !valido), 'aria-describedby': texto && !valido ? 'comision-porcentaje-error' : 'comision-porcentaje-ayuda' }} sx={{ ...estiloInput, ...tnum }} />
 							</Campo>
 							<Campo id="comision-mes" etiqueta="Desde el mes" obligatorio>
-								<Select id="comision-mes" value={mes} onChange={(e) => setMes(e.target.value)} displayEmpty disabled={modo === 'corregir'} fullWidth size="small" sx={{ height: 40 }} inputProps={{ 'aria-label': 'Desde el mes' }}>
+								<Select id="comision-mes" value={mes} onChange={(e) => setMes(e.target.value)} displayEmpty disabled={modo === 'corregir'} fullWidth size="small" sx={{ height: altos.control }} inputProps={{ 'aria-label': 'Desde el mes' }}>
 									<MenuItem value="" disabled>Elige el mes</MenuItem>
 									{MESES.map((m, i) => <MenuItem key={m} value={String(i + 1).padStart(2, '0')}>{m}</MenuItem>)}
 								</Select>
 							</Campo>
 							<Campo id="comision-anio" etiqueta="Año" obligatorio>
-								<Select id="comision-anio" value={anio} onChange={(e) => setAnio(e.target.value)} disabled={modo === 'corregir'} fullWidth size="small" sx={{ height: 40 }} inputProps={{ 'aria-label': 'Año' }}>
+								<Select id="comision-anio" value={anio} onChange={(e) => setAnio(e.target.value)} disabled={modo === 'corregir'} fullWidth size="small" sx={{ height: altos.control }} inputProps={{ 'aria-label': 'Año' }}>
 									{anios.map((a) => <MenuItem key={a} value={a}>{a}</MenuItem>)}
 								</Select>
 							</Campo>
@@ -202,7 +202,7 @@ const ComisionPlaza = ({ idPlaza, plaza, servicioInicial }) => {
 					const abrir = (modo, vigencia) => { setAviso(''); setDialogo({ modo, servicio: s, vigencia }) }
 					const hay = s.vigencias.some((v) => !v.anulado_en)
 					return (
-						<Box component="li" key={s.id_servicio} sx={{ border: `1px solid ${colores.linea}`, borderRadius: esquinas.tarjeta, p: 2 }}>
+						<Box component="li" key={s.id_servicio} sx={{ border: `1px solid ${colores.linea}`, borderRadius: esquinas.tarjeta, bgcolor: colores.tarjeta, p: 2 }}>
 							<Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', gap: 2, flexWrap: 'wrap' }}>
 								<Box sx={{ minWidth: 0 }}>
 									<Typography component="h4" sx={{ fontWeight: 500, color: colores.tinta }}>{s.nombre}</Typography>
@@ -210,8 +210,8 @@ const ComisionPlaza = ({ idPlaza, plaza, servicioInicial }) => {
 									{s.proxima && <Typography sx={{ fontSize: letra.apoyo, color: colores.texto2, ...tnum }}>{s.actual ? 'Cambia a' : 'Empieza con'} {porciento(s.proxima.porcentaje)} en {nombreMes(s.proxima.desde)}</Typography>}
 								</Box>
 								<Box sx={{ display: 'flex', gap: 1, alignItems: 'center' }}>
-									{s.vigencias.length > 0 && <Button variant="text" onClick={() => setAbiertos((a) => ({ ...a, [s.id_servicio]: !a[s.id_servicio] }))} aria-expanded={Boolean(abiertos[s.id_servicio])} sx={{ height: 36, color: colores.marino }}>{abiertos[s.id_servicio] ? 'Ocultar historial' : `Historial (${s.vigencias.length})`}</Button>}
-									<Button id={`comision-capturar-${s.id_servicio}`} variant="text" onClick={() => abrir(hay ? 'cambiar' : 'capturar')} sx={{ height: 36, color: colores.marino }} aria-label={`${hay ? 'Cambiar' : 'Capturar'} el porcentaje de ${s.nombre}`}>{hay ? 'Cambiar' : 'Capturar'}</Button>
+									{s.vigencias.length > 0 && <Button variant="text" onClick={() => setAbiertos((a) => ({ ...a, [s.id_servicio]: !a[s.id_servicio] }))} aria-expanded={Boolean(abiertos[s.id_servicio])} sx={{ height: altos.control, color: colores.marino }}>{abiertos[s.id_servicio] ? 'Ocultar historial' : `Historial (${s.vigencias.length})`}</Button>}
+									<Button id={`comision-capturar-${s.id_servicio}`} variant="text" onClick={() => abrir(hay ? 'cambiar' : 'capturar')} sx={{ height: altos.control, color: colores.marino }} aria-label={`${hay ? 'Cambiar' : 'Capturar'} el porcentaje de ${s.nombre}`}>{hay ? 'Cambiar' : 'Capturar'}</Button>
 								</Box>
 							</Box>
 							{s.aviso_fichas && <Alert severity="info" sx={{ mt: 1.5 }}>{s.aviso_fichas}</Alert>}

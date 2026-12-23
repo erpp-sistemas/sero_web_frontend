@@ -8,7 +8,7 @@ import CloseIcon from '@mui/icons-material/Close'
 import AddPhotoAlternateOutlinedIcon from '@mui/icons-material/AddPhotoAlternateOutlined'
 import SearchIcon from '@mui/icons-material/Search'
 import ErrorOutlineIcon from '@mui/icons-material/ErrorOutline'
-import { colores, esquinas, iconos, letra } from '../../../tema/nombres'
+import { altos, colores, esquinas, iconos, letra } from '../../../tema/nombres'
 import { mensajeDeError } from '../../../api/usuariosAdmin'
 import { operacionCuentasFotosRequest, operacionFotosCuentaRequest, operacionOrdenFotoRequest } from '../../../api/operacion'
 import { ChipEstado, EstadoPantalla } from '../../usuarios/componentes/comunes'
@@ -49,7 +49,7 @@ const FilaTipo = ({ visita, tipo, porSubir, puede, puedeAgregar, onVerFoto, onAj
 				{!fotos.some((f) => !f.oculta) && !porSubir.length && <Typography sx={{ fontSize: letra.apoyo, color: colores.texto3, pt: 1.5 }}>(ninguna)</Typography>}
 			</Box>
 			{puedeAgregar && (
-				<Button size="small" startIcon={<AddPhotoAlternateOutlinedIcon />} onClick={() => onAgregar(visita, tipo)} sx={{ height: 36, mt: 0.5 }} aria-label={`Agregar foto de ${tipo} a la visita del ${diaConNombre(visita.dia)}`}>
+				<Button size="small" startIcon={<AddPhotoAlternateOutlinedIcon />} onClick={() => onAgregar(visita, tipo)} sx={{ height: altos.control, mt: 0.5 }} aria-label={`Agregar foto de ${tipo} a la visita del ${diaConNombre(visita.dia)}`}>
 					Agregar
 				</Button>
 			)}
@@ -241,7 +241,7 @@ const UnaPorUna = ({ contexto, datosCargas, carga, cuenta, onCuenta, activa = tr
 								const clave = claveVisita(v)
 								const otras = v.fotos.filter((f) => !['fachada', 'evidencia'].includes(f.clase))
 								return (
-									<Box component="article" key={clave} aria-label={`Visita del ${diaConNombre(v.dia)}`} sx={{ border: `1px solid ${colores.linea}`, borderRadius: esquinas.tarjeta, p: 2, mb: 2 }}>
+									<Box component="article" key={clave} aria-label={`Visita del ${diaConNombre(v.dia)}`} sx={{ border: `1px solid ${colores.linea}`, borderRadius: esquinas.tarjeta, bgcolor: colores.tarjeta, p: 2, mb: 2 }}>
 										<Box sx={{ display: 'flex', gap: 1, flexWrap: 'wrap', alignItems: 'center', mb: 1 }}>
 											<Typography component="h3" sx={{ fontSize: letra.destacado, fontWeight: 500, color: colores.tinta, fontFeatureSettings: '"tnum"' }}>{diaConNombre(v.dia)} {hora(v.hora)}</Typography>
 											<Typography sx={{ fontSize: letra.cuerpo, color: colores.texto2 }}>{v.gestor} · {v.estatus_predio ?? 'Sin estatus'} · {v.proceso}</Typography>

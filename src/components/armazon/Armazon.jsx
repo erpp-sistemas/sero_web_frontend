@@ -1,15 +1,16 @@
 // S02-H2.1: armazón de la web (menú lateral + barra superior) con el tema nuevo.
 // El contenido (las pantallas) queda fuera de <TemaSero>: las pantallas viejas siguen con el tema de src/theme.js.
-import { useCallback, useMemo, useState } from 'react'
+import { useCallback, useEffect, useMemo, useState } from 'react'
 import PropTypes from 'prop-types'
 import { useSelector } from 'react-redux'
 import { useLocation } from 'react-router-dom'
-import { Box, useMediaQuery } from '@mui/material'
+import { Box, useMediaQuery, useTheme } from '@mui/material'
 import TemaSero from '../../tema/TemaSero'
 import { seroTheme } from '../../tema/seroTheme'
 import Hoja from '../../tema/Hoja' // S13
-import { hojaDe } from '../../tema/hojas'
-import { fuentes } from '../../tema/nombres'
+import { ContextoHoja, hojaDe } from '../../tema/hojas'
+import { puedeElegirTema, useModo } from '../../tema/modo'
+import { colores, fuentes } from '../../tema/nombres'
 import MenuLateral from './MenuLateral'
 import BarraSuperior from './BarraSuperior'
 import VolverTablero from './VolverTablero' // S08
@@ -36,11 +37,18 @@ const Armazon = ({ children }) => {
 	const mapa = useSelector((state) => state.plaza_mapa)
 	const enMapa = location.pathname === `/map/${mapa.place_id}`
 	// S13: hoja de la pantalla (tema del contenido y de lo que se abre desde ella). El menú y la barra van aparte.
-	const hoja = hojaDe(location.pathname)
+	// Las pantallas listas para oscuro siguen el tema que eligió la persona; el mapa de una plaza va todo en claro.
+	const { modo, reconocer } = useModo()
+	const hoja = hojaDe(location.pathname) ?? modo
+	const marco = enMapa ? 'claro' : modo
+	const temaViejo = useTheme().palette // el de src/theme.js
 	const esMovil = useMediaQuery(seroTheme.breakpoints.down('md'))
 
 	const { grupos, cargando, error } = useMenusUsuario(usuario.user_id)
   const { puede, tiene, idRol, cargando: cargandoPermisos } = useMisPermisos()
+	useEffect(() => {
+		if (idRol != null) reconocer(usuario.user_id, puedeElegirTema(idRol))
+	}, [idRol, usuario.user_id, reconocer])
   const dispositivos = tiene('dispositivos.update') && [1, 4].includes(idRol)
   const seguimiento = puede('seguimiento', 'read')
   const sos = tiene('sos.read') && [1, 4].includes(idRol)
@@ -113,37 +121,43 @@ const Armazon = ({ children }) => {
 	return (
 		// overflow "clip" (no "hidden"): el panel de perfil vive fuera de la pantalla (position absolute, right negativo)
 		// y con "hidden" el navegador podía desplazar todo el armazón de lado al enfocar algo (p. ej. el mapa).
-		<Box className="app" sx={{ height: '100vh', overflow: 'hidden', '@supports (overflow: clip)': { overflow: 'clip' } }}>
+		<Box className="app" sx={{ height: '100vh', overflow: 'hidden', '@supports (overflow: clip)': { overflow: 'clip' }, bgcolor: temaViejo.background.default }}>
 			{enMapa ? (
 				<SidebarMap isSidebar />
 			) : (
-				<TemaSero>
-					<MenuLateral
-						grupos={gruposVisibles}
-						cargando={cargando}
-						error={error}
-						cerrado={cerrado}
-						onAlternar={alternar}
-						esMovil={esMovil}
-						abiertoMovil={abiertoMovil}
-						onCerrarMovil={cerrarMovil}
-					/>
-				</TemaSero>
+				<ContextoHoja.Provider value={marco}>
+					<TemaSero>
+						<MenuLateral
+							grupos={gruposVisibles}
+							cargando={cargando}
+							error={error}
+							cerrado={cerrado}
+							onAlternar={alternar}
+							esMovil={esMovil}
+							abiertoMovil={abiertoMovil}
+							onCerrarMovil={cerrarMovil}
+						/>
+					</TemaSero>
+				</ContextoHoja.Provider>
 			)}
 			{/* Barra superior fija (2026-12-22, regla en docs/DESIGN.md): va FUERA de lo que se desplaza, no con "sticky". Así nada
 			    pasa por debajo de ella, no compite en capas con mapas, menús o diálogos, y lo que una pantalla fije con top: 0
 			    queda justo debajo. Lo que se desplaza sigue siendo main.content. */}
 			<Box sx={{ flex: 1, minWidth: 0, height: '100vh', display: 'flex', flexDirection: 'column' }}>
-				<TemaSero>
-					<BarraSuperior pantallas={pantallasBuscador} esMovil={esMovil} onAbrirMenu={() => setAbiertoMovil(true)} />
-				</TemaSero>
+				<ContextoHoja.Provider value={marco}>
+					<TemaSero>
+						<BarraSuperior pantallas={pantallasBuscador} esMovil={esMovil} onAbrirMenu={() => setAbiertoMovil(true)} />
+					</TemaSero>
+				</ContextoHoja.Provider>
 				{/* --sero-nav-config: alto de la barra de Configuración, para las tablas que miden contra la ventana. */}
 				<Box
 					component="main"
 					className="content"
-					data-tema={hoja ?? undefined}
+					data-tema={hoja}
 					sx={{
 						'&.content': { flex: 1, minHeight: 0, height: 'auto', overflow: 'auto', ...(hoja === 'anterior' ? {} : { fontFamily: fuentes.texto }) },
+						// La hoja pone su propio fondo y letra: los del tema viejo en las pantallas que no cambian (los mismos que heredaban).
+						...(hoja === 'anterior' ? { bgcolor: temaViejo.background.default, color: temaViejo.text.primary } : { bgcolor: colores.lienzo, color: colores.tinta }),
 						// 16px de aire arriba con un espaciador, no con padding: el padding también correría lo que se fija con top: 0.
 						...(enMapa ? {} : { '&::before': { content: '""', display: 'block', height: '16px' } }),
 						'--sero-nav-config': conNav ? '88px' : '0px',

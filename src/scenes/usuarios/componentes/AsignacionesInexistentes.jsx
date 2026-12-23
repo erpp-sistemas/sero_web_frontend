@@ -50,7 +50,7 @@ const AsignacionesInexistentes = ({ lista, seleccion, deshabilitado = false, onC
 							</Typography>
 							<Typography sx={{ fontSize: letra.nota, color: colores.texto3 }}>{porQue(a)}</Typography>
 							{sigue ? (
-								<Button size="small" disabled={deshabilitado} onClick={() => quitar(clave)} sx={{ height: 32, color: colores.error, borderColor: colores.errorLinea }} aria-label={`Quitar ${nombre}`}>
+								<Button size="small" disabled={deshabilitado} onClick={() => quitar(clave)} sx={{ height: 32, color: colores.error, bgcolor: colores.errorFondo, '&:hover': { bgcolor: colores.errorFondo, borderColor: colores.errorLinea } }} aria-label={`Quitar ${nombre}`}>
 									Quitar
 								</Button>
 							) : (

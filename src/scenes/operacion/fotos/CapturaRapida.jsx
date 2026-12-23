@@ -505,7 +505,7 @@ const CapturaRapida = ({ contexto, datosCargas, carga, entrega, activa, fechaVis
 					<Typography sx={{ fontSize: letra.apoyo, color: colores.texto2, mb: 1 }}>Capturadas, por subir</Typography>
 					<Box sx={{ display: 'flex', gap: 1.5, flexWrap: 'wrap' }}>
 						{listas.map((f) => (
-							<Box key={f.clave} sx={{ display: 'flex', gap: 1, alignItems: 'center', border: `1px solid ${colores.linea}`, borderRadius: esquinas.tarjeta, p: 0.5 }}>
+							<Box key={f.clave} sx={{ display: 'flex', gap: 1, alignItems: 'center', border: `1px solid ${colores.linea}`, borderRadius: esquinas.tarjeta, bgcolor: colores.tarjeta, p: 0.5 }}>
 								<Miniatura leer={f.leer} nombre={f.nombre} />
 								<Box>
 									<Typography sx={{ ...mono, fontSize: letra.nota }}>{hechas[f.clave].cuenta}</Typography>

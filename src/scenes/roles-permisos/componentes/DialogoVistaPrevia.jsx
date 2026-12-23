@@ -12,10 +12,10 @@ import { focoVisible } from '../../usuarios/componentes/utilidades'
 const Lista = ({ titulo, codigos, tipo, nombre }) =>
 	codigos.length > 0 && (
 		<Box sx={{ mb: 2 }}>
-			<Typography sx={{ fontSize: letra.nota, textTransform: 'uppercase', letterSpacing: '0.04em', color: colores.texto3, mb: 0.5 }}>
+			<Typography sx={{ fontSize: letra.nota, fontWeight: 500, color: colores.texto3, mb: 0.5 }}>
 				{titulo} ({codigos.length})
 			</Typography>
-			<Box component="ul" sx={{ m: 0, p: 0, listStyle: 'none', maxHeight: 180, overflowY: 'auto', border: `1px solid ${colores.linea}`, borderRadius: esquinas.tarjeta }}>
+			<Box component="ul" sx={{ m: 0, p: 0, listStyle: 'none', maxHeight: 180, overflowY: 'auto', border: `1px solid ${colores.linea}`, borderRadius: esquinas.tarjeta, bgcolor: colores.tarjeta }}>
 				{codigos.map((c) => (
 					<Box component="li" key={c} sx={{ display: 'flex', alignItems: 'center', gap: 1, px: 1.5, minHeight: 32, borderBottom: `1px solid ${colores.linea}`, '&:last-of-type': { borderBottom: 0 } }}>
 						<ChipEstado tipo={tipo}>{tipo === 'exito' ? 'Agrega' : 'Quita'}</ChipEstado>
@@ -56,13 +56,13 @@ const DialogoVistaPrevia = ({ abierto, vista, rol, nombre, guardando, onCerrar, 
 						<ButtonBase
 							onClick={() => setVerPersonas((v) => !v)}
 							aria-expanded={verPersonas}
-							sx={{ display: 'flex', alignItems: 'center', gap: 0.5, color: colores.marino, fontSize: letra.cuerpo, py: 0.5, borderRadius: esquinas.tarjeta, ...focoVisible }}
+							sx={{ display: 'flex', alignItems: 'center', gap: 0.5, color: colores.marino, fontSize: letra.cuerpo, py: 0.5, borderRadius: esquinas.control, ...focoVisible }}
 						>
 							{verPersonas ? <ExpandMoreIcon fontSize="small" /> : <ChevronRightIcon fontSize="small" />}
 							{verPersonas ? 'Ocultar quién gana o pierde qué' : 'Ver quién gana o pierde qué'}
 						</ButtonBase>
 						{verPersonas && (
-							<Box component="ul" sx={{ m: 0, mt: 1, p: 0, listStyle: 'none', maxHeight: 260, overflowY: 'auto', border: `1px solid ${colores.linea}`, borderRadius: esquinas.tarjeta }}>
+							<Box component="ul" sx={{ m: 0, mt: 1, p: 0, listStyle: 'none', maxHeight: 260, overflowY: 'auto', border: `1px solid ${colores.linea}`, borderRadius: esquinas.tarjeta, bgcolor: colores.tarjeta }}>
 								{vista.personas.map((p) => (
 									<Box component="li" key={p.id_usuario} sx={{ px: 1.5, py: 1, borderBottom: `1px solid ${colores.linea}`, '&:last-of-type': { borderBottom: 0 } }}>
 										<Typography sx={{ fontSize: letra.cuerpo, fontWeight: 500, color: colores.tinta }}>{p.nombre}</Typography>

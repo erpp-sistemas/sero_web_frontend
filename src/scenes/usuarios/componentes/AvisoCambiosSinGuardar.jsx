@@ -54,7 +54,7 @@ const AvisoCambiosSinGuardar = ({ activo, salidaPermitida }) => {
 				<Button variant="contained" onClick={() => setPendiente(null)} autoFocus>
 					Seguir editando
 				</Button>
-				<Button variant="outlined" onClick={salir} sx={{ color: colores.error, borderColor: colores.errorLinea }}>
+				<Button variant="outlined" onClick={salir} sx={{ color: colores.error, bgcolor: colores.errorFondo, '&:hover': { bgcolor: colores.errorFondo, borderColor: colores.errorLinea } }}>
 					Salir sin guardar
 				</Button>
 			</DialogActions>

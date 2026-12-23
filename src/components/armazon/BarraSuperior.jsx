@@ -1,7 +1,7 @@
 // S02-H2.1: barra superior del diseño nuevo (docs/DESIGN.md › Barra superior).
 // Izquierda: selector de contexto (o el título del mapa en /map/:place_id). Derecha: buscador, herramientas y avatar.
 // Siempre visible: Armazon.jsx la deja fuera de la zona que se desplaza (2026-12-22).
-// Tema claro; campana autenticada para SOS y tickets según permisos vigentes.
+// Sigue el tema elegido (S13; en el mapa de una plaza, siempre claro). Campana autenticada para SOS y tickets según permisos vigentes.
 import PropTypes from 'prop-types'
 import { useSelector } from 'react-redux'
 import { Link, useLocation } from 'react-router-dom'
@@ -13,7 +13,8 @@ import Profile from '../Topbar/Profile'
 import Notifications from '../notifications/Notifications'
 import SelectorContexto from './SelectorContexto'
 import BuscadorPantallas from './BuscadorPantallas'
-import { colores, letra, medidas } from '../../tema/nombres'
+import { useHoja } from '../../tema/hojas'
+import { colores, fuentes, letra, medidas } from '../../tema/nombres'
 
 // Selector de contexto Plaza › Servicio › Proceso de la barra superior. Solo en las pantallas rehechas que lo usan:
 // las viejas tienen su propio selector y mostrarían valores distintos (regla en docs/DESIGN.md › Barra superior).
@@ -23,12 +24,14 @@ const usaSelector = (ruta) => RUTAS_CON_SELECTOR_CONTEXTO.some((r) => (r.endsWit
 
 const BarraSuperior = ({ pantallas, esMovil, onAbrirMenu }) => {
 	const location = useLocation()
+	const tema = useHoja()
 	const mapa = useSelector((state) => state.plaza_mapa)
 	const enMapa = location.pathname === `/map/${mapa.place_id}`
 
 	return (
 		<Box
 			component="header"
+			data-tema={tema}
 			sx={{
 				height: medidas.barra,
 				minHeight: medidas.barra,
@@ -37,6 +40,8 @@ const BarraSuperior = ({ pantallas, esMovil, onAbrirMenu }) => {
 				gap: 1.5,
 				px: { xs: 2, md: 3 },
 				backgroundColor: colores.tarjeta,
+				color: colores.tinta,
+				fontFamily: fuentes.texto,
 				borderBottom: `1px solid ${colores.linea}`,
 				flexShrink: 0,
 			}}
@@ -75,8 +80,11 @@ const BarraSuperior = ({ pantallas, esMovil, onAbrirMenu }) => {
 			</Box>
 
 			<Box sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
-			<BuscadorPantallas pantallas={pantallas} />
-				<Notifications />
+				<BuscadorPantallas pantallas={pantallas} />
+				{/* La campana es de otro módulo y trae su color marino fijo: en oscuro no se vería. Su lista se abre siempre en claro. */}
+				<Box sx={{ display: 'contents', '& > .MuiIconButton-root': { color: colores.accion } }}>
+					<Notifications />
+				</Box>
 				<Profile />
 			</Box>
 		</Box>

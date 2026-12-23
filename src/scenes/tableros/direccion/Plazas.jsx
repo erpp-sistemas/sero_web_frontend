@@ -130,7 +130,7 @@ Dato.propTypes = { nombre: PropTypes.string.isRequired, children: PropTypes.node
 const Fichas = ({ d, contra, compara, abrirGerente, verSemaforo, onCapturar, onReintentar }) => (
 	<Box component="ul" sx={{ m: 0, p: 0, listStyle: 'none', display: 'grid', gap: 2 }}>
 		{d.plazas.map((p) => (
-			<Box component="li" key={claveDe(p)} sx={{ border: `1px solid ${colores.linea}`, borderRadius: esquinas.tarjeta, p: 2 }}>
+			<Box component="li" key={claveDe(p)} sx={{ border: `1px solid ${colores.linea}`, borderRadius: esquinas.tarjeta, bgcolor: colores.tarjeta, p: 2 }}>
 				<Nombre p={p} abrir={p.estado === 'ok' ? abrirGerente(p) : null} />
 				{p.estado !== 'ok' ? <Box sx={{ mt: 0.5 }}><SinDatos p={p} onReintentar={onReintentar} /></Box> : (
 					<>

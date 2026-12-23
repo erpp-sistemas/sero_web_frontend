@@ -12,7 +12,7 @@ export const AvisoMapa = ({ alto = 360, titulo = 'No se pudo cargar el mapa en e
 		role="status"
 		sx={{ height: alto, border: `1px solid ${colores.linea}`, borderRadius: esquinas.tarjeta, display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', bgcolor: colores.banda, px: 2, textAlign: 'center' }}
 	>
-		<MapOutlinedIcon sx={{ fontSize: iconos.aviso, color: colores.deshabilitado }} aria-hidden />
+		<MapOutlinedIcon sx={{ fontSize: iconos.aviso, color: colores.texto3 }} aria-hidden />
 		<Typography sx={{ fontSize: letra.destacado, fontWeight: 500, color: colores.tinta, mt: 1 }}>{titulo}</Typography>
 		{detalle && <Typography sx={{ fontSize: letra.apoyo, color: colores.texto2, mt: 0.5, maxWidth: 420 }}>{detalle}</Typography>}
 		{onReintentar && (

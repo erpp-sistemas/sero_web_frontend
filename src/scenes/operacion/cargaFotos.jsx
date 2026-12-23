@@ -379,7 +379,7 @@ const CargaFotos = () => {
 						<Alert severity="warning" sx={{ mb: 2 }}>Una carga puede tener hasta {numero(revision.max)} fotos y elegiste {numero(elegidas.length)}. Quita algunas o divide la carpeta.</Alert>
 					)}
 					{subida && (
-						<Box sx={{ mb: 2, p: 2, border: `1px solid ${colores.linea}`, borderRadius: esquinas.tarjeta }} aria-live="polite">
+						<Box sx={{ mb: 2, p: 2, border: `1px solid ${colores.linea}`, borderRadius: esquinas.tarjeta, bgcolor: colores.tarjeta }} aria-live="polite">
 							<Typography sx={{ fontSize: letra.cuerpo, color: colores.tinta, mb: 1 }}>
 								{subida.enCurso ? `Subiendo la carga #${subida.id}: ` : `Carga #${subida.id}: `}
 								{numero(subida.hechas)} de {numero(subida.total)} fotos subidas{subida.errores.length ? ` · ${numero(subida.errores.length)} con error` : ''}

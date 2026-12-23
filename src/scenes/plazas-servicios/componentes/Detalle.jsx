@@ -25,7 +25,7 @@ import {
 } from '@mui/material'
 import AddIcon from '@mui/icons-material/Add'
 import ArrowBackIcon from '@mui/icons-material/ArrowBack'
-import { colores, esquinas, fuentes, letra, pesoLetra } from '../../../tema/nombres'
+import { altos, colores, esquinas, fuentes, letra, pesoLetra } from '../../../tema/nombres'
 import { ChipEstado, Campo } from '../../usuarios/componentes/comunes'
 import { estiloInput } from '../../usuarios/componentes/utilidades'
 import { mensajeDeError } from '../../../api/usuariosAdmin'
@@ -95,7 +95,7 @@ const validar = (tipo, f) => {
 
 const SoloLectura = ({ etiqueta, valor }) => (
 	<Box>
-		<Typography sx={{ fontSize: letra.nota, color: colores.texto3, textTransform: 'uppercase', letterSpacing: '0.04em' }}>{etiqueta}</Typography>
+		<Typography sx={{ fontSize: letra.nota, color: colores.texto3, fontWeight: 500 }}>{etiqueta}</Typography>
 		<Typography sx={{ fontSize: letra.cuerpo, color: colores.tinta, mt: 0.25, fontFamily: fuentes.mono, wordBreak: 'break-all' }}>{valor || '—'}</Typography>
 	</Box>
 )
@@ -118,7 +118,7 @@ const TablaSimple = ({ etiqueta, columnas, filas, vacio }) =>
 	filas.length === 0 ? (
 		<Typography sx={{ fontSize: letra.cuerpo, color: colores.texto2 }}>{vacio}</Typography>
 	) : (
-		<Box sx={{ border: `1px solid ${colores.linea}`, borderRadius: esquinas.tarjeta, overflowX: 'auto' }}>
+		<Box sx={{ border: `1px solid ${colores.linea}`, borderRadius: esquinas.tarjeta, bgcolor: colores.tarjeta, overflowX: 'auto' }}>
 			<Table size="small" aria-label={etiqueta}>
 				<TableHead>
 					<TableRow>
@@ -180,7 +180,7 @@ const DialogoCombinacion = ({ abierto, plaza, catalogo, onCerrar, onGuardar }) =
 						Los servicios y procesos son los mismos para todas las plazas. Si falta uno, créalo primero en el catálogo general.
 					</Typography>
 					<Campo id="combinacion-servicio" etiqueta="Servicio" obligatorio>
-						<Select id="combinacion-servicio" value={idServicio} onChange={(e) => setIdServicio(e.target.value)} displayEmpty fullWidth size="small" sx={{ height: 40 }}>
+						<Select id="combinacion-servicio" value={idServicio} onChange={(e) => setIdServicio(e.target.value)} displayEmpty fullWidth size="small" sx={{ height: altos.control }}>
 							<MenuItem value="" disabled>
 								Elige un servicio
 							</MenuItem>
@@ -192,7 +192,7 @@ const DialogoCombinacion = ({ abierto, plaza, catalogo, onCerrar, onGuardar }) =
 						</Select>
 					</Campo>
 					<Campo id="combinacion-proceso" etiqueta="Proceso" obligatorio sx={{ mt: 2 }}>
-						<Select id="combinacion-proceso" value={idProceso} onChange={(e) => setIdProceso(e.target.value)} displayEmpty fullWidth size="small" sx={{ height: 40 }}>
+						<Select id="combinacion-proceso" value={idProceso} onChange={(e) => setIdProceso(e.target.value)} displayEmpty fullWidth size="small" sx={{ height: altos.control }}>
 							<MenuItem value="" disabled>
 								Elige un proceso
 							</MenuItem>
@@ -361,13 +361,13 @@ const Detalle = ({ tipo, elemento, nuevo, catalogo, idPlazaContexto, puede, pued
 	return (
 		<Box>
 			{onVolver && (
-				<Button variant="text" startIcon={<ArrowBackIcon />} onClick={onVolver} sx={{ mb: 1, px: 1, height: 36, color: colores.marino, fontWeight: 400 }}>
+				<Button variant="text" startIcon={<ArrowBackIcon />} onClick={onVolver} sx={{ mb: 1, px: 1, height: altos.control, color: colores.marino, fontWeight: 400 }}>
 					Plazas y servicios
 				</Button>
 			)}
 			<Box sx={{ display: 'flex', alignItems: 'flex-start', justifyContent: 'space-between', gap: 2, flexWrap: 'wrap' }}>
 				<Box sx={{ minWidth: 0 }}>
-					<Typography variant="overline" component="p" sx={{ textTransform: 'uppercase', display: 'block' }}>
+					<Typography variant="overline" component="p" sx={{ display: 'block' }}>
 						{t.nombre}
 						{plazaContexto && !nuevo ? ` · en ${plazaContexto.nombre}` : ''}
 					</Typography>
@@ -382,7 +382,7 @@ const Detalle = ({ tipo, elemento, nuevo, catalogo, idPlazaContexto, puede, pued
 							<Button
 								variant="outlined"
 								onClick={() => onEstado(tipo, elemento, !elemento.activo)}
-								sx={elemento.activo ? { color: colores.error, borderColor: colores.errorLinea, height: 36 } : { height: 36 }}
+								sx={elemento.activo ? { color: colores.error, bgcolor: colores.errorFondo, '&:hover': { bgcolor: colores.errorFondo, borderColor: colores.errorLinea }, height: altos.control } : { height: altos.control }}
 							>
 								{elemento.activo ? 'Desactivar' : 'Activar'}
 							</Button>
@@ -420,7 +420,7 @@ const Detalle = ({ tipo, elemento, nuevo, catalogo, idPlazaContexto, puede, pued
 									fullWidth
 									size="small"
 									readOnly={lectura}
-									sx={{ height: 40, ...(lectura ? { bgcolor: colores.banda } : {}) }}
+									sx={{ height: altos.control, ...(lectura ? { bgcolor: colores.banda } : {}) }}
 								>
 									<MenuItem value="">Sin horario</MenuItem>
 									{catalogo.horarios.map((h) => (
@@ -486,7 +486,7 @@ const Detalle = ({ tipo, elemento, nuevo, catalogo, idPlazaContexto, puede, pued
 					titulo="Servicios y procesos"
 					accion={
 						puede('plazas', 'update') && (
-							<Button variant="outlined" startIcon={<AddIcon />} onClick={() => setDialogo('combinacion')} sx={{ height: 36 }}>
+							<Button variant="outlined" startIcon={<AddIcon />} onClick={() => setDialogo('combinacion')} sx={{ height: altos.control }}>
 								Agregar servicio y proceso
 							</Button>
 						)
@@ -557,7 +557,7 @@ const Detalle = ({ tipo, elemento, nuevo, catalogo, idPlazaContexto, puede, pued
 					titulo="Tareas"
 					accion={
 						puede('tareas', 'create') && (
-							<Button variant="outlined" startIcon={<AddIcon />} onClick={() => setDialogo('tarea-nueva')} sx={{ height: 36 }}>
+							<Button variant="outlined" startIcon={<AddIcon />} onClick={() => setDialogo('tarea-nueva')} sx={{ height: altos.control }}>
 								Nueva tarea
 							</Button>
 						)

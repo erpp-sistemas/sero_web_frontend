@@ -19,7 +19,7 @@ import LockOutlinedIcon from '@mui/icons-material/LockOutlined'
 import ErrorOutlineIcon from '@mui/icons-material/ErrorOutline'
 import ShieldOutlinedIcon from '@mui/icons-material/ShieldOutlined'
 import TemaSero from '../../tema/TemaSero'
-import { colores, esquinas, letra, pesoLetra } from '../../tema/nombres'
+import { altos, colores, esquinas, letra, pesoLetra } from '../../tema/nombres'
 import useMisPermisos from '../../hooks/useMisPermisos'
 import { mensajeDeError } from '../../api/usuariosAdmin'
 import {
@@ -309,7 +309,7 @@ const RolesPermisos = () => {
 			<Box sx={{ display: 'grid', gridTemplateColumns: { xs: 'minmax(0, 1fr)', lg: '260px minmax(0, 1fr)' }, gap: 3, alignItems: 'start' }}>
 				{/* Lista de roles (en pantallas angostas, un selector) */}
 				<Box sx={{ display: { xs: 'none', lg: 'block' }, border: `1px solid ${colores.linea}`, borderRadius: esquinas.tarjeta, overflow: 'hidden', bgcolor: colores.tarjeta }}>
-					<Typography sx={{ fontSize: letra.nota, textTransform: 'uppercase', letterSpacing: '0.04em', color: colores.texto3, px: 2, py: 1, bgcolor: colores.banda, borderBottom: `1px solid ${colores.linea}` }}>
+					<Typography sx={{ fontSize: letra.nota, fontWeight: 500, color: colores.texto3, px: 2, py: 1, bgcolor: colores.banda, borderBottom: `1px solid ${colores.linea}` }}>
 						Roles
 					</Typography>
 					<Box component="nav" aria-label="Roles">
@@ -322,7 +322,7 @@ const RolesPermisos = () => {
 					<Typography component="label" htmlFor="rol-movil" sx={{ display: 'block', fontSize: letra.cuerpo, color: colores.tinta, mb: 0.75 }}>
 						Rol
 					</Typography>
-					<Select id="rol-movil" value={idElegido ?? ''} onChange={(e) => elegir(e.target.value)} fullWidth size="small" sx={{ height: 40, bgcolor: colores.tarjeta }}>
+					<Select id="rol-movil" value={idElegido ?? ''} onChange={(e) => elegir(e.target.value)} fullWidth size="small" sx={{ height: altos.control, bgcolor: colores.tarjeta }}>
 						{roles.map((r) => (
 							<MenuItem key={r.id_rol} value={r.id_rol}>
 								{r.nombre} · {r.personas} persona{r.personas === 1 ? '' : 's'}

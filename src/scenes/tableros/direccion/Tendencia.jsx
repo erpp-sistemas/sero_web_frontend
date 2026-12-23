@@ -41,7 +41,7 @@ const Grafica = ({ meses, conComision }) => {
 			xAxis: { type: 'category', data: meses.map((m) => mesCorto(m.mes)), axisLabel: { color: c.texto3, fontSize: c.letra.nota, hideOverlap: true }, axisLine: { lineStyle: { color: c.linea } }, axisTick: { show: false } },
 			yAxis: { type: 'value', splitNumber: 4, axisLabel: { color: c.texto3, fontSize: c.letra.nota, formatter: pesos }, splitLine: { lineStyle: { color: c.linea } } },
 			series: series(conComision, c).map((s) => ({
-				name: s.name, type: s.type, data: meses.map((m) => m[s.campo]), itemStyle: { color: s.color, ...(s.type === 'bar' ? { borderRadius: [c.esquinas.tarjeta, c.esquinas.tarjeta, 0, 0] } : { borderColor: c.lienzo, borderWidth: 2 }) },
+				name: s.name, type: s.type, data: meses.map((m) => m[s.campo]), itemStyle: { color: s.color, ...(s.type === 'bar' ? { borderRadius: [c.esquinas.marca, c.esquinas.marca, 0, 0] } : { borderColor: c.lienzo, borderWidth: 2 }) },
 				...(s.type === 'line' ? { lineStyle: { width: 2, color: s.color }, symbol: s.symbol, symbolSize: 10, connectNulls: false, z: 3 } : { barMaxWidth: 20 }),
 			})),
 		}, true)

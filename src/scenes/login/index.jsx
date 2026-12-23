@@ -23,7 +23,9 @@ import VisibilityOff from '@mui/icons-material/VisibilityOff'
 import { loginRequest } from '../../api/auth'
 import { setUser } from '../../features/user/userSlice'
 import TemaSero from '../../tema/TemaSero'
-import { colores, esquinas, fuentes, letra, pesoLetra } from '../../tema/nombres'
+import Logo from '../../tema/Logo' // S13
+import { useHoja } from '../../tema/hojas'
+import { altos, colores, esquinas, fuentes, letra, pesoLetra } from '../../tema/nombres'
 
 // Frase del panel izquierdo (escritorio). Alternativas propuestas en docs/PROGRESO.md.
 const FRASE_PANEL = 'Planea, opera y mide. Todo en un solo lugar.'
@@ -45,11 +47,11 @@ const mensajeDeError = (error) => {
 const anilloFoco = { outline: `2px solid ${colores.marino}`, outlineOffset: 2 }
 
 const estiloInput = {
-	height: 40,
+	height: altos.control,
 	fontSize: letra.lectura,
 	color: colores.tinta,
 	bgcolor: colores.tarjeta,
-	'& input': { height: 40, boxSizing: 'border-box', py: 0, px: 1.5 },
+	'& input': { height: altos.control, boxSizing: 'border-box', py: 0, px: 1.5 },
 }
 
 const Campo = ({ id, etiqueta, error, children }) => (
@@ -79,6 +81,7 @@ Campo.propTypes = {
 
 const Login = ({ setLogin }) => {
 	const navigate = useNavigate()
+	const tema = useHoja()
 	const dispatch = useDispatch()
 	const [mensajeError, setMensajeError] = useState('')
 	const [isLoading, setIsLoading] = useState(false)
@@ -121,12 +124,14 @@ const Login = ({ setLogin }) => {
 		<TemaSero>
 			<Box
 				component="main"
+				data-tema={tema}
 				sx={{
 					minHeight: '100vh',
 					fontFamily: fuentes.texto,
 					display: 'grid',
 					gridTemplateColumns: { xs: 'minmax(0, 1fr)', md: 'minmax(0, 5fr) minmax(0, 6fr)' },
 					bgcolor: colores.lienzo,
+					color: colores.tinta,
 				}}
 			>
 				{/* Panel de contraste: solo en pantallas anchas */}
@@ -158,12 +163,7 @@ const Login = ({ setLogin }) => {
 
 				<Box sx={{ display: 'flex', alignItems: 'center', justifyContent: 'center', px: { xs: 2, md: 4 }, py: 4 }}>
 					<Box sx={{ width: '100%', maxWidth: 400 }}>
-						<Box
-							component="img"
-							src="/sero-logo.png"
-							alt="SERO"
-							sx={{ display: { xs: 'block', md: 'none' }, height: 36, width: 'auto', mb: 5 }}
-						/>
+						<Logo alto={36} sx={{ display: { xs: 'block', md: 'none' }, mb: 5 }} />
 						<Typography variant="h1" component="h1" sx={{ color: colores.tinta }}>
 							Iniciar sesión
 						</Typography>
@@ -267,7 +267,7 @@ const Login = ({ setLogin }) => {
 											bgcolor: colores.errorFondo,
 											color: colores.error,
 											border: `1px solid ${colores.errorLinea}`,
-											borderRadius: esquinas.tarjeta,
+											borderRadius: esquinas.control,
 											px: 2,
 											py: 1.5,
 											fontSize: letra.cuerpo,

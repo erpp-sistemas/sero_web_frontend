@@ -1,139 +1,146 @@
-import { useState, useRef, useEffect } from 'react'
-import IconButton from '@mui/material/IconButton'
-import Menu from '@mui/material/Menu'
-import MenuItem from '@mui/material/MenuItem'
-import { getIcon } from '../../data/Icons'
-import { useSelector } from 'react-redux'
-import Avatar from '@mui/material/Avatar'
+// Menú de la persona que tiene la sesión: perfil, tema (S13-1b) y cerrar sesión.
+import { useEffect, useRef, useState } from 'react'
+import { useDispatch, useSelector } from 'react-redux'
 import Cookies from 'js-cookie'
-import { useDispatch } from 'react-redux'
+import { Avatar, Box, Divider, IconButton, ListItemIcon, Menu, MenuItem, ToggleButton, ToggleButtonGroup, Typography } from '@mui/material'
+import CloseIcon from '@mui/icons-material/Close'
+import DarkModeOutlinedIcon from '@mui/icons-material/DarkModeOutlined'
+import LightModeOutlinedIcon from '@mui/icons-material/LightModeOutlined'
+import LogoutIcon from '@mui/icons-material/Logout'
+import PersonOutlineIcon from '@mui/icons-material/PersonOutline'
+import SettingsBrightnessOutlinedIcon from '@mui/icons-material/SettingsBrightnessOutlined'
 import { logoutUser } from '../../features/user/userSlice'
-import { Box, Typography, useTheme } from '@mui/material'
-import InputIcon from '@mui/icons-material/Input'
+import { useModo } from '../../tema/modo'
+import { altos, colores, esquinas, iconos, letra, sombras } from '../../tema/nombres'
+
+const TEMAS = [
+	{ valor: 'claro', nombre: 'Claro', Icono: LightModeOutlinedIcon },
+	{ valor: 'oscuro', nombre: 'Oscuro', Icono: DarkModeOutlinedIcon },
+	{ valor: 'sistema', nombre: 'Sistema', Icono: SettingsBrightnessOutlinedIcon },
+]
+
+const SelectorTema = () => {
+	const { preferencia, elegir } = useModo()
+	return (
+		<Box component="li" role="none" sx={{ px: 1.5, py: 1 }}>
+			<Typography id="titulo-tema" sx={{ fontSize: letra.nota, fontWeight: 500, color: colores.texto3, mb: 0.75 }}>Tema</Typography>
+			<ToggleButtonGroup exclusive fullWidth value={preferencia} onChange={(_, v) => v && elegir(v)} aria-labelledby="titulo-tema">
+				{TEMAS.map(({ valor, nombre, Icono }) => (
+					<ToggleButton
+						key={valor}
+						value={valor}
+						sx={{
+							height: altos.control, px: 1.25, gap: 0.75, textTransform: 'none', fontSize: letra.apoyo, color: colores.texto2, borderColor: colores.borde, borderRadius: esquinas.control,
+							'&.Mui-selected, &.Mui-selected:hover': { bgcolor: colores.seleccion, color: colores.accion },
+						}}
+					>
+						<Icono sx={{ fontSize: iconos.chico }} />
+						{nombre}
+					</ToggleButton>
+				))}
+			</ToggleButtonGroup>
+			<Typography sx={{ fontSize: letra.nota, color: colores.texto3, mt: 0.75, maxWidth: 250 }}>
+				{preferencia === 'sistema' ? 'Sigue el tema de tu computadora. ' : ''}Las pantallas que aún no están listas se ven en claro.
+			</Typography>
+		</Box>
+	)
+}
 
 const Profile = () => {
-    const user = useSelector((state) => state.user)
+	const user = useSelector((state) => state.user)
 	const dispatch = useDispatch()
+	const { puedeElegir } = useModo()
 	const [profile, setProfile] = useState(false)
-    const [anchorElUser, setAnchorElUser] = useState(null)
+	const [anchorElUser, setAnchorElUser] = useState(null)
 	const profileRef = useRef(null)
-	const theme = useTheme()
-	const isLightMode = theme.palette.mode === 'light'
 
-    const handleOpenUserMenu = (event) => {
-        setAnchorElUser(event.currentTarget)
-    }
+	const handleCloseUserMenu = () => setAnchorElUser(null)
 
-    const handleCloseUserMenu = () => {
-        setAnchorElUser(null)
-    }
-
-    const handleGoPerfil = () => {
-        handleCloseUserMenu()
+	const handleGoPerfil = () => {
+		handleCloseUserMenu()
 		setProfile(true)
-    }
+	}
 
 	const handleCerrarSesion = () => {
 		localStorage.removeItem('token')
-        localStorage.removeItem("selectedMenu");
+		localStorage.removeItem('selectedMenu')
 		Cookies.remove('token')
 		dispatch(logoutUser())
 		window.location.reload()
 	}
 
-	const handleClickOutside = (event) => {
-        if (profileRef.current && !profileRef.current.contains(event.target)) {
-            setProfile(false)
-        }
-    }
-
 	useEffect(() => {
-        document.addEventListener("mousedown", handleClickOutside);
-        return () => {
-            document.removeEventListener("mousedown", handleClickOutside);
-        }
-    }, [])
+		const handleClickOutside = (event) => {
+			if (profileRef.current && !profileRef.current.contains(event.target)) setProfile(false)
+		}
+		document.addEventListener('mousedown', handleClickOutside)
+		return () => document.removeEventListener('mousedown', handleClickOutside)
+	}, [])
 
-    return (
+	const datos = [user.username, user.profile, user.birthdate, user.active ? 'Activo' : 'Desactivado']
 
-        <>
+	return (
+		<>
+			<IconButton onClick={(e) => setAnchorElUser(e.currentTarget)} aria-label="Tu cuenta" aria-haspopup="menu" sx={{ p: 0 }}>
+				<Avatar alt="Foto usuario" src={user.photo} sx={{ width: 36, height: 36 }} />
+			</IconButton>
 
-            <IconButton onClick={handleOpenUserMenu} sx={{ p: 0 }}>
-                <Avatar alt="Foto usuario" src={user.photo} sx={{ width: '50px', height: '50px' }} />
-            </IconButton>
+			<Menu
+				id="menu-appbar"
+				anchorEl={anchorElUser}
+				anchorOrigin={{ vertical: 'bottom', horizontal: 'right' }}
+				transformOrigin={{ vertical: 'top', horizontal: 'right' }}
+				keepMounted
+				open={Boolean(anchorElUser)}
+				onClose={handleCloseUserMenu}
+				slotProps={{ paper: { sx: { mt: 1, minWidth: 200 } } }}
+			>
+				<MenuItem onClick={handleGoPerfil} sx={{ fontSize: letra.cuerpo }}>
+					<ListItemIcon><PersonOutlineIcon sx={{ fontSize: iconos.normal, color: colores.texto3 }} /></ListItemIcon>
+					Perfil
+				</MenuItem>
+				{puedeElegir && <Divider component="li" />}
+				{puedeElegir && <SelectorTema />}
+				{puedeElegir && <Divider component="li" />}
+				<MenuItem onClick={handleCerrarSesion} sx={{ fontSize: letra.cuerpo }}>
+					<ListItemIcon><LogoutIcon sx={{ fontSize: iconos.normal, color: colores.texto3 }} /></ListItemIcon>
+					Cerrar sesión
+				</MenuItem>
+			</Menu>
 
-            <Menu
-                sx={{ mt: '45px' }}
-                id="menu-appbar"
-                anchorEl={anchorElUser}
-                anchorOrigin={{
-                    vertical: 'top',
-                    horizontal: 'right',
-                }}
-                keepMounted
-                transformOrigin={{
-                    vertical: 'top',
-                    horizontal: 'right',
-                }}
-                open={Boolean(anchorElUser)}
-                onClose={handleCloseUserMenu}
-            >
-                <MenuItem sx={{ width: '175px' }} key={1} onClick={handleGoPerfil}>
-                    {getIcon('PersonIcon', { marginRight: '10px', color: '#00ff00' })}
-                    <p>Perfil</p>
-                </MenuItem>
-
-                <MenuItem key={2} onClick={handleCerrarSesion}>
-                    {getIcon('LogoutIcon', { marginRight: '10px', color: '#ff0000' })}
-                    <p>Cerrar sesión</p>
-                </MenuItem>
-            </Menu>
-
-			<Box 
+			{/* Cerrado queda fuera de la pantalla y oculto (también para el teclado y los lectores de pantalla). */}
+			<Box
 				ref={profileRef}
+				role="dialog"
+				aria-label="Tu perfil"
+				aria-hidden={!profile}
 				sx={{
-					width:{ xs:'85%', md:'300px' },
-					height:'100%',
-					position:'absolute',
-					top:'0',
-					right: profile ? '0%' : { xs:'-100%', md:'-50%' },
-					zIndex:9999,
-					background:isLightMode ? 'rgb(255, 255, 255, 0.95)' : 'rgb(23, 33, 47, 0.95)',
-					padding:'20px 30px',
-					display:'flex',
-					justifyContent:'start',
-					alignItems:'center',
-					flexDirection:'column',
-					transition: 'right 0.5s ease',
-					border:'1px solid grey',
-					borderRadius:'5px'
+					width: { xs: '85%', md: 300 },
+					height: '100%',
+					position: 'absolute',
+					top: 0,
+					right: profile ? 0 : { xs: '-100%', md: '-50%' },
+					visibility: profile ? 'visible' : 'hidden',
+					zIndex: 9999,
+					bgcolor: colores.flotante,
+					color: colores.tinta,
+					borderLeft: `1px solid ${colores.linea}`,
+					boxShadow: profile ? sombras.lista : 'none',
+					p: 3,
+					transition: 'right 300ms ease, visibility 300ms',
 				}}
 			>
-
-				<Box sx={{ height:'auto', width:'100%', display:'flex', justifyContent:'start', alignItems:'center',}}>
-					<InputIcon sx={{ fontSize:'30px', color:'red' }} onClick={() => setProfile(false)}/>
-				</Box>
-
-				<Box sx={{ mt:'40px', height:'auto', width:'100%', display:'flex', justifyContent:'center', alignItems:'center',}}>
-					<Box sx={{ width:'180px', height:'180px', minWidth:'180px', minHeight:'180px', borderRadius:'50%', display:'flex', justifyContent:'center', alignItems:'center', overflow:'hidden', background:isLightMode ? 'rgba(255,255,255,0.3)' : 'rgba(0,0,0,0.3)', border:isLightMode ? '1px solid black' : false }}>
-						<img src={user.photo} alt=""  width={'100%'} height={'100%'}/>
-					</Box>
-				</Box>
-
-				<Box>
-					<Typography sx={{ mt:'40px', width:'100%', textAlign:'center', fontSize:'20px' }}>{user.name}</Typography>
-					<Typography sx={{ mt:'30px', width:'100%', textAlign:'center', fontSize:'20px' }}>{user.username}</Typography>
-					<Typography sx={{ mt:'30px', width:'100%', textAlign:'center', fontSize:'20px' }}>{user.profile}</Typography>
-					<Typography sx={{ mt:'30px', width:'100%', textAlign:'center', fontSize:'20px' }}>{user.birthdate}</Typography>
-					<Typography sx={{ mt:'30px', width:'100%', textAlign:'center', fontSize:'20px' }}>{user.active ? 'Activo' : 'Desactivado'}</Typography>
-				</Box>
-			
+				<IconButton onClick={() => setProfile(false)} aria-label="Cerrar perfil" size="small" sx={{ color: colores.texto2 }}>
+					<CloseIcon sx={{ fontSize: iconos.normal }} />
+				</IconButton>
+				<Avatar alt="" src={user.photo} sx={{ width: 120, height: 120, mx: 'auto', mt: 3, border: `1px solid ${colores.linea}` }} />
+				<Typography component="h2" sx={{ mt: 3, textAlign: 'center', fontSize: letra.subtitulo, fontWeight: 600 }}>{user.name}</Typography>
+				{datos.filter(Boolean).map((dato) => (
+					<Typography key={dato} sx={{ mt: 1, textAlign: 'center', fontSize: letra.cuerpo, color: colores.texto2, overflowWrap: 'anywhere' }}>{dato}</Typography>
+				))}
 			</Box>
-
-        </>
-
-    )
-
+		</>
+	)
 }
 
 export default Profile

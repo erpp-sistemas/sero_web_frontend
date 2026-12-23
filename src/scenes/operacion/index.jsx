@@ -13,7 +13,7 @@ import LockOutlinedIcon from '@mui/icons-material/LockOutlined'
 import PlaceOutlinedIcon from '@mui/icons-material/PlaceOutlined'
 import GroupsOutlinedIcon from '@mui/icons-material/GroupsOutlined'
 import TemaSero from '../../tema/TemaSero'
-import { colores, esquinas, estiloPagina } from '../../tema/nombres'
+import { altos, colores, esquinas, estiloPagina } from '../../tema/nombres'
 import useMisPermisos from '../../hooks/useMisPermisos'
 import useDiasPagos, { conDias } from '../../hooks/useDiasPagos'
 import useContexto from '../../hooks/useContexto'
@@ -278,11 +278,11 @@ const Operacion = () => {
 	// --- Encabezado
 	const acciones = (
 		<>
-			<Box role="group" aria-label="Vista" sx={{ display: 'flex', border: `1px solid ${colores.borde}`, borderRadius: esquinas.control, overflow: 'hidden', height: 40 }}>
-				<Button aria-pressed="true" sx={{ height: 38, borderRadius: 0, bgcolor: colores.seleccion, color: colores.tinta, fontWeight: 500, '&:hover': { bgcolor: colores.seleccion } }}>
+			<Box role="group" aria-label="Vista" sx={{ display: 'flex', border: `1px solid ${colores.borde}`, borderRadius: esquinas.control, overflow: 'hidden', bgcolor: colores.tarjeta, height: altos.control }}>
+				<Button aria-pressed="true" sx={{ height: '100%', borderRadius: 0, bgcolor: colores.seleccion, color: colores.tinta, fontWeight: 500, '&:hover': { bgcolor: colores.seleccion } }}>
 					Hoy
 				</Button>
-				<Button onClick={() => navigate(conDias('/operacion/desempeno', dias.dias))} sx={{ height: 38, borderRadius: 0, borderLeft: `1px solid ${colores.borde}`, fontWeight: 400, color: colores.marino }}>
+				<Button onClick={() => navigate(conDias('/operacion/desempeno', dias.dias))} sx={{ height: '100%', borderRadius: 0, borderLeft: `1px solid ${colores.borde}`, fontWeight: 400, color: colores.marino }}>
 					Desempeño
 				</Button>
 			</Box>

@@ -13,6 +13,6 @@ const Hoja = ({ hoja, children }) => {
 	)
 }
 
-Hoja.propTypes = { hoja: PropTypes.oneOf(['claro', 'anterior', null]), children: PropTypes.node }
+Hoja.propTypes = { hoja: PropTypes.oneOf(['claro', 'oscuro', 'anterior']), children: PropTypes.node }
 
 export default Hoja

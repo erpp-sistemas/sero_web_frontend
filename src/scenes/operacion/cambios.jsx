@@ -57,7 +57,7 @@ Pill.propTypes = { activo: PropTypes.bool, texto: PropTypes.string, onClick: Pro
 
 const Grupo = ({ etiqueta, children }) => (
 	<Box role="group" aria-label={etiqueta} sx={{ display: 'flex', gap: 1, alignItems: 'center', flexWrap: 'wrap' }}>
-		<Typography component="span" sx={{ fontSize: letra.nota, color: colores.texto3, textTransform: 'uppercase', letterSpacing: '0.04em', mr: 0.5 }}>{etiqueta}</Typography>
+		<Typography component="span" sx={{ fontSize: letra.nota, color: colores.texto3, fontWeight: 500, mr: 0.5 }}>{etiqueta}</Typography>
 		{children}
 	</Box>
 )

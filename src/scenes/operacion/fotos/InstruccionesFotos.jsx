@@ -40,7 +40,7 @@ const InstruccionesFotos = () => {
 		setTimeout(() => setCopiado(''), 5000)
 	}
 	return (
-		<Box component="section" aria-labelledby="titulo-instrucciones" sx={{ border: `1px solid ${colores.linea}`, borderRadius: esquinas.tarjeta, mb: 3 }}>
+		<Box component="section" aria-labelledby="titulo-instrucciones" sx={{ border: `1px solid ${colores.linea}`, borderRadius: esquinas.tarjeta, bgcolor: colores.tarjeta, mb: 3 }}>
 			<ButtonBase onClick={alternar} aria-expanded={abierta} sx={{ width: '100%', justifyContent: 'flex-start', gap: 1, px: 2, py: 1.25 }}>
 				<ExpandMoreIcon sx={{ fontSize: iconos.medio, color: colores.marino, transform: abierta ? 'none' : 'rotate(-90deg)' }} />
 				<Typography id="titulo-instrucciones" sx={{ fontSize: letra.destacado, fontWeight: 500, color: colores.tinta }}>¿Cómo deben enviar las fotos?</Typography>

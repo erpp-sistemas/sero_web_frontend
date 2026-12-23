@@ -54,7 +54,7 @@ const TablaGestores = ({ gestores, filtro, onFiltro, verTodos, onVerTodos, onAbr
 				</Box>
 				{onOrden && (
 					<Box role="group" aria-label="Ordenar" sx={{ display: 'flex', gap: 1, alignItems: 'center' }}>
-						<Typography component="span" sx={{ fontSize: letra.nota, color: colores.texto3, textTransform: 'uppercase', letterSpacing: '0.04em' }}>Orden</Typography>
+						<Typography component="span" sx={{ fontSize: letra.nota, color: colores.texto3, fontWeight: 500 }}>Orden</Typography>
 						{ORDENES.map((o) => (
 							<Pill key={o.clave} activo={o.clave === orden} texto={o.texto} onClick={() => onOrden(o.clave)} />
 						))}
