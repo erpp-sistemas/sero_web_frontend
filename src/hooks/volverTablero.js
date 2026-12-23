@@ -1,7 +1,7 @@
 // S08: regreso al tablero desde la pantalla a la que lleva uno de sus enlaces. Lo guardado es la dirección completa del tablero (meses, días,
 // filtros, panel abierto y ?y= con la posición de la página). Vive en esta pestaña y se olvida al salir de las pantallas de detalle.
 const CLAVE = 'sero.volver.tablero'
-const DESTINOS = ['/operacion', '/pagos-validos-beta']
+const DESTINOS = ['/operacion', '/pagos-validos-beta', '/usuarios']
 export const esDestino = (ruta) => DESTINOS.some((d) => ruta === d || ruta.startsWith(`${d}/`))
 
 export const leerVolver = () => {

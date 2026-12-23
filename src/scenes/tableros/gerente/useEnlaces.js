@@ -46,7 +46,6 @@ const useEnlaces = ({ idPlaza, idServicio, procesos, idProcesoOperacion, dias, p
 	const operacion = puede('operacion', 'read')
 	const posiciones = puede('predio_posicion', 'read')
 	return {
-		recortado: Boolean(periodo) && inicioDesempeno() !== periodo.desde,
 		beta: puede('pagos_validos_beta', 'read') && procesos?.length
 			? (mes, foco) => {
 				const fin = finDeMes(mes)
@@ -60,6 +59,7 @@ const useEnlaces = ({ idPlaza, idServicio, procesos, idProcesoOperacion, dias, p
 		descargas: puede('operacion', 'export') && periodo ? () => enProceso(null, ruta('/operacion/descargas', { desde: periodo.desde, hasta: periodo.hasta })) : null,
 		posiciones: posiciones ? (vista, filtros = {}) => ir(ruta('/operacion/posiciones', { vista, ...filtros })) : null,
 		fotos: puede('operacion_fotos', 'read') ? () => enProceso(null, '/operacion/fotos') : null,
+		usuarios: puede('usuarios', 'read') ? (id) => ir(id ? `/usuarios/${id}` : '/usuarios') : null,
 	}
 }
 

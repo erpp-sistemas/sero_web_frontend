@@ -3,6 +3,7 @@
 // busca, chicas, tpag y fecha, la de referencia del semáforo (Territorio; sin ella, hoy); y el panel abierto: lista=1 con colonia, estado (un color) y pag, o panel=incompletas|esperan|fuera|gestor con
 // gestor, dia y todos. ?y= es la posición de la página al salir por un enlace (useEnlaces): al regresar se usa una vez y se quita.
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
+import PropTypes from 'prop-types'
 import { useSelector } from 'react-redux'
 import { useSearchParams } from 'react-router-dom'
 import { Box, Button, MenuItem, Skeleton, TextField, Typography } from '@mui/material'
@@ -13,13 +14,14 @@ import PlaceOutlinedIcon from '@mui/icons-material/PlaceOutlined'
 import TemaSero from '../../../tema/TemaSero'
 import { colores } from '../../../tema/seroTheme'
 import useContexto from '../../../hooks/useContexto'
-import useDiasPagos, { enDias } from '../../../hooks/useDiasPagos'
+import useDiasPagos from '../../../hooks/useDiasPagos'
 import useMisPermisos from '../../../hooks/useMisPermisos'
 import { areaDePagina } from '../../../hooks/volverTablero'
 import SelectorDias from '../../../components/pagos/SelectorDias'
 import { EncabezadoPagina, EstadoPantalla, EsqueletoTabla } from '../../usuarios/componentes/comunes'
 import Evidencia from './Evidencia'
 import Gente from './Gente'
+import IndiceSecciones from './IndiceSecciones'
 import PagosPorMes from './PagosPorMes'
 import PanelCuentas, { DescargaGrande } from './PanelCuentas'
 import PanelFuera from './PanelFuera'
@@ -30,7 +32,7 @@ import Territorio from './Territorio'
 import useDescargaGrande from './useDescargaGrande'
 import useEnlaces from './useEnlaces'
 import useParte from './useParte'
-import { ORDEN_SEMAFORO, fecha, moverMes, nombreMes, nombrePeriodo, numero, pct, pesos, plural } from './comun'
+import { ORDEN_SEMAFORO, fecha, irASeccion, mayuscula, moverMes, nombreMes, nombrePeriodo, numero, pct, pesos, plural } from './comun'
 import { Cambio, Cifra, Parte, Pill, Seccion } from './piezas'
 
 const MESES_MAXIMO = 12
@@ -137,10 +139,9 @@ const TableroGerente = () => {
 	}
 	const contra = r ? (r.periodo.parcial ? `${nombrePeriodo(r.periodo.anterior.mes_desde ? { ...r.periodo.anterior, meses: r.periodo.meses } : r.periodo)} al mismo día` : nombrePeriodo({ ...r.periodo.anterior, meses: r.periodo.meses })) : ''
 
-	const genteRef = useRef(null)
 	const verGente = (grupo) => {
 		cambiar({ grupo })
-		genteRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' })
+		irASeccion('gente')
 	}
 	const SIN_PANEL = { lista: '', colonia: '', estado: '', pag: '', panel: '', gestor: '', dia: '', todos: '' }
 	const abrirLista = (f) => cambiar({ ...SIN_PANEL, lista: '1', colonia: f.colonia ?? '', estado: f.color ?? '', ...(f.hoy ? { fecha: '' } : {}) })
@@ -176,13 +177,11 @@ const TableroGerente = () => {
 	} else {
 		contenido = (
 			<>
+				<IndiceSecciones />
 				<Parte parte={resumen} nombre="las cifras principales" esqueleto={<EsqueletoCifras />}>
 					{(d) => (
 						<Box component="section" aria-label="Cifras principales" sx={{ display: 'grid', gridTemplateColumns: { xs: 'repeat(2, minmax(0, 1fr))', lg: 'minmax(260px, 1.5fr) repeat(3, minmax(0, 1fr))' }, columnGap: 4, rowGap: 3 }}>
-							<Cifra sx={{ gridColumn: { xs: 'span 2', lg: 'auto' } }} valor={d.ve_dinero ? pesos(d.pagos.monto) : numero(d.pagos.validos)} etiqueta="Pagos válidos"
-								detalle={d.pagos.pagos === 0
-									? `Aún no hay pagos cargados de ${nombrePeriodo(d.periodo)}${d.pagos.ultimo_pago ? `. El último es del ${fecha(d.pagos.ultimo_pago)}` : ''}`
-									: <>{d.ve_dinero && `${plural(d.pagos.validos, 'pago', 'pagos')} de ${numero(d.pagos.pagos)} cargados · `}calculado con {enDias(d.dias)}<br /><Cambio actual={d.ve_dinero ? d.pagos.monto : d.pagos.validos} anterior={d.ve_dinero ? d.pagos.anterior.monto : d.pagos.anterior.validos} contra={contra} dinero={d.ve_dinero} sinAntes="Sin pagos en el periodo anterior" /></>} />
+							<CifraPagos d={d} contra={contra} />
 							<Cifra valor={numero(d.cartera.visitadas)} etiqueta="Cuentas visitadas" detalle={<>{pct(d.cartera.pct)} de las {numero(d.cartera.cuentas)} de la cartera<br />{plural(d.visitas.visitas, 'visita', 'visitas')} · <Cambio actual={d.visitas.visitas} anterior={d.visitas.anterior.visitas} contra={contra} sinAntes="sin visitas en el periodo anterior" /></>} />
 							<Cifra valor={pct(d.visitas.pct_completas)} etiqueta="Visitas completas" detalle={<>{plural(d.visitas.incompletas, 'incompleta', 'incompletas')}{d.visitas.por_sincronizar ? ` · ${numero(d.visitas.por_sincronizar)} esperan fotos` : ''}{d.visitas.anterior.pct_completas !== null && d.visitas.pct_completas !== null && <><br /><Cambio actual={d.visitas.pct_completas} anterior={d.visitas.anterior.pct_completas} contra={contra} puntos /></>}</>} />
 							<Cifra valor={numero(d.gestores.en_campo)} etiqueta="Gestores en campo" detalle={<>{plural(d.gestores.asignados, 'asignado', 'asignados')} hoy<br />{d.gestores.anterior ? `${numero(d.gestores.anterior)} en ${contra}` : 'Nadie en el periodo anterior'}</>} />
@@ -191,13 +190,13 @@ const TableroGerente = () => {
 				</Parte>
 				<QueHacer tareas={tareas} cargando={!tareas.length && partes.some((p) => !p.data && !p.error)} conError={partes.some((p) => p.error)} />
 				<Parte parte={resumen} nombre="los pagos por mes" esqueleto={<Seccion id="pagos" titulo="Pagos válidos por mes"><Skeleton variant="rounded" height={280} /></Seccion>}>{(d) => <PagosPorMes d={d} enlaces={enlaces} />}</Parte>
-				<Box ref={genteRef}><Parte parte={gente} nombre="la gente" esqueleto={<Seccion id="gente" titulo="Gente"><EsqueletoTabla columnas={6} filas={6} /></Seccion>}>{(d) => <Gente d={d} filtro={busqueda.get('grupo') ?? ''} onFiltro={(g) => cambiar({ grupo: g })} todos={busqueda.get('gente') === 'todos'} onTodos={(v) => cambiar({ gente: v ? 'todos' : '' })} verGestor={verGestor} />}</Parte></Box>
-				<Territorio parte={territorio} ctx={ctxSemaforo} fechaRef={fechaRef || hoy} hoy={hoy} onFecha={(f) => cambiar({ fecha: f, tpag: '', pag: '' })} dias={dias} color={color} colonia={abierta ? colonia : ''} onColor={(c) => cambiar({ color: c, tpag: '' })}
+				<Parte parte={gente} nombre="la gente" esqueleto={<Seccion id="gente" titulo="Gente"><EsqueletoTabla columnas={6} filas={6} /></Seccion>}>{(d) => <Gente d={d} filtro={busqueda.get('grupo') ?? ''} onFiltro={(g) => cambiar({ grupo: g })} todos={busqueda.get('gente') === 'todos'} onTodos={(v) => cambiar({ gente: v ? 'todos' : '' })} inactivos={busqueda.get('inactivos') === '1'} onInactivos={(v) => cambiar({ inactivos: v ? '1' : '' })} verGestor={verGestor} verUsuarios={enlaces.usuarios} />}</Parte>
+				<Territorio parte={territorio} ctx={ctxSemaforo} fechaRef={fechaRef || hoy} hoy={hoy} onFecha={(f) => cambiar({ fecha: f, tpag: '', pag: '' })} dias={dias.dias} color={color} colonia={abierta ? colonia : ''} onColor={(c) => cambiar({ color: c, tpag: '' })}
 					abrirLista={abrirLista} verFuera={() => cambiar({ ...SIN_PANEL, panel: 'fuera' })} claveEncuadre={base} vista={vista} onVista={ponerVista} puedeExportar={puede('tablero_gerente', 'export')} grande={grande} />
 				<Parte parte={evidencia} nombre="la calidad de evidencia" esqueleto={<Seccion id="evidencia" titulo="Calidad de evidencia"><EsqueletoTabla columnas={3} filas={5} /></Seccion>}>
-					{(d) => <Evidencia d={d} enlaces={enlaces} verVisitas={verVisitas} contra={contra} nombreProceso={r?.procesos.length > 1 ? r.procesos.find((p) => p.id_proceso === idProcesoOperacion)?.nombre : ''} />}
+					{(d) => <Evidencia d={d} enlaces={enlaces} verVisitas={verVisitas} contra={contra} />}
 				</Parte>
-				{r && <Typography sx={{ fontSize: 13, color: colores.texto3, mt: 4 }}>{r.actualizado_hace_min === null || r.actualizado_hace_min === undefined ? 'Los datos se actualizan solos cada 10 minutos.' : `Actualizado hace ${plural(r.actualizado_hace_min, 'minuto', 'minutos')}. Se actualiza solo cada 10.`}</Typography>}
+				{r && r.actualizado_hace_min !== null && r.actualizado_hace_min !== undefined && <Typography sx={{ fontSize: 13, color: colores.texto3, mt: 4 }}>Actualizado hace {plural(r.actualizado_hace_min, 'minuto', 'minutos')}.</Typography>}
 				{abierta && clave && <PanelCuentas filtro={filtroLista} pagina={pagina} onPagina={(p) => cambiar({ pag: p > 1 ? String(p) : '' })} ctx={ctxSemaforo} clave={claveSemaforo} d={territorio.data} onFiltro={abrirLista} onCerrar={cerrarPanel} puedeExportar={puede('tablero_gerente', 'export')} grande={grande} enlaces={enlaces} />}
 				{panel === 'fuera' && clave && <PanelFuera ctx={ctxSemaforo} clave={claveSemaforo} onCerrar={cerrarPanel} puedeExportar={puede('tablero_gerente', 'export')} />}
 				{panel && panel !== 'fuera' && clave && <PanelVisitas que={panel} idGestor={gestorPanel} dia={diaPanel} todos={busqueda.get('todos') === '1'} ctx={ctx} clave={clave} periodo={r?.periodo} onCambiar={cambiar} onCerrar={cerrarPanel} enlaces={enlaces} />}
@@ -230,9 +229,9 @@ const TableroGerente = () => {
 									{servicio.procesos.map((p) => <MenuItem key={p.id_proceso} value={p.id_proceso}>{p.nombre_proceso}</MenuItem>)}
 								</TextField>
 							)}
-							<SelectorDias key={dias.clave} preferencia={dias} valor={dias.dias} onCambio={dias.elegir} conBoton />
+							<SelectorDias key={dias.clave} preferencia={dias} valor={dias.dias} onCambio={dias.elegir} conBoton etiqueta="Días válidos después de la visita (todo el tablero)" />
 						</Box>
-						{idProceso && <Typography sx={{ fontSize: 13, color: colores.texto2 }}>Las visitas y la gente son solo de este proceso. Los pagos válidos y el semáforo siguen siendo de todo el servicio: un pago vale con la visita de cualquier proceso.</Typography>}
+						{idProceso && <Typography sx={{ fontSize: 13, color: colores.texto2 }}>El proceso filtra visitas y gente; pagos y semáforo son de todo el servicio.</Typography>}
 					</Box>
 				)}
 				{dias.error && puedeVer && base ? <EstadoPantalla icono={ErrorOutlineIcon} titulo="No se pudo abrir el tablero" descripcion={dias.error} accion={<Button variant="outlined" onClick={dias.reintentar}>Reintentar</Button>} /> : contenido}
@@ -240,6 +239,23 @@ const TableroGerente = () => {
 		</TemaSero>
 	)
 }
+
+// La primera cifra nunca es $0.00 por falta de pagos: enseña el último mes que sí tiene y dice que el periodo aún no los trae.
+const CifraPagos = ({ d, contra }) => {
+	const p = d.pagos
+	const sx = { gridColumn: { xs: 'span 2', lg: 'auto' } }
+	if (p.pagos > 0) {
+		return (
+			<Cifra sx={sx} valor={d.ve_dinero ? pesos(p.monto) : numero(p.validos)} etiqueta="Pagos válidos"
+				detalle={<>{d.ve_dinero && <>{plural(p.validos, 'pago', 'pagos')} de {numero(p.pagos)} cargados<br /></>}<Cambio actual={d.ve_dinero ? p.monto : p.validos} anterior={d.ve_dinero ? p.anterior.monto : p.anterior.validos} contra={contra} dinero={d.ve_dinero} sinAntes="Sin pagos en el periodo anterior" /></>} />
+		)
+	}
+	const u = p.ultimo_mes
+	const nota = `${mayuscula(nombrePeriodo(d.periodo))} aún sin pagos cargados${u ? ` · último pago del ${fecha(u.ultimo_pago)}` : ''}`
+	if (!u) return <Cifra sx={sx} valor="Sin pagos" etiqueta="Pagos válidos" detalle={nota} />
+	return <Cifra sx={sx} valor={d.ve_dinero ? pesos(u.monto) : numero(u.validos)} etiqueta={`Pagos válidos de ${nombreMes(u.mes, true)}`} detalle={nota} />
+}
+CifraPagos.propTypes = { d: PropTypes.object.isRequired, contra: PropTypes.string }
 
 const EsqueletoCifras = () => (
 	<Box sx={{ display: 'grid', gridTemplateColumns: { xs: 'repeat(2, minmax(0, 1fr))', lg: '1.5fr repeat(3, minmax(0, 1fr))' }, gap: 4 }}>

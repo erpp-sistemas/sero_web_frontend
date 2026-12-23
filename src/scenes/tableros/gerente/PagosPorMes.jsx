@@ -63,7 +63,7 @@ const PagosPorMes = ({ d, enlaces }) => {
 	const motivos = NO_VALIDOS.filter((f) => d.pagos.focos[f]?.n > 0)
 	return (
 		<Seccion id="pagos" titulo="Pagos válidos por mes"
-			descripcion={`Un pago es válido si se hizo dentro de los ${enDias(d.dias)} siguientes a una visita. Cuentan los pagos de todos los procesos del servicio${d.procesos.length > 1 ? ', aunque elijas uno arriba' : ''}.`}>
+			descripcion={`Válido: se pagó dentro de los ${enDias(d.dias)} siguientes a una visita. Cuentan todos los procesos del servicio.`}>
 			<Box sx={{ display: 'grid', gridTemplateColumns: { xs: 'minmax(0, 1fr)', lg: 'minmax(0, 1fr) minmax(0, 1fr)' }, gap: 4, alignItems: 'start' }}>
 				<Grafica meses={d.por_mes} dinero={dinero} onMes={enlaces.beta ? (i) => enlaces.beta(d.por_mes[i].mes) : undefined} />
 				<TableContainer sx={{ border: `1px solid ${colores.linea}`, borderRadius: '4px' }}>

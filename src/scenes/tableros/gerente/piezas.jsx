@@ -2,7 +2,7 @@
 import PropTypes from 'prop-types'
 import { Alert, Box, Button, ButtonBase, Skeleton, Typography } from '@mui/material'
 import { colores } from '../../../tema/seroTheme'
-import { BORDE_SEMAFORO, SEMAFORO, numero, pct, pesos, tnum } from './comun'
+import { ALTO_INDICE, BORDE_SEMAFORO, SEMAFORO, numero, pct, pesos, tnum } from './comun'
 
 export const Punto = ({ color, lado = 10 }) => <Box component="span" aria-hidden sx={{ display: 'inline-block', width: lado, height: lado, borderRadius: '50%', bgcolor: SEMAFORO[color].hex, border: `1px solid ${BORDE_SEMAFORO}`, flexShrink: 0 }} />
 Punto.propTypes = { color: PropTypes.string.isRequired, lado: PropTypes.number }
@@ -52,7 +52,7 @@ export const Cifra = ({ valor, etiqueta, detalle, sx }) => (
 Cifra.propTypes = { valor: PropTypes.node, etiqueta: PropTypes.node, detalle: PropTypes.node, sx: PropTypes.object }
 
 export const Seccion = ({ id, titulo, descripcion, acciones, children, sx }) => (
-	<Box component="section" id={id} aria-labelledby={`${id}-titulo`} sx={{ pt: 4, mt: 4, borderTop: `1px solid ${colores.linea}`, minWidth: 0, scrollMarginTop: 8, ...sx }}>
+	<Box component="section" id={id} aria-labelledby={`${id}-titulo`} sx={{ pt: 4, mt: 4, borderTop: `1px solid ${colores.linea}`, minWidth: 0, scrollMarginTop: `${ALTO_INDICE}px`, ...sx }}>
 		<Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-end', gap: 2, mb: 2, flexWrap: 'wrap' }}>
 			<Box sx={{ minWidth: 0, maxWidth: 820 }}>
 				<Typography id={`${id}-titulo`} variant="h2" component="h2" sx={{ color: colores.tinta }}>{titulo}</Typography>

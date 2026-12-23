@@ -4,7 +4,6 @@ import { useEffect, useMemo, useState } from 'react'
 import PropTypes from 'prop-types'
 import { Alert, Box, ButtonBase, MenuItem, Skeleton, Table, TableBody, TableCell, TableContainer, TableHead, TableRow, TextField, Tooltip, Typography } from '@mui/material'
 import LimiteMapa from '../../../components/mapa/LimiteMapa'
-import SelectorDias from '../../../components/pagos/SelectorDias'
 import { enDias } from '../../../hooks/useDiasPagos'
 import { colores } from '../../../tema/seroTheme'
 import MapaColonias from './MapaColonias'
@@ -112,13 +111,12 @@ const Contenido = ({ d, ctx, color, onColor, colonia, abrirLista, verFuera, clav
 				))}
 			</Box>
 			{error && <Alert severity="error" sx={{ mt: 1.5 }} onClose={quitarError}>{error}</Alert>}
-			<Box role="status" sx={{ mt: 1.5, fontSize: 13, color: colores.texto2, ...tnum }}>
-				{color ? <><Box component="span" sx={{ display: 'inline-flex', alignItems: 'center', gap: 0.75, color: colores.tinta, fontWeight: 500 }}><Punto color={color} />Mapa y tabla: solo {SEMAFORO[color].texto} ({SEMAFORO[color].nombre.toLowerCase()}).</Box> <Accion onClick={() => onColor('')} sx={{ mx: 0, minHeight: 24 }}>Ver todos los colores</Accion></>
-					: 'Elige una tarjeta para ver solo ese color en el mapa y en la tabla.'}
+			<Box role="status" sx={{ mt: color ? 1.5 : 0, fontSize: 13, color: colores.texto2, ...tnum }}>
+				{color && <><Box component="span" sx={{ display: 'inline-flex', alignItems: 'center', gap: 0.75, color: colores.tinta, fontWeight: 500 }}><Punto color={color} />Mapa y tabla: solo {SEMAFORO[color].texto} ({SEMAFORO[color].nombre.toLowerCase()}).</Box> <Accion onClick={() => onColor('')} sx={{ mx: 0, minHeight: 24 }}>Ver todos los colores</Accion></>}
 			</Box>
 			<Typography component="div" sx={{ mt: 0.5, fontSize: 13, color: colores.texto2, ...tnum }}>
-				Los 8 colores suman las {numero(t.cuentas)} cuentas del padrón de hoy.
-				{sinAdeudo > 0 && ` De ellas, ${numero(sinAdeudo)} no ${sinAdeudo === 1 ? 'trae' : 'traen'} adeudo de ${nombreMes(d.padron.mes_adeudo)}: ${sinAdeudo === 1 ? 'cuenta' : 'cuentan'} con $0.`}
+				{numero(t.cuentas)} cuentas en el padrón.
+				{sinAdeudo > 0 && ` ${numero(sinAdeudo)} sin adeudo de ${nombreMes(d.padron.mes_adeudo)}: ${sinAdeudo === 1 ? 'cuenta' : 'cuentan'} con $0.`}
 				{fuera?.cuentas > 0 && <> Aparte, {plural(fuera.cuentas, 'cuenta tiene', 'cuentas tienen')} adeudo{dinero && ` (${pesos(fuera.total)})`} pero no {fuera.cuentas === 1 ? 'está' : 'están'} en el padrón. <Accion onClick={verFuera} sx={{ mx: 0, px: 0, minHeight: 24 }}>Ver cuáles ›</Accion></>}
 			</Typography>
 
@@ -131,7 +129,7 @@ const Contenido = ({ d, ctx, color, onColor, colonia, abrirLista, verFuera, clav
 				{color ? <Typography sx={{ fontSize: 13, color: colores.texto2 }}>Ordenadas por cuentas {SEMAFORO[color].frase}.</Typography> : (
 					<TextField select size="small" label="Ordenar por" value={def.clave} onChange={(e) => onVista({ orden: e.target.value, pagina: 1 })} sx={{ minWidth: 290 }}>{ordenes.map((o) => <MenuItem key={o.clave} value={o.clave}>{o.texto}</MenuItem>)}</TextField>
 				)}
-				{deChicas.length > 0 && !texto && <Pill activo={chicas} onClick={() => onVista({ chicas: !chicas, pagina: 1 })}>Colonias chicas · {numero(deChicas.length)}</Pill>}
+				{deChicas.length > 0 && !texto && <Pill activo={chicas} onClick={() => onVista({ chicas: !chicas, pagina: 1 })}>Colonias con menos de {d.colonia_chica} cuentas · {numero(deChicas.length)}</Pill>}
 			</Box>
 			{filas.length === 0 ? <Typography sx={{ color: colores.texto2 }}>{texto ? `Ninguna colonia coincide con “${busca.trim()}”.` : 'Ninguna colonia tiene cuentas de este color.'}</Typography> : (
 				<TableContainer sx={{ border: `1px solid ${colores.linea}`, borderRadius: '4px', overflowX: 'auto' }}>
@@ -145,7 +143,7 @@ const Contenido = ({ d, ctx, color, onColor, colonia, abrirLista, verFuera, clav
 									</TableCell>
 								))}
 								<TableCell sx={celda}><Tooltip title="Cuentas de la colonia visitadas en el periodo elegido arriba"><span>Visitadas</span></Tooltip></TableCell>
-								{dinero && <TableCell sx={celda}>Adeudo</TableCell>}
+								{dinero && <TableCell sx={celda}>{color ? 'Adeudo de ese color' : 'Adeudo'}</TableCell>}
 							</TableRow>
 						</TableHead>
 						<TableBody>
@@ -163,22 +161,24 @@ const Contenido = ({ d, ctx, color, onColor, colonia, abrirLista, verFuera, clav
 				</TableContainer>
 			)}
 			<Paginas pagina={enPagina} porPagina={FILAS} total={filas.length} que="colonias" onPagina={(p) => onVista({ pagina: p })} />
-			{dinero && color && <Typography sx={{ fontSize: 13, color: colores.texto3, mt: 1 }}>El adeudo de la tabla es solo el de las cuentas {SEMAFORO[color].frase}.</Typography>}
-			{deChicas.length > 0 && !chicas && !texto && <Typography sx={{ fontSize: 13, color: colores.texto3, mt: 1 }}>Aparte, {plural(deChicas.length, 'colonia', 'colonias')} con menos de {d.colonia_chica} cuentas ({plural(deChicas.reduce((s, c) => s + c.cuentas, 0), 'cuenta', 'cuentas')} en total).</Typography>}
 		</>
 	)
 }
 Contenido.propTypes = { d: PropTypes.object.isRequired, ctx: PropTypes.object.isRequired, color: PropTypes.string, onColor: PropTypes.func.isRequired, colonia: PropTypes.string, abrirLista: PropTypes.func.isRequired, verFuera: PropTypes.func.isRequired, claveEncuadre: PropTypes.string, vista: PropTypes.object.isRequired, onVista: PropTypes.func.isRequired, puedeExportar: PropTypes.bool, grande: PropTypes.object.isRequired }
 
-// La fecha y los días van fuera de lo que carga: si una fecha falla, se puede elegir otra.
+// La fecha va fuera de lo que carga: si una fecha falla, se puede elegir otra. Los días son los del selector de arriba.
 const Territorio = ({ parte, fechaRef, hoy, onFecha, dias, ...resto }) => {
+	const cuando = fechaRef === hoy ? `hoy (${fecha(hoy)})` : `el ${fecha(fechaRef)}`
 	const d = parte.data
 	return (
 		<Seccion id="territorio" titulo="Territorio: semáforo de cuentas"
-			descripcion={<>Cómo {fechaRef === hoy ? 'está hoy' : 'estaba'} cada cuenta {fechaRef === hoy ? `(${fecha(hoy)})` : `el ${fecha(fechaRef)}`}, según su última visita{fechaRef === hoy ? '' : ' hasta ese día'}, de cualquier proceso,{dias.dias ? ` y ${enDias(dias.dias)} de validez` : ''}. {parte.actual && textoAdeudo(d?.adeudo)}</>}>
+			descripcion={<>
+				El semáforo muestra cómo está la cartera en una fecha; lo demás del tablero, lo que pasó en el periodo.
+				<Box component="span" sx={{ display: 'block' }}>Cada cuenta {cuando}, según su última visita{fechaRef === hoy ? '' : ' hasta ese día'}{dias ? ` y ${enDias(dias)} de validez` : ''}. Toca un color para ver solo esas cuentas.</Box>
+				{parte.actual && <Box component="span" sx={{ display: 'block' }}>{textoAdeudo(d?.adeudo)}</Box>}
+			</>}>
 			<Box sx={{ display: 'flex', flexWrap: 'wrap', columnGap: 4, rowGap: 2, alignItems: 'flex-start', mb: 2 }}>
 				<FechaReferencia valor={fechaRef} hoy={hoy} minimo={d?.primera_visita} onFecha={onFecha} />
-				<SelectorDias key={dias.clave} preferencia={dias} valor={dias.dias} onCambio={dias.elegir} conBoton />
 			</Box>
 			<Parte parte={parte} nombre="el semáforo" esqueleto={<Box sx={{ display: 'grid', gridTemplateColumns: { xs: 'repeat(2, minmax(0, 1fr))', md: 'repeat(4, minmax(0, 1fr))' }, gap: 1.5 }}>{ORDEN_SEMAFORO.map((k) => <Skeleton key={k} variant="rounded" height={170} />)}</Box>}>
 				{(x) => <Contenido d={x} {...resto} />}
@@ -186,6 +186,6 @@ const Territorio = ({ parte, fechaRef, hoy, onFecha, dias, ...resto }) => {
 		</Seccion>
 	)
 }
-Territorio.propTypes = { parte: PropTypes.object.isRequired, fechaRef: PropTypes.string.isRequired, hoy: PropTypes.string.isRequired, onFecha: PropTypes.func.isRequired, dias: PropTypes.object.isRequired }
+Territorio.propTypes = { parte: PropTypes.object.isRequired, fechaRef: PropTypes.string.isRequired, hoy: PropTypes.string.isRequired, onFecha: PropTypes.func.isRequired, dias: PropTypes.number }
 
 export default Territorio

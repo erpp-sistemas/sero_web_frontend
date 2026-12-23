@@ -121,7 +121,7 @@ PanelCuentas.propTypes = { filtro: PropTypes.object.isRequired, pagina: PropType
 export const DescargaGrande = ({ grande }) => {
 	const { d } = grande
 	if (!d) return null
-	if (d.estado === 'lista') return <Alert severity="success" sx={{ mt: 1.5 }} onClose={grande.quitar} action={<Button color="inherit" size="small" onClick={grande.bajar}>Descargar</Button>}>Listo: {d.que} ({plural(d.filas ?? 0, 'cuenta', 'cuentas')}).</Alert>
+	if (d.estado === 'lista') return <Alert severity="success" sx={{ mt: 1.5 }} action={<><Button color="inherit" size="small" onClick={grande.bajar}>Descargar</Button><Button color="inherit" size="small" onClick={grande.quitar}>Cerrar</Button></>}>Listo: {d.que} ({plural(d.filas ?? 0, 'cuenta', 'cuentas')}).</Alert>
 	if (!grande.enCurso) return <Alert severity="error" sx={{ mt: 1.5 }} onClose={grande.quitar}>No se pudo preparar “{d.que}”. {d.error}</Alert>
 	return (
 		<Box role="status" sx={{ mt: 1.5, maxWidth: 420 }}>
