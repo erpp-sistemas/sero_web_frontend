@@ -3,7 +3,7 @@ import { fecha, nombreMes, numero, pesos, plural } from './comun'
 
 const suma = (lista, f) => lista.reduce((s, x) => s + f(x), 0)
 
-export const tareasDe = ({ resumen, gente, territorio, evidencia, enlaces, abrirLista, verGente }) => {
+export const tareasDe = ({ resumen, gente, territorio, evidencia, enlaces, abrirLista, verGente, verVisitas }) => {
 	const t = []
 	if (resumen) {
 		const meses = resumen.por_mes.filter((m) => m.focos.incompletos.n > 0)
@@ -64,7 +64,7 @@ export const tareasDe = ({ resumen, gente, territorio, evidencia, enlaces, abrir
 			clave: 'evidencia',
 			titulo: `Completa ${plural(evidencia.incompletas, 'visita', 'visitas')} del periodo`,
 			detalle: 'Les falta una foto o la ubicación. Si esas cuentas pagan, su ficha no va a salir.',
-			acciones: enlaces.desempeno ? [{ texto: 'Ver por gestor', hacer: () => enlaces.desempeno('incompletas') }] : [],
+			acciones: [{ texto: 'Ver por gestor', hacer: () => verVisitas('incompletas') }],
 		})
 	}
 	return t.slice(0, 5)

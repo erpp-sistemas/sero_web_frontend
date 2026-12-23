@@ -20,6 +20,14 @@ export const moverMes = (m, n) => {
 export const finDeMes = (m) => `${m}-${String(new Date(Date.UTC(Number(m.slice(0, 4)), Number(m.slice(5, 7)), 0)).getUTCDate()).padStart(2, '0')}`
 export const nombrePeriodo = (p) => (p.meses === 1 ? nombreMes(p.mes_desde, true) : `${nombreMes(p.mes_desde, p.mes_desde.slice(0, 4) !== p.mes_hasta.slice(0, 4))} a ${nombreMes(p.mes_hasta, true)}`)
 
+// a = { mes, corte, pedido }: el adeudo es el del último mes que se está viendo o, si no se ha cargado, el del último mes anterior que sí.
+export const textoAdeudo = (a) => {
+	if (!a) return ''
+	if (!a.mes) return `No hay adeudo cargado de ${nombreMes(a.pedido, true)} ni de meses anteriores.`
+	const falta = a.mes === a.pedido ? '' : ` (no hay de ${nombreMes(a.pedido, a.pedido.slice(0, 4) !== a.mes.slice(0, 4))})`
+	return `Adeudo de ${nombreMes(a.mes, true)}${falta}${a.corte ? `, según el corte del ${fecha(a.corte)}` : ''}. No descuenta pagos.`
+}
+
 // Semáforo de la cartera. Siempre con su texto (nunca solo el color). Contrastes y daltonismo revisados: verde/ámbar ΔE 19.
 export const SEMAFORO = {
 	verde: { hex: '#1E7A47', texto: 'Vigente', plural: 'vigentes' },

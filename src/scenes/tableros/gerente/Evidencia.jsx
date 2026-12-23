@@ -18,7 +18,7 @@ const Fila = ({ n, titulo, detalle, accion }) => (
 )
 Fila.propTypes = { n: PropTypes.number, titulo: PropTypes.string, detalle: PropTypes.node, accion: PropTypes.object }
 
-const Evidencia = ({ d, enlaces, contra, nombreProceso }) => {
+const Evidencia = ({ d, enlaces, contra, nombreProceso, verVisitas }) => {
 	const pos = d.posiciones
 	const conSugerencia = (x) => (x.con_sugerencia ? ` ${plural(x.con_sugerencia, 'tiene', 'tienen')} una posición sugerida lista para usar.` : '')
 	return (
@@ -30,9 +30,9 @@ const Evidencia = ({ d, enlaces, contra, nombreProceso }) => {
 				<Box component="ul" sx={{ m: 0, p: 0, listStyle: 'none', '& > li:first-of-type': { borderTop: { lg: 'none' } } }}>
 					<Fila n={d.incompletas} titulo="Visitas incompletas"
 						detalle={d.incompletas ? `${numero(d.sin_evidencia)} sin evidencia, ${numero(d.sin_fachada)} sin fachada y ${numero(d.sin_ubicacion)} sin ubicación (a una visita le puede faltar más de una cosa). De ${plural(d.gestores_incompletas, 'gestor', 'gestores')}.` : 'A ninguna le falta nada.'}
-						accion={enlaces.desempeno && { texto: 'Ver por gestor', hacer: () => enlaces.desempeno('incompletas') }} />
+						accion={{ texto: 'Ver por gestor', hacer: () => verVisitas('incompletas') }} />
 					<Fila n={d.por_sincronizar} titulo="Visitas que esperan sus fotos" detalle="Son de hoy: el gestor todavía no las sube desde su teléfono. No cuentan como incompletas hasta el día siguiente."
-						accion={enlaces.hoyEnCampo && { texto: 'Ver por gestor', hacer: () => enlaces.hoyEnCampo() }} />
+						accion={{ texto: 'Ver por gestor', hacer: () => verVisitas('esperan') }} />
 					<Fila n={pos.sin_posicion.total} titulo="Cuentas sin posición en el mapa" detalle={`Su ficha sale con “Mapa no disponible”.${conSugerencia(pos.sin_posicion)}`} accion={enlaces.posiciones && { texto: 'Corregir', hacer: () => enlaces.posiciones('sin_posicion') }} />
 					<Fila n={pos.aproximadas.total} titulo="Cuentas con punto compartido" detalle={`Varias cuentas tienen el mismo punto: es el de la calle, no el del predio.${conSugerencia(pos.aproximadas)}`} accion={enlaces.posiciones && { texto: 'Corregir', hacer: () => enlaces.posiciones('aproximadas') }} />
 					<Fila n={pos.fuera_del_area.total} titulo="Cuentas con el punto fuera de la plaza" detalle={`Su posición está mal capturada.${conSugerencia(pos.fuera_del_area)}`} accion={enlaces.posiciones && { texto: 'Corregir', hacer: () => enlaces.posiciones('fuera_del_area') }} />
@@ -46,6 +46,6 @@ const Evidencia = ({ d, enlaces, contra, nombreProceso }) => {
 		</Seccion>
 	)
 }
-Evidencia.propTypes = { d: PropTypes.object.isRequired, enlaces: PropTypes.object.isRequired, contra: PropTypes.string, nombreProceso: PropTypes.string }
+Evidencia.propTypes = { d: PropTypes.object.isRequired, enlaces: PropTypes.object.isRequired, contra: PropTypes.string, nombreProceso: PropTypes.string, verVisitas: PropTypes.func.isRequired }
 
 export default Evidencia

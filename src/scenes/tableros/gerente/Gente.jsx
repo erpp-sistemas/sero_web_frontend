@@ -1,6 +1,5 @@
 // S08-b Gente: quién necesita atención (no trabaja o no cumple), quién apoyo (trabaja pero no le rinde) y quién va bien, con el motivo escrito.
 // Los umbrales los manda el servidor (config/senalesGente.js) y se explican en la línea de cada grupo.
-import { useState } from 'react'
 import PropTypes from 'prop-types'
 import { Box, Table, TableBody, TableCell, TableContainer, TableHead, TableRow, Tooltip, Typography } from '@mui/material'
 import { colores } from '../../../tema/seroTheme'
@@ -16,15 +15,14 @@ const GRUPOS = [
 ]
 const FILAS = 10
 
-const Gente = ({ d, filtro, onFiltro, enlaces }) => {
-	const [todos, setTodos] = useState(false)
+const Gente = ({ d, filtro, onFiltro, todos, onTodos, verGestor }) => {
 	const cuantos = (g) => d.gestores.filter((x) => x.grupo === g).length
 	const lista = filtro ? d.gestores.filter((g) => g.grupo === filtro) : d.gestores
 	const visibles = todos ? lista : lista.slice(0, FILAS)
 	const grupo = GRUPOS.find((g) => g.clave === filtro)
 	const conPagos = d.gestores.some((g) => g.pagos_validos > 0)
 	return (
-		<Seccion id="gente" titulo="Gente" descripcion="Con quién hablar, a quién apoyar y por qué. Clic en un nombre para ver sus días.">
+		<Seccion id="gente" titulo="Gente" descripcion="Con quién hablar, a quién apoyar y por qué. Clic en un nombre para ver sus días sin salir de aquí.">
 			{d.gestores.length === 0 ? <Typography sx={{ color: colores.texto2 }}>Nadie está asignado ni registró visitas en el periodo.</Typography> : (
 				<>
 					<Box role="group" aria-label="Grupo de gestores" sx={{ display: 'flex', flexWrap: 'wrap', gap: 1 }}>
@@ -50,7 +48,7 @@ const Gente = ({ d, filtro, onFiltro, enlaces }) => {
 										return (
 											<TableRow key={g.id_usuario} hover>
 												<TableCell sx={{ minWidth: 130, maxWidth: 200 }}>
-													{enlaces.gestor && g.visitas > 0 ? <Accion onClick={() => enlaces.gestor(g)} sx={{ minHeight: 24 }}>{g.nombre}</Accion> : <Box component="span" sx={{ fontWeight: 500, color: colores.tinta }}>{g.nombre}</Box>}
+													{g.visitas > 0 ? <Accion onClick={() => verGestor(g.id_usuario)} sx={{ minHeight: 24 }}>{g.nombre}</Accion> : <Box component="span" sx={{ fontWeight: 500, color: colores.tinta }}>{g.nombre}</Box>}
 													{(g.coordinador || !g.asignado) && <Typography sx={{ fontSize: 12, color: colores.texto3 }}>{g.coordinador ? `Coordinación: ${g.coordinador}` : 'Ya no está asignado'}</Typography>}
 												</TableCell>
 												<TableCell sx={{ minWidth: 190 }}>
@@ -68,7 +66,7 @@ const Gente = ({ d, filtro, onFiltro, enlaces }) => {
 							</Table>
 						</TableContainer>
 					)}
-					{lista.length > FILAS && <Accion onClick={() => setTodos(!todos)} sx={{ mt: 1, mx: 0 }}>{todos ? `Ver solo los primeros ${FILAS}` : `Ver los ${numero(lista.length)}`} ›</Accion>}
+					{lista.length > FILAS && <Accion onClick={() => onTodos(!todos)} sx={{ mt: 1, mx: 0 }}>{todos ? `Ver solo los primeros ${FILAS}` : `Ver los ${numero(lista.length)}`} ›</Accion>}
 					{d.dia_cierre && <Typography sx={{ fontSize: 13, color: colores.texto3, mt: 1 }}>Los motivos cuentan solo días terminados, hasta el {fecha(d.dia_cierre)}.</Typography>}
 					{!conPagos && !d.otros_pagos.n && <Typography sx={{ fontSize: 13, color: colores.texto3, mt: 1 }}>La columna de pagos válidos aparece cuando haya pagos cargados del periodo.</Typography>}
 					{d.otros_pagos.n > 0 && (
@@ -81,6 +79,6 @@ const Gente = ({ d, filtro, onFiltro, enlaces }) => {
 		</Seccion>
 	)
 }
-Gente.propTypes = { d: PropTypes.object.isRequired, filtro: PropTypes.string, onFiltro: PropTypes.func.isRequired, enlaces: PropTypes.object.isRequired }
+Gente.propTypes = { d: PropTypes.object.isRequired, filtro: PropTypes.string, onFiltro: PropTypes.func.isRequired, todos: PropTypes.bool, onTodos: PropTypes.func.isRequired, verGestor: PropTypes.func.isRequired }
 
 export default Gente

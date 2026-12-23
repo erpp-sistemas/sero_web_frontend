@@ -1,13 +1,13 @@
 // S08-c Territorio: semáforo de la cartera por colonia, con los días elegidos. Reemplaza lo útil de Reportes › Semáforo de cuentas (plan, 1.5).
-import { useMemo, useState } from 'react'
+import { useEffect, useMemo, useState } from 'react'
 import PropTypes from 'prop-types'
 import { Alert, Box, ButtonBase, MenuItem, Table, TableBody, TableCell, TableContainer, TableHead, TableRow, TextField, Tooltip, Typography } from '@mui/material'
 import LimiteMapa from '../../../components/mapa/LimiteMapa'
 import { enDias } from '../../../hooks/useDiasPagos'
 import { colores } from '../../../tema/seroTheme'
 import MapaColonias from './MapaColonias'
-import { ORDEN_SEMAFORO, SEMAFORO, SEMANAS, celda, fecha, numero, pct, pctDe, pesos, plural, tnum } from './comun'
-import { Accion, Pill, Punto, Seccion } from './piezas'
+import { ORDEN_SEMAFORO, SEMAFORO, SEMANAS, celda, fecha, numero, pct, pctDe, pesos, plural, textoAdeudo, tnum } from './comun'
+import { Accion, Paginas, Pill, Punto, Seccion } from './piezas'
 
 const FILAS = 15
 const EXPLICA = {
@@ -25,34 +25,44 @@ const ORDENES = [
 	{ clave: 'cobertura', texto: 'Menos visitadas en el periodo', valor: (c) => -(c.visitadas / c.cuentas) },
 ]
 const normal = (t) => t.normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase()
+const alfabeto = new Intl.Collator('es')
 
-const Territorio = ({ d, color, onColor, colonia, abrirLista, claveEncuadre }) => {
-	const dinero = d.ve_dinero
+// vista = { orden, busca, chicas, pagina }: vive en la dirección, para que el tablero regrese igual.
+const Territorio = ({ d, color, onColor, colonia, abrirLista, claveEncuadre, vista, onVista }) => {
+	const dinero = d.ve_dinero && Boolean(d.adeudo?.mes)
 	const ordenes = ORDENES.filter((o) => dinero || !o.dinero)
-	const [orden, setOrden] = useState('')
-	const [busca, setBusca] = useState('')
-	const [chicas, setChicas] = useState(false)
-	const [todas, setTodas] = useState(false)
+	const { orden, chicas, pagina } = vista
+	const [busca, setBusca] = useState(vista.busca)
+	useEffect(() => {
+		if (busca === vista.busca) return undefined
+		const t = setTimeout(() => onVista({ busca, pagina: 1 }), 250)
+		return () => clearTimeout(t)
+	}, [busca]) // eslint-disable-line react-hooks/exhaustive-deps
 	const t = d.total
 	const def = ordenes.find((o) => o.clave === orden) ?? ordenes[0]
 	const valor = color ? (c) => c[color] : def.valor
 	const esChica = (c) => c.cuentas < d.colonia_chica
 	const deChicas = d.colonias.filter(esChica)
 	const texto = normal(busca.trim())
-	const filas = d.colonias.filter((c) => (texto ? normal(c.colonia).includes(texto) : chicas || !esChica(c)) && (!color || c[color] > 0)).sort((a, b) => valor(b) - valor(a) || b.cuentas - a.cuentas || a.colonia.localeCompare(b.colonia, 'es'))
+	const filas = useMemo(
+		() => d.colonias.filter((c) => (texto ? normal(c.colonia).includes(texto) : chicas || !esChica(c)) && (!color || c[color] > 0)).sort((a, b) => valor(b) - valor(a) || b.cuentas - a.cuentas || alfabeto.compare(a.colonia, b.colonia)),
+		[d, texto, chicas, color, def.clave], // eslint-disable-line react-hooks/exhaustive-deps
+	)
 	// El mapa sigue a la tabla: las colonias chicas solo salen si se piden (con ellas los círculos se enciman).
 	const enMapa = useMemo(() => (chicas ? d.colonias : d.colonias.filter((c) => c.cuentas >= d.colonia_chica)), [d, chicas])
-	const visibles = todas ? filas : filas.slice(0, FILAS)
+	const enPagina = Math.min(pagina, Math.max(1, Math.ceil(filas.length / FILAS)))
+	const visibles = filas.slice((enPagina - 1) * FILAS, enPagina * FILAS)
+	const fuera = d.adeudo?.fuera_del_padron
 
 	return (
 		<Seccion id="territorio" titulo="Territorio: semáforo de la cartera"
-			descripcion={<>Cómo está hoy ({fecha(d.hoy)}) cada cuenta según su última visita, de cualquier proceso, y los {enDias(d.dias)} que elegiste. {dinero && <>Adeudo al {fecha(d.corte_adeudo)}: no descuenta los pagos hechos después.</>}</>}>
+			descripcion={<>Cómo está hoy ({fecha(d.hoy)}) cada cuenta según su última visita, de cualquier proceso, y los {enDias(d.dias)} que elegiste. {textoAdeudo(d.adeudo)}</>}>
 			{t.cuentas === 0 ? <Typography sx={{ color: colores.texto2 }}>No hay cuentas en el padrón de este servicio.</Typography> : (
 				<>
 					{d.dias < d.margen && <Alert severity="info" sx={{ mb: 2 }}>Con {enDias(d.dias)} toda visita vigente vence en los próximos {enDias(d.margen)}: por eso ninguna cuenta sale en verde.</Alert>}
 					<Box role="group" aria-label="Estado de las cuentas" sx={{ display: 'grid', gridTemplateColumns: { xs: 'repeat(2, minmax(0, 1fr))', md: 'repeat(4, minmax(0, 1fr))' }, gap: 1 }}>
 						{ORDEN_SEMAFORO.map((k) => (
-							<ButtonBase key={k} aria-pressed={color === k} onClick={() => { onColor(color === k ? '' : k); setTodas(false) }}
+							<ButtonBase key={k} aria-pressed={color === k} onClick={() => onColor(color === k ? '' : k)}
 								sx={{ display: 'block', textAlign: 'left', p: 1.5, borderRadius: '4px', border: `1px solid ${color === k ? colores.marino : colores.linea}`, bgcolor: color === k ? colores.seleccion : colores.blanco, '&:hover': { bgcolor: color === k ? colores.seleccion : colores.banda }, minWidth: 0 }}>
 								<Box sx={{ display: 'flex', alignItems: 'center', gap: 0.75, color: colores.texto2, fontSize: 13 }}><Punto color={k} />{SEMAFORO[k].texto}</Box>
 								<Typography component="div" sx={{ fontSize: 24, fontWeight: 300, color: colores.tinta, lineHeight: 1.2, mt: 0.5, ...tnum }}>{numero(t[k])} <Box component="span" sx={{ fontSize: 13, fontWeight: 400, color: colores.texto3 }}>{pct(pctDe(t[k], t.cuentas))}</Box></Typography>
@@ -81,11 +91,11 @@ const Territorio = ({ d, color, onColor, colonia, abrirLista, claveEncuadre }) =
 					</Box>
 
 					<Box sx={{ display: 'flex', flexWrap: 'wrap', gap: 1.5, alignItems: 'center', mt: 3, mb: 1.5 }}>
-						<TextField size="small" label="Buscar colonia" value={busca} onChange={(e) => { setBusca(e.target.value); setTodas(false) }} sx={{ width: 240 }} />
+						<TextField size="small" label="Buscar colonia" value={busca} onChange={(e) => setBusca(e.target.value)} sx={{ width: 240 }} />
 						{color ? <Typography sx={{ fontSize: 13, color: colores.texto2 }}>Ordenadas por cuentas {SEMAFORO[color].plural}.</Typography> : (
-							<TextField select size="small" label="Ordenar por" value={def.clave} onChange={(e) => setOrden(e.target.value)} sx={{ minWidth: 260 }}>{ordenes.map((o) => <MenuItem key={o.clave} value={o.clave}>{o.texto}</MenuItem>)}</TextField>
+							<TextField select size="small" label="Ordenar por" value={def.clave} onChange={(e) => onVista({ orden: e.target.value, pagina: 1 })} sx={{ minWidth: 260 }}>{ordenes.map((o) => <MenuItem key={o.clave} value={o.clave}>{o.texto}</MenuItem>)}</TextField>
 						)}
-						{deChicas.length > 0 && !texto && <Pill activo={chicas} onClick={() => setChicas(!chicas)}>Colonias chicas · {numero(deChicas.length)}</Pill>}
+						{deChicas.length > 0 && !texto && <Pill activo={chicas} onClick={() => onVista({ chicas: !chicas, pagina: 1 })}>Colonias chicas · {numero(deChicas.length)}</Pill>}
 					</Box>
 					{filas.length === 0 ? <Typography sx={{ color: colores.texto2 }}>{texto ? `Ninguna colonia coincide con “${busca.trim()}”.` : 'Ninguna colonia con este estado.'}</Typography> : (
 						<TableContainer sx={{ border: `1px solid ${colores.linea}`, borderRadius: '4px', overflowX: 'auto' }}>
@@ -112,14 +122,15 @@ const Territorio = ({ d, color, onColor, colonia, abrirLista, claveEncuadre }) =
 							</Table>
 						</TableContainer>
 					)}
-					{filas.length > FILAS && <Accion onClick={() => setTodas(!todas)} sx={{ mt: 1, mx: 0 }}>{todas ? `Ver solo las primeras ${FILAS}` : `Ver las ${numero(filas.length)} colonias`} ›</Accion>}
+					<Paginas pagina={enPagina} porPagina={FILAS} total={filas.length} que="colonias" onPagina={(p) => onVista({ pagina: p })} />
 					{dinero && color && <Typography sx={{ fontSize: 13, color: colores.texto3, mt: 1 }}>El adeudo de la tabla es solo el de las cuentas {SEMAFORO[color].plural}.</Typography>}
 					{deChicas.length > 0 && !chicas && !texto && <Typography sx={{ fontSize: 13, color: colores.texto3, mt: 1 }}>Aparte, {plural(deChicas.length, 'colonia', 'colonias')} con menos de {d.colonia_chica} cuentas ({plural(deChicas.reduce((s, c) => s + c.cuentas, 0), 'cuenta', 'cuentas')} en total).</Typography>}
+					{dinero && fuera?.cuentas > 0 && <Typography sx={{ fontSize: 13, color: colores.texto3, mt: 1, ...tnum }}>Además, {plural(fuera.cuentas, 'cuenta tiene', 'cuentas tienen')} adeudo de ese mes ({pesos(fuera.total)}) pero no {fuera.cuentas === 1 ? 'está' : 'están'} en el padrón: no {fuera.cuentas === 1 ? 'es' : 'son'} de ninguna colonia. Con {fuera.cuentas === 1 ? 'ella' : 'ellas'}, el adeudo del servicio es {pesos(d.adeudo.total)}.</Typography>}
 				</>
 			)}
 		</Seccion>
 	)
 }
-Territorio.propTypes = { d: PropTypes.object.isRequired, color: PropTypes.string, onColor: PropTypes.func.isRequired, colonia: PropTypes.string, abrirLista: PropTypes.func.isRequired, claveEncuadre: PropTypes.string }
+Territorio.propTypes = { d: PropTypes.object.isRequired, color: PropTypes.string, onColor: PropTypes.func.isRequired, colonia: PropTypes.string, abrirLista: PropTypes.func.isRequired, claveEncuadre: PropTypes.string, vista: PropTypes.object.isRequired, onVista: PropTypes.func.isRequired }
 
 export default Territorio

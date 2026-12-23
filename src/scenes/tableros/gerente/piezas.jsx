@@ -28,6 +28,20 @@ export const Accion = ({ onClick, children, sx, ...resto }) => (
 )
 Accion.propTypes = { onClick: PropTypes.func, children: PropTypes.node, sx: PropTypes.object }
 
+// Páginas de una tabla: nunca se dibujan miles de filas.
+export const Paginas = ({ pagina, porPagina, total, onPagina, que, cargando = false }) => {
+	const ultima = Math.max(1, Math.ceil(total / porPagina))
+	if (ultima === 1) return null
+	return (
+		<Box component="nav" aria-label={`Páginas de ${que}`} sx={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: 1, mt: 1.5 }}>
+			<Button variant="outlined" size="small" sx={{ height: 32 }} disabled={pagina <= 1 || cargando} onClick={() => onPagina(pagina - 1)}>Anteriores</Button>
+			<Button variant="outlined" size="small" sx={{ height: 32 }} disabled={pagina >= ultima || cargando} onClick={() => onPagina(pagina + 1)}>Siguientes</Button>
+			<Typography role="status" sx={{ fontSize: 13, color: colores.texto2, ...tnum }}>{numero((pagina - 1) * porPagina + 1)} a {numero(Math.min(total, pagina * porPagina))} de {numero(total)} {que}</Typography>
+		</Box>
+	)
+}
+Paginas.propTypes = { pagina: PropTypes.number.isRequired, porPagina: PropTypes.number.isRequired, total: PropTypes.number.isRequired, onPagina: PropTypes.func.isRequired, que: PropTypes.string.isRequired, cargando: PropTypes.bool }
+
 export const Cifra = ({ valor, etiqueta, detalle, sx }) => (
 	<Box sx={{ minWidth: 0, ...sx }}>
 		<Typography sx={{ fontSize: { xs: 30, md: 36 }, fontWeight: 300, lineHeight: 1.05, letterSpacing: '-0.02em', color: colores.tinta, ...tnum }}>{valor}</Typography>

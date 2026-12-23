@@ -1,36 +1,69 @@
 // S08-b, c y d Tablero de Gerente (/tablero/gerente). Plan: docs/sprints/S08-tableros-gerente-direccion-plan.md
-// La dirección guarda todo lo elegido: ?desde=AAAA-MM&hasta=AAAA-MM (sin ellos, este mes), proceso, dias, grupo (gente), color (semáforo);
-// y el panel de cuentas abierto: lista=1 con colonia, estado o semana.
-import { useCallback, useMemo, useRef, useState } from 'react'
+// La dirección guarda todo lo elegido: ?desde=AAAA-MM&hasta=AAAA-MM (sin ellos, este mes), proceso, dias; grupo y gente=todos (Gente); color, orden,
+// busca, chicas y tpag (Territorio); y el panel abierto: lista=1 con colonia, estado o semana y pag, o panel=incompletas|esperan|gestor con
+// gestor, dia y todos. ?y= es la posición de la página al salir por un enlace (useEnlaces): al regresar se usa una vez y se quita.
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
+import { useSelector } from 'react-redux'
 import { useSearchParams } from 'react-router-dom'
 import { Box, Button, MenuItem, Skeleton, TextField, Typography } from '@mui/material'
 import ErrorOutlineIcon from '@mui/icons-material/ErrorOutline'
 import LockOutlinedIcon from '@mui/icons-material/LockOutlined'
+import HourglassEmptyIcon from '@mui/icons-material/HourglassEmpty'
 import PlaceOutlinedIcon from '@mui/icons-material/PlaceOutlined'
 import TemaSero from '../../../tema/TemaSero'
 import { colores } from '../../../tema/seroTheme'
 import useContexto from '../../../hooks/useContexto'
 import useDiasPagos, { enDias } from '../../../hooks/useDiasPagos'
 import useMisPermisos from '../../../hooks/useMisPermisos'
+import { areaDePagina } from '../../../hooks/volverTablero'
 import SelectorDias from '../../../components/pagos/SelectorDias'
 import { EncabezadoPagina, EstadoPantalla, EsqueletoTabla } from '../../usuarios/componentes/comunes'
 import Evidencia from './Evidencia'
 import Gente from './Gente'
 import PagosPorMes from './PagosPorMes'
-import PanelCuentas from './PanelCuentas'
+import PanelCuentas, { DescargaGrande } from './PanelCuentas'
+import PanelVisitas from './PanelVisitas'
 import QueHacer from './QueHacer'
 import { tareasDe } from './tareas'
 import Territorio from './Territorio'
+import useDescargaGrande from './useDescargaGrande'
 import useEnlaces from './useEnlaces'
 import useParte from './useParte'
 import { ORDEN_SEMAFORO, SEMANAS, fecha, moverMes, nombreMes, nombrePeriodo, numero, pct, pesos, plural } from './comun'
 import { Cambio, Cifra, Parte, Pill, Seccion } from './piezas'
 
 const MESES_MAXIMO = 12
+const PANELES = ['incompletas', 'esperan', 'gestor']
+const REVISAR_CADA_MS = 20000 // mientras se preparan los datos por primera vez
 const esMes = (t) => (/^20\d{2}-(0[1-9]|1[0-2])$/.test(t ?? '') ? t : '')
 const mesMexico = () => new Intl.DateTimeFormat('en-CA', { timeZone: 'America/Mexico_City', year: 'numeric', month: '2-digit' }).format(new Date()).slice(0, 7)
 
+// Al regresar (?y=) la página vuelve a donde estaba en cuanto hay alto suficiente. Si la persona ya se mueve sola, se deja en paz.
+const useRegresarA = (y, quitar) => {
+	const caja = useRef(null)
+	useEffect(() => {
+		const area = areaDePagina()
+		if (!y || !area || !caja.current) return undefined
+		let fin = null
+		const terminar = () => { observador.disconnect(); clearTimeout(limite); ['wheel', 'touchstart', 'keydown', 'mousedown'].forEach((e) => window.removeEventListener(e, terminar)); clearTimeout(fin); quitar() }
+		const intentar = () => {
+			if (area.scrollHeight - area.clientHeight < y) return
+			area.scrollTop = y
+			clearTimeout(fin)
+			fin = setTimeout(terminar, 700) // lo que termine de cargar arriba todavía puede moverla
+		}
+		const observador = new ResizeObserver(intentar)
+		const limite = setTimeout(terminar, 20000)
+		observador.observe(caja.current)
+		;['wheel', 'touchstart', 'keydown', 'mousedown'].forEach((e) => window.addEventListener(e, terminar, { passive: true }))
+		intentar()
+		return () => { observador.disconnect(); clearTimeout(limite); clearTimeout(fin); ['wheel', 'touchstart', 'keydown', 'mousedown'].forEach((e) => window.removeEventListener(e, terminar)) }
+	}, [y]) // eslint-disable-line react-hooks/exhaustive-deps
+	return caja
+}
+
 const TableroGerente = () => {
+	const idUsuario = useSelector((s) => s.user.user_id)
 	const { puede, cargando: cargandoPermisos, error: errorPermisos } = useMisPermisos()
 	const { plaza, servicio } = useContexto()
 	const idPlaza = plaza?.id_plaza
@@ -54,9 +87,17 @@ const TableroGerente = () => {
 	const colonia = busqueda.get('colonia') ?? ''
 	const estado = ORDEN_SEMAFORO.includes(busqueda.get('estado')) ? busqueda.get('estado') : ''
 	const abierta = busqueda.get('lista') === '1' && Boolean(colonia || estado || semana)
+	const pagina = Number(busqueda.get('pag')) || 1
+	const gestorPanel = Number(busqueda.get('gestor')) || null
+	const panel = !abierta && PANELES.includes(busqueda.get('panel')) && (busqueda.get('panel') !== 'gestor' || gestorPanel) ? busqueda.get('panel') : ''
+	const diaPanel = gestorPanel && /^20\d{2}-\d{2}-\d{2}$/.test(busqueda.get('dia') ?? '') ? busqueda.get('dia') : ''
+	const vista = useMemo(() => ({ orden: busqueda.get('orden') ?? '', busca: busqueda.get('busca') ?? '', chicas: busqueda.get('chicas') === '1', pagina: Number(busqueda.get('tpag')) || 1 }), [busqueda])
+	const ponerVista = (v) => cambiar({ ...('orden' in v ? { orden: v.orden } : {}), ...('busca' in v ? { busca: v.busca } : {}), ...('chicas' in v ? { chicas: v.chicas ? '1' : '' } : {}), ...('pagina' in v ? { tpag: v.pagina > 1 ? String(v.pagina) : '' } : {}) })
+	const caja = useRegresarA(Number(busqueda.get('y')) || 0, () => cambiar({ y: '' }))
+	const grande = useDescargaGrande()
 
 	const base = puedeVer && idPlaza && idServicio ? `${idPlaza}|${idServicio}` : ''
-	const clave = base && dias.dias && dias.clave === base ? [base, idProceso ?? '', desde, hasta, dias.dias].join('|') : ''
+	const clave = base && dias.dias && dias.clave === base ? [idUsuario, base, idProceso ?? '', desde, hasta, dias.dias].join('|') : ''
 	const ctx = useMemo(() => ({ idPlaza, idServicio, idProceso, desde, hasta, dias: dias.dias }), [idPlaza, idServicio, idProceso, desde, hasta, dias.dias])
 	const resumen = useParte('resumen', ctx, clave, base)
 	const gente = useParte('gente', ctx, clave, base)
@@ -92,18 +133,31 @@ const TableroGerente = () => {
 		cambiar({ grupo })
 		genteRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' })
 	}
-	const abrirLista = (f) => cambiar({ lista: '1', colonia: f.colonia ?? '', semana: f.semana ?? '', estado: f.semana ? '' : f.color ?? '' })
+	const SIN_PANEL = { lista: '', colonia: '', semana: '', estado: '', pag: '', panel: '', gestor: '', dia: '', todos: '' }
+	const abrirLista = (f) => cambiar({ ...SIN_PANEL, lista: '1', colonia: f.colonia ?? '', semana: f.semana ?? '', estado: f.semana ? '' : f.color ?? '' })
+	const verVisitas = (que) => cambiar({ ...SIN_PANEL, panel: que })
+	const verGestor = (id) => cambiar({ ...SIN_PANEL, panel: 'gestor', gestor: String(id) })
+	const cerrarPanel = () => cambiar(SIN_PANEL)
 	const filtroLista = useMemo(() => ({ ...(colonia ? { colonia } : {}), ...(semana ? { semana } : estado ? { color: estado } : {}) }), [colonia, semana, estado])
 
 	const partes = [resumen, gente, territorio, evidencia]
-	const tareas = tareasDe({ resumen: r, gente: gente.data, territorio: territorio.data, evidencia: evidencia.data, enlaces, abrirLista, verGente })
+	const tareas = tareasDe({ resumen: r, gente: gente.data, territorio: territorio.data, evidencia: evidencia.data, enlaces, abrirLista, verGente, verVisitas })
 	const fallo = partes.find((p) => p.error && [403, 409].includes(p.error.status))?.error
+	const preparando = fallo?.codigo === 'preparando'
+	const recargarTodo = useRef(null)
+	recargarTodo.current = () => partes.forEach((p) => p.recargar())
+	useEffect(() => {
+		if (!preparando) return undefined
+		const t = setInterval(() => recargarTodo.current(), REVISAR_CADA_MS)
+		return () => clearInterval(t)
+	}, [preparando])
 
 	let contenido = null
 	if (cargandoPermisos) contenido = <Esqueleto />
 	else if (errorPermisos) contenido = <EstadoPantalla icono={ErrorOutlineIcon} titulo="No se pudieron revisar tus permisos" descripcion="Vuelve a cargar la página." />
 	else if (!puedeVer) contenido = <EstadoPantalla icono={LockOutlinedIcon} titulo="No tienes acceso al tablero de Gerente" descripcion="Pide a un administrador el permiso “Gerente (beta) · Ver”." />
 	else if (!base) contenido = <EstadoPantalla icono={PlaceOutlinedIcon} titulo="Elige plaza y servicio" descripcion="Usa el selector de la barra superior." />
+	else if (preparando) contenido = <EstadoPantalla icono={HourglassEmptyIcon} titulo="Estamos preparando los datos" descripcion="Es la primera vez que se abre este servicio. Tarda unos minutos y esta pantalla se actualiza sola." accion={<Button variant="outlined" onClick={() => recargarTodo.current()}>Revisar ahora</Button>} />
 	else if (fallo) {
 		contenido = (
 			<EstadoPantalla icono={fallo.status === 409 ? PlaceOutlinedIcon : LockOutlinedIcon}
@@ -128,22 +182,24 @@ const TableroGerente = () => {
 				</Parte>
 				<QueHacer tareas={tareas} cargando={!tareas.length && partes.some((p) => !p.data && !p.error)} conError={partes.some((p) => p.error)} />
 				<Parte parte={resumen} nombre="los pagos por mes" esqueleto={<Seccion id="pagos" titulo="Pagos válidos por mes"><Skeleton variant="rounded" height={280} /></Seccion>}>{(d) => <PagosPorMes d={d} enlaces={enlaces} />}</Parte>
-				<Box ref={genteRef}><Parte parte={gente} nombre="la gente" esqueleto={<Seccion id="gente" titulo="Gente"><EsqueletoTabla columnas={6} filas={6} /></Seccion>}>{(d) => <Gente d={d} filtro={busqueda.get('grupo') ?? ''} onFiltro={(g) => cambiar({ grupo: g })} enlaces={enlaces} />}</Parte></Box>
+				<Box ref={genteRef}><Parte parte={gente} nombre="la gente" esqueleto={<Seccion id="gente" titulo="Gente"><EsqueletoTabla columnas={6} filas={6} /></Seccion>}>{(d) => <Gente d={d} filtro={busqueda.get('grupo') ?? ''} onFiltro={(g) => cambiar({ grupo: g })} todos={busqueda.get('gente') === 'todos'} onTodos={(v) => cambiar({ gente: v ? 'todos' : '' })} verGestor={verGestor} />}</Parte></Box>
 				<Parte parte={territorio} nombre="el territorio" esqueleto={<Seccion id="territorio" titulo="Territorio: semáforo de la cartera"><Skeleton variant="rounded" height={400} /></Seccion>}>
-					{(d) => <Territorio d={d} color={color} colonia={abierta ? colonia : ''} onColor={(c) => cambiar({ color: c })} abrirLista={abrirLista} claveEncuadre={base} />}
+					{(d) => <Territorio d={d} color={color} colonia={abierta ? colonia : ''} onColor={(c) => cambiar({ color: c, tpag: '' })} abrirLista={abrirLista} claveEncuadre={base} vista={vista} onVista={ponerVista} />}
 				</Parte>
 				<Parte parte={evidencia} nombre="la calidad de evidencia" esqueleto={<Seccion id="evidencia" titulo="Calidad de evidencia"><EsqueletoTabla columnas={3} filas={5} /></Seccion>}>
-					{(d) => <Evidencia d={d} enlaces={enlaces} contra={contra} nombreProceso={r?.procesos.length > 1 ? r.procesos.find((p) => p.id_proceso === idProcesoOperacion)?.nombre : ''} />}
+					{(d) => <Evidencia d={d} enlaces={enlaces} verVisitas={verVisitas} contra={contra} nombreProceso={r?.procesos.length > 1 ? r.procesos.find((p) => p.id_proceso === idProcesoOperacion)?.nombre : ''} />}
 				</Parte>
 				{r && <Typography sx={{ fontSize: 13, color: colores.texto3, mt: 4 }}>{r.actualizado_hace_min === null || r.actualizado_hace_min === undefined ? 'Los datos se actualizan solos cada 10 minutos.' : `Actualizado hace ${plural(r.actualizado_hace_min, 'minuto', 'minutos')}. Se actualiza solo cada 10.`}</Typography>}
-				{abierta && clave && <PanelCuentas filtro={filtroLista} ctx={ctx} clave={clave} d={territorio.data} onFiltro={abrirLista} onCerrar={() => cambiar({ lista: '', colonia: '', semana: '', estado: '' })} puedeExportar={puede('tablero_gerente', 'export')} enlaces={enlaces} />}
+				{abierta && clave && <PanelCuentas filtro={filtroLista} pagina={pagina} onPagina={(p) => cambiar({ pag: p > 1 ? String(p) : '' })} ctx={ctx} clave={clave} d={territorio.data} onFiltro={abrirLista} onCerrar={cerrarPanel} puedeExportar={puede('tablero_gerente', 'export')} grande={grande} enlaces={enlaces} />}
+				{panel && clave && <PanelVisitas que={panel} idGestor={gestorPanel} dia={diaPanel} todos={busqueda.get('todos') === '1'} ctx={ctx} clave={clave} periodo={r?.periodo} onCambiar={cambiar} onCerrar={cerrarPanel} enlaces={enlaces} />}
+				{!abierta && grande.d && <Box sx={{ position: 'fixed', right: 24, bottom: 24, zIndex: 10, width: 360, maxWidth: 'calc(100vw - 48px)', bgcolor: colores.blanco, border: `1px solid ${colores.linea}`, borderRadius: '4px', px: 2, pb: 2, pt: 0.5 }}><DescargaGrande grande={grande} /></Box>}
 			</>
 		)
 	}
 
 	return (
 		<TemaSero>
-			<Box sx={{ px: { xs: 2, md: 4 }, py: { xs: 3, md: 4 }, maxWidth: 1320, mx: 'auto', bgcolor: colores.blanco, minHeight: '100%' }}>
+			<Box ref={caja} sx={{ px: { xs: 2, md: 4 }, py: { xs: 3, md: 4 }, maxWidth: 1320, mx: 'auto', bgcolor: colores.blanco, minHeight: '100%' }}>
 				<EncabezadoPagina eyebrow="Tableros · beta" titulo="Gerente" descripcion="Cómo va el servicio, quién necesita apoyo y a dónde mandar a la gente." />
 				{puedeVer && base && !fallo && (
 					<Box sx={{ mb: 4, display: 'grid', gap: 2 }}>

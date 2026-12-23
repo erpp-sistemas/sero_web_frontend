@@ -145,7 +145,7 @@ const Descargas = () => {
 			const url = URL.createObjectURL(data)
 			const a = document.createElement('a')
 			a.href = url
-			a.download = d.tipo === 'padron' ? `padron-con-coordenadas-${d.desde}.${d.formato}` : `gestiones-${d.desde}-a-${d.hasta}.${d.formato}`
+			a.download = d.tipo === 'asignar' ? `cuentas-para-asignar-${d.desde}.xlsx` : d.tipo === 'padron' ? `padron-con-coordenadas-${d.desde}.${d.formato}` : `gestiones-${d.desde}-a-${d.hasta}.${d.formato}`
 			a.click()
 			URL.revokeObjectURL(url)
 			cargar()
@@ -252,10 +252,10 @@ const Descargas = () => {
 										<TableRow key={d.id}>
 											<TableCell sx={{ whiteSpace: 'nowrap', fontFeatureSettings: '"tnum"' }}>{fechaHora(d.creada_en)}</TableCell>
 											<TableCell>
-												{d.tipo === 'padron' ? 'Padrón con coordenadas' : d.proceso ?? d.id_proceso}{d.columnas ? ` · ${d.columnas} columnas` : ''}
+												{d.tipo === 'asignar' ? 'Cuentas para asignar (Tablero de Gerente)' : d.tipo === 'padron' ? 'Padrón con coordenadas' : d.proceso ?? d.id_proceso}{d.columnas ? ` · ${d.columnas} columnas` : ''}
 												<Box component="span" sx={{ display: 'block', fontSize: 12, color: colores.texto3 }}>{d.plaza} · {d.servicio}</Box>
 											</TableCell>
-											<TableCell sx={{ whiteSpace: 'nowrap', fontFeatureSettings: '"tnum"' }}>{d.tipo === 'padron' ? `Corte al ${fechaCorta(d.desde)}` : `${fechaCorta(d.desde)} – ${fechaCorta(d.hasta)}`}</TableCell>
+											<TableCell sx={{ whiteSpace: 'nowrap', fontFeatureSettings: '"tnum"' }}>{d.tipo !== 'gestiones' ? `Corte al ${fechaCorta(d.desde)}` : `${fechaCorta(d.desde)} – ${fechaCorta(d.hasta)}`}</TableCell>
 											<TableCell>{d.formato === 'csv' ? 'CSV' : 'Excel'}</TableCell>
 											<TableCell sx={{ minWidth: 160 }}>
 												<ChipEstado tipo={e.tipo}>{e.texto}{d.estado === 'preparando' ? ` · ${d.avance_pct}%` : ''}</ChipEstado>

@@ -98,7 +98,6 @@ const Index = () => {
 
 			const countingDataArray = JSON.parse(response.data[0].TrafficLightCountingProcedures)
 
-      console.log(countingDataArray)
 			
 			const newCountingData = {
 				thirtyDays: countingDataArray.find(data => data.color_meaning === "30 dias") || {},
@@ -123,11 +122,16 @@ const Index = () => {
 			
 		} catch (error) {
 			setIsLoading(false)
-			if(error.response.status === 400){
+			if(error.response?.status === 400 && error.response.data?.codigo !== 'datos_invalidos'){
 				setAlertOpen(true)
 				setAlertType("warning")
 				setAlertMessage("¡Atencion! No se encontraron cuentas")
 				setResult([])
+			}
+			else{
+				setAlertOpen(true)
+				setAlertType("error")
+				setAlertMessage(error.response?.data?.message ?? "No se pudo completar. Intenta de nuevo.")
 			}    
 			setResult([])
 		}        
@@ -170,11 +174,16 @@ const Index = () => {
 			setIsLoading(false)        
 		} catch (error) {
 			setIsLoading(false)
-			if(error.response.status === 400){
+			if(error.response?.status === 400 && error.response.data?.codigo !== 'datos_invalidos'){
 				setAlertOpen(true)
 				setAlertType("warning")
 				setAlertMessage("¡Atencion! No se encontraron cuentas")
 				setResult([])
+			}
+			else{
+				setAlertOpen(true)
+				setAlertType("error")
+				setAlertMessage(error.response?.data?.message ?? "No se pudo completar. Intenta de nuevo.")
 			}    
 			setResult([])
 		}

@@ -9,6 +9,7 @@ import TemaSero from '../../tema/TemaSero'
 import { seroTheme } from '../../tema/seroTheme'
 import MenuLateral from './MenuLateral'
 import BarraSuperior from './BarraSuperior'
+import VolverTablero from './VolverTablero' // S08
 import SidebarMap from '../../scenes/global/SidebarMap'
 import useMenusUsuario from '../../hooks/useMenusUsuario'
 import useMisPermisos from '../../hooks/useMisPermisos'
@@ -147,6 +148,9 @@ const Armazon = ({ children }) => {
 							<NavConfiguracion secciones={secciones} />
 						</TemaSero>
 					)}
+					<TemaSero>
+						<VolverTablero />
+					</TemaSero>
 					<ContextoPantallas.Provider value={contexto}>{children}</ContextoPantallas.Provider>
 				</Box>
 			</Box>
