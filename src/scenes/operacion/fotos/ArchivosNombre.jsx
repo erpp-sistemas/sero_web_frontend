@@ -9,7 +9,7 @@ import {
 } from '@mui/material'
 import IconoCarpeta from '@mui/icons-material/PhotoLibraryOutlined'
 import IconoZip from '@mui/icons-material/UploadFile'
-import { colores } from '../../../tema/seroTheme'
+import { colores, esquinas, letra } from '../../../tema/nombres'
 import { mensajeDeError } from '../../../api/usuariosAdmin'
 import { operacionResolverFotosRequest } from '../../../api/operacion'
 import { Campo, ChipEstado } from '../../usuarios/componentes/comunes'
@@ -65,8 +65,8 @@ export const Miniatura = ({ leer, nombre, alto = 36, ancho = 48 }) => {
 		return () => { vigente = false; if (creada) URL.revokeObjectURL(creada) }
 	}, [leer, nombre])
 	return url
-		? <Box component="img" src={url} alt="" sx={{ width: ancho, height: alto, objectFit: 'cover', borderRadius: '4px', border: `1px solid ${colores.linea}` }} />
-		: <Box sx={{ width: ancho, height: alto, borderRadius: '4px', bgcolor: colores.banda, border: `1px solid ${colores.linea}` }} />
+		? <Box component="img" src={url} alt="" sx={{ width: ancho, height: alto, objectFit: 'cover', borderRadius: esquinas.miniatura, border: `1px solid ${colores.linea}` }} />
+		: <Box sx={{ width: ancho, height: alto, borderRadius: esquinas.tarjeta, bgcolor: colores.banda, border: `1px solid ${colores.linea}` }} />
 }
 Miniatura.propTypes = { leer: PropTypes.func.isRequired, nombre: PropTypes.string.isRequired, alto: PropTypes.number, ancho: PropTypes.number }
 
@@ -79,7 +79,7 @@ const DialogoCorregir = ({ fila, onCerrar, onAplicar }) => {
 	if (!fila) return null
 	return (
 		<Dialog open onClose={onCerrar} maxWidth="xs" fullWidth aria-labelledby="titulo-corregir">
-			<DialogTitle id="titulo-corregir" sx={{ fontSize: 18, fontWeight: 500, color: colores.tinta }}>Corregir los datos de la foto</DialogTitle>
+			<DialogTitle id="titulo-corregir" sx={{ fontSize: letra.subtitulo, fontWeight: 500, color: colores.tinta }}>Corregir los datos de la foto</DialogTitle>
 			<form onSubmit={(e) => { e.preventDefault(); if (cuenta.trim() && tipo) onAplicar(fila, { cuenta: cuenta.trim(), tipo }) }}>
 				<DialogContent dividers sx={{ display: 'flex', flexDirection: 'column', gap: 2 }}>
 					<Typography sx={{ ...mono, color: colores.texto2, wordBreak: 'break-all' }}>{fila.nombre}</Typography>
@@ -245,10 +245,10 @@ const ArchivosNombre = ({ contexto, datosCargas, carga, onCapturar, fechaVisitas
 				onDragOver={(e) => { e.preventDefault(); setArrastrando(true) }}
 				onDragLeave={() => setArrastrando(false)}
 				onDrop={soltar}
-				sx={{ border: `1px dashed ${arrastrando ? colores.marino : colores.borde}`, bgcolor: arrastrando ? colores.seleccion : colores.blanco, borderRadius: '4px', p: 2.5, mb: 2 }}
+				sx={{ border: `1px dashed ${arrastrando ? colores.marino : colores.borde}`, bgcolor: arrastrando ? colores.seleccion : colores.tarjeta, borderRadius: esquinas.tarjeta, p: 2.5, mb: 2 }}
 			>
 				<Typography sx={{ color: colores.tinta, mb: 0.5 }}>Arrastra aquí las fotos, una carpeta o un ZIP.</Typography>
-				<Typography sx={{ fontSize: 13, color: colores.texto2, mb: 1.5 }}>El nombre de cada foto debe decir la cuenta, F o E y la fecha: <Box component="span" sx={mono}>101-1-338080 F 09-12.jpg</Box>. Sin fecha en el nombre, elige arriba la fecha de las visitas.</Typography>
+				<Typography sx={{ fontSize: letra.apoyo, color: colores.texto2, mb: 1.5 }}>El nombre de cada foto debe decir la cuenta, F o E y la fecha: <Box component="span" sx={mono}>101-1-338080 F 09-12.jpg</Box>. Sin fecha en el nombre, elige arriba la fecha de las visitas.</Typography>
 				<Box sx={{ display: 'flex', gap: 1.5, flexWrap: 'wrap', alignItems: 'center' }}>
 					<Button variant={elegidas.length ? 'outlined' : 'contained'} startIcon={<IconoZip />} disabled={Boolean(leyendo) || carga.subida?.enCurso} onClick={() => inputArchivos.current?.click()}>Elegir fotos o ZIP</Button>
 					<Button variant="outlined" startIcon={<IconoCarpeta />} disabled={Boolean(leyendo) || carga.subida?.enCurso} onClick={() => inputCarpeta.current?.click()}>Elegir carpeta</Button>
@@ -259,8 +259,8 @@ const ArchivosNombre = ({ contexto, datosCargas, carga, onCapturar, fechaVisitas
 
 			{leyendo && (
 				<Box sx={{ mb: 2 }} aria-live="polite">
-					<Typography sx={{ fontSize: 13, color: colores.texto2, mb: 0.5 }}>{leyendo.paso}{leyendo.total ? `: ${numero(leyendo.hechas)} de ${numero(leyendo.total)}` : ''}</Typography>
-					<LinearProgress variant={leyendo.total ? 'determinate' : 'indeterminate'} value={leyendo.total ? (leyendo.hechas / leyendo.total) * 100 : 0} sx={{ height: 6, borderRadius: 9999 }} />
+					<Typography sx={{ fontSize: letra.apoyo, color: colores.texto2, mb: 0.5 }}>{leyendo.paso}{leyendo.total ? `: ${numero(leyendo.hechas)} de ${numero(leyendo.total)}` : ''}</Typography>
+					<LinearProgress variant={leyendo.total ? 'determinate' : 'indeterminate'} value={leyendo.total ? (leyendo.hechas / leyendo.total) * 100 : 0} sx={{ height: 6, borderRadius: esquinas.pildora }} />
 				</Box>
 			)}
 			{aviso && <Alert severity={aviso.tipo} onClose={() => setAviso(null)} sx={{ mb: 2 }}>{aviso.texto}</Alert>}
@@ -274,21 +274,21 @@ const ArchivosNombre = ({ contexto, datosCargas, carga, onCapturar, fechaVisitas
 							const activo = filtro === f.clave
 							return (
 								<ButtonBase key={f.clave} aria-pressed={activo} onClick={() => { setFiltro(f.clave); setPagina(0) }}
-									sx={{ height: 28, px: 1.25, gap: 0.75, borderRadius: 9999, fontSize: 13, border: `1px solid ${activo ? colores.marino : colores.borde}`, bgcolor: activo ? colores.seleccion : colores.blanco, color: activo ? colores.tinta : colores.texto2 }}>
+									sx={{ height: 28, px: 1.25, gap: 0.75, borderRadius: esquinas.pildora, fontSize: letra.apoyo, border: `1px solid ${activo ? colores.marino : colores.borde}`, bgcolor: activo ? colores.seleccion : colores.tarjeta, color: activo ? colores.tinta : colores.texto2 }}>
 									{f.texto}<Box component="span" sx={{ color: colores.texto3, fontFeatureSettings: '"tnum"' }}>({numero(n)})</Box>
 								</ButtonBase>
 							)
 						})}
 					</Box>
 					<Box sx={{ display: 'flex', gap: 2, alignItems: 'center', flexWrap: 'wrap', mb: 1.5 }}>
-						<Typography sx={{ fontSize: 13, color: colores.texto2 }}>{definicion.explica}</Typography>
+						<Typography sx={{ fontSize: letra.apoyo, color: colores.texto2 }}>{definicion.explica}</Typography>
 						<Button size="small" variant="outlined" sx={{ height: 32, ml: 'auto' }} disabled={Boolean(leyendo) || carga.subida?.enCurso} onClick={empezarDeNuevo}>Empezar de nuevo</Button>
 						{porRevisar.length > 0 && onCapturar && (
 							<Button size="small" onClick={() => onCapturar(porRevisar)}>Terminar las {numero(porRevisar.length)} por revisar en captura rápida ›</Button>
 						)}
 					</Box>
-					<TableContainer sx={{ border: `1px solid ${colores.linea}`, borderRadius: '4px', overflowX: 'auto' }}>
-						<Table size="small" stickyHeader aria-label="Fotos elegidas" sx={{ minWidth: 700, tableLayout: 'fixed', '& td, & th': { py: '6px', px: '8px', fontSize: 13 } }}>
+					<TableContainer sx={{ border: `1px solid ${colores.linea}`, borderRadius: esquinas.tarjeta, overflowX: 'auto' }}>
+						<Table size="small" stickyHeader aria-label="Fotos elegidas" sx={{ minWidth: 700, tableLayout: 'fixed', '& td, & th': { py: '6px', px: '8px', fontSize: letra.apoyo } }}>
 							<TableHead>
 								<TableRow>
 									<TableCell sx={{ width: 40 }}><Box component="span" sx={{ position: 'absolute', width: 1, height: 1, overflow: 'hidden', clip: 'rect(0 0 0 0)' }}>Subir</Box></TableCell>
@@ -312,26 +312,26 @@ const ArchivosNombre = ({ contexto, datosCargas, carga, onCapturar, fechaVisitas
 											<TableCell><Miniatura leer={f.leer} nombre={f.nombre} /></TableCell>
 											<TableCell sx={{ verticalAlign: 'top' }}>
 												<Typography sx={{ ...mono, color: colores.tinta }}>{f.cuenta ?? '—'}{f.tipo ? ` · ${TIPO_TEXTO[f.tipo]}` : ''}</Typography>
-												<Typography title={f.nombre} sx={{ fontSize: 12, color: colores.texto3, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{f.nombre}</Typography>
+												<Typography title={f.nombre} sx={{ fontSize: letra.nota, color: colores.texto3, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{f.nombre}</Typography>
 											</TableCell>
 											<TableCell sx={{ verticalAlign: 'top' }}>
 												{f.opciones?.length > 1 && fijable ? (
 													<TextField select size="small" fullWidth value={f.visita?.id_gestion ?? ''} onChange={(e) => resolverDeNuevo(f, { id_gestion: Number(e.target.value) })}
-														SelectProps={{ displayEmpty: true }} inputProps={{ 'aria-label': `Visita de ${f.nombre}` }} sx={{ '& .MuiInputBase-root': { fontSize: 13 } }}>
+														SelectProps={{ displayEmpty: true }} inputProps={{ 'aria-label': `Visita de ${f.nombre}` }} sx={{ '& .MuiInputBase-root': { fontSize: letra.apoyo } }}>
 														<MenuItem value="" disabled>Elige la visita</MenuItem>
 														{f.opciones.map((o) => <MenuItem key={o.id_gestion} value={o.id_gestion} disabled={!o.puede}>{textoVisita(o)}</MenuItem>)}
 													</TextField>
-												) : f.visita ? <Typography sx={{ fontSize: 13 }}>{textoVisita(f.visita)}</Typography> : <Box component="span" sx={{ color: colores.texto3 }}>—</Box>}
+												) : f.visita ? <Typography sx={{ fontSize: letra.apoyo }}>{textoVisita(f.visita)}</Typography> : <Box component="span" sx={{ color: colores.texto3 }}>—</Box>}
 											</TableCell>
 											<TableCell sx={{ verticalAlign: 'top' }}>
 												<ChipEstado tipo={tono}>{corto}</ChipEstado>
-												{!f.subida && f.estado !== 'ok' && <Typography sx={{ fontSize: 12, color: colores.texto2, mt: 0.25 }}>{f.mensaje}</Typography>}
-												{f.nota && !f.subida && <Typography sx={{ fontSize: 12, color: colores.texto3 }}>{f.nota}</Typography>}
-												{f.pide_comentario && !f.subida && <Typography sx={{ fontSize: 12, color: colores.texto3 }}>Más de 90 días: pide comentario.</Typography>}
+												{!f.subida && f.estado !== 'ok' && <Typography sx={{ fontSize: letra.nota, color: colores.texto2, mt: 0.25 }}>{f.mensaje}</Typography>}
+												{f.nota && !f.subida && <Typography sx={{ fontSize: letra.nota, color: colores.texto3 }}>{f.nota}</Typography>}
+												{f.pide_comentario && !f.subida && <Typography sx={{ fontSize: letra.nota, color: colores.texto3 }}>Más de 90 días: pide comentario.</Typography>}
 												<Box sx={{ display: 'flex', gap: 0.5, flexWrap: 'wrap' }}>
-													{(f.sugerencias ?? []).map((s) => <Button key={s} size="small" sx={{ height: 28, fontSize: 12 }} onClick={() => resolverDeNuevo(f, { cuenta: s })}>Usar {s}</Button>)}
-													{REVISAR.has(f.estado) && !f.subida && <Button size="small" sx={{ height: 28, fontSize: 12 }} onClick={() => setCorregir(f)}>Corregir ›</Button>}
-													{!carga.subida?.enCurso && <Button size="small" sx={{ height: 28, fontSize: 12 }} onClick={() => quitarFila(f.clave)} aria-label={`Quitar ${f.nombre} de la lista`}>Quitar de la lista</Button>}
+													{(f.sugerencias ?? []).map((s) => <Button key={s} size="small" sx={{ height: 28, fontSize: letra.nota }} onClick={() => resolverDeNuevo(f, { cuenta: s })}>Usar {s}</Button>)}
+													{REVISAR.has(f.estado) && !f.subida && <Button size="small" sx={{ height: 28, fontSize: letra.nota }} onClick={() => setCorregir(f)}>Corregir ›</Button>}
+													{!carga.subida?.enCurso && <Button size="small" sx={{ height: 28, fontSize: letra.nota }} onClick={() => quitarFila(f.clave)} aria-label={`Quitar ${f.nombre} de la lista`}>Quitar de la lista</Button>}
 												</Box>
 											</TableCell>
 										</TableRow>
@@ -343,7 +343,7 @@ const ArchivosNombre = ({ contexto, datosCargas, carga, onCapturar, fechaVisitas
 					{filtradas.length > POR_PAGINA && (
 						<Box sx={{ display: 'flex', gap: 1, alignItems: 'center', mt: 1.5 }}>
 							<Button size="small" disabled={pagina === 0} onClick={() => setPagina((p) => p - 1)}>‹ Anteriores</Button>
-							<Typography sx={{ fontSize: 13, color: colores.texto3 }}>{numero(pagina * POR_PAGINA + 1)}–{numero(Math.min(filtradas.length, (pagina + 1) * POR_PAGINA))} de {numero(filtradas.length)}</Typography>
+							<Typography sx={{ fontSize: letra.apoyo, color: colores.texto3 }}>{numero(pagina * POR_PAGINA + 1)}–{numero(Math.min(filtradas.length, (pagina + 1) * POR_PAGINA))} de {numero(filtradas.length)}</Typography>
 							<Button size="small" disabled={(pagina + 1) * POR_PAGINA >= filtradas.length} onClick={() => setPagina((p) => p + 1)}>Siguientes ›</Button>
 						</Box>
 					)}

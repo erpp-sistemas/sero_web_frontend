@@ -11,7 +11,7 @@ import ErrorOutlineIcon from '@mui/icons-material/ErrorOutline'
 import LockOutlinedIcon from '@mui/icons-material/LockOutlined'
 import PlaceOutlinedIcon from '@mui/icons-material/PlaceOutlined'
 import TemaSero from '../../tema/TemaSero'
-import { colores } from '../../tema/seroTheme'
+import { colores, esquinas, estiloPagina, letra } from '../../tema/nombres'
 import useMisPermisos from '../../hooks/useMisPermisos'
 import { conDias, diasDeTexto } from '../../hooks/useDiasPagos'
 import useContexto from '../../hooks/useContexto'
@@ -166,11 +166,11 @@ const Descargas = () => {
 		const enCurso = hayEnCurso
 		contenido = (
 			<>
-				<Box component="section" aria-labelledby="titulo-pedir" sx={{ border: `1px solid ${colores.linea}`, borderRadius: '4px', p: 3, mb: 5 }}>
-					<Typography id="titulo-pedir" sx={{ fontSize: 16, fontWeight: 500, color: colores.tinta, mb: 0.5 }}>
+				<Box component="section" aria-labelledby="titulo-pedir" sx={{ border: `1px solid ${colores.linea}`, borderRadius: esquinas.tarjeta, p: 3, mb: 5 }}>
+					<Typography id="titulo-pedir" sx={{ fontSize: letra.destacado, fontWeight: 500, color: colores.tinta, mb: 0.5 }}>
 						Gestiones de {proceso.nombre_proceso} · {servicio.nombre_servicio} · {plaza.nombre_plaza}
 					</Typography>
-					<Typography sx={{ fontSize: 13, color: colores.texto2, mb: 2.5, maxWidth: 760 }}>
+					<Typography sx={{ fontSize: letra.apoyo, color: colores.texto2, mb: 2.5, maxWidth: 760 }}>
 						Una fila por gestión con las columnas que elijas abajo: de la gestión y su formulario, de la cuenta y el contribuyente, del domicilio y la posición del predio, del servicio, del adeudo (con permiso) y de la asignación. Empieza con lo básico o con una plantilla.
 					</Typography>
 					<Box role="group" aria-label="Periodos rápidos" sx={{ display: 'flex', gap: 1, flexWrap: 'wrap', mb: 2 }}>
@@ -181,7 +181,7 @@ const Descargas = () => {
 									key={p.clave}
 									onClick={() => { setDesde(p.desde); setHasta(p.hasta) }}
 									aria-pressed={activo}
-									sx={{ height: 28, px: 1.25, borderRadius: 9999, fontSize: 13, border: `1px solid ${activo ? colores.marino : colores.borde}`, bgcolor: activo ? colores.seleccion : colores.blanco, color: activo ? colores.tinta : colores.texto2 }}
+									sx={{ height: 28, px: 1.25, borderRadius: esquinas.pildora, fontSize: letra.apoyo, border: `1px solid ${activo ? colores.marino : colores.borde}`, bgcolor: activo ? colores.seleccion : colores.tarjeta, color: activo ? colores.tinta : colores.texto2 }}
 								>
 									{p.texto}
 								</ButtonBase>
@@ -205,12 +205,12 @@ const Descargas = () => {
 					{errorCatalogo && <Alert severity="error" sx={{ mt: 2 }} action={<Button onClick={() => cargarCatalogo(true)}>Reintentar</Button>}>{errorCatalogo}</Alert>}
 					{!catalogo && !errorCatalogo && <EsqueletoSelector />}
 					{catalogo && <SelectorCampos contexto={contexto} catalogo={catalogo} valor={campos} onChange={setCampos} onRecargarCatalogo={() => cargarCatalogo(false)} />}
-					{errores.campos && <Typography sx={{ fontSize: 12, color: '#B42318', mt: 1 }}>{errores.campos}</Typography>}
+					{errores.campos && <Typography sx={{ fontSize: letra.nota, color: colores.error, mt: 1 }}>{errores.campos}</Typography>}
 					<Box sx={{ display: 'flex', gap: 2, alignItems: 'center', mt: 2, flexWrap: 'wrap' }}>
 						<Button variant="contained" onClick={pedir} disabled={enviando || enCurso || !catalogo}>
 							{enviando ? 'Pidiendo…' : 'Preparar descarga'}
 						</Button>
-						<Typography sx={{ fontSize: 13, color: colores.texto3 }}>
+						<Typography sx={{ fontSize: letra.apoyo, color: colores.texto3 }}>
 							{enCurso ? 'Tienes una descarga en preparación; espera a que termine para pedir otra.' : 'Hasta 366 días. Se prepara en segundo plano: puedes seguir trabajando.'}
 						</Typography>
 					</Box>
@@ -231,7 +231,7 @@ const Descargas = () => {
 					<EstadoPantalla icono={FileDownloadOutlinedIcon} titulo="Todavía no has pedido descargas" descripcion="Elige el periodo y el formato arriba." />
 				)}
 				{lista && lista.length > 0 && (
-					<TableContainer sx={{ border: `1px solid ${colores.linea}`, borderRadius: '4px' }}>
+					<TableContainer sx={{ border: `1px solid ${colores.linea}`, borderRadius: esquinas.tarjeta }}>
 						<Table size="small" aria-label="Tus descargas">
 							<TableHead>
 								<TableRow>
@@ -253,14 +253,14 @@ const Descargas = () => {
 											<TableCell sx={{ whiteSpace: 'nowrap', fontFeatureSettings: '"tnum"' }}>{fechaHora(d.creada_en)}</TableCell>
 											<TableCell>
 												{d.tipo === 'asignar' ? 'Cuentas para asignar (Tablero de Gerente)' : d.tipo === 'padron' ? 'Padrón con coordenadas' : d.proceso ?? d.id_proceso}{d.columnas ? ` · ${d.columnas} columnas` : ''}
-												<Box component="span" sx={{ display: 'block', fontSize: 12, color: colores.texto3 }}>{d.plaza} · {d.servicio}</Box>
+												<Box component="span" sx={{ display: 'block', fontSize: letra.nota, color: colores.texto3 }}>{d.plaza} · {d.servicio}</Box>
 											</TableCell>
 											<TableCell sx={{ whiteSpace: 'nowrap', fontFeatureSettings: '"tnum"' }}>{d.tipo !== 'gestiones' ? `Corte al ${fechaCorta(d.desde)}` : `${fechaCorta(d.desde)} – ${fechaCorta(d.hasta)}`}</TableCell>
 											<TableCell>{d.formato === 'csv' ? 'CSV' : 'Excel'}</TableCell>
 											<TableCell sx={{ minWidth: 160 }}>
 												<ChipEstado tipo={e.tipo}>{e.texto}{d.estado === 'preparando' ? ` · ${d.avance_pct}%` : ''}</ChipEstado>
-												{d.estado === 'preparando' && <LinearProgress variant="determinate" value={d.avance_pct} sx={{ mt: 0.75, height: 4, borderRadius: 2, bgcolor: colores.seleccion, '& .MuiLinearProgress-bar': { bgcolor: colores.marino } }} aria-label="Avance" />}
-												{d.estado === 'fallo' && d.error && <Box sx={{ fontSize: 12, color: '#B42318', mt: 0.5 }}>{d.error}</Box>}
+												{d.estado === 'preparando' && <LinearProgress variant="determinate" value={d.avance_pct} sx={{ mt: 0.75, height: 4, borderRadius: esquinas.avance, bgcolor: colores.seleccion, '& .MuiLinearProgress-bar': { bgcolor: colores.marino } }} aria-label="Avance" />}
+												{d.estado === 'fallo' && d.error && <Box sx={{ fontSize: letra.nota, color: colores.error, mt: 0.5 }}>{d.error}</Box>}
 											</TableCell>
 											<TableCell align="right" sx={{ fontFeatureSettings: '"tnum"' }}>{d.filas === null ? '—' : numero(d.filas)}</TableCell>
 											<TableCell align="right" sx={{ fontFeatureSettings: '"tnum"', whiteSpace: 'nowrap' }}>{tamano(d.tamano_bytes)}</TableCell>
@@ -270,7 +270,7 @@ const Descargas = () => {
 														<Button size="small" startIcon={<FileDownloadOutlinedIcon />} onClick={() => bajar(d)} disabled={bajando === d.id} sx={{ height: 32 }}>
 															{bajando === d.id ? 'Bajando…' : 'Descargar'}
 														</Button>
-														<Box sx={{ fontSize: 12, color: colores.texto3, mt: 0.5 }}>Disponible hasta el {fechaCorta(d.vence)} a las {d.vence.slice(11, 16)}</Box>
+														<Box sx={{ fontSize: letra.nota, color: colores.texto3, mt: 0.5 }}>Disponible hasta el {fechaCorta(d.vence)} a las {d.vence.slice(11, 16)}</Box>
 													</>
 												)}
 											</TableCell>
@@ -287,7 +287,7 @@ const Descargas = () => {
 
 	return (
 		<TemaSero>
-			<Box sx={{ px: { xs: 2, md: 4 }, py: { xs: 3, md: 4 }, maxWidth: 1320, mx: 'auto', bgcolor: colores.blanco, minHeight: '100%' }}>
+			<Box sx={estiloPagina}>
 				<EncabezadoPagina
 					eyebrow="Operación · beta"
 					titulo="Descargar gestiones"

@@ -1,19 +1,19 @@
 // S05-H5.1: 4 indicadores de "Hoy en campo" (DESIGN.md › Cifra / KPI: número 300, etiqueta debajo, sin tarjeta pesada).
 import PropTypes from 'prop-types'
 import { Box, Skeleton, Tooltip, Typography } from '@mui/material'
-import { colores } from '../../../tema/seroTheme'
+import { colores, letra, pesoLetra } from '../../../tema/nombres'
 import SelectorDias from '../../../components/pagos/SelectorDias'
 import { enDias } from '../../../hooks/useDiasPagos'
 import { montoTablero, motivoSinPagos, numero } from './utilidades'
 
 const Cifra = ({ valor, etiqueta, detalle, extra, children, renglon = false }) => (
 	<Box sx={{ minWidth: 0, py: { xs: 1, md: 0 }, ...(renglon ? { gridColumn: { xs: '1 / -1', lg: 'auto' } } : {}) }}>
-		<Typography sx={{ fontSize: { xs: 32, md: 40 }, fontWeight: 300, lineHeight: 1.03, letterSpacing: '-0.02em', color: colores.tinta, fontFeatureSettings: '"tnum"' }}>
+		<Typography sx={{ fontSize: { xs: letra.cifraMedia, md: letra.cifraMayor }, fontWeight: pesoLetra.titulo, lineHeight: 1.03, letterSpacing: '-0.02em', color: colores.tinta, fontFeatureSettings: '"tnum"' }}>
 			{valor}
 		</Typography>
 		<Typography sx={{ color: colores.texto2, mt: 1 }}>{etiqueta}</Typography>
-		{detalle && <Typography sx={{ fontSize: 13, color: colores.texto3, mt: 0.25 }}>{detalle}</Typography>}
-		{extra && <Typography sx={{ fontSize: 13, color: colores.texto3, mt: 0.25 }}>{extra}</Typography>}
+		{detalle && <Typography sx={{ fontSize: letra.apoyo, color: colores.texto3, mt: 0.25 }}>{detalle}</Typography>}
+		{extra && <Typography sx={{ fontSize: letra.apoyo, color: colores.texto3, mt: 0.25 }}>{extra}</Typography>}
 		{children}
 	</Box>
 )
@@ -26,7 +26,7 @@ const Variacion = ({ pct, normal, esDia }) => {
 	if (pct === 0) return <>Igual que {comparado}</>
 	return (
 		<>
-			<Box component="span" sx={{ color: arriba ? '#1E7A47' : '#B42318', fontWeight: 500 }}>
+			<Box component="span" sx={{ color: arriba ? colores.exito : colores.error, fontWeight: 500 }}>
 				{arriba ? '▲' : '▼'} {Math.abs(pct)}% {arriba ? 'más' : 'menos'}
 			</Box> que {comparado}
 		</>
@@ -126,7 +126,7 @@ const Indicadores = ({ indicadores: i, pagos, pagosError, dias, alCierre = false
 		)}
 		<Cifra
 			renglon
-			valor={pagos ? montoTablero(pagos.monto) : pagosError || dias.error ? '—' : <Skeleton width={120} sx={{ fontSize: 40 }} />}
+			valor={pagos ? montoTablero(pagos.monto) : pagosError || dias.error ? '—' : <Skeleton width={120} sx={{ fontSize: letra.cifraMayor }} />}
 			etiqueta="Pagos válidos del mes"
 			detalle={!pagos ? (pagosError ? 'No se pudieron calcular' : dias.error ? null : 'Calculando…') : motivoSinPagos(pagos, { periodo: 'este mes' }) ?? (
 				<Tooltip title={`Pagos del ${pagos.desde.slice(8)} al ${pagos.hasta.slice(8)} con gestión válida (hasta ${enDias(pagos.ventana_dias)} después de la visita), igual que Pagos válidos (beta).`}>
@@ -139,7 +139,7 @@ const Indicadores = ({ indicadores: i, pagos, pagosError, dias, alCierre = false
 				<SelectorDias key={dias.clave} preferencia={dias} valor={dias.dias} onCambio={dias.elegir} conBoton etiqueta="Días válidos después de la visita" etiquetaVisible={false} />
 			</Box>
 		</Cifra>
-		<Typography role="note" sx={{ gridColumn: '1 / -1', fontSize: 13, color: colores.texto2 }}>{reglaVisitas(i.evaluando_dia)}</Typography>
+		<Typography role="note" sx={{ gridColumn: '1 / -1', fontSize: letra.apoyo, color: colores.texto2 }}>{reglaVisitas(i.evaluando_dia)}</Typography>
 	</Box>
 )
 

@@ -6,7 +6,7 @@ import PropTypes from 'prop-types'
 import { Box, Button, ButtonBase, IconButton, Menu, MenuItem, Tooltip, Typography } from '@mui/material'
 import MoreVertIcon from '@mui/icons-material/MoreVert'
 import AddPhotoAlternateOutlinedIcon from '@mui/icons-material/AddPhotoAlternateOutlined'
-import { colores } from '../../../tema/seroTheme'
+import { colores, esquinas, iconos, letra } from '../../../tema/nombres'
 import { horaSegundos, origenFoto, textoHoraFoto } from './ajustesFotos'
 import { cuandoTexto, etiquetaFoto, hora } from './utilidades'
 
@@ -57,20 +57,20 @@ const FotosVisita = ({ visita, puede, onVerFoto, onAjustar, onMover, onDeshacer 
 								<ButtonBase
 									onClick={() => onVerFoto(visita, visibles.indexOf(f), visibles)}
 									aria-label={`Ver ${etiquetaFoto(f.tipo).toLowerCase()}${f.principal ? ' (principal)' : ''} de la cuenta ${visita.cuenta}${f.subida_web ? ', subida desde la web' : ''}`}
-									sx={{ display: 'flex', flexDirection: 'column', alignItems: 'stretch', width: 72, borderRadius: '4px', overflow: 'hidden', border: `1px solid ${f.subida_web ? colores.marino : colores.linea}`, bgcolor: colores.blanco }}
+									sx={{ display: 'flex', flexDirection: 'column', alignItems: 'stretch', width: 72, borderRadius: esquinas.miniatura, overflow: 'hidden', border: `1px solid ${f.subida_web ? colores.marino : colores.linea}`, bgcolor: colores.tarjeta }}
 								>
 									<Box component="img" src={f.url} alt="" loading="lazy" sx={{ width: '100%', height: 54, objectFit: 'cover', bgcolor: colores.banda }} />
-									<Box component="span" sx={{ fontSize: 11, lineHeight: 1.6, color: colores.tinta, textAlign: 'center', borderTop: `1px solid ${colores.linea}` }}>
+									<Box component="span" sx={{ fontSize: letra.chica, lineHeight: 1.6, color: colores.tinta, textAlign: 'center', borderTop: `1px solid ${colores.linea}` }}>
 										{etiquetaFoto(f.tipo)}
 									</Box>
 									{f.principal && (
-										<Box component="span" sx={{ fontSize: 10, lineHeight: 1.4, fontWeight: 500, color: colores.marino, textAlign: 'center' }}>Principal</Box>
+										<Box component="span" sx={{ fontSize: letra.minima, lineHeight: 1.4, fontWeight: 500, color: colores.marino, textAlign: 'center' }}>Principal</Box>
 									)}
-									<Box component="span" sx={{ fontSize: 10, lineHeight: 1.4, color: colores.texto3, textAlign: 'center', pb: '2px', fontFeatureSettings: '"tnum"' }}>
+									<Box component="span" sx={{ fontSize: letra.minima, lineHeight: 1.4, color: colores.texto3, textAlign: 'center', pb: '2px', fontFeatureSettings: '"tnum"' }}>
 										{horaSegundos(f.hora)}{f.hora_fuente === 'asignada' && <Box component="span" sx={{ display: 'block' }}>hora asignada</Box>}
 									</Box>
 									{f.subida_web && (
-										<Box component="span" sx={{ fontSize: 10, lineHeight: 1.5, color: colores.blanco, bgcolor: colores.marino, textAlign: 'center' }}>
+										<Box component="span" sx={{ fontSize: letra.minima, lineHeight: 1.5, color: colores.sobreAccion, bgcolor: colores.accionRelleno, textAlign: 'center' }}>
 											Desde la web
 										</Box>
 									)}
@@ -82,9 +82,9 @@ const FotosVisita = ({ visita, puede, onVerFoto, onAjustar, onMover, onDeshacer 
 									aria-label={`Cambiar ${etiquetaFoto(f.tipo).toLowerCase()} de las ${hora(f.hora)}`}
 									onClick={(e) => setMenu({ ancla: e.currentTarget, foto: f })}
 									// Revisión UX 2026-12 (#1): 32 px de área (WCAG 2.5.8 pide al menos 24)
-									sx={{ position: 'absolute', top: 2, right: 2, width: 32, height: 32, bgcolor: 'rgba(255,255,255,.92)', border: `1px solid ${colores.linea}`, '&:hover': { bgcolor: colores.blanco } }}
+									sx={{ position: 'absolute', top: 2, right: 2, width: 32, height: 32, bgcolor: colores.velo, border: `1px solid ${colores.linea}`, '&:hover': { bgcolor: colores.tarjeta } }}
 								>
-									<MoreVertIcon sx={{ fontSize: 18, color: colores.marino }} />
+									<MoreVertIcon sx={{ fontSize: iconos.medio, color: colores.marino }} />
 								</IconButton>
 							)}
 						</Box>
@@ -104,10 +104,10 @@ const FotosVisita = ({ visita, puede, onVerFoto, onAjustar, onMover, onDeshacer 
 			{quitadas.length > 0 && (
 				<Box sx={{ mt: 0.75 }}>
 					{quitadas.map((c) => (
-						<Typography key={c.id} sx={{ fontSize: 12, color: colores.texto3 }}>
+						<Typography key={c.id} sx={{ fontSize: letra.nota, color: colores.texto3 }}>
 							Se quitó una foto de {etiquetaFoto(c.tipo_antes).toLowerCase()} · {c.hecho_por ?? '—'} · {cuandoTexto(c.cuando)}
 							{onDeshacer && c.puede_deshacer && (
-								<ButtonBase onClick={() => onDeshacer(c)} sx={{ ml: 1, minHeight: 24, fontSize: 12, color: colores.marino, textDecoration: 'underline', verticalAlign: 'baseline' }}>
+								<ButtonBase onClick={() => onDeshacer(c)} sx={{ ml: 1, minHeight: 24, fontSize: letra.nota, color: colores.marino, textDecoration: 'underline', verticalAlign: 'baseline' }}>
 									Regresarla
 								</ButtonBase>
 							)}

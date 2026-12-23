@@ -13,7 +13,7 @@ import LockOutlinedIcon from '@mui/icons-material/LockOutlined'
 import HourglassEmptyIcon from '@mui/icons-material/HourglassEmpty'
 import PlaceOutlinedIcon from '@mui/icons-material/PlaceOutlined'
 import TemaSero from '../../../tema/TemaSero'
-import { colores } from '../../../tema/seroTheme'
+import { colores, esquinas, estiloPagina, letra } from '../../../tema/nombres'
 import useContexto from '../../../hooks/useContexto'
 import useDiasPagos from '../../../hooks/useDiasPagos'
 import useMisPermisos from '../../../hooks/useMisPermisos'
@@ -175,18 +175,18 @@ const TableroGerente = () => {
 				<Parte parte={evidencia} nombre="la calidad de evidencia" esqueleto={<Seccion id="evidencia" titulo="Calidad de evidencia"><EsqueletoTabla columnas={3} filas={5} /></Seccion>}>
 					{(d) => <Evidencia d={d} enlaces={enlaces} verVisitas={verVisitas} contra={contra} />}
 				</Parte>
-				{r && r.actualizado_hace_min !== null && r.actualizado_hace_min !== undefined && <Typography sx={{ fontSize: 13, color: colores.texto3, mt: 4 }}>Actualizado hace {plural(r.actualizado_hace_min, 'minuto', 'minutos')}.</Typography>}
+				{r && r.actualizado_hace_min !== null && r.actualizado_hace_min !== undefined && <Typography sx={{ fontSize: letra.apoyo, color: colores.texto3, mt: 4 }}>Actualizado hace {plural(r.actualizado_hace_min, 'minuto', 'minutos')}.</Typography>}
 				{abierta && clave && <PanelCuentas filtro={filtroLista} pagina={pagina} onPagina={(p) => cambiar({ pag: p > 1 ? String(p) : '' })} ctx={ctxSemaforo} clave={claveSemaforo} d={territorio.data} onFiltro={abrirLista} onCerrar={cerrarPanel} puedeExportar={puede('tablero_gerente', 'export')} grande={grande} enlaces={enlaces} />}
 				{panel === 'fuera' && clave && <PanelFuera ctx={ctxSemaforo} clave={claveSemaforo} onCerrar={cerrarPanel} puedeExportar={puede('tablero_gerente', 'export')} />}
 				{panel && panel !== 'fuera' && clave && <PanelVisitas que={panel} idGestor={gestorPanel} dia={diaPanel} todos={busqueda.get('todos') === '1'} ctx={ctx} clave={clave} periodo={r?.periodo} onCambiar={cambiar} onCerrar={cerrarPanel} enlaces={enlaces} />}
-				{!abierta && grande.d && <Box sx={{ position: 'fixed', right: 24, bottom: 24, zIndex: 10, width: 360, maxWidth: 'calc(100vw - 48px)', bgcolor: colores.blanco, border: `1px solid ${colores.linea}`, borderRadius: '4px', px: 2, pb: 2, pt: 0.5 }}><DescargaGrande grande={grande} /></Box>}
+				{!abierta && grande.d && <Box sx={{ position: 'fixed', right: 24, bottom: 24, zIndex: 10, width: 360, maxWidth: 'calc(100vw - 48px)', bgcolor: colores.tarjeta, border: `1px solid ${colores.linea}`, borderRadius: esquinas.tarjeta, px: 2, pb: 2, pt: 0.5 }}><DescargaGrande grande={grande} /></Box>}
 			</>
 		)
 	}
 
 	return (
 		<TemaSero>
-			<Box ref={caja} sx={{ px: { xs: 2, md: 4 }, py: { xs: 3, md: 4 }, maxWidth: 1320, mx: 'auto', bgcolor: colores.blanco, minHeight: '100%' }}>
+			<Box ref={caja} sx={estiloPagina}>
 				<EncabezadoPagina eyebrow="Tableros · beta" titulo="Gerente" descripcion="Cómo va el servicio, quién necesita apoyo y a dónde mandar a la gente." />
 				{puedeVer && base && !fallo && (
 					<Box sx={{ mb: 4, display: 'grid', gap: 2 }}>
@@ -199,7 +199,7 @@ const TableroGerente = () => {
 									<TextField select size="small" label="Hasta" value={hasta || mesHoy} onChange={(e) => ponerMeses(desde || mesHoy, e.target.value)} sx={{ minWidth: 170 }}>{[...new Set([...meses, hasta || mesHoy])].map((m) => <MenuItem key={m} value={m}>{nombreMes(m, true)}</MenuItem>)}</TextField>
 								</>
 							)}
-							{r && resumen.actual && <Typography component="span" sx={{ fontSize: 13, color: colores.texto3, ml: 1 }}>{fecha(r.periodo.desde)} – {fecha(r.periodo.hasta)}</Typography>}
+							{r && resumen.actual && <Typography component="span" sx={{ fontSize: letra.apoyo, color: colores.texto3, ml: 1 }}>{fecha(r.periodo.desde)} – {fecha(r.periodo.hasta)}</Typography>}
 						</Box>
 						<Box sx={{ display: 'flex', flexWrap: 'wrap', columnGap: 4, rowGap: 2, alignItems: 'flex-end' }}>
 							{servicio.procesos?.length > 1 && (
@@ -210,7 +210,7 @@ const TableroGerente = () => {
 							)}
 							<SelectorDias key={dias.clave} preferencia={dias} valor={dias.dias} onCambio={dias.elegir} conBoton etiqueta="Días válidos después de la visita (todo el tablero)" />
 						</Box>
-						{idProceso && <Typography sx={{ fontSize: 13, color: colores.texto2 }}>El proceso filtra visitas y gente; pagos y semáforo son de todo el servicio.</Typography>}
+						{idProceso && <Typography sx={{ fontSize: letra.apoyo, color: colores.texto2 }}>El proceso filtra visitas y gente; pagos y semáforo son de todo el servicio.</Typography>}
 					</Box>
 				)}
 				{dias.error && puedeVer && base ? <EstadoPantalla icono={ErrorOutlineIcon} titulo="No se pudo abrir el tablero" descripcion={dias.error} accion={<Button variant="outlined" onClick={dias.reintentar}>Reintentar</Button>} /> : contenido}

@@ -13,7 +13,7 @@ import LockOutlinedIcon from '@mui/icons-material/LockOutlined'
 import PlaceOutlinedIcon from '@mui/icons-material/PlaceOutlined'
 import GroupsOutlinedIcon from '@mui/icons-material/GroupsOutlined'
 import TemaSero from '../../tema/TemaSero'
-import { colores } from '../../tema/seroTheme'
+import { colores, esquinas, estiloPagina } from '../../tema/nombres'
 import useMisPermisos from '../../hooks/useMisPermisos'
 import useDiasPagos, { conDias } from '../../hooks/useDiasPagos'
 import useContexto from '../../hooks/useContexto'
@@ -278,7 +278,7 @@ const Operacion = () => {
 	// --- Encabezado
 	const acciones = (
 		<>
-			<Box role="group" aria-label="Vista" sx={{ display: 'flex', border: `1px solid ${colores.borde}`, borderRadius: '4px', overflow: 'hidden', height: 40 }}>
+			<Box role="group" aria-label="Vista" sx={{ display: 'flex', border: `1px solid ${colores.borde}`, borderRadius: esquinas.control, overflow: 'hidden', height: 40 }}>
 				<Button aria-pressed="true" sx={{ height: 38, borderRadius: 0, bgcolor: colores.seleccion, color: colores.tinta, fontWeight: 500, '&:hover': { bgcolor: colores.seleccion } }}>
 					Hoy
 				</Button>
@@ -422,7 +422,7 @@ const Operacion = () => {
 
 	return (
 		<TemaSero>
-			<Box sx={{ px: { xs: 2, md: 4 }, py: { xs: 3, md: 4 }, maxWidth: 1320, mx: 'auto', bgcolor: colores.blanco, minHeight: '100%' }}>
+			<Box sx={estiloPagina}>
 				<EncabezadoPagina eyebrow="Operación · beta" titulo="Hoy en campo" descripcion={descripcion} acciones={puedeVer ? acciones : null} />
 				{contenido}
 			</Box>
@@ -433,7 +433,7 @@ const Operacion = () => {
 const Esqueleto = () => (
 	<Box aria-busy="true" aria-label="Cargando la operación de hoy">
 		<Skeleton height={28} width={180} />
-		<Skeleton variant="rectangular" height={88} sx={{ mb: 4, borderRadius: '4px' }} />
+		<Skeleton variant="rectangular" height={88} sx={{ mb: 4, borderRadius: esquinas.tarjeta }} />
 		<Box sx={{ display: 'grid', gridTemplateColumns: { xs: '1fr 1fr', md: 'repeat(4, 1fr)' }, gap: 4, mb: 4 }}>
 			{Array.from({ length: 4 }).map((_, i) => (
 				<Box key={i}>

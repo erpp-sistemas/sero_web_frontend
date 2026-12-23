@@ -12,7 +12,7 @@ import FileDownloadOutlinedIcon from '@mui/icons-material/FileDownloadOutlined'
 import LockOutlinedIcon from '@mui/icons-material/LockOutlined'
 import PlaceOutlinedIcon from '@mui/icons-material/PlaceOutlined'
 import TemaSero from '../../../tema/TemaSero'
-import { colores } from '../../../tema/seroTheme'
+import { colores, estiloPagina, letra } from '../../../tema/nombres'
 import { tableroDireccionExcelRequest } from '../../../api/tableroDireccion'
 import { setContexto } from '../../../features/contexto/contextoSlice'
 import useDiasPagos from '../../../hooks/useDiasPagos'
@@ -164,7 +164,7 @@ const TableroDireccion = () => {
 
 	return (
 		<TemaSero>
-			<Box ref={caja} sx={{ px: { xs: 2, md: 4 }, py: { xs: 3, md: 4 }, maxWidth: 1320, mx: 'auto', bgcolor: colores.blanco, minHeight: '100%' }}>
+			<Box ref={caja} sx={estiloPagina}>
 				<EncabezadoPagina eyebrow="Tableros · beta" titulo="Dirección" descripcion="Cuánta comisión se espera, qué plaza va bien o mal y si conviene más gente."
 					acciones={puede('tablero_direccion', 'export') && listas.length > 0 ? <Button variant="outlined" startIcon={<FileDownloadOutlinedIcon />} onClick={descargar} disabled={bajando || !t.actual}>{bajando ? 'Preparando…' : 'Descargar'}</Button> : null} />
 				{errorExcel && <Alert severity="error" sx={{ mb: 2 }} onClose={() => setErrorExcel('')}>{errorExcel}</Alert>}
@@ -176,7 +176,7 @@ const TableroDireccion = () => {
 							{elegirMeses && [['Desde', desde || mesHoy, (v) => ponerMeses(v, hasta || mesHoy)], ['Hasta', hasta || mesHoy, (v) => ponerMeses(desde || mesHoy, v)]].map(([texto, valor, poner]) => (
 								<TextField key={texto} select size="small" label={texto} value={valor} onChange={(e) => poner(e.target.value)} sx={{ minWidth: 170 }}>{[...new Set([...meses, valor])].map((m) => <MenuItem key={m} value={m}>{nombreMes(m, true)}</MenuItem>)}</TextField>
 							))}
-							{d && t.actual && <Typography component="span" sx={{ fontSize: 13, color: colores.texto3, ml: 1 }}>{fecha(d.periodo.desde)} – {fecha(d.periodo.hasta)}</Typography>}
+							{d && t.actual && <Typography component="span" sx={{ fontSize: letra.apoyo, color: colores.texto3, ml: 1 }}>{fecha(d.periodo.desde)} – {fecha(d.periodo.hasta)}</Typography>}
 						</Box>
 						<SelectorDias preferencia={dias} valor={dias.dias} onCambio={dias.elegir} conBoton etiqueta="Días válidos después de la visita (todas las plazas)" />
 					</Box>
@@ -203,7 +203,7 @@ const Cifras = ({ d, contra, onCapturar, verComision, verSemaforo }) => {
 				<Cifra valor={hay ? pesos(s.monto) : 'Sin pagos'} etiqueta={`Pagos válidos${mes}`}
 					detalle={hay ? <>{pagos.otro_mes && <>{mayuscula(nombrePeriodo(d.periodo))} aún sin pagos cargados<br /></>}{plural(s.validos, 'pago', 'pagos')} de {numero(s.pagos)} cargados<br /><Cambio actual={s.monto} anterior={s.anterior.monto} contra={contra} dinero sinAntes="Sin pagos en el periodo anterior" /></> : `No hay pagos cargados de ${nombrePeriodo(d.periodo)} ni antes`} />
 				{d.ve_comision && (
-					<Cifra valor={!s.comision ? <Box component="span" sx={{ display: 'block', fontSize: 20, fontWeight: 400, lineHeight: 1.35, letterSpacing: 0, color: colores.texto2 }}>{textoSinPorcentaje(listas.length === 1 ? falta : null, d.comision_falla)}</Box> : hay ? pesos(s.comision.comision) : '—'} etiqueta={`Comisión estimada${mes}, sin IVA`}
+					<Cifra valor={!s.comision ? <Box component="span" sx={{ display: 'block', fontSize: letra.seccion, fontWeight: 400, lineHeight: 1.35, letterSpacing: 0, color: colores.texto2 }}>{textoSinPorcentaje(listas.length === 1 ? falta : null, d.comision_falla)}</Box> : hay ? pesos(s.comision.comision) : '—'} etiqueta={`Comisión estimada${mes}, sin IVA`}
 						detalle={<>{s.comision && hay && <>IVA aparte: {pesos(s.comision.iva)}<br /></>}{s.comision && <>{origenes.length === 1 ? origenes[0] : 'Con el porcentaje capturado de cada plaza'}<br /></>}{s.comision && s.sin_porcentaje.length > 0 && <>No incluye {s.sin_porcentaje.join(', ')}: sin porcentaje capturado<br /></>}
 							{con.map((p) => mesesSinPorcentaje(p.comision)).some(Boolean) && <>{con.length === 1 ? mesesSinPorcentaje(con[0].comision) : `Con meses sin porcentaje capturado, que no entran: ${s.con_meses_sin_porcentaje.join(', ')}`}<br /></>}
 							{!s.comision && !d.comision_falla && (listas.length === 1 ? <Capturar p={falta} onCapturar={onCapturar} /> : <Accion onClick={verComision}>Ver por plaza ›</Accion>)}{s.comision && hay && <Accion onClick={verComision}>Ver por plaza ›</Accion>}</>} />
@@ -212,7 +212,7 @@ const Cifras = ({ d, contra, onCapturar, verComision, verSemaforo }) => {
 				<Cifra valor={pct(s.cartera.pct)} etiqueta="Cartera con gestión válida vigente, hoy" detalle={<>{numero(s.cartera.vigentes)} de {plural(s.cartera.cuentas, 'cuenta', 'cuentas')}<br /><Accion onClick={verSemaforo}>Ver por color ›</Accion></>} />
 				<Cifra valor={s.adeudo.mes ? pesos(s.adeudo.total) : 'Sin adeudo'} etiqueta="Adeudo de la cartera" detalle={<>{textoAdeudo(s.adeudo)}{s.adeudo.sin.length > 0 && <><br />No incluye {s.adeudo.sin.join(', ')}: no tiene adeudo de ese mes.</>}</>} />
 			</Box>
-			{sin.length > 0 && <Typography role="status" sx={{ fontSize: 13, color: '#9A5B00', mt: 2 }}>Estas cifras no incluyen {sin.join(', ')}: no se {sin.length === 1 ? 'pudo leer' : 'pudieron leer'}.</Typography>}
+			{sin.length > 0 && <Typography role="status" sx={{ fontSize: letra.apoyo, color: colores.aviso, mt: 2 }}>Estas cifras no incluyen {sin.join(', ')}: no se {sin.length === 1 ? 'pudo leer' : 'pudieron leer'}.</Typography>}
 		</Box>
 	)
 }
@@ -220,7 +220,7 @@ Cifras.propTypes = { d: PropTypes.object.isRequired, contra: PropTypes.string, o
 
 const Actualizado = ({ plazas }) => {
 	const hace = plazas.map((p) => p.actualizado_hace_min).filter((n) => n !== null && n !== undefined)
-	return hace.length ? <Typography sx={{ fontSize: 13, color: colores.texto3, mt: 4 }}>Actualizado hace {plural(Math.max(...hace), 'minuto', 'minutos')}.</Typography> : null
+	return hace.length ? <Typography sx={{ fontSize: letra.apoyo, color: colores.texto3, mt: 4 }}>Actualizado hace {plural(Math.max(...hace), 'minuto', 'minutos')}.</Typography> : null
 }
 Actualizado.propTypes = { plazas: PropTypes.array.isRequired }
 

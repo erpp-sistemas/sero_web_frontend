@@ -7,21 +7,23 @@ import { Box } from '@mui/material'
 import mapboxgl from 'mapbox-gl'
 import 'mapbox-gl/dist/mapbox-gl.css'
 import { MAPBOX_TOKEN } from '../../../config/mapbox'
-import { colores } from '../../../tema/seroTheme'
+import { colores, esquinas } from '../../../tema/nombres'
+import useColores from '../../../tema/useColores'
 import { DETALLE_WEBGL, crearMapa, quitarMapa } from '../../../utils/mapaSeguro'
 import { AvisoMapa } from '../../../components/mapa/LimiteMapa'
 
-const marca = (texto, { fondo, borde, color, forma }) => {
+const marca = (texto, { fondo, borde, color, forma }, c) => {
 	const el = document.createElement('div')
 	el.textContent = texto
 	Object.assign(el.style, {
-		width: '22px', height: '22px', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: '11px', fontWeight: '500',
-		background: fondo, border: `2px solid ${borde}`, color, borderRadius: forma === 'cuadro' ? '3px' : '50%', fontFamily: 'Inter Tight, sans-serif',
+		width: '22px', height: '22px', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: `${c.letra.chica}px`, fontWeight: '500',
+		background: fondo, border: `2px solid ${borde}`, color, borderRadius: forma === 'cuadro' ? `${c.esquinas.marca}px` : '50%', fontFamily: c.fuente,
 	})
 	return el
 }
 
 const MapaPunto = ({ original, actual, domicilio, sugerencia, nuevo, alHacerClic, alto = 300, etiquetaMapa = 'Mapa para marcar la ubicación' }) => {
+	const c = useColores()
 	const contenedor = useRef(null)
 	const mapa = useRef(null)
 	const marcas = useRef([])
@@ -35,7 +37,7 @@ const MapaPunto = ({ original, actual, domicilio, sugerencia, nuevo, alHacerClic
 		if (!MAPBOX_TOKEN || !contenedor.current) return undefined
 		mapboxgl.accessToken = MAPBOX_TOKEN
 		const centro = nuevo ?? actual ?? original ?? domicilio ?? sugerencia ?? { lat: 19.7, lon: -101.19 }
-		const m = crearMapa({ container: contenedor.current, style: 'mapbox://styles/mapbox/light-v11', center: [centro.lon, centro.lat], zoom: 16 }, { onFalla: setFalla })
+		const m = crearMapa({ container: contenedor.current, style: c.mapa, center: [centro.lon, centro.lat], zoom: 16 }, { onFalla: setFalla })
 		if (!m) return undefined
 		mapa.current = m
 		m.addControl(new mapboxgl.NavigationControl({ showCompass: false }), 'top-right')
@@ -48,7 +50,7 @@ const MapaPunto = ({ original, actual, domicilio, sugerencia, nuevo, alHacerClic
 			quitarMapa(m)
 			mapa.current = null
 		}
-	}, [intento]) // eslint-disable-line react-hooks/exhaustive-deps
+	}, [intento, c]) // eslint-disable-line react-hooks/exhaustive-deps
 
 	useEffect(() => {
 		if (!falla || !mapa.current) return
@@ -71,12 +73,12 @@ const MapaPunto = ({ original, actual, domicilio, sugerencia, nuevo, alHacerClic
 			marcas.current.push(mk)
 			puntos.push([p.lon, p.lat])
 		}
-		poner(domicilio, marca('D', { fondo: colores.seleccion, borde: colores.marino, color: colores.marino, forma: 'cuadro' }))
+		poner(domicilio, marca('D', { fondo: c.seleccion, borde: c.marino, color: c.marino, forma: 'cuadro' }, c))
 		// S05-H5.14: sugerencia de visitas ("S", predio_ubicacion de H5.12).
-		poner(sugerencia, marca('S', { fondo: colores.blanco, borde: colores.texto3, color: colores.texto2, forma: 'circulo' }))
-		poner(original, marca('O', { fondo: '#FFFFFF', borde: '#9AA8BD', color: colores.texto2, forma: 'circulo' }))
-		poner(actual, marca('V', { fondo: colores.blanco, borde: colores.marino, color: colores.marino, forma: 'circulo' }))
-		poner(nuevo, marca('N', { fondo: colores.accion, borde: colores.tinta, color: colores.blanco, forma: 'circulo' }), Boolean(clic.current))
+		poner(sugerencia, marca('S', { fondo: c.tarjeta, borde: c.texto3, color: c.texto2, forma: 'circulo' }, c))
+		poner(original, marca('O', { fondo: c.tarjeta, borde: c.datoNeutro, color: c.texto2, forma: 'circulo' }, c))
+		poner(actual, marca('V', { fondo: c.tarjeta, borde: c.marino, color: c.marino, forma: 'circulo' }, c))
+		poner(nuevo, marca('N', { fondo: c.accionRelleno, borde: c.tinta, color: c.sobreAccion, forma: 'circulo' }, c), Boolean(clic.current))
 		if (m.getCanvas()) m.getCanvas().style.cursor = clic.current ? 'crosshair' : ''
 		if (puntos.length > 1) {
 			const limites = new mapboxgl.LngLatBounds()
@@ -85,7 +87,7 @@ const MapaPunto = ({ original, actual, domicilio, sugerencia, nuevo, alHacerClic
 		} else if (puntos.length === 1) {
 			m.jumpTo({ center: puntos[0], zoom: Math.max(m.getZoom(), 16) })
 		}
-	}, [listo, original, actual, domicilio, sugerencia, nuevo])
+	}, [listo, original, actual, domicilio, sugerencia, nuevo, c])
 
 	if (falla) {
 		return (
@@ -96,7 +98,7 @@ const MapaPunto = ({ original, actual, domicilio, sugerencia, nuevo, alHacerClic
 			/>
 		)
 	}
-	return <Box ref={contenedor} role="application" aria-label={etiquetaMapa} sx={{ width: '100%', height: alto, borderRadius: '4px', border: `1px solid ${colores.linea}`, overflow: 'hidden' }} />
+	return <Box ref={contenedor} role="application" aria-label={etiquetaMapa} sx={{ width: '100%', height: alto, borderRadius: esquinas.tarjeta, border: `1px solid ${colores.linea}`, overflow: 'hidden' }} />
 }
 
 const puntoProp = PropTypes.shape({ lat: PropTypes.number, lon: PropTypes.number })

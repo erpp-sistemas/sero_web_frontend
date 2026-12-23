@@ -4,7 +4,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
 import PropTypes from 'prop-types'
 import { Alert, Box, Button, Dialog, DialogActions, DialogContent, DialogTitle, MenuItem, OutlinedInput, Select, Skeleton, Typography } from '@mui/material'
-import { colores } from '../../../tema/seroTheme'
+import { colores, esquinas, letra } from '../../../tema/nombres'
 import { enDias } from '../../../hooks/useDiasPagos'
 import { anularComisionRequest, comisionPlazaRequest, guardarComisionRequest, simularComisionRequest } from '../../../api/catalogoAdmin'
 import { mensajeDeError } from '../../../api/usuariosAdmin'
@@ -71,9 +71,9 @@ const DialogoComision = ({ que, idPlaza, plaza, limites, onCerrar, onHecho }) =>
 	return (
 		<Dialog open onClose={guardando ? undefined : onCerrar} maxWidth="sm" fullWidth aria-labelledby="titulo-comision">
 			<form onSubmit={guardar} noValidate>
-				<DialogTitle id="titulo-comision" sx={{ fontSize: 18, fontWeight: 500, pb: 0.5 }}>{titulo}</DialogTitle>
+				<DialogTitle id="titulo-comision" sx={{ fontSize: letra.subtitulo, fontWeight: 500, pb: 0.5 }}>{titulo}</DialogTitle>
 				<DialogContent>
-					<Typography sx={{ fontSize: 13, color: colores.texto2, mb: 2 }}>
+					<Typography sx={{ fontSize: letra.apoyo, color: colores.texto2, mb: 2 }}>
 						{plaza} · {servicio.nombre}. {anular ? 'No se borra: queda en el historial, y sus meses toman el porcentaje anterior, si hay.' : 'El que dice el contrato. Aplica desde el día 1 del mes que elijas y hasta que captures otro.'}
 					</Typography>
 					{!anular && (
@@ -96,9 +96,9 @@ const DialogoComision = ({ que, idPlaza, plaza, limites, onCerrar, onHecho }) =>
 						</Box>
 					)}
 					{clave && (
-						<Box role="status" aria-live="polite" sx={{ mt: 2, p: 2, borderRadius: '4px', bgcolor: colores.banda, border: `1px solid ${colores.linea}` }}>
+						<Box role="status" aria-live="polite" sx={{ mt: 2, p: 2, borderRadius: esquinas.tarjeta, bgcolor: colores.banda, border: `1px solid ${colores.linea}` }}>
 							<Typography sx={{ fontWeight: 500, color: colores.tinta, mb: 0.5 }}>Qué va a cambiar</Typography>
-							{!lista ? <Skeleton width="80%" aria-label="Calculando" /> : lista.error ? <Typography sx={{ color: '#B42318' }}>{lista.error}</Typography> : <Cambia v={lista.data} />}
+							{!lista ? <Skeleton width="80%" aria-label="Calculando" /> : lista.error ? <Typography sx={{ color: colores.error }}>{lista.error}</Typography> : <Cambia v={lista.data} />}
 						</Box>
 					)}
 					{lista?.data && (
@@ -126,12 +126,12 @@ const Cambia = ({ v }) => (
 			{v.cambia.map((t) => (
 				<Typography component="li" key={t.desde} sx={{ color: colores.texto2 }}>
 					<Box component="span" sx={{ color: colores.tinta }}>{t.hasta === null ? `Desde ${nombreMes(t.desde)}` : t.hasta === t.desde ? nombreMes(t.desde).replace(/^./, (l) => l.toUpperCase()) : `De ${nombreMes(t.desde)} a ${nombreMes(t.hasta)}`}: {porciento(t.antes)} → {porciento(t.despues)}</Box>
-					{t.monto?.pagos && <Box component="span" sx={{ display: 'block', fontSize: 13 }}>Comisión estimada de lo ya pagado: {t.monto.antes === null ? 'sin cifra' : pesos(t.monto.antes)} → {t.monto.despues === null ? 'sin cifra' : pesos(t.monto.despues)}</Box>}
-					{t.monto && !t.monto.pagos && <Box component="span" sx={{ display: 'block', fontSize: 13 }}>Todavía no hay pagos cargados en esos meses.</Box>}
+					{t.monto?.pagos && <Box component="span" sx={{ display: 'block', fontSize: letra.apoyo }}>Comisión estimada de lo ya pagado: {t.monto.antes === null ? 'sin cifra' : pesos(t.monto.antes)} → {t.monto.despues === null ? 'sin cifra' : pesos(t.monto.despues)}</Box>}
+					{t.monto && !t.monto.pagos && <Box component="span" sx={{ display: 'block', fontSize: letra.apoyo }}>Todavía no hay pagos cargados en esos meses.</Box>}
 				</Typography>
 			))}
 		</Box>
-		<Typography sx={{ fontSize: 13, color: colores.texto2, mt: 1 }}>{v.cambia.some((t) => t.monto?.pagos) ? `Con ${enDias(v.dias)} válidos, como en tu Tablero de Dirección. ` : ''}Los demás meses no se mueven.</Typography>
+		<Typography sx={{ fontSize: letra.apoyo, color: colores.texto2, mt: 1 }}>{v.cambia.some((t) => t.monto?.pagos) ? `Con ${enDias(v.dias)} válidos, como en tu Tablero de Dirección. ` : ''}Los demás meses no se mueven.</Typography>
 	</>
 )
 Cambia.propTypes = { v: PropTypes.object.isRequired }
@@ -151,12 +151,12 @@ const Historial = ({ s, onAccion }) => (
 						<ChipEstado tipo={tipo}>{texto}</ChipEstado>
 						{!v.anulado_en && (
 							<Box sx={{ ml: 'auto', mr: -1 }}>
-								<Button variant="text" aria-label={`Corregir ${que}`} onClick={() => onAccion('corregir', v)} sx={{ height: 32, px: 1, minWidth: 0, fontSize: 13, color: colores.marino }}>Corregir</Button>
-								<Button variant="text" aria-label={`Anular ${que}`} onClick={() => onAccion('anular', v)} sx={{ height: 32, px: 1, minWidth: 0, fontSize: 13, color: '#B42318' }}>Anular</Button>
+								<Button variant="text" aria-label={`Corregir ${que}`} onClick={() => onAccion('corregir', v)} sx={{ height: 32, px: 1, minWidth: 0, fontSize: letra.apoyo, color: colores.marino }}>Corregir</Button>
+								<Button variant="text" aria-label={`Anular ${que}`} onClick={() => onAccion('anular', v)} sx={{ height: 32, px: 1, minWidth: 0, fontSize: letra.apoyo, color: colores.error }}>Anular</Button>
 							</Box>
 						)}
 					</Box>
-					<Typography component="div" sx={{ fontSize: 13, color: colores.texto2, overflowWrap: 'anywhere', ...tnum }}>
+					<Typography component="div" sx={{ fontSize: letra.apoyo, color: colores.texto2, overflowWrap: 'anywhere', ...tnum }}>
 						Capturado por {v.creado_por || 'alguien'}, {cuando(v.creado_en)}{v.comentario && `: “${v.comentario}”`}
 						{v.anulado_en && <Box component="span" sx={{ display: 'block' }}>Anulado por {v.anulado_por || 'alguien'}, {cuando(v.anulado_en)}{v.anulado_comentario ? `: “${v.anulado_comentario}”` : ''}</Box>}
 					</Typography>
@@ -202,12 +202,12 @@ const ComisionPlaza = ({ idPlaza, plaza, servicioInicial }) => {
 					const abrir = (modo, vigencia) => { setAviso(''); setDialogo({ modo, servicio: s, vigencia }) }
 					const hay = s.vigencias.some((v) => !v.anulado_en)
 					return (
-						<Box component="li" key={s.id_servicio} sx={{ border: `1px solid ${colores.linea}`, borderRadius: '4px', p: 2 }}>
+						<Box component="li" key={s.id_servicio} sx={{ border: `1px solid ${colores.linea}`, borderRadius: esquinas.tarjeta, p: 2 }}>
 							<Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', gap: 2, flexWrap: 'wrap' }}>
 								<Box sx={{ minWidth: 0 }}>
 									<Typography component="h4" sx={{ fontWeight: 500, color: colores.tinta }}>{s.nombre}</Typography>
 									<Typography sx={{ color: s.actual ? colores.tinta : colores.texto2, ...tnum }}>{s.actual ? `${porciento(s.actual.porcentaje)} desde ${nombreMes(s.actual.desde)}` : 'Sin porcentaje capturado'}</Typography>
-									{s.proxima && <Typography sx={{ fontSize: 13, color: colores.texto2, ...tnum }}>{s.actual ? 'Cambia a' : 'Empieza con'} {porciento(s.proxima.porcentaje)} en {nombreMes(s.proxima.desde)}</Typography>}
+									{s.proxima && <Typography sx={{ fontSize: letra.apoyo, color: colores.texto2, ...tnum }}>{s.actual ? 'Cambia a' : 'Empieza con'} {porciento(s.proxima.porcentaje)} en {nombreMes(s.proxima.desde)}</Typography>}
 								</Box>
 								<Box sx={{ display: 'flex', gap: 1, alignItems: 'center' }}>
 									{s.vigencias.length > 0 && <Button variant="text" onClick={() => setAbiertos((a) => ({ ...a, [s.id_servicio]: !a[s.id_servicio] }))} aria-expanded={Boolean(abiertos[s.id_servicio])} sx={{ height: 36, color: colores.marino }}>{abiertos[s.id_servicio] ? 'Ocultar historial' : `Historial (${s.vigencias.length})`}</Button>}

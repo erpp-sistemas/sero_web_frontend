@@ -5,7 +5,7 @@
 import { useEffect, useMemo, useState } from 'react'
 import PropTypes from 'prop-types'
 import { Alert, Box, Button, Dialog, DialogActions, DialogContent, DialogTitle, Skeleton, Typography } from '@mui/material'
-import { colores } from '../../../tema/seroTheme'
+import { colores, letra } from '../../../tema/nombres'
 import { mensajeDeError } from '../../../api/usuariosAdmin'
 import {
 	operacionDeshacerCargaRequest, operacionDeshacerFotoRequest, operacionDeshacerUbicacionRequest,
@@ -107,20 +107,20 @@ const DialogoDeshacer = ({ pedido, contexto, motivos, onCerrar, onHecho }) => {
 		}
 		contenido = (
 			<>
-				<Typography sx={{ fontSize: 14, color: colores.tinta }}>
+				<Typography sx={{ fontSize: letra.cuerpo, color: colores.tinta }}>
 					{hay ? <>Se {previa.se_deshacen === 1 ? 'deshará' : 'desharán'} <strong>{plural(previa.se_deshacen, 'foto', 'fotos')}</strong> de la carga.</> : 'Ahora no se puede deshacer ninguna foto de esta carga.'}
 					{previa.ya_deshechas > 0 ? ` Otras ${previa.ya_deshechas} ya estaban deshechas.` : ''}
 				</Typography>
 				{grupos.length > 0 && (
 					<Box>
-						<Typography sx={{ fontSize: 14, color: colores.tinta, fontWeight: 500, mb: 0.5 }}>No se {previa.no_se_deshacen.length === 1 ? 'deshace' : 'deshacen'} {plural(previa.no_se_deshacen.length, 'foto', 'fotos')}:</Typography>
+						<Typography sx={{ fontSize: letra.cuerpo, color: colores.tinta, fontWeight: 500, mb: 0.5 }}>No se {previa.no_se_deshacen.length === 1 ? 'deshace' : 'deshacen'} {plural(previa.no_se_deshacen.length, 'foto', 'fotos')}:</Typography>
 						{grupos.map((g) => (
 							<Box key={g.motivo} sx={{ mb: 1 }}>
-								<Typography sx={{ fontSize: 13, color: colores.tinta }}>{plural(g.items.length, 'foto', 'fotos')}: {g.motivo}</Typography>
-								<Typography sx={{ fontSize: 12, color: colores.texto3 }}>
+								<Typography sx={{ fontSize: letra.apoyo, color: colores.tinta }}>{plural(g.items.length, 'foto', 'fotos')}: {g.motivo}</Typography>
+								<Typography sx={{ fontSize: letra.nota, color: colores.texto3 }}>
 									{g.items.slice(0, 5).map((x) => x.cuenta).join(', ')}{g.items.length > 5 ? ` y ${g.items.length - 5} más` : ''}
 								</Typography>
-								<Typography sx={{ fontSize: 12, color: colores.texto2 }}>
+								<Typography sx={{ fontSize: letra.nota, color: colores.texto2 }}>
 									{g.resolver ? 'Se resuelve deshaciendo antes ese cambio (botón de abajo).' : 'No se puede resolver desde aquí: revisa esa foto en Pagos Válidos o el Monitor, o pide el permiso para ese cambio.'}
 								</Typography>
 							</Box>
@@ -135,10 +135,10 @@ const DialogoDeshacer = ({ pedido, contexto, motivos, onCerrar, onHecho }) => {
 		acciones = { solo: previa.puede ? 'Deshacer' : null, resolver: resolvible ? 'Deshacer los dos' : null, principalResolver: resolvible }
 		contenido = (
 			<>
-				<Typography sx={{ fontSize: 14, color: colores.tinta }}>
-					{previa.que ?? c.que} <Typography component="span" sx={{ fontSize: 13, color: colores.texto2 }}>· {pedido.cuenta} · {c.hecho_por ?? '—'}</Typography>
+				<Typography sx={{ fontSize: letra.cuerpo, color: colores.tinta }}>
+					{previa.que ?? c.que} <Typography component="span" sx={{ fontSize: letra.apoyo, color: colores.texto2 }}>· {pedido.cuenta} · {c.hecho_por ?? '—'}</Typography>
 				</Typography>
-				{previa.puede && <Typography sx={{ fontSize: 14, color: colores.tinta }}>Al deshacerlo: {efecto ?? 'vuelve al valor anterior.'}</Typography>}
+				{previa.puede && <Typography sx={{ fontSize: letra.cuerpo, color: colores.tinta }}>Al deshacerlo: {efecto ?? 'vuelve al valor anterior.'}</Typography>}
 				{!previa.puede && (
 					<Alert severity={previa.sin_efecto ? 'info' : 'warning'}>
 						{previa.motivo}
@@ -160,7 +160,7 @@ const DialogoDeshacer = ({ pedido, contexto, motivos, onCerrar, onHecho }) => {
 
 	return (
 		<Dialog open onClose={enviando ? undefined : onCerrar} maxWidth="sm" fullWidth aria-labelledby="titulo-deshacer">
-			<DialogTitle id="titulo-deshacer" sx={{ fontSize: 18, fontWeight: 500, color: colores.tinta }}>{carga ? `Deshacer carga #${carga.id}` : 'Deshacer cambio'}</DialogTitle>
+			<DialogTitle id="titulo-deshacer" sx={{ fontSize: letra.subtitulo, fontWeight: 500, color: colores.tinta }}>{carga ? `Deshacer carga #${carga.id}` : 'Deshacer cambio'}</DialogTitle>
 			<DialogContent dividers sx={{ display: 'flex', flexDirection: 'column', gap: 2.5 }}>
 				{cargando && <Box aria-busy="true" aria-label="Revisando qué pasaría"><Skeleton width="70%" /><Skeleton width="50%" /><Skeleton variant="rounded" height={56} sx={{ mt: 1 }} /></Box>}
 				{errorPrevia && <Alert severity="error">{errorPrevia}</Alert>}
@@ -168,7 +168,7 @@ const DialogoDeshacer = ({ pedido, contexto, motivos, onCerrar, onHecho }) => {
 				{puedeConfirmar && (
 					<MotivoCambio id="deshacer" motivos={motivos} motivo={motivo} comentario={comentario} onMotivo={setMotivo} onComentario={setComentario} errores={errores} comentarioObligatorio={Boolean(c?.asistencia)} />
 				)}
-				{puedeConfirmar && <Typography sx={{ fontSize: 13, color: colores.texto2 }}>Vuelve al valor anterior. El cambio original se queda en el historial.</Typography>}
+				{puedeConfirmar && <Typography sx={{ fontSize: letra.apoyo, color: colores.texto2 }}>Vuelve al valor anterior. El cambio original se queda en el historial.</Typography>}
 				{error && <Alert severity="error">{error}</Alert>}
 			</DialogContent>
 			<DialogActions sx={{ px: 3, py: 2, flexWrap: 'wrap', gap: 1 }}>

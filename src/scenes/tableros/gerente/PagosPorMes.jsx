@@ -3,7 +3,8 @@ import { useEffect, useRef } from 'react'
 import PropTypes from 'prop-types'
 import { Box, Table, TableBody, TableCell, TableContainer, TableHead, TableRow, Typography } from '@mui/material'
 import * as echarts from 'echarts'
-import { colores } from '../../../tema/seroTheme'
+import { colores, esquinas, letra } from '../../../tema/nombres'
+import useColores from '../../../tema/useColores'
 import { enDias } from '../../../hooks/useDiasPagos'
 import { celda, mesCorto, nombreMes, nombrePeriodo, numero, pesos, plural, tnum } from './comun'
 import { Accion, Seccion } from './piezas'
@@ -17,9 +18,9 @@ const MOTIVOS = {
 	periodo_no_valido: { texto: 'Periodo no válido', explica: () => 'el pago es de un periodo que no se cobra' },
 }
 const SERIES = [
-	{ clave: 'listos', texto: 'Listos para ficha', color: colores.marino },
-	{ clave: 'incompletos', texto: 'Válidos incompletos', color: '#C9A227' },
-	{ clave: 'no_validos', texto: 'No válidos', color: '#A9B8CC' },
+	{ clave: 'listos', texto: 'Listos para ficha', color: 'datoPrincipal' },
+	{ clave: 'incompletos', texto: 'Válidos incompletos', color: 'datoDorado' },
+	{ clave: 'no_validos', texto: 'No válidos', color: 'datoGris' },
 ]
 const valorDe = (m, serie, dinero) => {
 	const campo = dinero ? 'monto' : 'n'
@@ -27,6 +28,7 @@ const valorDe = (m, serie, dinero) => {
 }
 
 const Grafica = ({ meses, dinero, onMes }) => {
+	const c = useColores()
 	const nodo = useRef(null)
 	const grafica = useRef(null)
 	const clic = useRef(onMes)
@@ -43,16 +45,16 @@ const Grafica = ({ meses, dinero, onMes }) => {
 		const formato = dinero ? pesos : numero
 		grafica.current?.setOption({
 			animation: false,
-			textStyle: { fontFamily: "'Inter Tight', sans-serif", color: colores.texto3 },
+			textStyle: { fontFamily: c.fuente, color: c.texto3 },
 			grid: { left: 8, right: 8, top: 36, bottom: 4, containLabel: true },
-			legend: { top: 0, left: 0, itemWidth: 12, itemHeight: 12, textStyle: { color: colores.texto2, fontSize: 12 } },
+			legend: { top: 0, left: 0, itemWidth: 12, itemHeight: 12, textStyle: { color: c.texto2, fontSize: c.letra.nota } },
 			tooltip: { trigger: 'axis', axisPointer: { type: 'shadow' }, valueFormatter: formato },
-			xAxis: { type: 'category', data: meses.map((m) => mesCorto(m.mes)), axisLabel: { color: colores.texto3, fontSize: 12 }, axisLine: { lineStyle: { color: colores.linea } }, axisTick: { show: false } },
-			yAxis: { type: 'value', minInterval: 1, splitNumber: 4, axisLabel: { color: colores.texto3, fontSize: 12, formatter: formato }, splitLine: { lineStyle: { color: colores.linea } } },
-			// La línea blanca entre segmentos los separa sin depender del color.
-			series: SERIES.map((s) => ({ name: s.texto, type: 'bar', stack: 'pagos', barMaxWidth: 24, itemStyle: { color: s.color, borderColor: colores.blanco, borderWidth: 1, borderRadius: 2 }, data: meses.map((m) => valorDe(m, s.clave, dinero) || null) })),
+			xAxis: { type: 'category', data: meses.map((m) => mesCorto(m.mes)), axisLabel: { color: c.texto3, fontSize: c.letra.nota }, axisLine: { lineStyle: { color: c.linea } }, axisTick: { show: false } },
+			yAxis: { type: 'value', minInterval: 1, splitNumber: 4, axisLabel: { color: c.texto3, fontSize: c.letra.nota, formatter: formato }, splitLine: { lineStyle: { color: c.linea } } },
+			// La línea del color del fondo entre segmentos los separa sin depender del color.
+			series: SERIES.map((s) => ({ name: s.texto, type: 'bar', stack: 'pagos', barMaxWidth: 24, itemStyle: { color: c[s.color], borderColor: c.lienzo, borderWidth: 1, borderRadius: c.esquinas.minima }, data: meses.map((m) => valorDe(m, s.clave, dinero) || null) })),
 		}, true)
-	}, [meses, dinero])
+	}, [meses, dinero, c])
 	return <Box ref={nodo} role="img" aria-label="Pagos por mes: listos para ficha, válidos incompletos y no válidos. Las cifras están en la tabla de al lado." sx={{ width: '100%', height: 280, cursor: onMes ? 'pointer' : 'default' }} />
 }
 Grafica.propTypes = { meses: PropTypes.array.isRequired, dinero: PropTypes.bool, onMes: PropTypes.func }
@@ -66,8 +68,8 @@ const PagosPorMes = ({ d, enlaces }) => {
 			descripcion={`Válido: se pagó dentro de los ${enDias(d.dias)} siguientes a una visita. Cuentan todos los procesos del servicio.`}>
 			<Box sx={{ display: 'grid', gridTemplateColumns: { xs: 'minmax(0, 1fr)', lg: 'minmax(0, 1fr) minmax(0, 1fr)' }, gap: 4, alignItems: 'start' }}>
 				<Grafica meses={d.por_mes} dinero={dinero} onMes={enlaces.beta ? (i) => enlaces.beta(d.por_mes[i].mes) : undefined} />
-				<TableContainer sx={{ border: `1px solid ${colores.linea}`, borderRadius: '4px' }}>
-					<Table size="small" aria-label="Pagos por mes" sx={{ '& td, & th': { fontSize: 13, px: '10px', py: '6px' }, minWidth: 420 }}>
+				<TableContainer sx={{ border: `1px solid ${colores.linea}`, borderRadius: esquinas.tarjeta }}>
+					<Table size="small" aria-label="Pagos por mes" sx={{ '& td, & th': { fontSize: letra.apoyo, px: '10px', py: '6px' }, minWidth: 420 }}>
 						<TableHead><TableRow><TableCell>Mes</TableCell><TableCell sx={celda}>Válidos</TableCell>{dinero && <TableCell sx={celda}>Monto válido</TableCell>}<TableCell sx={celda}>Incompletos</TableCell><TableCell sx={celda}>No válidos</TableCell></TableRow></TableHead>
 						<TableBody>
 							{[...d.por_mes].reverse().map((m) => (
@@ -96,7 +98,7 @@ const PagosPorMes = ({ d, enlaces }) => {
 					</Typography>
 					<Box component="ul" sx={{ m: 0, p: 0, listStyle: 'none' }}>
 						{motivos.map((f) => (
-							<Box component="li" key={f} sx={{ display: 'flex', flexWrap: 'wrap', columnGap: 1, alignItems: 'center', minHeight: 32, fontSize: 13, color: colores.texto2, ...tnum }}>
+							<Box component="li" key={f} sx={{ display: 'flex', flexWrap: 'wrap', columnGap: 1, alignItems: 'center', minHeight: 32, fontSize: letra.apoyo, color: colores.texto2, ...tnum }}>
 								<Box component="span" sx={{ color: colores.tinta, fontWeight: 500 }}>{numero(d.pagos.focos[f].n)}</Box>
 								<span>{MOTIVOS[f].texto}: {MOTIVOS[f].explica(d.dias)}.</span>
 								{dinero && <span>{pesos(d.pagos.focos[f].monto)}</span>}

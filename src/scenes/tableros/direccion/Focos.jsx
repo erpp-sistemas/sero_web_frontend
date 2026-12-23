@@ -4,22 +4,22 @@ import PropTypes from 'prop-types'
 import { Box, ButtonBase, Typography } from '@mui/material'
 import CheckCircleOutlineIcon from '@mui/icons-material/CheckCircleOutline'
 import ErrorOutlineIcon from '@mui/icons-material/ErrorOutline'
-import { colores } from '../../../tema/seroTheme'
+import { colores, esquinas, iconos, letra } from '../../../tema/nombres'
 import { pesos, plural, tnum } from '../gerente/comun'
 import { Seccion } from '../gerente/piezas'
 
 const Foco = ({ f, plaza, onAbrir }) => (
 	<Box component={onAbrir ? ButtonBase : 'div'} {...(onAbrir ? { onClick: onAbrir, 'aria-label': `${plaza}: ${f.titulo}${f.monto === null ? '' : `, ${pesos(f.monto)} ${f.monto_de}`}. Abrir su Tablero de Gerente` } : {})}
-		sx={{ width: '100%', display: 'grid', gridTemplateColumns: { xs: '20px minmax(0, 1fr)', sm: '20px minmax(0, 1fr) auto' }, columnGap: 1.5, rowGap: 0.25, alignItems: 'start', textAlign: 'left', py: 1.25, px: 1, mx: -1, borderRadius: '4px', ...(onAbrir ? { '&:hover': { bgcolor: colores.banda }, '&.Mui-focusVisible': { boxShadow: `inset 0 0 0 2px ${colores.marino}` } } : {}) }}>
-		<ErrorOutlineIcon aria-hidden sx={{ fontSize: 20, color: '#B42318' }} />
+		sx={{ width: '100%', display: 'grid', gridTemplateColumns: { xs: '20px minmax(0, 1fr)', sm: '20px minmax(0, 1fr) auto' }, columnGap: 1.5, rowGap: 0.25, alignItems: 'start', textAlign: 'left', py: 1.25, px: 1, mx: -1, borderRadius: esquinas.control, ...(onAbrir ? { '&:hover': { bgcolor: colores.banda }, '&.Mui-focusVisible': { boxShadow: `inset 0 0 0 2px ${colores.marino}` } } : {}) }}>
+		<ErrorOutlineIcon aria-hidden sx={{ fontSize: iconos.normal, color: colores.error }} />
 		<Box sx={{ minWidth: 0 }}>
 			<Typography component="span" sx={{ display: 'block', fontWeight: 500, color: colores.tinta }}>{f.titulo}{onAbrir && <Box component="span" aria-hidden sx={{ color: colores.accion }}> ›</Box>}</Typography>
-			<Typography component="span" sx={{ display: 'block', fontSize: 13, color: colores.texto2, ...tnum }}>{f.detalle}</Typography>
+			<Typography component="span" sx={{ display: 'block', fontSize: letra.apoyo, color: colores.texto2, ...tnum }}>{f.detalle}</Typography>
 		</Box>
 		{f.monto !== null && (
 			<Box sx={{ gridColumn: { xs: 2, sm: 3 }, textAlign: { sm: 'right' }, ...tnum }}>
 				<Typography component="span" sx={{ display: 'block', color: colores.tinta }}>{pesos(f.monto)}</Typography>
-				<Typography component="span" sx={{ display: 'block', fontSize: 12, color: colores.texto3 }}>{f.monto_de}</Typography>
+				<Typography component="span" sx={{ display: 'block', fontSize: letra.nota, color: colores.texto3 }}>{f.monto_de}</Typography>
 			</Box>
 		)}
 	</Box>
@@ -34,10 +34,10 @@ const Focos = ({ plazas, abrirGerente }) => (
 				return (
 					<Box key={`${p.id_plaza}-${p.id_servicio}`}>
 						<Typography component="h3" sx={{ fontWeight: 500, color: colores.tinta, pb: 0.5, borderBottom: `1px solid ${colores.linea}` }}>
-							{p.nombre} <Box component="span" sx={{ fontWeight: 400, fontSize: 13, color: colores.texto2 }}>· {p.focos.length ? plural(p.focos.length, 'foco', 'focos') : 'sin focos'}</Box>
+							{p.nombre} <Box component="span" sx={{ fontWeight: 400, fontSize: letra.apoyo, color: colores.texto2 }}>· {p.focos.length ? plural(p.focos.length, 'foco', 'focos') : 'sin focos'}</Box>
 						</Typography>
 						{p.focos.length ? p.focos.map((f) => <Foco key={f.clave} f={f} plaza={p.nombre} onAbrir={abrir ? () => abrir(f.seccion) : undefined} />)
-							: <Box sx={{ display: 'flex', gap: 1, alignItems: 'center', color: colores.texto2, py: 1.25 }}><CheckCircleOutlineIcon aria-hidden sx={{ fontSize: 20, color: colores.exito }} /> Nada urgente por ahora.</Box>}
+							: <Box sx={{ display: 'flex', gap: 1, alignItems: 'center', color: colores.texto2, py: 1.25 }}><CheckCircleOutlineIcon aria-hidden sx={{ fontSize: iconos.normal, color: colores.exito }} /> Nada urgente por ahora.</Box>}
 					</Box>
 				)
 			})}

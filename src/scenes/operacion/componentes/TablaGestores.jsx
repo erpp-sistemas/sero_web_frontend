@@ -3,7 +3,7 @@
 import PropTypes from 'prop-types'
 import { Box, ButtonBase, Table, TableBody, TableCell, TableContainer, TableHead, TableRow, Tooltip, Typography } from '@mui/material'
 import BatteryAlertIcon from '@mui/icons-material/BatteryAlert'
-import { colores } from '../../../tema/seroTheme'
+import { colores, esquinas, iconos, letra } from '../../../tema/nombres'
 import { ChipEstado } from '../../usuarios/componentes/comunes'
 import { ESTADOS_GESTOR, FILTROS, ORDENES, duracion, haceMinutos, hora, numero, ordenarGestores, textoEstado, tiempoCorto } from './utilidades'
 
@@ -17,10 +17,10 @@ const Pill = ({ activo, texto, conteo, onClick }) => (
 			height: 28,
 			px: 1.25,
 			gap: 0.75,
-			borderRadius: 9999,
-			fontSize: 13,
+			borderRadius: esquinas.pildora,
+			fontSize: letra.apoyo,
 			border: `1px solid ${activo ? colores.marino : colores.borde}`,
-			bgcolor: activo ? colores.seleccion : colores.blanco,
+			bgcolor: activo ? colores.seleccion : colores.tarjeta,
 			color: activo ? colores.tinta : colores.texto2,
 			'&:hover': { bgcolor: activo ? colores.seleccion : colores.banda },
 		}}
@@ -54,7 +54,7 @@ const TablaGestores = ({ gestores, filtro, onFiltro, verTodos, onVerTodos, onAbr
 				</Box>
 				{onOrden && (
 					<Box role="group" aria-label="Ordenar" sx={{ display: 'flex', gap: 1, alignItems: 'center' }}>
-						<Typography component="span" sx={{ fontSize: 12, color: colores.texto3, textTransform: 'uppercase', letterSpacing: '0.04em' }}>Orden</Typography>
+						<Typography component="span" sx={{ fontSize: letra.nota, color: colores.texto3, textTransform: 'uppercase', letterSpacing: '0.04em' }}>Orden</Typography>
 						{ORDENES.map((o) => (
 							<Pill key={o.clave} activo={o.clave === orden} texto={o.texto} onClick={() => onOrden(o.clave)} />
 						))}
@@ -63,17 +63,17 @@ const TablaGestores = ({ gestores, filtro, onFiltro, verTodos, onVerTodos, onAbr
 			</Box>
 			{/* Regla e de DESIGN.md: qué significa el chip elegido y el orden, siempre a la vista (no en un tooltip). */}
 			<Box role="note" aria-live="polite" sx={{ mb: 1.5 }}>
-				<Typography sx={{ fontSize: 13, color: colores.texto2 }}>
+				<Typography sx={{ fontSize: letra.apoyo, color: colores.texto2 }}>
 					<Box component="span" sx={{ fontWeight: 500, color: colores.tinta }}>{definicion.texto}:</Box> {definicion.explica(contextoExplica)}
 				</Typography>
 				{onOrden && (
-					<Typography sx={{ fontSize: 13, color: colores.texto2, mt: 0.25 }}>
+					<Typography sx={{ fontSize: letra.apoyo, color: colores.texto2, mt: 0.25 }}>
 						<Box component="span" sx={{ fontWeight: 500, color: colores.tinta }}>Orden “{definicionOrden.texto}”:</Box> {definicionOrden.explica(contextoExplica)}
 					</Typography>
 				)}
 			</Box>
-			<TableContainer sx={{ border: `1px solid ${colores.linea}`, borderRadius: '4px', overflowX: 'auto' }}>
-				<Table size="small" stickyHeader aria-label="Gestores de hoy" sx={{ minWidth: 720, '& td, & th': { height: 32, py: '6px', px: '12px', fontSize: 13 } }}>
+			<TableContainer sx={{ border: `1px solid ${colores.linea}`, borderRadius: esquinas.tarjeta, overflowX: 'auto' }}>
+				<Table size="small" stickyHeader aria-label="Gestores de hoy" sx={{ minWidth: 720, '& td, & th': { height: 32, py: '6px', px: '12px', fontSize: letra.apoyo } }}>
 					<TableHead>
 						<TableRow>
 							<TableCell>Gestor</TableCell>
@@ -111,14 +111,14 @@ const TablaGestores = ({ gestores, filtro, onFiltro, verTodos, onVerTodos, onAbr
 									<TableCell sx={{ maxWidth: 240 }}>
 										<ButtonBase
 											onClick={() => onAbrirGestor(g)}
-											sx={{ fontSize: 13, fontWeight: 500, color: colores.tinta, textAlign: 'left', borderRadius: '4px', '&:hover': { color: colores.marino, textDecoration: 'underline' } }}
+											sx={{ fontSize: letra.apoyo, fontWeight: 500, color: colores.tinta, textAlign: 'left', borderRadius: esquinas.control, '&:hover': { color: colores.marino, textDecoration: 'underline' } }}
 										>
 											<Box component="span" sx={{ whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis', maxWidth: 220, display: 'block' }}>
 												{g.nombre}
 											</Box>
 										</ButtonBase>
 										{!g.asignado && (
-											<Typography component="span" sx={{ display: 'block', fontSize: 12, color: colores.texto3 }}>
+											<Typography component="span" sx={{ display: 'block', fontSize: letra.nota, color: colores.texto3 }}>
 												No asignado a este proceso
 											</Typography>
 										)}
@@ -128,7 +128,7 @@ const TablaGestores = ({ gestores, filtro, onFiltro, verTodos, onVerTodos, onAbr
 									</TableCell>
 									<TableCell sx={{ fontFeatureSettings: '"tnum"', whiteSpace: 'nowrap' }}>
 										{g.entrada ? hora(g.entrada) : g.sin_registro_entrada ? (
-											<Box component="span" sx={{ color: '#B42318' }}>Sin registro</Box>
+											<Box component="span" sx={{ color: colores.error }}>Sin registro</Box>
 										) : (
 											<Box component="span" sx={{ color: colores.texto3 }}>—</Box>
 										)}
@@ -156,12 +156,12 @@ const TablaGestores = ({ gestores, filtro, onFiltro, verTodos, onVerTodos, onAbr
 										</TableCell>
 									)}
 									<TableCell sx={celdaNumero}>{numero(g.visitas)}</TableCell>
-									<TableCell sx={{ ...celdaNumero, color: g.incompletas > 0 ? '#9A5B00' : colores.tinta }}>
+									<TableCell sx={{ ...celdaNumero, color: g.incompletas > 0 ? colores.aviso : colores.tinta }}>
 										{g.incompletas > 0 ? (
 											<ButtonBase
 												onClick={() => onAbrirGestor(g, 'incompletas')}
 												aria-label={`Ver las ${g.incompletas} visitas incompletas de ${g.nombre}`}
-												sx={{ font: 'inherit', color: 'inherit', textDecoration: 'underline', borderRadius: '4px' }}
+												sx={{ font: 'inherit', color: 'inherit', textDecoration: 'underline', borderRadius: esquinas.control }}
 											>
 												{numero(g.incompletas)}
 											</ButtonBase>
@@ -170,7 +170,7 @@ const TablaGestores = ({ gestores, filtro, onFiltro, verTodos, onVerTodos, onAbr
 										)}
 										{g.incompletas_altas && (
 											<Tooltip title={`${g.pct_incompletas}% de sus visitas están incompletas`}>
-												<Box component="span" sx={{ color: '#9A5B00' }}> ({Math.round(g.pct_incompletas)}%)</Box>
+												<Box component="span" sx={{ color: colores.aviso }}> ({Math.round(g.pct_incompletas)}%)</Box>
 											</Tooltip>
 										)}
 									</TableCell>
@@ -181,37 +181,37 @@ const TablaGestores = ({ gestores, filtro, onFiltro, verTodos, onVerTodos, onAbr
 										) : (
 											<>
 												{tiempoCorto(g.prom_entre_seg)}
-												<Box component="span" sx={{ color: g.hueco_largo ? '#9A5B00' : colores.texto3 }}>
+												<Box component="span" sx={{ color: g.hueco_largo ? colores.aviso : colores.texto3 }}>
 													{' · '}máx. {tiempoCorto(g.max_entre_seg)}{g.hueco_largo ? ' (más de 45 min)' : ''}
 												</Box>
 											</>
 										)}
 									</TableCell>
 									{/* S05-H5.4: si ya subió las fotos del día (las suben en lote al terminar) */}
-									<TableCell sx={{ whiteSpace: 'nowrap', fontSize: 13 }}>
+									<TableCell sx={{ whiteSpace: 'nowrap', fontSize: letra.apoyo }}>
 										{g.por_sincronizar > 0 ? (
 											<Tooltip title={g.ultima_llegada_fotos ? `Subió fotos a las ${hora(g.ultima_llegada_fotos)}; faltan las de visitas posteriores` : 'Todavía no sube fotos de este día'}>
 												<Box component="span" sx={{ color: colores.texto3 }}>Faltan de {numero(g.por_sincronizar)} {g.por_sincronizar === 1 ? 'visita' : 'visitas'}</Box>
 											</Tooltip>
 										) : g.ultima_llegada_fotos ? (
-											<Box component="span" sx={{ color: '#1E7A47' }}>Las subió {hora(g.ultima_llegada_fotos)}</Box>
+											<Box component="span" sx={{ color: colores.exito }}>Las subió {hora(g.ultima_llegada_fotos)}</Box>
 										) : (
 											<Box component="span" sx={{ color: colores.texto3 }}>—</Box>
 										)}
 										{g.sin_sincronizar_anterior > 0 && (
-											<Box component="span" sx={{ display: 'block', color: '#9A5B00', fontSize: 12 }}>
+											<Box component="span" sx={{ display: 'block', color: colores.aviso, fontSize: letra.nota }}>
 												Día anterior: faltan de {numero(g.sin_sincronizar_anterior)}
 											</Box>
 										)}
 									</TableCell>
 									{!alCierre && (
-										<TableCell sx={{ ...celdaNumero, whiteSpace: 'nowrap', color: g.bateria !== null && g.bateria < 20 ? '#B42318' : colores.tinta }}>
+										<TableCell sx={{ ...celdaNumero, whiteSpace: 'nowrap', color: g.bateria !== null && g.bateria < 20 ? colores.error : colores.tinta }}>
 											{g.bateria === null ? (
 												<Box component="span" sx={{ color: colores.texto3 }}>—</Box>
 											) : (
 												<Tooltip title={`Lectura de las ${hora(g.bateria_hora)}`}>
 													<Box component="span" sx={{ display: 'inline-flex', alignItems: 'center', gap: 0.5 }}>
-														{g.bateria < 20 && <BatteryAlertIcon sx={{ fontSize: 16 }} aria-label="Batería baja" />}
+														{g.bateria < 20 && <BatteryAlertIcon sx={{ fontSize: iconos.chico }} aria-label="Batería baja" />}
 														{g.bateria}%
 													</Box>
 												</Tooltip>
@@ -224,11 +224,11 @@ const TablaGestores = ({ gestores, filtro, onFiltro, verTodos, onVerTodos, onAbr
 					</TableBody>
 				</Table>
 			</TableContainer>
-			<Typography sx={{ fontSize: 12, color: colores.texto3, mt: 1 }}>
+			<Typography sx={{ fontSize: letra.nota, color: colores.texto3, mt: 1 }}>
 				Incompletas: les falta una foto o la ubicación. Entre visitas: tiempo promedio y el más largo entre una visita y la siguiente. Fotos: si ya subió las del día.{alCierre ? '' : ' Batería: última lectura de hoy.'}
 			</Typography>
 			{filtrados.length > FILAS_INICIALES && (
-				<ButtonBase onClick={() => onVerTodos(!verTodos)} sx={{ mt: 1.5, color: colores.marino, fontSize: 14, px: 1, py: 0.5, borderRadius: '4px', '&:hover': { bgcolor: colores.banda } }}>
+				<ButtonBase onClick={() => onVerTodos(!verTodos)} sx={{ mt: 1.5, color: colores.marino, fontSize: letra.cuerpo, px: 1, py: 0.5, borderRadius: esquinas.control, '&:hover': { bgcolor: colores.banda } }}>
 					{verTodos ? 'Ver solo los primeros 10 ›' : `Ver todos (${filtrados.length}) ›`}
 				</ButtonBase>
 			)}

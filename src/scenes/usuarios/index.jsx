@@ -38,7 +38,7 @@ import GroupOutlinedIcon from '@mui/icons-material/GroupOutlined'
 import ErrorOutlineIcon from '@mui/icons-material/ErrorOutline'
 import LockOutlinedIcon from '@mui/icons-material/LockOutlined'
 import TemaSero from '../../tema/TemaSero'
-import { colores } from '../../tema/seroTheme'
+import { colores, esquinas, estiloPagina, letra } from '../../tema/nombres'
 import useMisPermisos from '../../hooks/useMisPermisos'
 import { listarUsuariosRequest, loteUsuariosRequest, obtenerCatalogosUsuariosRequest, mensajeDeError } from '../../api/usuariosAdmin'
 import { ChipEstado, EncabezadoPagina, EsqueletoTabla, EstadoPantalla } from './componentes/comunes'
@@ -66,10 +66,10 @@ const Pill = ({ activo, onClick, children }) => (
 		sx={{
 			height: 32,
 			px: 1.5,
-			borderRadius: 9999,
-			fontSize: 13,
+			borderRadius: esquinas.pildora,
+			fontSize: letra.apoyo,
 			border: `1px solid ${activo ? colores.marino : colores.borde}`,
-			bgcolor: activo ? colores.seleccion : colores.blanco,
+			bgcolor: activo ? colores.seleccion : colores.tarjeta,
 			color: activo ? colores.tinta : colores.texto2,
 			fontWeight: activo ? 500 : 400,
 			...focoVisible,
@@ -81,7 +81,7 @@ const Pill = ({ activo, onClick, children }) => (
 
 Pill.propTypes = { activo: PropTypes.bool, onClick: PropTypes.func, children: PropTypes.node }
 
-const estiloSelect = { height: 32, fontSize: 13, minWidth: 160, bgcolor: colores.blanco, borderRadius: 9999, '& .MuiSelect-select': { py: 0, pl: 1.5 } }
+const estiloSelect = { height: 32, fontSize: letra.apoyo, minWidth: 160, bgcolor: colores.tarjeta, borderRadius: esquinas.pildora, '& .MuiSelect-select': { py: 0, pl: 1.5 } }
 
 // Marca de orden de bytes: Excel abre el CSV con acentos correctos
 const BOM = String.fromCharCode(0xfeff)
@@ -164,9 +164,9 @@ const DialogoLote = ({ accion, ids, catalogos, onCerrar, onHecho }) => {
 	const r = respuesta?.resumen
 	return (
 		<Dialog open onClose={ocupado ? undefined : onCerrar} maxWidth="md" fullWidth aria-labelledby="lote-titulo">
-			<DialogTitle id="lote-titulo" sx={{ fontSize: 18, fontWeight: 500 }}>{def.texto} · {ids.length} {ids.length === 1 ? 'persona' : 'personas'}</DialogTitle>
+			<DialogTitle id="lote-titulo" sx={{ fontSize: letra.subtitulo, fontWeight: 500 }}>{def.texto} · {ids.length} {ids.length === 1 ? 'persona' : 'personas'}</DialogTitle>
 			<DialogContent sx={{ display: 'grid', gap: 2 }}>
-				<Typography sx={{ fontSize: 14, color: colores.texto2 }}>{def.explica}</Typography>
+				<Typography sx={{ fontSize: letra.cuerpo, color: colores.texto2 }}>{def.explica}</Typography>
 				{fase === 'datos' && accion === 'cambiar_jefe' && (
 					<Autocomplete
 						options={catalogos?.jefes ?? []}
@@ -204,7 +204,7 @@ const DialogoLote = ({ accion, ids, catalogos, onCerrar, onHecho }) => {
 							{r.sin_cambios ? ` · ${r.sin_cambios} ya estaban así` : ''}
 							{r.errores ? ` · ${r.errores} no se ${r.errores === 1 ? 'puede' : 'pueden'} (abajo dice por qué)` : ''}.
 						</Alert>
-						<TableContainer sx={{ maxHeight: 320, border: `1px solid ${colores.linea}`, borderRadius: '4px' }}>
+						<TableContainer sx={{ maxHeight: 320, border: `1px solid ${colores.linea}`, borderRadius: esquinas.tarjeta }}>
 							<Table size="small" stickyHeader aria-label="Resultado por persona">
 								<TableHead>
 									<TableRow>
@@ -218,7 +218,7 @@ const DialogoLote = ({ accion, ids, catalogos, onCerrar, onHecho }) => {
 										<TableRow key={x.id_usuario}>
 											<TableCell>{x.nombre}</TableCell>
 											<TableCell><ChipEstado tipo={TONO_RESULTADO[x.resultado]}>{TEXTO_RESULTADO[x.resultado]}</ChipEstado></TableCell>
-											<TableCell sx={{ fontSize: 13, color: colores.texto2 }}>{x.mensaje}{x.app?.mensaje ? ` App: ${x.app.mensaje}` : ''}</TableCell>
+											<TableCell sx={{ fontSize: letra.apoyo, color: colores.texto2 }}>{x.mensaje}{x.app?.mensaje ? ` App: ${x.app.mensaje}` : ''}</TableCell>
 										</TableRow>
 									))}
 								</TableBody>
@@ -382,7 +382,7 @@ const Usuarios = () => {
 								<SearchIcon fontSize="small" sx={{ color: colores.texto3 }} />
 							</InputAdornment>
 						}
-						sx={{ height: 32, fontSize: 13, width: { xs: '100%', sm: 280 }, bgcolor: colores.blanco, borderRadius: 9999 }}
+						sx={{ height: 32, fontSize: letra.apoyo, width: { xs: '100%', sm: 280 }, bgcolor: colores.tarjeta, borderRadius: esquinas.pildora }}
 					/>
 					<Select
 						value={idRol}
@@ -466,14 +466,14 @@ const Usuarios = () => {
 						}
 					/>
 				) : (
-					<Box sx={{ border: `1px solid ${colores.linea}`, borderRadius: '4px', bgcolor: colores.blanco, overflow: 'hidden' }}>
+					<Box sx={{ border: `1px solid ${colores.linea}`, borderRadius: esquinas.tarjeta, bgcolor: colores.tarjeta, overflow: 'hidden' }}>
 						{seleccion.size > 0 && (
 							<Box role="region" aria-label="Acciones con las personas seleccionadas" sx={{ display: 'flex', alignItems: 'center', gap: 1, flexWrap: 'wrap', px: 2, py: 1, bgcolor: colores.seleccion, borderBottom: `1px solid ${colores.linea}` }}>
-								<Typography sx={{ fontSize: 14, fontWeight: 500, color: colores.tinta, mr: 1, fontFeatureSettings: '"tnum"' }}>
+								<Typography sx={{ fontSize: letra.cuerpo, fontWeight: 500, color: colores.tinta, mr: 1, fontFeatureSettings: '"tnum"' }}>
 									{seleccion.size} {seleccion.size === 1 ? 'seleccionada' : 'seleccionadas'}
 								</Typography>
 								{accionesLote.map(([clave, a]) => (
-									<Button key={clave} size="small" variant="outlined" onClick={() => setAccionLote(clave)} sx={{ height: 30, bgcolor: colores.blanco, ...(clave === 'desactivar' ? { color: '#B42318', borderColor: '#F3C5C1' } : {}), ...focoVisible }}>
+									<Button key={clave} size="small" variant="outlined" onClick={() => setAccionLote(clave)} sx={{ height: 30, bgcolor: colores.tarjeta, ...(clave === 'desactivar' ? { color: colores.error, borderColor: colores.errorLinea } : {}), ...focoVisible }}>
 										{a.texto}
 									</Button>
 								))}
@@ -537,21 +537,21 @@ const Usuarios = () => {
 																overflow: 'hidden',
 																textOverflow: 'ellipsis',
 																whiteSpace: 'nowrap',
-																'&:focus-visible': { outline: `2px solid ${colores.marino}`, outlineOffset: 2, borderRadius: '2px' },
+																'&:focus-visible': { outline: `2px solid ${colores.marino}`, outlineOffset: 2, borderRadius: esquinas.minima },
 															}}
 														>
 															{nombreCompleto(u) || 'Sin nombre'}
 														</Box>
-														<Typography sx={{ fontSize: 12, color: colores.texto3, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
+														<Typography sx={{ fontSize: letra.nota, color: colores.texto3, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
 															{u.usuario || 'Sin usuario de acceso'}
 														</Typography>
 														{/* En celular el rol va aquí (su columna se oculta) */}
-														<Typography sx={{ display: { xs: 'block', sm: 'none' }, fontSize: 12, color: colores.texto2 }}>{u.rol || 'Sin rol'}</Typography>
+														<Typography sx={{ display: { xs: 'block', sm: 'none' }, fontSize: letra.nota, color: colores.texto2 }}>{u.rol || 'Sin rol'}</Typography>
 													</TableCell>
 													<TableCell sx={{ display: { xs: 'none', sm: 'table-cell' }, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
 														{u.rol || '—'}
 														{u.rol_heredado && (
-															<Typography component="span" sx={{ fontSize: 12, color: colores.texto3 }}>
+															<Typography component="span" sx={{ fontSize: letra.nota, color: colores.texto3 }}>
 																{' '}
 																· heredado
 															</Typography>
@@ -568,7 +568,7 @@ const Usuarios = () => {
 															{u.acceso_app && <ChipEstado tipo="info">App</ChipEstado>}
 															{!u.acceso_web && !u.acceso_app && <ChipEstado tipo="neutro">Sin acceso</ChipEstado>}
 														</Box>
-														<Typography sx={{ fontSize: 12, mt: 0.25, color: u.ultimo_ingreso ? colores.texto2 : colores.texto3, fontFeatureSettings: '"tnum"' }} title={u.ultimo_ingreso ? `Último ingreso: ${u.ultimo_ingreso.replace('T', ' ')}` : 'No hay ingresos registrados (o fueron antes de que se guardaran)'}>
+														<Typography sx={{ fontSize: letra.nota, mt: 0.25, color: u.ultimo_ingreso ? colores.texto2 : colores.texto3, fontFeatureSettings: '"tnum"' }} title={u.ultimo_ingreso ? `Último ingreso: ${u.ultimo_ingreso.replace('T', ' ')}` : 'No hay ingresos registrados (o fueron antes de que se guardaran)'}>
 															{u.ultimo_ingreso ? `Entró: ${textoIngreso(u.ultimo_ingreso).replace(/^./, (c) => c.toLowerCase())}` : 'Nunca ha entrado'}
 														</Typography>
 													</TableCell>
@@ -589,7 +589,7 @@ const Usuarios = () => {
 																to={`/usuarios/nuevo?copiar=${u.id_usuario}`}
 																onClick={(e) => e.stopPropagation()}
 																title="Abre el alta con el rol, jefe, plazas y accesos de esta persona"
-																sx={{ display: { xs: 'none', sm: 'block' }, mt: 0.5, fontSize: 12, color: colores.marino, textDecoration: 'none', '&:hover': { textDecoration: 'underline' }, '&:focus-visible': { outline: `2px solid ${colores.marino}`, outlineOffset: 2 } }}
+																sx={{ display: { xs: 'none', sm: 'block' }, mt: 0.5, fontSize: letra.nota, color: colores.marino, textDecoration: 'none', '&:hover': { textDecoration: 'underline' }, '&:focus-visible': { outline: `2px solid ${colores.marino}`, outlineOffset: 2 } }}
 															>
 																Crear parecido
 															</Box>
@@ -625,7 +625,7 @@ const Usuarios = () => {
 
 	return (
 		<TemaSero>
-			<Box sx={{ px: { xs: 2, md: 4 }, py: { xs: 3, md: 4 }, maxWidth: 1320, mx: 'auto', bgcolor: colores.blanco, minHeight: '100%' }}>
+			<Box sx={estiloPagina}>
 				<EncabezadoPagina
 					eyebrow="Configuración"
 					titulo="Usuarios"

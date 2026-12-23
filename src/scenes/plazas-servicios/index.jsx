@@ -14,7 +14,7 @@ import ErrorOutlineIcon from '@mui/icons-material/ErrorOutline'
 import LockOutlinedIcon from '@mui/icons-material/LockOutlined'
 import AccountTreeOutlinedIcon from '@mui/icons-material/AccountTreeOutlined'
 import TemaSero from '../../tema/TemaSero'
-import { colores } from '../../tema/seroTheme'
+import { colores, estiloPagina, letra } from '../../tema/nombres'
 import useMisPermisos from '../../hooks/useMisPermisos'
 import { mensajeDeError } from '../../api/usuariosAdmin'
 import {
@@ -279,7 +279,7 @@ const PlazasServicios = () => {
 
 	return (
 		<TemaSero>
-			<Box sx={{ px: { xs: 2, md: 4 }, py: { xs: 3, md: 4 }, maxWidth: 1320, mx: 'auto', bgcolor: colores.blanco, minHeight: '100%' }}>
+			<Box sx={estiloPagina}>
 				<EncabezadoPagina
 					eyebrow="Configuración"
 					titulo="Plazas y servicios"
@@ -309,9 +309,9 @@ const PlazasServicios = () => {
 			/>
 
 			<Dialog open={Boolean(pendiente)} onClose={() => setPendiente(null)} maxWidth="xs" fullWidth>
-				<DialogTitle sx={{ fontSize: 18, fontWeight: 500 }}>Tienes cambios sin guardar</DialogTitle>
+				<DialogTitle sx={{ fontSize: letra.subtitulo, fontWeight: 500 }}>Tienes cambios sin guardar</DialogTitle>
 				<DialogContent>
-					<Typography sx={{ fontSize: 14, color: colores.texto2 }}>Si cambias de elemento ahora, se pierden.</Typography>
+					<Typography sx={{ fontSize: letra.cuerpo, color: colores.texto2 }}>Si cambias de elemento ahora, se pierden.</Typography>
 				</DialogContent>
 				<DialogActions sx={{ px: 3, pb: 2 }}>
 					<Button variant="contained" onClick={() => setPendiente(null)} autoFocus>
@@ -325,7 +325,7 @@ const PlazasServicios = () => {
 							setPendiente(null)
 							setAviso('')
 						}}
-						sx={{ color: '#B42318', borderColor: '#F3C5C1' }}
+						sx={{ color: colores.error, borderColor: colores.errorLinea }}
 					>
 						Descartar cambios
 					</Button>

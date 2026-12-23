@@ -20,13 +20,13 @@ import {
 	Typography,
 } from '@mui/material'
 import SearchIcon from '@mui/icons-material/Search'
-import { colores } from '../../../tema/seroTheme'
+import { colores, esquinas, iconos, letra, pesoLetra } from '../../../tema/nombres'
 import { mensajeDeError } from '../../../api/usuariosAdmin'
 import { estiloInput } from '../../usuarios/componentes/utilidades'
 import { ChipEstado } from '../../usuarios/componentes/comunes'
 import { IconoMenu } from './comunes'
 
-const estiloTitulo = { fontWeight: 300, fontSize: 22, color: colores.tinta }
+const estiloTitulo = { fontWeight: pesoLetra.titulo, fontSize: letra.seccionGrande, color: colores.tinta }
 
 // Ejecuta onGuardar mostrando "Guardando…" y el error (si lo hay) dentro del diálogo.
 const useEnvio = (abierto) => {
@@ -63,7 +63,7 @@ Pie.propTypes = { enviando: PropTypes.bool, onCerrar: PropTypes.func, texto: Pro
 
 // Cuadrícula de íconos de la lista cerrada (radio por ícono, con su nombre como etiqueta accesible).
 export const SelectorIcono = ({ iconos, valor, onCambiar }) => (
-	<Box role="radiogroup" aria-label="Ícono" sx={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(44px, 1fr))', gap: 0.5, maxHeight: 220, overflow: 'auto', p: 0.5, border: `1px solid ${colores.linea}`, borderRadius: '4px' }}>
+	<Box role="radiogroup" aria-label="Ícono" sx={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(44px, 1fr))', gap: 0.5, maxHeight: 220, overflow: 'auto', p: 0.5, border: `1px solid ${colores.linea}`, borderRadius: esquinas.tarjeta }}>
 		{iconos.map((i) => {
 			const elegido = i === valor
 			return (
@@ -75,7 +75,7 @@ export const SelectorIcono = ({ iconos, valor, onCambiar }) => (
 						onClick={() => onCambiar(i)}
 						sx={{
 							height: 40,
-							borderRadius: '4px',
+							borderRadius: esquinas.tarjeta,
 							border: `1px solid ${elegido ? colores.accion : 'transparent'}`,
 							bgcolor: elegido ? colores.accionSuave : 'transparent',
 							'&:hover': { bgcolor: colores.accionSuave },
@@ -111,8 +111,8 @@ export const DialogoNombre = ({ abierto, titulo, ayuda, inicial, iconos, iconoIn
 		<Dialog open={abierto} onClose={enviando ? undefined : onCerrar} maxWidth="sm" fullWidth aria-labelledby="dialogo-nombre-titulo">
 			<DialogTitle id="dialogo-nombre-titulo" sx={estiloTitulo}>{titulo}</DialogTitle>
 			<DialogContent>
-				{ayuda && <Typography sx={{ fontSize: 14, color: colores.texto2, mb: 2 }}>{ayuda}</Typography>}
-				<Typography component="label" htmlFor="menu-nombre" sx={{ fontSize: 14, fontWeight: 500, color: colores.tinta, display: 'block', mb: 0.5 }}>
+				{ayuda && <Typography sx={{ fontSize: letra.cuerpo, color: colores.texto2, mb: 2 }}>{ayuda}</Typography>}
+				<Typography component="label" htmlFor="menu-nombre" sx={{ fontSize: letra.cuerpo, fontWeight: 500, color: colores.tinta, display: 'block', mb: 0.5 }}>
 					Nombre
 				</Typography>
 				<OutlinedInput
@@ -125,10 +125,10 @@ export const DialogoNombre = ({ abierto, titulo, ayuda, inicial, iconos, iconoIn
 					inputProps={{ maxLength: 40 }}
 					sx={estiloInput}
 				/>
-				<Typography sx={{ fontSize: 12, color: colores.texto3, mt: 0.5 }}>De 2 a 40 caracteres: letras, números y . , ( ) & / + &apos; -</Typography>
+				<Typography sx={{ fontSize: letra.nota, color: colores.texto3, mt: 0.5 }}>De 2 a 40 caracteres: letras, números y . , ( ) & / + &apos; -</Typography>
 				{iconos && (
 					<Box sx={{ mt: 2 }}>
-						<Typography sx={{ fontSize: 14, fontWeight: 500, color: colores.tinta, mb: 0.5 }}>Ícono</Typography>
+						<Typography sx={{ fontSize: letra.cuerpo, fontWeight: 500, color: colores.tinta, mb: 0.5 }}>Ícono</Typography>
 						<SelectorIcono iconos={iconos} valor={icono} onCambiar={setIcono} />
 					</Box>
 				)}
@@ -184,7 +184,7 @@ export const DialogoMover = ({ abierto, opcion, secciones, onCerrar, onGuardar }
 		<Dialog open={abierto} onClose={enviando ? undefined : onCerrar} maxWidth="xs" fullWidth aria-labelledby="dialogo-mover-titulo">
 			<DialogTitle id="dialogo-mover-titulo" sx={estiloTitulo}>Mover &quot;{opcion?.nombre}&quot;</DialogTitle>
 			<DialogContent>
-				<Typography component="label" htmlFor="menu-destino" sx={{ fontSize: 14, fontWeight: 500, color: colores.tinta, display: 'block', mb: 0.5 }}>
+				<Typography component="label" htmlFor="menu-destino" sx={{ fontSize: letra.cuerpo, fontWeight: 500, color: colores.tinta, display: 'block', mb: 0.5 }}>
 					¿A qué sección?
 				</Typography>
 				<Select
@@ -194,16 +194,16 @@ export const DialogoMover = ({ abierto, opcion, secciones, onCerrar, onGuardar }
 					onChange={(e) => setDestino(e.target.value)}
 					fullWidth
 					sx={estiloInput}
-					renderValue={(v) => (v === '' ? <Typography sx={{ color: colores.texto3, fontSize: 14 }}>Elige una sección</Typography> : otras.find((s) => s.id_menu === v)?.nombre)}
+					renderValue={(v) => (v === '' ? <Typography sx={{ color: colores.texto3, fontSize: letra.cuerpo }}>Elige una sección</Typography> : otras.find((s) => s.id_menu === v)?.nombre)}
 				>
 					{otras.map((s) => (
 						<MenuItem key={s.id_menu} value={s.id_menu}>
 							{s.nombre}
-							{!s.activo && <Typography component="span" sx={{ ml: 1, fontSize: 12, color: colores.texto3 }}>(oculta)</Typography>}
+							{!s.activo && <Typography component="span" sx={{ ml: 1, fontSize: letra.nota, color: colores.texto3 }}>(oculta)</Typography>}
 						</MenuItem>
 					))}
 				</Select>
-				<Typography sx={{ fontSize: 13, color: colores.texto2, mt: 1.5 }}>
+				<Typography sx={{ fontSize: letra.apoyo, color: colores.texto2, mt: 1.5 }}>
 					Queda al final de esa sección. Quién la ve no cambia: lo deciden sus permisos.
 				</Typography>
 				{elegida && !elegida.activo && (
@@ -250,7 +250,7 @@ export const DialogoAgregar = ({ abierto, seccion, pantallas, onCerrar, onGuarda
 		<Dialog open={abierto} onClose={enviando ? undefined : onCerrar} maxWidth="sm" fullWidth aria-labelledby="dialogo-agregar-titulo">
 			<DialogTitle id="dialogo-agregar-titulo" sx={estiloTitulo}>Agregar una opción a &quot;{seccion?.nombre}&quot;</DialogTitle>
 			<DialogContent>
-				<Typography sx={{ fontSize: 14, color: colores.texto2, mb: 1.5 }}>
+				<Typography sx={{ fontSize: letra.cuerpo, color: colores.texto2, mb: 1.5 }}>
 					Elige una pantalla que hoy no se ve en el menú ({disponibles} disponibles). Las pantallas nuevas llegan con cada actualización del sistema, ya con sus permisos.
 				</Typography>
 				<OutlinedInput
@@ -259,11 +259,11 @@ export const DialogoAgregar = ({ abierto, seccion, pantallas, onCerrar, onGuarda
 					placeholder="Buscar pantalla"
 					fullWidth
 					inputProps={{ 'aria-label': 'Buscar pantalla' }}
-					startAdornment={<InputAdornment position="start"><SearchIcon sx={{ fontSize: 18, color: colores.texto3 }} /></InputAdornment>}
+					startAdornment={<InputAdornment position="start"><SearchIcon sx={{ fontSize: iconos.medio, color: colores.texto3 }} /></InputAdornment>}
 					sx={estiloInput}
 				/>
-				<Box role="radiogroup" aria-label="Pantallas del catálogo" sx={{ mt: 1.5, maxHeight: 340, overflow: 'auto', border: `1px solid ${colores.linea}`, borderRadius: '4px' }}>
-					{lista.length === 0 && <Typography sx={{ p: 2, fontSize: 14, color: colores.texto3 }}>Ninguna pantalla coincide.</Typography>}
+				<Box role="radiogroup" aria-label="Pantallas del catálogo" sx={{ mt: 1.5, maxHeight: 340, overflow: 'auto', border: `1px solid ${colores.linea}`, borderRadius: esquinas.tarjeta }}>
+					{lista.length === 0 && <Typography sx={{ p: 2, fontSize: letra.cuerpo, color: colores.texto3 }}>Ninguna pantalla coincide.</Typography>}
 					{lista.map((p) => {
 						const e = ESTADO_PANTALLA[p.estado] ?? ESTADO_PANTALLA.sin_opcion
 						return (
@@ -279,8 +279,8 @@ export const DialogoAgregar = ({ abierto, seccion, pantallas, onCerrar, onGuarda
 								<Radio checked={elegida === p.recurso} onChange={() => setElegida(p.recurso)} disabled={!p.se_puede_agregar} inputProps={{ 'aria-label': p.nombre }} size="small" />
 								<IconoMenu nombre={p.icono} sx={{ color: colores.texto2 }} />
 								<Box sx={{ minWidth: 0, flex: 1 }}>
-									<Typography sx={{ fontSize: 14, color: colores.tinta }}>{p.nombre_actual ?? p.nombre}</Typography>
-									<Typography sx={{ fontSize: 12, color: colores.texto3 }}>{p.ruta}</Typography>
+									<Typography sx={{ fontSize: letra.cuerpo, color: colores.tinta }}>{p.nombre_actual ?? p.nombre}</Typography>
+									<Typography sx={{ fontSize: letra.nota, color: colores.texto3 }}>{p.ruta}</Typography>
 								</Box>
 								<ChipEstado tipo={e.tipo}>{e.texto(p)}</ChipEstado>
 							</Box>
@@ -303,7 +303,7 @@ export const DialogoConfirmarMenu = ({ abierto, titulo, texto, confirmar, onCerr
 		<Dialog open={abierto} onClose={enviando ? undefined : onCerrar} maxWidth="xs" fullWidth aria-labelledby="dialogo-confirmar-menu">
 			<DialogTitle id="dialogo-confirmar-menu" sx={estiloTitulo}>{titulo}</DialogTitle>
 			<DialogContent>
-				<Typography sx={{ fontSize: 14, color: colores.texto2 }}>{texto}</Typography>
+				<Typography sx={{ fontSize: letra.cuerpo, color: colores.texto2 }}>{texto}</Typography>
 				{error && <Alert severity="error" sx={{ mt: 2 }}>{error}</Alert>}
 			</DialogContent>
 			<Pie enviando={enviando} onCerrar={onCerrar} texto={confirmar} onClick={() => enviar(onConfirmar)} />

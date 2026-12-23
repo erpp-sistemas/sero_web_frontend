@@ -12,7 +12,7 @@ import ErrorOutlineIcon from '@mui/icons-material/ErrorOutline'
 import LockOutlinedIcon from '@mui/icons-material/LockOutlined'
 import PlaceOutlinedIcon from '@mui/icons-material/PlaceOutlined'
 import HistoryOutlinedIcon from '@mui/icons-material/HistoryOutlined'
-import { colores } from '../../tema/seroTheme'
+import { colores, esquinas, fuentes, letra } from '../../tema/nombres'
 import useMisPermisos from '../../hooks/useMisPermisos'
 import useContexto from '../../hooks/useContexto'
 import { mensajeDeError } from '../../api/usuariosAdmin'
@@ -37,8 +37,8 @@ const AYUDA_TIPOS = 'La ubicación de la visita es dónde estaba el gestor al re
 // S05-H5.14: las posiciones de predios agregan los orígenes sugerencia, corrección desde una visita y fuera de la web.
 const ORIGENES = [{ clave: '', texto: 'Todos' }, { clave: 'individual', texto: 'Individual' }, { clave: 'carga', texto: 'Carga masiva' }, { clave: 'copia', texto: 'Fachada de otra visita' }, { clave: 'deshacer', texto: 'Deshacer' }, { clave: 'sugerencia', texto: 'Sugerencia', tipo: 'posicion' }, { clave: 'visita', texto: 'Desde una visita', tipo: 'posicion' }, { clave: 'externo', texto: 'Fuera de la web', tipo: 'posicion' }]
 const TEXTO_ORIGEN = { individual: 'Individual', carga: 'Carga masiva', copia: 'Fachada de otra visita', deshacer: 'Deshacer', sugerencia: 'Posición sugerida', visita: 'Desde una visita', externo: 'Fuera de la web' }
-const mono = { fontFamily: "'JetBrains Mono', ui-monospace, monospace", fontSize: 12 }
-const compacta = { '& td, & th': { height: 32, py: '6px', px: '12px', fontSize: 13 } }
+const mono = { fontFamily: fuentes.mono, fontSize: letra.nota }
+const compacta = { '& td, & th': { height: 32, py: '6px', px: '12px', fontSize: letra.apoyo } }
 
 const estadoDe = (c) => {
 	if (c.deshecho) return { tipo: 'neutro', texto: 'Deshecho' }
@@ -49,7 +49,7 @@ const estadoDe = (c) => {
 }
 
 const Pill = ({ activo, texto, onClick }) => (
-	<ButtonBase onClick={onClick} aria-pressed={activo} sx={{ height: 32, px: 1.5, borderRadius: 9999, fontSize: 13, border: `1px solid ${activo ? colores.marino : colores.borde}`, bgcolor: activo ? colores.seleccion : colores.blanco, color: activo ? colores.tinta : colores.texto2 }}>
+	<ButtonBase onClick={onClick} aria-pressed={activo} sx={{ height: 32, px: 1.5, borderRadius: esquinas.pildora, fontSize: letra.apoyo, border: `1px solid ${activo ? colores.marino : colores.borde}`, bgcolor: activo ? colores.seleccion : colores.tarjeta, color: activo ? colores.tinta : colores.texto2 }}>
 		{texto}
 	</ButtonBase>
 )
@@ -57,7 +57,7 @@ Pill.propTypes = { activo: PropTypes.bool, texto: PropTypes.string, onClick: Pro
 
 const Grupo = ({ etiqueta, children }) => (
 	<Box role="group" aria-label={etiqueta} sx={{ display: 'flex', gap: 1, alignItems: 'center', flexWrap: 'wrap' }}>
-		<Typography component="span" sx={{ fontSize: 12, color: colores.texto3, textTransform: 'uppercase', letterSpacing: '0.04em', mr: 0.5 }}>{etiqueta}</Typography>
+		<Typography component="span" sx={{ fontSize: letra.nota, color: colores.texto3, textTransform: 'uppercase', letterSpacing: '0.04em', mr: 0.5 }}>{etiqueta}</Typography>
 		{children}
 	</Box>
 )
@@ -210,11 +210,11 @@ export const PanelCambios = () => {
 		contenido = (
 			<>
 				{barraFiltros}
-				<Typography sx={{ fontSize: 13, color: colores.texto2, mb: 1 }}>
+				<Typography sx={{ fontSize: letra.apoyo, color: colores.texto2, mb: 1 }}>
 					{numero(d.total)} {d.total === 1 ? 'cambio' : 'cambios'} · {numero(d.para_revisar)} para revisar{d.truncado ? ' · se muestran los 2,000 más recientes: acota las fechas' : ''}.
 					{' '}Marcas: movida más de {numero(d.umbrales.metros)} m, más de {numero(d.umbrales.cambios_dia)} cambios de una persona en un día, hecho más de {numero(d.umbrales.dias)} días después de la visita. No bloquean.
 				</Typography>
-				<TableContainer sx={{ border: `1px solid ${colores.linea}`, borderRadius: '4px', overflowX: 'auto', maxHeight: '70vh' }}>
+				<TableContainer sx={{ border: `1px solid ${colores.linea}`, borderRadius: esquinas.tarjeta, overflowX: 'auto', maxHeight: '70vh' }}>
 					{/* Revisión UX 2026-12 (#4): 5 columnas (dos datos en cada una) para que quepa a 1024 px sin desplazar de lado. */}
 					<Table size="small" stickyHeader aria-label="Cambios recientes" sx={{ minWidth: 680, ...compacta }}>
 						<TableHead>
@@ -242,7 +242,7 @@ export const PanelCambios = () => {
 										<TableCell>
 											<Box sx={{ minWidth: 0 }}>{c.tipo === 'posicion' ? 'Posición del predio' : c.gestor ?? '—'}</Box>
 											<Box sx={{ ...mono, color: colores.texto2, whiteSpace: 'nowrap' }}>{c.cuenta}</Box>
-											{c.tipo !== 'posicion' && <Box sx={{ fontSize: 12, color: colores.texto3, whiteSpace: 'nowrap' }}>visita {c.tipo === 'foto' ? cuandoTexto(c.fecha_gestion).slice(0, 5) : cuandoTexto(c.fecha_gestion)}</Box>}
+											{c.tipo !== 'posicion' && <Box sx={{ fontSize: letra.nota, color: colores.texto3, whiteSpace: 'nowrap' }}>visita {c.tipo === 'foto' ? cuandoTexto(c.fecha_gestion).slice(0, 5) : cuandoTexto(c.fecha_gestion)}</Box>}
 										</TableCell>
 										<TableCell sx={{ minWidth: 160 }}>
 											{c.que}
@@ -254,8 +254,8 @@ export const PanelCambios = () => {
 										</TableCell>
 										<TableCell sx={{ maxWidth: 220 }}>
 											{c.motivo ?? '—'}
-											{c.comentario && <Box sx={{ color: colores.texto3, fontSize: 12, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }} title={c.comentario}>“{c.comentario}”</Box>}
-											<Box sx={{ color: colores.texto3, fontSize: 12 }}>{TEXTO_ORIGEN[c.origen] ?? c.origen}{c.id_lote ? ` · #${c.id_lote}` : ''}</Box>
+											{c.comentario && <Box sx={{ color: colores.texto3, fontSize: letra.nota, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }} title={c.comentario}>“{c.comentario}”</Box>}
+											<Box sx={{ color: colores.texto3, fontSize: letra.nota }}>{TEXTO_ORIGEN[c.origen] ?? c.origen}{c.id_lote ? ` · #${c.id_lote}` : ''}</Box>
 										</TableCell>
 										<TableCell>
 											<Box sx={{ display: 'flex', gap: 0.5, flexWrap: 'wrap' }}>
@@ -276,7 +276,7 @@ export const PanelCambios = () => {
 	return (
 		<>
 			<Box sx={{ display: 'flex', gap: 2, alignItems: 'flex-start', mb: 2, flexWrap: 'wrap' }}>
-				<Typography sx={{ fontSize: 13, color: colores.texto2, flex: 1, minWidth: 280 }}>
+				<Typography sx={{ fontSize: letra.apoyo, color: colores.texto2, flex: 1, minWidth: 280 }}>
 					Fotos de la visita, ubicaciones de la visita y posiciones de predios cambiadas desde la web. Se aplican al guardar; aquí se revisan. {AYUDA_TIPOS}
 				</Typography>
 				{puedeVer && acciones}

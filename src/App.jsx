@@ -11,6 +11,7 @@ import 'dayjs/locale/es'
 import { useSelector, useDispatch } from 'react-redux'
 import { verifyTokenRequest } from "./api/auth"
 import Armazon from "./components/armazon/Armazon"
+import VariablesTema from "./tema/VariablesTema" // S13
 import Dashboard from "./scenes/dashboard-direccion"
 import Team from "./scenes/team"
 import Invoices from "./scenes/invoices"
@@ -173,6 +174,7 @@ function App() {
     >
         <ThemeProvider theme={theme}>
           <CssBaseline />
+          <VariablesTema />
           <Routes>
             <Route path="/" element={<Login setLogin={setIsAuthenticated} />} />
             {isAuthenticated && (

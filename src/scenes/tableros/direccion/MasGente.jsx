@@ -5,12 +5,12 @@ import CheckCircleOutlineIcon from '@mui/icons-material/CheckCircleOutline'
 import GroupAddOutlinedIcon from '@mui/icons-material/GroupAddOutlined'
 import HelpOutlineIcon from '@mui/icons-material/HelpOutline'
 import WarningAmberIcon from '@mui/icons-material/WarningAmber'
-import { colores } from '../../../tema/seroTheme'
+import { colores, iconos, letra } from '../../../tema/nombres'
 import { enDias } from '../../../hooks/useDiasPagos'
 import { nombrePeriodo, numero, plural, tnum } from '../gerente/comun'
 import { Seccion } from '../gerente/piezas'
 
-const ICONO = { no: [CheckCircleOutlineIcon, colores.exito], al_dia: [CheckCircleOutlineIcon, colores.exito], justo: [WarningAmberIcon, '#9A5B00'], si: [GroupAddOutlinedIcon, '#B42318'], sin_visitas: [HelpOutlineIcon, colores.texto3] }
+const ICONO = { no: [CheckCircleOutlineIcon, colores.exito], al_dia: [CheckCircleOutlineIcon, colores.exito], justo: [WarningAmberIcon, colores.aviso], si: [GroupAddOutlinedIcon, colores.error], sin_visitas: [HelpOutlineIcon, colores.texto3] }
 
 const Paso = ({ cuenta, resultado, que }) => (
 	<Box component="li" sx={{ display: 'grid', gridTemplateColumns: { xs: 'minmax(0, 1fr)', md: 'minmax(0, 1fr) minmax(0, 1fr)' }, columnGap: 3, py: 1, borderTop: `1px solid ${colores.linea}`, ...tnum }}>
@@ -24,7 +24,7 @@ Paso.propTypes = { cuenta: PropTypes.node, resultado: PropTypes.node, que: PropT
 const PorDias = ({ opciones, dias }) => {
 	const con = opciones.filter((o) => o.corta)
 	return con.length ? (
-		<Typography sx={{ fontSize: 16, color: colores.texto2, mt: 0.5, ...tnum }}>
+		<Typography sx={{ fontSize: letra.destacado, color: colores.texto2, mt: 0.5, ...tnum }}>
 			{con.map((o, i) => <Box component="span" key={o.dias} sx={o.dias === dias ? { color: colores.tinta, fontWeight: 500 } : undefined}>{i > 0 && <Box component="span" aria-hidden sx={{ color: colores.texto3, fontWeight: 400 }}>{' · '}</Box>}Con {enDias(o.dias)}: {o.corta}</Box>)}
 		</Typography>
 	) : null
@@ -42,8 +42,8 @@ const MasGente = ({ d, plazas }) => (
 						<Typography component="h3" sx={{ fontWeight: 500, color: colores.tinta }}>{p.nombre}</Typography>
 						<PorDias opciones={g.por_dias} dias={d.dias} />
 						<Box sx={{ display: 'flex', gap: 1, alignItems: 'flex-start', my: 1 }}>
-							<Icono aria-hidden sx={{ color, fontSize: 24, flexShrink: 0 }} />
-							<Typography sx={{ fontSize: 18, fontWeight: 400, color: colores.tinta, lineHeight: 1.35, ...tnum }}>{g.texto}</Typography>
+							<Icono aria-hidden sx={{ color, fontSize: iconos.mayor, flexShrink: 0 }} />
+							<Typography sx={{ fontSize: letra.subtitulo, fontWeight: 400, color: colores.tinta, lineHeight: 1.35, ...tnum }}>{g.texto}</Typography>
 						</Box>
 						<Box component="ol" aria-label={`La cuenta de ${p.nombre}`} sx={{ m: 0, p: 0, listStyle: 'none' }}>
 							{g.visitas_al_dia !== null && <Paso cuenta={`${numero(g.cuentas)} cuentas ÷ ${plural(g.dias_habiles, 'día hábil', 'días hábiles')} en ${enDias(d.dias)}`} resultado={numero(g.visitas_al_dia)} que="visitas al día" />}

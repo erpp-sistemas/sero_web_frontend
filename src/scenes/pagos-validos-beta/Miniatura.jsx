@@ -7,7 +7,7 @@ import PropTypes from 'prop-types'
 import { Box, ButtonBase, Skeleton, Tooltip, Typography } from '@mui/material'
 import BrokenImageOutlinedIcon from '@mui/icons-material/BrokenImageOutlined'
 import CheckCircleIcon from '@mui/icons-material/CheckCircle'
-import { colores } from '../../tema/seroTheme'
+import { colores, esquinas, iconos, letra } from '../../tema/nombres'
 import { pagosBetaMiniaturaRequest } from '../../api/pagosValidosBeta'
 
 const A_LA_VEZ = 6
@@ -76,30 +76,30 @@ const Miniatura = ({ token, alt, ancho = 88, alto = 66, revisada = false, onClic
 		return () => { vivo = false; obs.disconnect() }
 	}, [token])
 
-	const marco = { width: ancho, height: alto, borderRadius: '4px', overflow: 'hidden', position: 'relative', flexShrink: 0, bgcolor: colores.banda, border: `1px solid ${colores.linea}`, display: 'flex', alignItems: 'center', justifyContent: 'center' }
+	const marco = { width: ancho, height: alto, borderRadius: esquinas.tarjeta, overflow: 'hidden', position: 'relative', flexShrink: 0, bgcolor: colores.banda, border: `1px solid ${colores.linea}`, display: 'flex', alignItems: 'center', justifyContent: 'center' }
 	let dentro
 	if (estado === 'sin') {
-		dentro = <Typography sx={{ fontSize: 11, lineHeight: 1.25, textAlign: 'center', px: 0.5, color: falta?.tono === 'neutro' ? colores.texto3 : '#9A5B00' }}>{falta?.texto ?? 'Sin foto'}</Typography>
+		dentro = <Typography sx={{ fontSize: letra.chica, lineHeight: 1.25, textAlign: 'center', px: 0.5, color: falta?.tono === 'neutro' ? colores.texto3 : colores.aviso }}>{falta?.texto ?? 'Sin foto'}</Typography>
 	} else if (estado === 'error') {
-		dentro = <Tooltip title="No se pudo preparar la vista previa. Abre la revisión para ver la foto."><BrokenImageOutlinedIcon sx={{ fontSize: 22, color: colores.texto3 }} /></Tooltip>
+		dentro = <Tooltip title="No se pudo preparar la vista previa. Abre la revisión para ver la foto."><BrokenImageOutlinedIcon sx={{ fontSize: iconos.grande, color: colores.texto3 }} /></Tooltip>
 	} else if (estado === 'lista') {
 		dentro = <Box component="img" src={url} alt={alt} draggable={false} sx={{ width: '100%', height: '100%', objectFit: 'cover', display: 'block' }} />
 	} else {
 		dentro = <Skeleton variant="rectangular" width={ancho} height={alto} animation="wave" />
 	}
 	const contenido = (
-		<Box ref={caja} sx={{ ...marco, ...(estado === 'sin' && falta?.tono !== 'neutro' ? { border: `1px dashed ${colores.borde}`, bgcolor: colores.blanco } : null) }}>
+		<Box ref={caja} sx={{ ...marco, ...(estado === 'sin' && falta?.tono !== 'neutro' ? { border: `1px dashed ${colores.borde}`, bgcolor: colores.tarjeta } : null) }}>
 			{dentro}
 			{revisada && estado === 'lista' && (
-				<Box component="span" title="Revisada, sirve" sx={{ position: 'absolute', top: 2, right: 2, display: 'flex', bgcolor: colores.blanco, borderRadius: '50%' }}>
-					<CheckCircleIcon sx={{ fontSize: 16, color: colores.exito }} aria-label="Revisada, sirve" />
+				<Box component="span" title="Revisada, sirve" sx={{ position: 'absolute', top: 2, right: 2, display: 'flex', bgcolor: colores.tarjeta, borderRadius: '50%' }}>
+					<CheckCircleIcon sx={{ fontSize: iconos.chico, color: colores.exito }} aria-label="Revisada, sirve" />
 				</Box>
 			)}
 		</Box>
 	)
 	if (!onClick) return contenido
 	return (
-		<ButtonBase onClick={onClick} aria-label={etiqueta ?? alt} sx={{ borderRadius: '4px', '&:focus-visible': { outline: `2px solid ${colores.marino}`, outlineOffset: 2 } }}>
+		<ButtonBase onClick={onClick} aria-label={etiqueta ?? alt} sx={{ borderRadius: esquinas.control, '&:focus-visible': { outline: `2px solid ${colores.marino}`, outlineOffset: 2 } }}>
 			{contenido}
 		</ButtonBase>
 	)

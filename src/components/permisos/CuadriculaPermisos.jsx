@@ -6,12 +6,12 @@ import { useMemo, useState } from 'react'
 import PropTypes from 'prop-types'
 import { Box, Checkbox, InputAdornment, OutlinedInput, Tooltip, Typography } from '@mui/material'
 import SearchIcon from '@mui/icons-material/Search'
-import { colores } from '../../tema/seroTheme'
+import { colores, esquinas, letra } from '../../tema/nombres'
 import { columnasUsadas, ACCIONES, accionPropia, nombrePropio } from './arbolPermisos'
 
 const MARCAS = {
-	agregado: { fondo: '#E8FBEF', texto: '#1E7A47', signo: '+', nombre: 'Agregado' },
-	quitado: { fondo: '#FEECEB', texto: '#B42318', signo: '−', nombre: 'Quitado' },
+	agregado: { fondo: colores.exitoFondo, texto: colores.exito, signo: '+', nombre: 'Agregado' },
+	quitado: { fondo: colores.errorFondo, texto: colores.error, signo: '−', nombre: 'Quitado' },
 }
 
 const normalizar = (t) => (t ?? '').normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase()
@@ -46,7 +46,7 @@ const Celda = ({ permiso, etiqueta, valor, marca, bloqueo, deshabilitado, onCamb
 				casilla
 			)}
 			{m && (
-				<Box component="span" aria-hidden sx={{ color: m.texto, fontSize: 13, fontWeight: 500, ml: 0.25 }}>
+				<Box component="span" aria-hidden sx={{ color: m.texto, fontSize: letra.apoyo, fontWeight: 500, ml: 0.25 }}>
 					{m.signo}
 				</Box>
 			)}
@@ -66,17 +66,17 @@ Celda.propTypes = {
 
 // Leyenda visible arriba de la tabla: cada marca con su muestra real (fondo + signo) y su significado.
 const Leyenda = ({ textos }) => (
-	<Box component="ul" aria-label="Qué significan las marcas" sx={{ listStyle: 'none', p: 0, m: 0, mb: 1.5, display: 'flex', flexWrap: 'wrap', gap: { xs: 1, sm: 2.5 }, fontSize: 13, color: colores.texto2 }}>
+	<Box component="ul" aria-label="Qué significan las marcas" sx={{ listStyle: 'none', p: 0, m: 0, mb: 1.5, display: 'flex', flexWrap: 'wrap', gap: { xs: 1, sm: 2.5 }, fontSize: letra.apoyo, color: colores.texto2 }}>
 		{['agregado', 'quitado'].map((clave) => (
 			<Box component="li" key={clave} sx={{ display: 'flex', alignItems: 'center', gap: 0.75 }}>
-				<Box component="span" aria-hidden sx={{ width: 22, height: 20, borderRadius: '4px', bgcolor: MARCAS[clave].fondo, color: MARCAS[clave].texto, fontWeight: 500, display: 'inline-flex', alignItems: 'center', justifyContent: 'center' }}>
+				<Box component="span" aria-hidden sx={{ width: 22, height: 20, borderRadius: esquinas.miniatura, bgcolor: MARCAS[clave].fondo, color: MARCAS[clave].texto, fontWeight: 500, display: 'inline-flex', alignItems: 'center', justifyContent: 'center' }}>
 					{MARCAS[clave].signo}
 				</Box>
 				{textos[clave]}
 			</Box>
 		))}
 		<Box component="li" sx={{ display: 'flex', alignItems: 'center', gap: 0.75 }}>
-			<Box component="span" aria-hidden sx={{ width: 22, height: 20, borderRadius: '4px', border: `1px solid ${colores.linea}`, bgcolor: colores.blanco }} />
+			<Box component="span" aria-hidden sx={{ width: 22, height: 20, borderRadius: esquinas.miniatura, border: `1px solid ${colores.linea}`, bgcolor: colores.tarjeta }} />
 			{textos.sinColor}
 		</Box>
 	</Box>
@@ -116,7 +116,7 @@ const CuadriculaPermisos = ({ grupos, acciones = ACCIONES, valor, onCambiar, mar
 			)
 		})
 
-	const encabezado = { position: 'sticky', top: 0, zIndex: 1, bgcolor: colores.banda, borderBottom: `1px solid ${colores.linea}`, fontSize: 12, fontWeight: 400, color: colores.texto3, textTransform: 'uppercase', letterSpacing: '0.04em', px: 1, py: 1 }
+	const encabezado = { position: 'sticky', top: 0, zIndex: 1, bgcolor: colores.banda, borderBottom: `1px solid ${colores.linea}`, fontSize: letra.nota, fontWeight: 400, color: colores.texto3, textTransform: 'uppercase', letterSpacing: '0.04em', px: 1, py: 1 }
 
 	return (
 		<Box>
@@ -131,21 +131,21 @@ const CuadriculaPermisos = ({ grupos, acciones = ACCIONES, valor, onCambiar, mar
 						<SearchIcon fontSize="small" sx={{ color: colores.texto3 }} />
 					</InputAdornment>
 				}
-				sx={{ mb: 1.5, width: { xs: '100%', sm: 320 }, height: 36, bgcolor: colores.blanco }}
+				sx={{ mb: 1.5, width: { xs: '100%', sm: 320 }, height: 36, bgcolor: colores.tarjeta }}
 			/>
 			{leyenda && <Leyenda textos={leyenda} />}
-			<Box sx={{ border: `1px solid ${colores.linea}`, borderRadius: '4px', maxHeight: alto, overflow: 'auto', bgcolor: colores.blanco }}>
-				<Box component="table" id={idTabla} sx={{ borderCollapse: 'separate', borderSpacing: 0, width: '100%', minWidth: 150 + columnas.length * 80, fontSize: 13 }}>
+			<Box sx={{ border: `1px solid ${colores.linea}`, borderRadius: esquinas.tarjeta, maxHeight: alto, overflow: 'auto', bgcolor: colores.tarjeta }}>
+				<Box component="table" id={idTabla} sx={{ borderCollapse: 'separate', borderSpacing: 0, width: '100%', minWidth: 150 + columnas.length * 80, fontSize: letra.apoyo }}>
 					<Box component="thead">
 						<Box component="tr">
 							<Box component="th" scope="col" sx={{ ...encabezado, textAlign: 'left', left: 0, zIndex: 2, minWidth: 150, px: 2 }}>
 								Pantalla
 							</Box>
 							{columnas.map((c) => (
-								<Box component="th" scope="col" key={c.codigo} sx={{ ...encabezado, textAlign: 'center', width: 80, lineHeight: 1.2, fontSize: 11, letterSpacing: '0.02em', px: 0.5 }}>
+								<Box component="th" scope="col" key={c.codigo} sx={{ ...encabezado, textAlign: 'center', width: 80, lineHeight: 1.2, fontSize: letra.chica, letterSpacing: '0.02em', px: 0.5 }}>
 									{c.nombre}
 									{c.es_especial && (
-										<Box component="span" sx={{ display: 'block', textTransform: 'none', letterSpacing: 0, color: '#9A5B00', fontSize: 11 }}>
+										<Box component="span" sx={{ display: 'block', textTransform: 'none', letterSpacing: 0, color: colores.aviso, fontSize: letra.chica }}>
 											no se deshace
 										</Box>
 									)}
@@ -156,14 +156,14 @@ const CuadriculaPermisos = ({ grupos, acciones = ACCIONES, valor, onCambiar, mar
 					<Box component="tbody">
 						{visibles.length === 0 && (
 							<Box component="tr">
-								<Box component="td" colSpan={columnas.length + 1} sx={{ p: 3, textAlign: 'center', color: colores.texto2, fontSize: 14 }}>
+								<Box component="td" colSpan={columnas.length + 1} sx={{ p: 3, textAlign: 'center', color: colores.texto2, fontSize: letra.cuerpo }}>
 									Ninguna pantalla coincide con “{buscar}”.
 								</Box>
 							</Box>
 						)}
 						{visibles.map((g) => [
 							<Box component="tr" key={g.codigo} sx={{ bgcolor: colores.banda }}>
-								<Box component="th" scope="row" sx={{ textAlign: 'left', px: 2, py: 0.5, borderBottom: `1px solid ${colores.linea}`, fontSize: 12, fontWeight: 400, color: colores.texto3, textTransform: 'uppercase', letterSpacing: '0.04em' }}>
+								<Box component="th" scope="row" sx={{ textAlign: 'left', px: 2, py: 0.5, borderBottom: `1px solid ${colores.linea}`, fontSize: letra.nota, fontWeight: 400, color: colores.texto3, textTransform: 'uppercase', letterSpacing: '0.04em' }}>
 									{g.nombre}
 									<Box component="span" sx={visuallyHidden}> (grupo del menú)</Box>
 								</Box>
@@ -171,13 +171,13 @@ const CuadriculaPermisos = ({ grupos, acciones = ACCIONES, valor, onCambiar, mar
 							</Box>,
 							...g.pantallas.map((p) => (
 								<Box component="tr" key={p.codigo} sx={{ '&:hover': { bgcolor: colores.banda } }}>
-									<Box component="th" scope="row" sx={{ textAlign: 'left', pl: 5, pr: 1, py: 0.25, borderBottom: `1px solid ${colores.linea}`, fontWeight: 400, color: colores.tinta, fontSize: 13 }}>
+									<Box component="th" scope="row" sx={{ textAlign: 'left', pl: 5, pr: 1, py: 0.25, borderBottom: `1px solid ${colores.linea}`, fontWeight: 400, color: colores.tinta, fontSize: letra.apoyo }}>
 										{p.nombre}
 										{/* Qué significa cada columna genérica en esta pantalla ("Editar: Corregir") */}
 										{(() => {
 											const propias = columnas.map((col) => [col.nombre, accionPropia(p.acciones.find((x) => x.accion === col.codigo), col.nombre)]).filter(([, c]) => c)
 											return propias.length ? (
-												<Box component="span" sx={{ display: 'block', fontSize: 12, color: colores.texto3 }}>
+												<Box component="span" sx={{ display: 'block', fontSize: letra.nota, color: colores.texto3 }}>
 													{propias.map(([col, c]) => `${col}: ${c}`).join(' · ')}
 												</Box>
 											) : null
@@ -190,7 +190,7 @@ const CuadriculaPermisos = ({ grupos, acciones = ACCIONES, valor, onCambiar, mar
 					</Box>
 				</Box>
 			</Box>
-			<Typography sx={{ fontSize: 12, color: colores.texto3, mt: 1 }}>
+			<Typography sx={{ fontSize: letra.nota, color: colores.texto3, mt: 1 }}>
 				Marcar una acción marca también “Ver” de su pantalla y de su grupo; quitar “Ver” quita las acciones que dependen de él.
 			</Typography>
 		</Box>

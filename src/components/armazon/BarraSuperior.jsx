@@ -13,7 +13,7 @@ import Profile from '../Topbar/Profile'
 import Notifications from '../notifications/Notifications'
 import SelectorContexto from './SelectorContexto'
 import BuscadorPantallas from './BuscadorPantallas'
-import { colores, medidas } from '../../tema/seroTheme'
+import { colores, letra, medidas } from '../../tema/nombres'
 
 // Selector de contexto Plaza › Servicio › Proceso de la barra superior. Solo en las pantallas rehechas que lo usan:
 // las viejas tienen su propio selector y mostrarían valores distintos (regla en docs/DESIGN.md › Barra superior).
@@ -36,7 +36,7 @@ const BarraSuperior = ({ pantallas, esMovil, onAbrirMenu }) => {
 				alignItems: 'center',
 				gap: 1.5,
 				px: { xs: 2, md: 3 },
-				backgroundColor: colores.blanco,
+				backgroundColor: colores.tarjeta,
 				borderBottom: `1px solid ${colores.linea}`,
 				flexShrink: 0,
 			}}
@@ -62,7 +62,7 @@ const BarraSuperior = ({ pantallas, esMovil, onAbrirMenu }) => {
 				{enMapa ? (
 					<Box sx={{ display: 'flex', alignItems: 'center', gap: 1, minWidth: 0 }}>
 						<LayersIcon sx={{ color: colores.marino }} />
-						<Typography noWrap sx={{ fontSize: 15, color: colores.texto2 }}>
+						<Typography noWrap sx={{ fontSize: letra.lectura, color: colores.texto2 }}>
 							Sistema de información geográfica{' '}
 							<Box component="span" sx={{ color: colores.tinta, fontWeight: 500 }}>
 								{mapa.name}

@@ -6,7 +6,7 @@ import PropTypes from 'prop-types'
 import { Alert, Box, Button, Dialog, DialogActions, DialogContent, DialogTitle, FormControlLabel, IconButton, MenuItem, Radio, RadioGroup, TextField, Typography } from '@mui/material'
 import CloseIcon from '@mui/icons-material/Close'
 import AddPhotoAlternateOutlinedIcon from '@mui/icons-material/AddPhotoAlternateOutlined'
-import { colores } from '../../../tema/seroTheme'
+import { colores, esquinas, fuentes, letra } from '../../../tema/nombres'
 import { mensajeDeError } from '../../../api/usuariosAdmin'
 import { operacionAjusteFotoRequest } from '../../../api/operacion'
 import { Campo } from '../../usuarios/componentes/comunes'
@@ -14,7 +14,7 @@ import { ACCIONES_AJUSTE, MAX_BYTES, RECORDATORIO_FOTOS, TIPOS_ACEPTADOS, horaSe
 import { etiquetaFoto, hora } from './utilidades'
 import MotivoCambio from './MotivoCambio'
 
-const mono = { fontFamily: "'JetBrains Mono', ui-monospace, monospace", fontSize: 12 }
+const mono = { fontFamily: fuentes.mono, fontSize: letra.nota }
 
 const leerArchivo = (archivo) => new Promise((resolve, reject) => {
 	const lector = new FileReader()
@@ -109,7 +109,7 @@ const DialogoAjusteFoto = ({ pedido, contexto, idUsuario, fecha, motivos, onCerr
 	return (
 		<Dialog open={abierto} onClose={enviando ? undefined : onCerrar} maxWidth="sm" fullWidth aria-labelledby="titulo-ajuste-foto">
 			<DialogTitle id="titulo-ajuste-foto" sx={{ pr: 6 }}>
-				<Typography component="span" sx={{ fontSize: 18, fontWeight: 500, color: colores.tinta, display: 'block' }}>{def.titulo}</Typography>
+				<Typography component="span" sx={{ fontSize: letra.subtitulo, fontWeight: 500, color: colores.tinta, display: 'block' }}>{def.titulo}</Typography>
 				<Typography component="span" sx={{ ...mono, color: colores.texto2, display: 'block', mt: 0.5 }}>
 					{pedido.visita.cuenta} · visita de las {hora(pedido.visita.hora)}
 					{pedido.foto ? ` · ${etiquetaFoto(pedido.foto.tipo)} de las ${hora(pedido.foto.hora)}` : ''}
@@ -120,7 +120,7 @@ const DialogoAjusteFoto = ({ pedido, contexto, idUsuario, fecha, motivos, onCerr
 			</DialogTitle>
 			<DialogContent dividers sx={{ display: 'flex', flexDirection: 'column', gap: 2.5 }}>
 				{pedido.foto && (
-					<Box component="img" src={pedido.foto.url} alt={`${etiquetaFoto(pedido.foto.tipo)} actual`} sx={{ width: '100%', maxHeight: 220, objectFit: 'contain', bgcolor: colores.banda, borderRadius: '4px', border: `1px solid ${colores.linea}` }} />
+					<Box component="img" src={pedido.foto.url} alt={`${etiquetaFoto(pedido.foto.tipo)} actual`} sx={{ width: '100%', maxHeight: 220, objectFit: 'contain', bgcolor: colores.banda, borderRadius: esquinas.miniatura, border: `1px solid ${colores.linea}` }} />
 				)}
 				{def.pideTipo && (
 					<Campo id="ajuste-tipo" etiqueta={pedido.accion === 'cambiar_tipo' ? 'Nuevo tipo' : 'Tipo de foto'} error={errores.tipo} obligatorio>
@@ -140,16 +140,16 @@ const DialogoAjusteFoto = ({ pedido, contexto, idUsuario, fecha, motivos, onCerr
 						</TextField>
 					</Campo>
 				)}
-				{def.pideImagen && <Typography sx={{ fontSize: 14, color: colores.tinta }}>{RECORDATORIO_FOTOS}</Typography>}
-				{def.nota && <Typography sx={{ fontSize: 14, color: colores.tinta }}>{def.nota}</Typography>}
+				{def.pideImagen && <Typography sx={{ fontSize: letra.cuerpo, color: colores.tinta }}>{RECORDATORIO_FOTOS}</Typography>}
+				{def.nota && <Typography sx={{ fontSize: letra.cuerpo, color: colores.tinta }}>{def.nota}</Typography>}
 				{def.pideImagen && (
 					<Campo id="ajuste-imagen" etiqueta={pedido.accion === 'reemplazar' ? 'Foto nueva' : 'Foto'} error={errores.imagen} ayuda="JPEG, PNG o WEBP de hasta 8 MB." obligatorio>
 						<input ref={archivoRef} id="ajuste-imagen" type="file" accept={TIPOS_ACEPTADOS.join(',')} onChange={elegirArchivo} hidden />
 						{imagen ? (
 							<Box sx={{ display: 'flex', gap: 2, alignItems: 'center' }}>
-								<Box component="img" src={imagen.datos} alt="Foto elegida" sx={{ width: 120, height: 90, objectFit: 'cover', borderRadius: '4px', border: `1px solid ${colores.linea}` }} />
+								<Box component="img" src={imagen.datos} alt="Foto elegida" sx={{ width: 120, height: 90, objectFit: 'cover', borderRadius: esquinas.miniatura, border: `1px solid ${colores.linea}` }} />
 								<Box sx={{ minWidth: 0 }}>
-									<Typography sx={{ fontSize: 13, color: colores.texto2, wordBreak: 'break-all' }}>{imagen.nombre}</Typography>
+									<Typography sx={{ fontSize: letra.apoyo, color: colores.texto2, wordBreak: 'break-all' }}>{imagen.nombre}</Typography>
 									<Button variant="outlined" size="small" onClick={() => archivoRef.current?.click()} sx={{ mt: 1, height: 32 }}>Elegir otra</Button>
 								</Box>
 							</Box>
@@ -159,7 +159,7 @@ const DialogoAjusteFoto = ({ pedido, contexto, idUsuario, fecha, motivos, onCerr
 					</Campo>
 				)}
 				<MotivoCambio id="ajuste" motivos={motivos} motivo={motivo} comentario={comentario} onMotivo={setMotivo} onComentario={setComentario} errores={errores} comentarioObligatorio={pideComentario} />
-				<Typography sx={{ fontSize: 13, color: colores.texto2 }}>
+				<Typography sx={{ fontSize: letra.apoyo, color: colores.texto2 }}>
 					Se aplica al guardar, con tu nombre y la hora, y se puede deshacer.{def.nota ? '' : ' También lo verán Pagos Válidos, las fichas nuevas y la app.'}
 				</Typography>
 				{error && <Alert severity="error">{error}</Alert>}

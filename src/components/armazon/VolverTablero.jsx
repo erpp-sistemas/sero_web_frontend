@@ -2,7 +2,7 @@
 import { useEffect } from 'react'
 import { useLocation, useNavigate } from 'react-router-dom'
 import { Box, ButtonBase } from '@mui/material'
-import { colores } from '../../tema/seroTheme'
+import { colores, esquinas, letra } from '../../tema/nombres'
 import { esDestino, guardarVolver, leerVolver } from '../../hooks/volverTablero'
 
 const VolverTablero = () => {
@@ -19,8 +19,8 @@ const VolverTablero = () => {
 	}, [enDetalle, enGerente])
 	if (!volver) return null
 	return (
-		<Box component="nav" aria-label="Regresar" sx={{ maxWidth: 1320, mx: 'auto', px: { xs: 2, md: 4 }, pt: 1, bgcolor: colores.blanco }}>
-			<ButtonBase onClick={() => navigate(volver.url)} sx={{ color: colores.accion, fontSize: 14, fontWeight: 500, minHeight: 32, px: 1, mx: -1, borderRadius: '4px', '&:hover': { textDecoration: 'underline', bgcolor: colores.banda } }}>
+		<Box component="nav" aria-label="Regresar" sx={{ maxWidth: 1320, mx: 'auto', px: { xs: 2, md: 4 }, pt: 1, bgcolor: colores.lienzo }}>
+			<ButtonBase onClick={() => navigate(volver.url)} sx={{ color: colores.accion, fontSize: letra.cuerpo, fontWeight: 500, minHeight: 32, px: 1, mx: -1, borderRadius: esquinas.control, '&:hover': { textDecoration: 'underline', bgcolor: colores.banda } }}>
 				‹ Volver al {volver.nombre}
 			</ButtonBase>
 		</Box>

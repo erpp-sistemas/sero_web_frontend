@@ -9,14 +9,15 @@ import { Box, Typography } from '@mui/material'
 import mapboxgl from 'mapbox-gl'
 import 'mapbox-gl/dist/mapbox-gl.css'
 import { MAPBOX_TOKEN } from '../../../config/mapbox'
-import { colores } from '../../../tema/seroTheme'
+import { colores, esquinas, letra } from '../../../tema/nombres'
+import useColores from '../../../tema/useColores'
 import { DETALLE_WEBGL, crearMapa, quitarMapa } from '../../../utils/mapaSeguro'
 import { AvisoMapa } from '../../../components/mapa/LimiteMapa'
 import { estiloPor, hora, textoEstado } from './utilidades'
 
 const FUENTE = 'ultimas-visitas'
 
-const geojson = (puntos) => ({
+const geojson = (puntos, c) => ({
 	type: 'FeatureCollection',
 	features: puntos.map((p) => ({
 		type: 'Feature',
@@ -25,11 +26,11 @@ const geojson = (puntos) => ({
 			id: p.id_usuario,
 			nombre: p.nombre,
 			estado: p.estado,
-			relleno: estiloPor(p.estado).relleno,
-			borde: estiloPor(p.estado).borde,
-			radio: estiloPor(p.estado).radio,
-			grosor: estiloPor(p.estado).grosor,
-			opacidad: estiloPor(p.estado).opacidad,
+			relleno: estiloPor(p.estado, c).relleno,
+			borde: estiloPor(p.estado, c).borde,
+			radio: estiloPor(p.estado, c).radio,
+			grosor: estiloPor(p.estado, c).grosor,
+			opacidad: estiloPor(p.estado, c).opacidad,
 			ultima: hora(p.ultima_visita),
 			textoEstado: textoEstado(p),
 			resaltado: p.resaltado ? 1 : 0,
@@ -45,10 +46,10 @@ const encuadrar = (mapa, puntos) => {
 }
 
 const Leyenda = ({ estado, texto }) => {
-	const e = estiloPor(estado)
+	const e = estiloPor(estado, useColores())
 	const lado = e.radio * 2
 	return (
-		<Box component="span" sx={{ display: 'inline-flex', alignItems: 'center', gap: 0.75, fontSize: 12, color: colores.texto2 }}>
+		<Box component="span" sx={{ display: 'inline-flex', alignItems: 'center', gap: 0.75, fontSize: letra.nota, color: colores.texto2 }}>
 			<Box component="span" aria-hidden sx={{ width: lado, height: lado, borderRadius: '50%', bgcolor: e.opacidad ? e.relleno : 'transparent', border: `${e.grosor}px solid ${e.borde}`, boxSizing: 'border-box' }} />
 			{texto}
 		</Box>
@@ -62,6 +63,7 @@ const MapaHoy = ({ puntos, claveEncuadre, subtitulo = 'Cada punto es dónde regi
 	const listo = useRef(false)
 	const ultimoEncuadre = useRef(null)
 	const puntosRef = useRef(puntos)
+	const c = useColores()
 	// falla: null | 'token' (sin llave o rechazada) | 'webgl' (el navegador no pudo iniciarlo) | 'perdido' (perdió el contexto)
 	const [falla, setFalla] = useState(MAPBOX_TOKEN ? null : 'token')
 	const [intento, setIntento] = useState(0)
@@ -72,7 +74,7 @@ const MapaHoy = ({ puntos, claveEncuadre, subtitulo = 'Cada punto es dónde regi
 		mapboxgl.accessToken = MAPBOX_TOKEN
 		const m = crearMapa({
 			container: contenedor.current,
-			style: 'mapbox://styles/mapbox/light-v11',
+			style: c.mapa,
 			center: [-101.19, 19.70],
 			zoom: 11,
 			attributionControl: true,
@@ -86,7 +88,7 @@ const MapaHoy = ({ puntos, claveEncuadre, subtitulo = 'Cada punto es dónde regi
 				if (e?.error?.status === 401 || e?.error?.status === 403) setFalla('token')
 			})
 			m.on('load', () => {
-				m.addSource(FUENTE, { type: 'geojson', data: geojson(puntosRef.current) })
+				m.addSource(FUENTE, { type: 'geojson', data: geojson(puntosRef.current, c) })
 				m.addLayer({
 					id: FUENTE,
 					type: 'circle',
@@ -104,13 +106,13 @@ const MapaHoy = ({ puntos, claveEncuadre, subtitulo = 'Cada punto es dónde regi
 					const p = e.features?.[0]?.properties
 					if (!p) return
 					const nodo = document.createElement('div')
-					nodo.style.font = "13px 'Inter Tight', sans-serif"
-					nodo.style.color = colores.tinta
+					nodo.style.font = `${c.letra.apoyo}px ${c.fuente}`
+					nodo.style.color = c.tinta
 					const nombre = document.createElement('strong')
 					nombre.style.fontWeight = '500'
 					nombre.textContent = p.nombre
 					const detalle = document.createElement('div')
-					detalle.style.color = colores.texto2
+					detalle.style.color = c.texto2
 					detalle.textContent = `Última visita (${p.ultima}) · ${p.textoEstado}`
 					nodo.append(nombre, detalle)
 					new mapboxgl.Popup({ closeButton: false, offset: 10 }).setLngLat(e.lngLat).setDOMContent(nodo).addTo(m)
@@ -130,7 +132,7 @@ const MapaHoy = ({ puntos, claveEncuadre, subtitulo = 'Cada punto es dónde regi
 			quitarMapa(m)
 			mapa.current = null
 		}
-	}, [intento])
+	}, [intento, c])
 
 	// Si falla, el mapa se quita de inmediato (libera su contexto WebGL); "Reintentar" lo vuelve a crear.
 	useEffect(() => {
@@ -144,19 +146,19 @@ const MapaHoy = ({ puntos, claveEncuadre, subtitulo = 'Cada punto es dónde regi
 	useEffect(() => {
 		const m = mapa.current
 		if (!m || !listo.current) return
-		m.getSource(FUENTE)?.setData(geojson(puntos))
+		m.getSource(FUENTE)?.setData(geojson(puntos, c))
 		if (ultimoEncuadre.current !== claveEncuadre) {
 			ultimoEncuadre.current = claveEncuadre
 			encuadrar(m, puntos)
 		}
-	}, [puntos, claveEncuadre])
+	}, [puntos, claveEncuadre, c])
 
 	return (
 		<Box component="section" aria-labelledby="titulo-mapa" sx={{ minWidth: 0 }}>
 			<Typography id="titulo-mapa" variant="h2" component="h2" sx={{ color: colores.tinta, mb: 0.5 }}>
 				Última visita de cada gestor
 			</Typography>
-			<Typography sx={{ fontSize: 13, color: colores.texto3, mb: 1.5 }}>
+			<Typography sx={{ fontSize: letra.apoyo, color: colores.texto3, mb: 1.5 }}>
 				{subtitulo}
 			</Typography>
 			{falla === 'token' ? (
@@ -169,13 +171,13 @@ const MapaHoy = ({ puntos, claveEncuadre, subtitulo = 'Cada punto es dónde regi
 					onReintentar={() => { setFalla(null); setIntento((i) => i + 1) }}
 				/>
 			) : (
-				<Box ref={contenedor} role="region" aria-label="Mapa de la última visita de cada gestor" sx={{ height: 360, border: `1px solid ${colores.linea}`, borderRadius: '4px', overflow: 'hidden' }} />
+				<Box ref={contenedor} role="region" aria-label="Mapa de la última visita de cada gestor" sx={{ height: 360, border: `1px solid ${colores.linea}`, borderRadius: esquinas.control, overflow: 'hidden' }} />
 			)}
 			<Box sx={{ display: 'flex', flexWrap: 'wrap', gap: 2, mt: 1 }}>
 				<Leyenda estado="trabajando" texto="Trabajando" />
 				<Leyenda estado="sin_actividad" texto="Sin actividad" />
 				<Leyenda estado="termino" texto="Terminó" />
-				{puntos.length === 0 && <Typography component="span" sx={{ fontSize: 12, color: colores.texto3 }}>Aún no hay visitas hoy.</Typography>}
+				{puntos.length === 0 && <Typography component="span" sx={{ fontSize: letra.nota, color: colores.texto3 }}>Aún no hay visitas hoy.</Typography>}
 			</Box>
 		</Box>
 	)

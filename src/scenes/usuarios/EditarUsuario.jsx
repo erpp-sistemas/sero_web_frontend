@@ -39,7 +39,7 @@ import ErrorOutlineIcon from '@mui/icons-material/ErrorOutline'
 import LockOutlinedIcon from '@mui/icons-material/LockOutlined'
 import PersonOffOutlinedIcon from '@mui/icons-material/PersonOffOutlined'
 import TemaSero from '../../tema/TemaSero'
-import { colores } from '../../tema/seroTheme'
+import { colores, esquinas, letra, pesoLetra, sombras } from '../../tema/nombres'
 import useMisPermisos from '../../hooks/useMisPermisos'
 import { subirArchivo } from '../../api/uploads'
 import {
@@ -108,13 +108,13 @@ const Seccion = ({ numero, titulo, descripcion, children, accion }) => (
 	<Box component="section" aria-labelledby={`seccion-${numero}`} sx={{ py: 4, borderTop: `1px solid ${colores.linea}`, '&:first-of-type': { borderTop: 0, pt: 0 } }}>
 		<Box sx={{ display: 'flex', alignItems: 'flex-start', justifyContent: 'space-between', gap: 2, mb: 2.5, flexWrap: 'wrap' }}>
 			<Box>
-				<Typography id={`seccion-${numero}`} component="h2" sx={{ fontSize: 20, fontWeight: 300, letterSpacing: '-0.01em', color: colores.tinta }}>
+				<Typography id={`seccion-${numero}`} component="h2" sx={{ fontSize: letra.seccion, fontWeight: pesoLetra.titulo, letterSpacing: '-0.01em', color: colores.tinta }}>
 					<Box component="span" sx={{ color: colores.texto3, mr: 1.5, fontFeatureSettings: '"tnum"' }}>
 						{numero}
 					</Box>
 					{titulo}
 				</Typography>
-				{descripcion && <Typography sx={{ fontSize: 14, color: colores.texto2, mt: 0.5 }}>{descripcion}</Typography>}
+				{descripcion && <Typography sx={{ fontSize: letra.cuerpo, color: colores.texto2, mt: 0.5 }}>{descripcion}</Typography>}
 			</Box>
 			{accion}
 		</Box>
@@ -635,7 +635,7 @@ const EditarUsuario = () => {
 		// S02-H2.6: activar y desactivar piden usuarios.deactivate (decisión 5; lo tiene quien tenía usuarios.update)
 		!esNuevo && original && misPermisos.puede('usuarios', 'deactivate') && !fueraDeNivel ? (
 			original.activo ? (
-				<Button variant="outlined" onClick={() => setDialogo('desactivar')} disabled={guardando || original.id_usuario === misPermisos.idUsuario} sx={{ color: '#B42318', borderColor: '#F3C5C1', ...focoVisible }}>
+				<Button variant="outlined" onClick={() => setDialogo('desactivar')} disabled={guardando || original.id_usuario === misPermisos.idUsuario} sx={{ color: colores.error, borderColor: colores.errorLinea, ...focoVisible }}>
 					Desactivar
 				</Button>
 			) : (
@@ -656,7 +656,7 @@ const EditarUsuario = () => {
 					py: { xs: 3, md: 4 },
 					maxWidth: 1320,
 					mx: 'auto',
-					bgcolor: colores.blanco,
+					bgcolor: colores.lienzo,
 					// Solo lectura: los datos se leen bien (no en el gris de deshabilitado, que no llega a 3:1)
 					'& .MuiInputBase-input.Mui-disabled, & .MuiSelect-select.Mui-disabled': { WebkitTextFillColor: colores.texto2, color: colores.texto2 },
 				}}
@@ -721,12 +721,12 @@ const EditarUsuario = () => {
 						<Box>
 							{/* S07-b: alta rápida: empezar copiando los accesos de alguien parecido */}
 							{esNuevo && !soloLectura && (
-								<Box sx={{ display: 'flex', alignItems: 'center', gap: 2, flexWrap: 'wrap', border: `1px solid ${colores.linea}`, bgcolor: colores.banda, borderRadius: '4px', p: 2, mb: 3 }}>
+								<Box sx={{ display: 'flex', alignItems: 'center', gap: 2, flexWrap: 'wrap', border: `1px solid ${colores.linea}`, bgcolor: colores.banda, borderRadius: esquinas.tarjeta, p: 2, mb: 3 }}>
 									<Box sx={{ flex: 1, minWidth: 240 }}>
-										<Typography sx={{ fontSize: 15, fontWeight: 500, color: colores.tinta }}>¿Es parecida a alguien que ya existe?</Typography>
-										<Typography sx={{ fontSize: 13, color: colores.texto2 }}>Copia su rol, jefe, plazas, procesos y accesos; tú solo escribes nombre, correo y contraseña.</Typography>
+										<Typography sx={{ fontSize: letra.lectura, fontWeight: 500, color: colores.tinta }}>¿Es parecida a alguien que ya existe?</Typography>
+										<Typography sx={{ fontSize: letra.apoyo, color: colores.texto2 }}>Copia su rol, jefe, plazas, procesos y accesos; tú solo escribes nombre, correo y contraseña.</Typography>
 									</Box>
-									<Button variant="outlined" startIcon={<ContentCopyOutlinedIcon />} onClick={() => setDialogo('copiar')} sx={{ height: 36, bgcolor: colores.blanco, ...focoVisible }}>
+									<Button variant="outlined" startIcon={<ContentCopyOutlinedIcon />} onClick={() => setDialogo('copiar')} sx={{ height: 36, bgcolor: colores.tarjeta, ...focoVisible }}>
 										Copiar de otra persona
 									</Button>
 								</Box>
@@ -760,7 +760,7 @@ const EditarUsuario = () => {
 										<OutlinedInput id="usuario-fecha_nacimiento" type="date" value={form.fecha_nacimiento} onChange={(e) => poner('fecha_nacimiento')(e.target.value)} fullWidth disabled={soloLectura} sx={estiloInput} />
 									</Campo>
 									<Campo id="usuario-id_sexo" etiqueta="Sexo" obligatorio error={errores.id_sexo}>
-										<Select id="usuario-id_sexo" value={form.id_sexo} onChange={(e) => poner('id_sexo')(e.target.value)} displayEmpty fullWidth disabled={soloLectura} error={Boolean(errores.id_sexo)} sx={{ height: 40, fontSize: 14 }} inputProps={{ 'aria-labelledby': undefined }}>
+										<Select id="usuario-id_sexo" value={form.id_sexo} onChange={(e) => poner('id_sexo')(e.target.value)} displayEmpty fullWidth disabled={soloLectura} error={Boolean(errores.id_sexo)} sx={{ height: 40, fontSize: letra.cuerpo }} inputProps={{ 'aria-labelledby': undefined }}>
 											<MenuItem value="" disabled>
 												Elige
 											</MenuItem>
@@ -849,7 +849,7 @@ const EditarUsuario = () => {
 								}
 							>
 								{errores.id_rol && (
-									<Typography role="alert" sx={{ fontSize: 12, color: '#B42318', mb: 1 }}>
+									<Typography role="alert" sx={{ fontSize: letra.nota, color: colores.error, mb: 1 }}>
 										{errores.id_rol}
 									</Typography>
 								)}
@@ -866,20 +866,20 @@ const EditarUsuario = () => {
 													alignItems: 'flex-start',
 													p: 1.5,
 													border: `1px solid ${elegido ? colores.marino : colores.linea}`,
-													bgcolor: elegido ? colores.seleccion : colores.blanco,
-													borderRadius: '4px',
+													bgcolor: elegido ? colores.seleccion : colores.tarjeta,
+													borderRadius: esquinas.tarjeta,
 													cursor: soloLectura ? 'default' : 'pointer',
 													'&:focus-within': { outline: `2px solid ${colores.marino}`, outlineOffset: 2 },
 												}}
 											>
 												<Radio checked={elegido} onChange={() => cambiarRol(r.id_rol)} value={r.id_rol} name="rol" disabled={soloLectura} size="small" sx={{ p: 0.25, color: colores.borde, '&.Mui-checked': { color: colores.marino } }} />
 												<Box>
-													<Typography sx={{ fontSize: 14, fontWeight: 500, color: colores.tinta }}>
+													<Typography sx={{ fontSize: letra.cuerpo, fontWeight: 500, color: colores.tinta }}>
 														{r.nombre}
-														{r.es_heredado && <Typography component="span" sx={{ fontSize: 12, color: colores.texto3, fontWeight: 400 }}> · heredado</Typography>}
-														{r.solo_app && <Typography component="span" sx={{ fontSize: 12, color: colores.texto3, fontWeight: 400 }}> · solo app</Typography>}
+														{r.es_heredado && <Typography component="span" sx={{ fontSize: letra.nota, color: colores.texto3, fontWeight: 400 }}> · heredado</Typography>}
+														{r.solo_app && <Typography component="span" sx={{ fontSize: letra.nota, color: colores.texto3, fontWeight: 400 }}> · solo app</Typography>}
 													</Typography>
-													{r.descripcion && <Typography sx={{ fontSize: 13, color: colores.texto2 }}>{r.descripcion}</Typography>}
+													{r.descripcion && <Typography sx={{ fontSize: letra.apoyo, color: colores.texto2 }}>{r.descripcion}</Typography>}
 												</Box>
 											</Box>
 										)
@@ -900,7 +900,7 @@ const EditarUsuario = () => {
 											disabled={soloLectura}
 											size="small"
 											fullWidth
-											sx={{ height: 40, bgcolor: colores.blanco }}
+											sx={{ height: 40, bgcolor: colores.tarjeta }}
 										>
 											<MenuItem value="">Los del rol {rolElegido.nombre}</MenuItem>
 											{personalizadosDelRol.map((r) => (
@@ -925,7 +925,7 @@ const EditarUsuario = () => {
 										clearText="Quitar jefe"
 										loadingText="Cargando…"
 										ListboxProps={{ style: { maxHeight: 264 } }}
-										slotProps={{ popper: { placement: 'bottom-start', sx: { zIndex: 1300 } }, paper: { sx: { border: `1px solid ${colores.linea}`, boxShadow: '0 8px 24px rgba(15,35,64,.10)' } } }}
+										slotProps={{ popper: { placement: 'bottom-start', sx: { zIndex: 1300 } }, paper: { sx: { border: `1px solid ${colores.linea}`, boxShadow: sombras.calendario } } }}
 										value={jefeElegido}
 										onChange={(_, v) => poner('id_supervisor')(v?.id_usuario ?? null)}
 										getOptionLabel={(o) => o.nombre ?? ''}
@@ -933,8 +933,8 @@ const EditarUsuario = () => {
 										renderOption={(props, o) => (
 											<li {...props} key={o.id_usuario}>
 												<Box>
-													<Typography sx={{ fontSize: 14 }}>{o.nombre}</Typography>
-													{o.rol && <Typography sx={{ fontSize: 12, color: colores.texto3 }}>{o.rol}</Typography>}
+													<Typography sx={{ fontSize: letra.cuerpo }}>{o.nombre}</Typography>
+													{o.rol && <Typography sx={{ fontSize: letra.nota, color: colores.texto3 }}>{o.rol}</Typography>}
 												</Box>
 											</li>
 										)}
@@ -949,7 +949,7 @@ const EditarUsuario = () => {
 							<Seccion numero={3} titulo="Dónde trabaja" descripcion="Plazas, servicios y procesos que puede ver.">
 								<Box id="usuario-alcance" tabIndex={-1} sx={{ outline: 'none' }}>
 									{errores.alcance && (
-										<Typography role="alert" sx={{ fontSize: 12, color: '#B42318', mb: 1 }}>
+										<Typography role="alert" sx={{ fontSize: letra.nota, color: colores.error, mb: 1 }}>
 											{errores.alcance}
 										</Typography>
 									)}
@@ -982,7 +982,7 @@ const EditarUsuario = () => {
 											!soloLectura && (
 												<Box sx={{ display: 'flex', gap: 1, flexWrap: 'wrap', alignItems: 'center' }}>
 													{!esPropio && (
-														<Button size="small" variant="outlined" onClick={() => poner('acceso_web')(false)} sx={{ height: 30, bgcolor: colores.blanco }}>
+														<Button size="small" variant="outlined" onClick={() => poner('acceso_web')(false)} sx={{ height: 30, bgcolor: colores.tarjeta }}>
 															Quitar acceso a la web
 														</Button>
 													)}
@@ -993,7 +993,7 @@ const EditarUsuario = () => {
 															document.getElementById('seccion-2')?.scrollIntoView({ behavior: 'smooth', block: 'start' })
 															document.querySelector('#usuario-id_rol input[type=radio]:checked')?.focus()
 														}}
-														sx={{ height: 30, bgcolor: colores.blanco }}
+														sx={{ height: 30, bgcolor: colores.tarjeta }}
 													>
 														Cambiar el rol
 													</Button>
@@ -1034,15 +1034,15 @@ const EditarUsuario = () => {
 										puedeDar={(codigo) => misPermisos.permisos.has(codigo) || base.has(codigo) || concedidosAntes.has(codigo)}
 									/>
 								) : (
-									<Typography sx={{ fontSize: 14, color: colores.texto2 }}>Elige un rol para ver sus permisos.</Typography>
+									<Typography sx={{ fontSize: letra.cuerpo, color: colores.texto2 }}>Elige un rol para ver sus permisos.</Typography>
 								)}
 							</Seccion>
 						</Box>
 
 						{/* Resumen lateral */}
-						<Box component="aside" aria-label="Resumen" sx={{ position: { lg: 'sticky' }, top: { lg: 24 }, border: `1px solid ${colores.linea}`, borderRadius: '4px', p: 3, bgcolor: colores.banda }}>
-							<Typography sx={{ fontSize: 12, textTransform: 'uppercase', letterSpacing: '0.04em', color: colores.texto3, mb: 1.5 }}>Resumen</Typography>
-							<Box component="ul" sx={{ m: 0, pl: 2.5, display: 'grid', gap: 1, fontSize: 14, color: colores.tinta, '& li::marker': { color: colores.texto3 } }}>
+						<Box component="aside" aria-label="Resumen" sx={{ position: { lg: 'sticky' }, top: { lg: 24 }, border: `1px solid ${colores.linea}`, borderRadius: esquinas.tarjeta, p: 3, bgcolor: colores.banda }}>
+							<Typography sx={{ fontSize: letra.nota, textTransform: 'uppercase', letterSpacing: '0.04em', color: colores.texto3, mb: 1.5 }}>Resumen</Typography>
+							<Box component="ul" sx={{ m: 0, pl: 2.5, display: 'grid', gap: 1, fontSize: letra.cuerpo, color: colores.tinta, '& li::marker': { color: colores.texto3 } }}>
 								<li>{form.nombre.trim() ? `${nombreCompleto(form)}` : 'Sin nombre todavía'}{!esNuevo && original && !original.activo ? ' (desactivado)' : ''}.</li>
 								<li>{rolElegido ? `Es ${rolElegido.nombre}${personalizadoElegido ? `, con los permisos web de “${personalizadoElegido.nombre}”` : ''}.` : 'Sin rol.'}</li>
 								<li>
@@ -1062,14 +1062,14 @@ const EditarUsuario = () => {
 
 				{/* Barra de guardar */}
 				{!estadoPantalla && !soloLectura && (
-					<Box sx={{ position: 'sticky', bottom: 0, mt: 3, py: 2, bgcolor: colores.blanco, borderTop: `1px solid ${colores.linea}`, display: 'flex', gap: 1, justifyContent: 'flex-end', zIndex: 2 }}>
+					<Box sx={{ position: 'sticky', bottom: 0, mt: 3, py: 2, bgcolor: colores.lienzo, borderTop: `1px solid ${colores.linea}`, display: 'flex', gap: 1, justifyContent: 'flex-end', zIndex: 2 }}>
 						<Button variant="outlined" onClick={() => navigate('/usuarios')} disabled={guardando} sx={focoVisible}>
 							Cancelar
 						</Button>
 						<Button type="submit" variant="contained" aria-disabled={guardando} sx={{ minWidth: 140, ...focoVisible, '&[aria-disabled="true"]': { opacity: 0.75, cursor: 'progress' } }}>
 							{guardando ? (
 								<>
-									<CircularProgress size={16} thickness={5} sx={{ color: colores.blanco, mr: 1 }} />
+									<CircularProgress size={16} thickness={5} sx={{ color: colores.sobreAccion, mr: 1 }} />
 									Guardando…
 								</>
 							) : esNuevo ? (
@@ -1120,14 +1120,14 @@ const EditarUsuario = () => {
 
 // Fila con apagador (acceso web / app). Si está desactivado a propósito, dice por qué.
 const FilaApagador = ({ id, titulo, descripcion, encendido, motivo, ocupado, onCambiar }) => (
-	<Box sx={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 2, p: 1.5, border: `1px solid ${colores.linea}`, borderRadius: '4px' }}>
+	<Box sx={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 2, p: 1.5, border: `1px solid ${colores.linea}`, borderRadius: esquinas.tarjeta }}>
 		<Box sx={{ minWidth: 0 }}>
-			<Typography component="label" htmlFor={id} sx={{ fontSize: 14, fontWeight: 500, color: colores.tinta }}>
+			<Typography component="label" htmlFor={id} sx={{ fontSize: letra.cuerpo, fontWeight: 500, color: colores.tinta }}>
 				{titulo}
 			</Typography>
-			<Typography sx={{ fontSize: 13, color: colores.texto2 }}>{descripcion}</Typography>
+			<Typography sx={{ fontSize: letra.apoyo, color: colores.texto2 }}>{descripcion}</Typography>
 			{motivo && (
-				<Typography id={`${id}-motivo`} sx={{ fontSize: 12, color: colores.texto3, mt: 0.25 }}>
+				<Typography id={`${id}-motivo`} sx={{ fontSize: letra.nota, color: colores.texto3, mt: 0.25 }}>
 					{motivo}
 				</Typography>
 			)}
@@ -1156,15 +1156,15 @@ FilaApagador.propTypes = {
 
 const DialogoConfirmar = ({ abierto, titulo, texto, confirmar, peligro, ocupado, onCerrar, onConfirmar }) => (
 	<Dialog open={abierto} onClose={ocupado ? undefined : onCerrar} maxWidth="xs" fullWidth>
-		<DialogTitle sx={{ fontSize: 18, fontWeight: 500 }}>{titulo}</DialogTitle>
+		<DialogTitle sx={{ fontSize: letra.subtitulo, fontWeight: 500 }}>{titulo}</DialogTitle>
 		<DialogContent>
-			<Typography sx={{ fontSize: 14, color: colores.texto2 }}>{texto}</Typography>
+			<Typography sx={{ fontSize: letra.cuerpo, color: colores.texto2 }}>{texto}</Typography>
 		</DialogContent>
 		<DialogActions sx={{ px: 3, pb: 2 }}>
 			<Button variant="outlined" onClick={onCerrar} disabled={ocupado}>
 				Cancelar
 			</Button>
-			<Button variant="contained" onClick={onConfirmar} disabled={ocupado} sx={peligro ? { bgcolor: '#B42318', color: '#FFFFFF', '&:hover': { bgcolor: '#912018' } } : undefined}>
+			<Button variant="contained" onClick={onConfirmar} disabled={ocupado} sx={peligro ? { bgcolor: colores.error, color: colores.sobreAccion, '&:hover': { bgcolor: colores.errorHover } } : undefined}>
 				{ocupado ? 'Un momento…' : confirmar}
 			</Button>
 		</DialogActions>
@@ -1194,9 +1194,9 @@ const DialogoApp = ({ abierto, ocupado, onCerrar, onConfirmar }) => {
 	return (
 		<Dialog open={abierto} onClose={ocupado ? undefined : onCerrar} maxWidth="xs" fullWidth>
 			<Box component="form" noValidate onSubmit={enviar}>
-				<DialogTitle sx={{ fontSize: 18, fontWeight: 500 }}>Dar acceso a la app</DialogTitle>
+				<DialogTitle sx={{ fontSize: letra.subtitulo, fontWeight: 500 }}>Dar acceso a la app</DialogTitle>
 				<DialogContent sx={{ display: 'grid', gap: 2 }}>
-					<Typography sx={{ fontSize: 14, color: colores.texto2 }}>La app pide una contraseña. Esta será también su contraseña de la web.</Typography>
+					<Typography sx={{ fontSize: letra.cuerpo, color: colores.texto2 }}>La app pide una contraseña. Esta será también su contraseña de la web.</Typography>
 					<Campo id="app-c1" etiqueta="Contraseña" error={error}>
 						<CampoContrasena id="app-c1" valor={c1} onCambiar={setC1} error={error} />
 					</Campo>
@@ -1247,9 +1247,9 @@ const DialogoCopiar = ({ abierto, excluir, onCerrar, onCopiar }) => {
 	}
 	return (
 		<Dialog open={abierto} onClose={onCerrar} maxWidth="sm" fullWidth>
-			<DialogTitle sx={{ fontSize: 18, fontWeight: 500 }}>Copiar accesos de otro usuario</DialogTitle>
+			<DialogTitle sx={{ fontSize: letra.subtitulo, fontWeight: 500 }}>Copiar accesos de otro usuario</DialogTitle>
 			<DialogContent sx={{ display: 'grid', gap: 2 }}>
-				<Typography sx={{ fontSize: 14, color: colores.texto2 }}>Se copian su rol, plazas y procesos, jefe directo, excepciones y acceso (web y, en un alta, app). Los datos personales y la contraseña no.</Typography>
+				<Typography sx={{ fontSize: letra.cuerpo, color: colores.texto2 }}>Se copian su rol, plazas y procesos, jefe directo, excepciones y acceso (web y, en un alta, app). Los datos personales y la contraseña no.</Typography>
 				<Campo id="copiar-de" etiqueta="Copiar de" error={error}>
 					<Autocomplete
 						id="copiar-de"

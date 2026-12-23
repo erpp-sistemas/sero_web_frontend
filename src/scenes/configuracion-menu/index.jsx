@@ -15,7 +15,7 @@ import AddIcon from '@mui/icons-material/Add'
 import LockOutlinedIcon from '@mui/icons-material/LockOutlined'
 import ErrorOutlineIcon from '@mui/icons-material/ErrorOutline'
 import TemaSero from '../../tema/TemaSero'
-import { colores } from '../../tema/seroTheme'
+import { colores, esquinas, iconos, letra } from '../../tema/nombres'
 import useMisPermisos from '../../hooks/useMisPermisos'
 import { mensajeDeError } from '../../api/usuariosAdmin'
 import {
@@ -59,28 +59,28 @@ const GruposFijos = ({ fijas, secciones, roles }) => {
 		g.items.push(f)
 	}
 	return (
-		<Box component="section" aria-label="Opciones fijas" sx={{ border: `1px dashed ${colores.borde}`, borderRadius: '4px', bgcolor: colores.banda, p: 1.5, mt: 2 }}>
+		<Box component="section" aria-label="Opciones fijas" sx={{ border: `1px dashed ${colores.borde}`, borderRadius: esquinas.tarjeta, bgcolor: colores.banda, p: 1.5, mt: 2 }}>
 			<Box sx={{ display: 'flex', gap: 1, alignItems: 'center' }}>
-				<LockOutlinedIcon sx={{ fontSize: 18, color: colores.texto3 }} />
-				<Typography component="h2" sx={{ fontSize: 15, fontWeight: 600, color: colores.tinta }}>Fijas: las agrega el código del menú</Typography>
+				<LockOutlinedIcon sx={{ fontSize: iconos.medio, color: colores.texto3 }} />
+				<Typography component="h2" sx={{ fontSize: letra.lectura, fontWeight: 600, color: colores.tinta }}>Fijas: las agrega el código del menú</Typography>
 			</Box>
-			<Typography sx={{ fontSize: 13, color: colores.texto2, mt: 0.5, mb: 1 }}>
+			<Typography sx={{ fontSize: letra.apoyo, color: colores.texto2, mt: 0.5, mb: 1 }}>
 				Estas opciones no se editan aquí: las agrega el código del menú lateral, según la condición de cada una. Para cambiarlas, pídelo al equipo de desarrollo.
 			</Typography>
 			{grupos.map((g) => (
 				<Box key={`${g.nombre}-${g.dentro ?? ''}`} sx={{ mt: 1 }}>
-					<Typography sx={{ fontSize: 13, fontWeight: 600, color: colores.texto2 }}>
+					<Typography sx={{ fontSize: letra.apoyo, fontWeight: 600, color: colores.texto2 }}>
 						{g.dentro ? `Dentro de "${g.nombre}"` : g.nombre}
 					</Typography>
 					{g.items.map((f) => (
 						<Box key={f.id} sx={{ display: 'flex', gap: 1, alignItems: 'flex-start', pl: 1, py: 0.5 }}>
-							<IconoMenu nombre={f.icono} sx={{ fontSize: 18, color: colores.texto3, mt: '2px' }} />
+							<IconoMenu nombre={f.icono} sx={{ fontSize: iconos.medio, color: colores.texto3, mt: '2px' }} />
 							<Box>
-								<Typography sx={{ fontSize: 14, color: colores.tinta }}>
+								<Typography sx={{ fontSize: letra.cuerpo, color: colores.tinta }}>
 									{f.nombre}
-									<Typography component="span" sx={{ fontSize: 12, color: colores.texto3, ml: 1 }}>{f.ruta}</Typography>
+									<Typography component="span" sx={{ fontSize: letra.nota, color: colores.texto3, ml: 1 }}>{f.ruta}</Typography>
 								</Typography>
-								<Typography sx={{ fontSize: 12, color: colores.texto2 }}>
+								<Typography sx={{ fontSize: letra.nota, color: colores.texto2 }}>
 									{f.condicion}. Hoy la ven: {f.roles_ver.length ? textoRoles(f.roles_ver, roles, 3) : 'ningún rol por su permiso'}
 								</Typography>
 							</Box>
@@ -230,7 +230,7 @@ const ConfiguracionMenu = () => {
 				{pestana === 'secciones' ? (
 					<Box sx={{ display: 'grid', gap: 2, gridTemplateColumns: { xs: '1fr', lg: 'minmax(0, 1fr) 300px' }, alignItems: 'start' }}>
 						<Box>
-							<Typography sx={{ fontSize: 13, color: colores.texto2, mb: 1.5 }}>
+							<Typography sx={{ fontSize: letra.apoyo, color: colores.texto2, mb: 1.5 }}>
 								Aquí decides dónde y cómo se ve cada pantalla. Quién la ve lo deciden sus permisos en{' '}
 								<Link component={RouterLink} to="/roles-y-permisos">Roles y permisos</Link>. Una sección se muestra si tiene al menos una opción visible. Cada cambio se guarda al momento y se puede deshacer.
 							</Typography>

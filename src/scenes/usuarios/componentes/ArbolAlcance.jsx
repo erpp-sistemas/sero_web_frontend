@@ -6,7 +6,7 @@ import { Box, ButtonBase, Checkbox, InputAdornment, OutlinedInput, Typography } 
 import SearchIcon from '@mui/icons-material/Search'
 import ExpandMoreIcon from '@mui/icons-material/ExpandMore'
 import ChevronRightIcon from '@mui/icons-material/ChevronRight'
-import { colores } from '../../../tema/seroTheme'
+import { colores, esquinas, letra } from '../../../tema/nombres'
 import { claveAlcance, focoVisible } from './utilidades'
 
 const normalizar = (t) =>
@@ -22,7 +22,7 @@ const Fila = ({ nivel, etiqueta, conteo, estado, onCambiar, abierto, onAlternar,
 				onClick={onAlternar}
 				aria-label={abierto ? `Cerrar ${etiqueta}` : `Abrir ${etiqueta}`}
 				aria-expanded={abierto}
-				sx={{ width: 28, height: 28, borderRadius: '4px', color: colores.texto2, ...focoVisible }}
+				sx={{ width: 28, height: 28, borderRadius: esquinas.control, color: colores.texto2, ...focoVisible }}
 			>
 				{abierto ? <ExpandMoreIcon fontSize="small" /> : <ChevronRightIcon fontSize="small" />}
 			</ButtonBase>
@@ -38,10 +38,10 @@ const Fila = ({ nivel, etiqueta, conteo, estado, onCambiar, abierto, onAlternar,
 			disabled={deshabilitado}
 			sx={{ p: 0.5, color: colores.borde, '&.Mui-checked, &.MuiCheckbox-indeterminate': { color: colores.marino } }}
 		/>
-		<Typography component="label" htmlFor={id} sx={{ fontSize: 14, color: colores.tinta, cursor: deshabilitado ? 'default' : 'pointer', flex: 1, minWidth: 0, py: 0.5 }}>
+		<Typography component="label" htmlFor={id} sx={{ fontSize: letra.cuerpo, color: colores.tinta, cursor: deshabilitado ? 'default' : 'pointer', flex: 1, minWidth: 0, py: 0.5 }}>
 			{etiqueta}
 		</Typography>
-		{conteo && <Typography sx={{ fontSize: 12, color: colores.texto3, pr: 1.5, whiteSpace: 'nowrap' }}>{conteo}</Typography>}
+		{conteo && <Typography sx={{ fontSize: letra.nota, color: colores.texto3, pr: 1.5, whiteSpace: 'nowrap' }}>{conteo}</Typography>}
 	</Box>
 )
 
@@ -124,11 +124,11 @@ const ArbolAlcance = ({ arbol, seleccion, onCambiar, deshabilitado, permitidas =
 						<SearchIcon fontSize="small" sx={{ color: colores.texto3 }} />
 					</InputAdornment>
 				}
-				sx={{ height: 36, fontSize: 14, width: '100%', mb: 1 }}
+				sx={{ height: 36, fontSize: letra.cuerpo, width: '100%', mb: 1 }}
 			/>
-			<Box sx={{ border: `1px solid ${colores.linea}`, borderRadius: '4px', maxHeight: 360, overflowY: 'auto', py: 0.5 }}>
+			<Box sx={{ border: `1px solid ${colores.linea}`, borderRadius: esquinas.tarjeta, maxHeight: 360, overflowY: 'auto', py: 0.5 }}>
 				{arbolVisible.length === 0 && (
-					<Typography sx={{ p: 2, color: colores.texto2, fontSize: 14 }}>{arbol.length ? 'Nada coincide con la búsqueda.' : 'No hay plazas activas con servicios y procesos.'}</Typography>
+					<Typography sx={{ p: 2, color: colores.texto2, fontSize: letra.cuerpo }}>{arbol.length ? 'Nada coincide con la búsqueda.' : 'No hay plazas activas con servicios y procesos.'}</Typography>
 				)}
 				{arbolVisible.map((p) => {
 					const ep = estadoDe(clavesDe(p))

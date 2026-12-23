@@ -2,7 +2,7 @@
 import { useState } from 'react'
 import PropTypes from 'prop-types'
 import { Button, Dialog, DialogActions, DialogContent, DialogTitle, Typography } from '@mui/material'
-import { colores } from '../../../tema/seroTheme'
+import { colores, letra, pesoLetra } from '../../../tema/nombres'
 
 const DialogoConfirmar = ({ abierto, titulo, texto, confirmar, peligro, onCerrar, onConfirmar }) => {
 	const [enviando, setEnviando] = useState(false)
@@ -16,11 +16,11 @@ const DialogoConfirmar = ({ abierto, titulo, texto, confirmar, peligro, onCerrar
 	}
 	return (
 		<Dialog open={abierto} onClose={enviando ? undefined : onCerrar} maxWidth="xs" fullWidth aria-labelledby="confirmar-titulo">
-			<DialogTitle id="confirmar-titulo" sx={{ fontWeight: 300, fontSize: 22, color: colores.tinta }}>
+			<DialogTitle id="confirmar-titulo" sx={{ fontWeight: pesoLetra.titulo, fontSize: letra.seccionGrande, color: colores.tinta }}>
 				{titulo}
 			</DialogTitle>
 			<DialogContent>
-				<Typography sx={{ fontSize: 14, color: colores.texto2 }}>{texto}</Typography>
+				<Typography sx={{ fontSize: letra.cuerpo, color: colores.texto2 }}>{texto}</Typography>
 			</DialogContent>
 			<DialogActions sx={{ px: 3, pb: 2 }}>
 				<Button variant="outlined" onClick={onCerrar} disabled={enviando}>
@@ -30,7 +30,7 @@ const DialogoConfirmar = ({ abierto, titulo, texto, confirmar, peligro, onCerrar
 					variant="contained"
 					onClick={ejecutar}
 					disabled={enviando}
-					sx={peligro ? { bgcolor: '#B42318', color: '#FFFFFF', '&:hover': { bgcolor: '#8F1C13' } } : undefined}
+					sx={peligro ? { bgcolor: colores.error, color: colores.sobreAccion, '&:hover': { bgcolor: colores.errorPresionado } } : undefined}
 				>
 					{enviando ? 'Un momento…' : confirmar}
 				</Button>

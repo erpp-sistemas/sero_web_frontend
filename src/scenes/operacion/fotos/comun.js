@@ -1,3 +1,5 @@
+import { fuentes, letra } from '../../../tema/nombres'
+
 // S05-H5.16 Operación › Fotos de las visitas: lo común a las formas de subir (plan docs/sprints/S05-H5.16-fotos-plan.md).
 export const MAX_BYTES = 8 * 1024 * 1024
 export const EXTENSIONES = /\.(jpe?g|png|webp)$/i
@@ -7,7 +9,7 @@ export const TEXTO_HEIC = 'Es una foto de iPhone (HEIC). Pídela en JPG.'
 export const ACEPTA = 'image/jpeg,image/png,image/webp,.heic,.heif'
 export const NOMBRE_FORMA = { una: 'Una por una', nombre: 'Archivos con nombre', captura: 'Captura rápida' }
 export const TIPO_TEXTO = { fachada: 'Fachada', evidencia: 'Evidencia' }
-export const mono = { fontFamily: "'JetBrains Mono', ui-monospace, monospace", fontSize: 13 }
+export const mono = { fontFamily: fuentes.mono, fontSize: letra.apoyo }
 
 // null si la foto se puede subir; si no, el motivo en palabras.
 export const revisarArchivo = (nombre, tamano) => {

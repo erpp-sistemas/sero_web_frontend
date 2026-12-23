@@ -2,7 +2,7 @@
 // fecha en el nombre (solo CUENTA TIPO) buscan la visita de ese día; si el nombre trae la suya, gana la del nombre.
 import PropTypes from 'prop-types'
 import { Box, Button, TextField, Typography } from '@mui/material'
-import { colores } from '../../../tema/seroTheme'
+import { colores, letra } from '../../../tema/nombres'
 import { mono } from './comun'
 
 // Hoy en México (regla 11): nunca toISOString().
@@ -15,7 +15,7 @@ const FechaVisitas = ({ id, valor, onCambio, deshabilitado }) => (
 			onChange={(e) => onCambio(e.target.value || null)} InputLabelProps={{ shrink: true }} inputProps={{ max: hoyMexico() }} sx={{ width: 240 }}
 		/>
 		{valor && <Button size="small" sx={{ height: 40 }} disabled={deshabilitado} onClick={() => onCambio(null)}>Quitar fecha</Button>}
-		<Typography sx={{ fontSize: 13, color: colores.texto2, flex: '1 1 320px', pt: 1 }}>
+		<Typography sx={{ fontSize: letra.apoyo, color: colores.texto2, flex: '1 1 320px', pt: 1 }}>
 			Si la eliges, los archivos pueden llamarse solo CUENTA TIPO (ej. <Box component="span" sx={mono}>101-1-338080 F.jpg</Box>). Si un nombre trae su propia fecha, se usa esa.
 		</Typography>
 	</Box>

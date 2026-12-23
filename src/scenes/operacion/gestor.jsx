@@ -17,7 +17,7 @@ import PlaceOutlinedIcon from '@mui/icons-material/PlaceOutlined'
 import PersonOffOutlinedIcon from '@mui/icons-material/PersonOffOutlined'
 import InfoOutlinedIcon from '@mui/icons-material/InfoOutlined'
 import TemaSero from '../../tema/TemaSero'
-import { colores } from '../../tema/seroTheme'
+import { colores, esquinas, estiloPagina, iconos, letra, pesoLetra } from '../../tema/nombres'
 import useMisPermisos from '../../hooks/useMisPermisos'
 import { conDias, diasDeTexto } from '../../hooks/useDiasPagos'
 import useContexto from '../../hooks/useContexto'
@@ -42,7 +42,7 @@ const Enlace = ({ children, onClick, etiqueta }) => (
 	<ButtonBase
 		onClick={onClick}
 		aria-label={etiqueta}
-		sx={{ font: 'inherit', color: colores.marino, textDecoration: 'underline', textUnderlineOffset: 2, borderRadius: '4px', verticalAlign: 'baseline', textAlign: 'left' }}
+		sx={{ font: 'inherit', color: colores.marino, textDecoration: 'underline', textUnderlineOffset: 2, borderRadius: esquinas.control, verticalAlign: 'baseline', textAlign: 'left' }}
 	>
 		{children}
 	</ButtonBase>
@@ -51,9 +51,9 @@ Enlace.propTypes = { children: PropTypes.node, onClick: PropTypes.func, etiqueta
 
 const Cifra = ({ valor, etiqueta, detalle, onValor, etiquetaValor }) => (
 	<Box sx={{ minWidth: 0 }}>
-		<Typography component="div" sx={{ fontSize: { xs: 28, md: 32 }, fontWeight: 300, lineHeight: 1.05, color: colores.tinta, fontFeatureSettings: '"tnum"' }}>
+		<Typography component="div" sx={{ fontSize: { xs: letra.cifraChica, md: letra.cifraMedia }, fontWeight: pesoLetra.titulo, lineHeight: 1.05, color: colores.tinta, fontFeatureSettings: '"tnum"' }}>
 			{onValor ? (
-				<ButtonBase onClick={onValor} aria-label={etiquetaValor} sx={{ font: 'inherit', color: 'inherit', borderRadius: '4px', '&:hover': { textDecoration: 'underline' } }}>
+				<ButtonBase onClick={onValor} aria-label={etiquetaValor} sx={{ font: 'inherit', color: 'inherit', borderRadius: esquinas.control, '&:hover': { textDecoration: 'underline' } }}>
 					{valor}
 				</ButtonBase>
 			) : (
@@ -61,7 +61,7 @@ const Cifra = ({ valor, etiqueta, detalle, onValor, etiquetaValor }) => (
 			)}
 		</Typography>
 		<Typography sx={{ color: colores.texto2, mt: 0.75 }}>{etiqueta}</Typography>
-		{detalle && <Typography component="div" sx={{ fontSize: 13, color: colores.texto3, mt: 0.25 }}>{detalle}</Typography>}
+		{detalle && <Typography component="div" sx={{ fontSize: letra.apoyo, color: colores.texto3, mt: 0.25 }}>{detalle}</Typography>}
 	</Box>
 )
 Cifra.propTypes = { valor: PropTypes.node, etiqueta: PropTypes.node, detalle: PropTypes.node, onValor: PropTypes.func, etiquetaValor: PropTypes.string }
@@ -318,7 +318,7 @@ const DetalleGestor = () => {
 										key={f.clave}
 										onClick={() => setFiltro(f.clave)}
 										aria-pressed={activo}
-										sx={{ height: 28, px: 1.25, gap: 0.75, borderRadius: 9999, fontSize: 13, border: `1px solid ${activo ? colores.marino : colores.borde}`, bgcolor: activo ? colores.seleccion : colores.blanco, color: activo ? colores.tinta : colores.texto2 }}
+										sx={{ height: 28, px: 1.25, gap: 0.75, borderRadius: esquinas.pildora, fontSize: letra.apoyo, border: `1px solid ${activo ? colores.marino : colores.borde}`, bgcolor: activo ? colores.seleccion : colores.tarjeta, color: activo ? colores.tinta : colores.texto2 }}
 									>
 										{f.texto}
 										<Box component="span" sx={{ color: colores.texto3 }}>{n}</Box>
@@ -328,8 +328,8 @@ const DetalleGestor = () => {
 						</Box>
 						{definicion.explica && (
 							<Box role="note" sx={{ display: 'flex', gap: 1, alignItems: 'flex-start', mb: 2, color: colores.texto2 }}>
-								<InfoOutlinedIcon sx={{ fontSize: 18, color: colores.marino, mt: '1px' }} aria-hidden />
-								<Typography sx={{ fontSize: 13 }}>{definicion.explica}</Typography>
+								<InfoOutlinedIcon sx={{ fontSize: iconos.medio, color: colores.marino, mt: '1px' }} aria-hidden />
+								<Typography sx={{ fontSize: letra.apoyo }}>{definicion.explica}</Typography>
 							</Box>
 						)}
 						<Box sx={{ display: 'grid', gridTemplateColumns: { xs: '1fr', lg: 'minmax(0, 1fr) minmax(0, 1fr)' }, gap: 4, alignItems: 'start', mt: definicion.explica ? 0 : 2 }}>
@@ -342,7 +342,7 @@ const DetalleGestor = () => {
 								<Typography id="titulo-linea" variant="h2" component="h2" sx={{ color: colores.tinta, mb: 0.5 }}>
 									Línea de tiempo{filtro === 'todas' ? '' : ` · ${definicion.texto.toLowerCase()} (${visitasFiltradas.length})`}
 								</Typography>
-								<Typography sx={{ fontSize: 13, color: colores.texto2, mb: 1.5 }}>
+								<Typography sx={{ fontSize: letra.apoyo, color: colores.texto2, mb: 1.5 }}>
 									Principal: la foto de cada tipo que usan Pagos Válidos y las fichas nuevas (la de hora más reciente del día). “Hora asignada”: la foto no traía su hora y el sistema le puso una para ordenarla.
 								</Typography>
 								<LineaTiempo
@@ -385,7 +385,7 @@ const DetalleGestor = () => {
 
 	return (
 		<TemaSero>
-			<Box sx={{ px: { xs: 2, md: 4 }, py: { xs: 3, md: 4 }, maxWidth: 1320, mx: 'auto', bgcolor: colores.blanco, minHeight: '100%' }}>
+			<Box sx={estiloPagina}>
 				<EncabezadoPagina eyebrow="Operación · beta · Detalle del gestor" titulo={d?.gestor.nombre ?? 'Detalle del gestor'} descripcion={descripcion} acciones={acciones} />
 				{contenido}
 			</Box>
@@ -429,7 +429,7 @@ const Esqueleto = () => (
 			))}
 		</Box>
 		<Box sx={{ display: 'grid', gridTemplateColumns: { xs: '1fr', lg: '1fr 1fr' }, gap: 4 }}>
-			<Skeleton variant="rectangular" height={420} sx={{ borderRadius: '4px' }} />
+			<Skeleton variant="rectangular" height={420} sx={{ borderRadius: esquinas.tarjeta }} />
 			<Box>{Array.from({ length: 8 }).map((_, i) => <Skeleton key={i} height={56} />)}</Box>
 		</Box>
 	</Box>

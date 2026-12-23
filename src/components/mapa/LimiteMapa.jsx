@@ -4,17 +4,17 @@ import { Component } from 'react'
 import PropTypes from 'prop-types'
 import { Box, Button, Typography } from '@mui/material'
 import MapOutlinedIcon from '@mui/icons-material/MapOutlined'
-import { colores } from '../../tema/seroTheme'
+import { colores, esquinas, iconos, letra } from '../../tema/nombres'
 import { DETALLE_WEBGL } from '../../utils/mapaSeguro'
 
 export const AvisoMapa = ({ alto = 360, titulo = 'No se pudo cargar el mapa en este navegador', detalle, onReintentar }) => (
 	<Box
 		role="status"
-		sx={{ height: alto, border: `1px solid ${colores.linea}`, borderRadius: '4px', display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', bgcolor: colores.banda, px: 2, textAlign: 'center' }}
+		sx={{ height: alto, border: `1px solid ${colores.linea}`, borderRadius: esquinas.tarjeta, display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', bgcolor: colores.banda, px: 2, textAlign: 'center' }}
 	>
-		<MapOutlinedIcon sx={{ fontSize: 32, color: colores.deshabilitado }} aria-hidden />
-		<Typography sx={{ fontSize: 16, fontWeight: 500, color: colores.tinta, mt: 1 }}>{titulo}</Typography>
-		{detalle && <Typography sx={{ fontSize: 13, color: colores.texto2, mt: 0.5, maxWidth: 420 }}>{detalle}</Typography>}
+		<MapOutlinedIcon sx={{ fontSize: iconos.aviso, color: colores.deshabilitado }} aria-hidden />
+		<Typography sx={{ fontSize: letra.destacado, fontWeight: 500, color: colores.tinta, mt: 1 }}>{titulo}</Typography>
+		{detalle && <Typography sx={{ fontSize: letra.apoyo, color: colores.texto2, mt: 0.5, maxWidth: 420 }}>{detalle}</Typography>}
 		{onReintentar && (
 			<Button variant="outlined" onClick={onReintentar} sx={{ mt: 2 }}>
 				Reintentar

@@ -5,7 +5,7 @@ import PropTypes from 'prop-types'
 import { Alert, Box, Button, Skeleton, Table, TableBody, TableCell, TableHead, TableRow, Typography } from '@mui/material'
 import { tableroDiasGestorRequest, tableroVisitasDiaRequest, tableroVisitasPorGestorRequest } from '../../../api/tableroGerente'
 import { mensajeDeError } from '../../../api/usuariosAdmin'
-import { colores } from '../../../tema/seroTheme'
+import { colores, letra } from '../../../tema/nombres'
 import { celda, fecha, nombrePeriodo, numero, pct, plural, tnum } from './comun'
 import PanelLateral from './PanelLateral'
 import { Accion, Pill } from './piezas'
@@ -15,7 +15,7 @@ const QUE = {
 	esperan: { titulo: 'Visitas que esperan sus fotos', campo: 'por_sincronizar', estado: 'por_sincronizar', columna: 'Esperan fotos', chip: 'Esperan fotos' },
 }
 const ESTADO = { completa: 'Completa', incompleta: 'Incompleta', por_sincronizar: 'Espera sus fotos' }
-const tabla = { '& td, & th': { fontSize: 13, px: '8px', verticalAlign: 'top' } }
+const tabla = { '& td, & th': { fontSize: letra.apoyo, px: '8px', verticalAlign: 'top' } }
 
 // Lo que pide cada nivel; al regresar un nivel sale de inmediato lo ya leído.
 const useDatos = (clave, activo, pedir) => {
@@ -74,11 +74,11 @@ const Dias = ({ d, q, todos, onTodos, abrir }) => {
 							<TableRow key={x.fecha} hover>
 								<TableCell>
 									<Accion onClick={() => abrir(x.fecha)} sx={{ minHeight: 24 }} aria-label={`Ver las visitas del ${fecha(x.fecha)}`}>{fecha(x.fecha)}</Accion>
-									<Typography sx={{ fontSize: 12, color: colores.texto3, ...tnum }}>{x.primera} a {x.ultima}{x.huecos > 0 && ` · ${plural(x.huecos, 'vez', 'veces')} más de 45 min sin registrar`}</Typography>
+									<Typography sx={{ fontSize: letra.nota, color: colores.texto3, ...tnum }}>{x.primera} a {x.ultima}{x.huecos > 0 && ` · ${plural(x.huecos, 'vez', 'veces')} más de 45 min sin registrar`}</Typography>
 								</TableCell>
 								<TableCell sx={celda}>{numero(x.visitas)}</TableCell>
 								<TableCell sx={celda}>{numero(x.completas)}</TableCell>
-								<TableCell sx={{ ...celda, color: x.incompletas ? '#B42318' : colores.texto3 }}>{numero(x.incompletas)}</TableCell>
+								<TableCell sx={{ ...celda, color: x.incompletas ? colores.error : colores.texto3 }}>{numero(x.incompletas)}</TableCell>
 								<TableCell sx={{ ...celda, color: x.por_sincronizar ? colores.tinta : colores.texto3 }}>{numero(x.por_sincronizar)}</TableCell>
 							</TableRow>
 						))}
@@ -110,11 +110,11 @@ const Dia = ({ d, q, todos, onTodos }) => {
 								<TableCell sx={tnum}>{v.hora}</TableCell>
 								<TableCell sx={{ overflowWrap: 'anywhere' }}>
 									<Box component="span" sx={{ fontWeight: 500, color: colores.tinta, ...tnum }}>{v.cuenta}</Box>
-									<Typography sx={{ fontSize: 12, color: colores.texto2 }}>{[v.estatus, v.tarea].filter(Boolean).join(' · ')}</Typography>
+									<Typography sx={{ fontSize: letra.nota, color: colores.texto2 }}>{[v.estatus, v.tarea].filter(Boolean).join(' · ')}</Typography>
 								</TableCell>
 								<TableCell>
-									<Box component="span" sx={{ color: v.estado === 'incompleta' ? '#B42318' : colores.tinta }}>{ESTADO[v.estado] ?? v.estado}</Box>
-									{v.falta.length > 0 && <Typography sx={{ fontSize: 12, color: colores.texto2 }}>Falta: {v.falta.join(' y ')}</Typography>}
+									<Box component="span" sx={{ color: v.estado === 'incompleta' ? colores.error : colores.tinta }}>{ESTADO[v.estado] ?? v.estado}</Box>
+									{v.falta.length > 0 && <Typography sx={{ fontSize: letra.nota, color: colores.texto2 }}>Falta: {v.falta.join(' y ')}</Typography>}
 								</TableCell>
 							</TableRow>
 						))}
@@ -155,7 +155,7 @@ const PanelVisitas = ({ que, idGestor, dia, todos, ctx, clave, periodo, onCambia
 							: <Dia d={parte.data} q={q} todos={todos} onTodos={(v) => onCambiar({ todos: v ? '1' : '' })} />}
 			{parte.data && (
 				<Box sx={{ mt: 2 }}>
-					{nivel === 'lista' && que === 'esperan' && <Typography sx={{ fontSize: 13, color: colores.texto3 }}>El gestor todavía no las sube desde su teléfono. No cuentan como incompletas hasta el día siguiente.</Typography>}
+					{nivel === 'lista' && que === 'esperan' && <Typography sx={{ fontSize: letra.apoyo, color: colores.texto3 }}>El gestor todavía no las sube desde su teléfono. No cuentan como incompletas hasta el día siguiente.</Typography>}
 					{nivel === 'dia' && enlaces.dia && <Accion onClick={() => enlaces.dia({ id_usuario: idGestor, id_proceso: proceso }, dia)} sx={{ mx: 0 }}>Ver fotos, mapa y corregir en Operación ›</Accion>}
 					{nivel === 'gestor' && enlaces.gestor && <Accion onClick={() => enlaces.gestor({ id_usuario: idGestor, id_proceso: proceso })} sx={{ mx: 0 }}>Ver su desempeño completo ›</Accion>}
 					{nivel === 'lista' && que === 'incompletas' && enlaces.desempeno && <Accion onClick={() => enlaces.desempeno('incompletas')} sx={{ mx: 0 }}>Abrir en Desempeño ›</Accion>}

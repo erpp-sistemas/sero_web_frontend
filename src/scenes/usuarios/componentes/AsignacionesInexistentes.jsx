@@ -5,7 +5,7 @@
 import PropTypes from 'prop-types'
 import { Box, Button, Typography } from '@mui/material'
 import WarningAmberOutlinedIcon from '@mui/icons-material/WarningAmberOutlined'
-import { colores } from '../../../tema/seroTheme'
+import { colores, esquinas, iconos, letra } from '../../../tema/nombres'
 import { ChipEstado } from './comunes'
 import { claveAlcance } from './utilidades'
 
@@ -28,14 +28,14 @@ const AsignacionesInexistentes = ({ lista, seleccion, deshabilitado = false, onC
 	const devolver = (clave) => onCambiar(new Set([...seleccion, clave]))
 	const quedan = lista.filter((a) => seleccion.has(claveAlcance(a.id_plaza, a.id_servicio, a.id_proceso))).length
 	return (
-		<Box component="section" aria-labelledby="titulo-inexistentes" sx={{ mb: 2, p: 2, border: '1px solid #F3D9A8', bgcolor: '#FFF4DE', borderRadius: '4px' }}>
+		<Box component="section" aria-labelledby="titulo-inexistentes" sx={{ mb: 2, p: 2, border: `1px solid ${colores.avisoLinea}`, bgcolor: colores.avisoFondo, borderRadius: esquinas.tarjeta }}>
 			<Box sx={{ display: 'flex', gap: 1, alignItems: 'center' }}>
-				<WarningAmberOutlinedIcon sx={{ fontSize: 18, color: '#9A5B00' }} aria-hidden />
-				<Typography id="titulo-inexistentes" sx={{ fontSize: 14, fontWeight: 500, color: colores.tinta }}>
+				<WarningAmberOutlinedIcon sx={{ fontSize: iconos.medio, color: colores.aviso }} aria-hidden />
+				<Typography id="titulo-inexistentes" sx={{ fontSize: letra.cuerpo, fontWeight: 500, color: colores.tinta }}>
 					Asignaciones que ya no existen en el catálogo ({quedan})
 				</Typography>
 			</Box>
-			<Typography sx={{ fontSize: 13, color: colores.texto2, mt: 0.5, mb: 1 }}>
+			<Typography sx={{ fontSize: letra.apoyo, color: colores.texto2, mt: 0.5, mb: 1 }}>
 				No aparecen en el árbol de abajo. Se conservan tal cual (la app todavía las lee) hasta que las quites y guardes los cambios.
 			</Typography>
 			<Box component="ul" sx={{ listStyle: 'none', m: 0, p: 0 }}>
@@ -44,13 +44,13 @@ const AsignacionesInexistentes = ({ lista, seleccion, deshabilitado = false, onC
 					const sigue = seleccion.has(clave)
 					const nombre = `${a.plaza ?? `Plaza ${a.id_plaza}`} › ${a.servicio ?? `Servicio ${a.id_servicio}`} › ${a.proceso ?? `Proceso ${a.id_proceso}`}`
 					return (
-						<Box component="li" key={clave} sx={{ display: 'flex', alignItems: 'center', gap: 1.5, flexWrap: 'wrap', py: 0.75, borderTop: '1px solid #F3D9A8' }}>
-							<Typography sx={{ fontSize: 13, color: sigue ? colores.tinta : colores.texto3, textDecoration: sigue ? 'none' : 'line-through', flex: '1 1 260px' }}>
+						<Box component="li" key={clave} sx={{ display: 'flex', alignItems: 'center', gap: 1.5, flexWrap: 'wrap', py: 0.75, borderTop: `1px solid ${colores.avisoLinea}` }}>
+							<Typography sx={{ fontSize: letra.apoyo, color: sigue ? colores.tinta : colores.texto3, textDecoration: sigue ? 'none' : 'line-through', flex: '1 1 260px' }}>
 								{nombre}
 							</Typography>
-							<Typography sx={{ fontSize: 12, color: colores.texto3 }}>{porQue(a)}</Typography>
+							<Typography sx={{ fontSize: letra.nota, color: colores.texto3 }}>{porQue(a)}</Typography>
 							{sigue ? (
-								<Button size="small" disabled={deshabilitado} onClick={() => quitar(clave)} sx={{ height: 32, color: '#B42318', borderColor: '#F3C5C1' }} aria-label={`Quitar ${nombre}`}>
+								<Button size="small" disabled={deshabilitado} onClick={() => quitar(clave)} sx={{ height: 32, color: colores.error, borderColor: colores.errorLinea }} aria-label={`Quitar ${nombre}`}>
 									Quitar
 								</Button>
 							) : (

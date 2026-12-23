@@ -19,7 +19,7 @@ import LockOutlinedIcon from '@mui/icons-material/LockOutlined'
 import ErrorOutlineIcon from '@mui/icons-material/ErrorOutline'
 import ShieldOutlinedIcon from '@mui/icons-material/ShieldOutlined'
 import TemaSero from '../../tema/TemaSero'
-import { colores } from '../../tema/seroTheme'
+import { colores, esquinas, letra, pesoLetra } from '../../tema/nombres'
 import useMisPermisos from '../../hooks/useMisPermisos'
 import { mensajeDeError } from '../../api/usuariosAdmin'
 import {
@@ -57,13 +57,13 @@ const ItemRol = ({ rol, elegido, onElegir }) => (
 			py: 1.25,
 			borderBottom: `1px solid ${colores.linea}`,
 			borderLeft: `2px solid ${elegido ? colores.accion : 'transparent'}`,
-			bgcolor: elegido ? colores.seleccion : colores.blanco,
+			bgcolor: elegido ? colores.seleccion : colores.tarjeta,
 			'&:hover': { bgcolor: elegido ? colores.seleccion : colores.banda },
 			...focoVisible,
 		}}
 	>
-		<Typography sx={{ fontSize: 14, fontWeight: 500, color: colores.tinta }}>{rol.nombre}</Typography>
-		<Typography sx={{ fontSize: 12, color: colores.texto3, fontFeatureSettings: '"tnum"' }}>
+		<Typography sx={{ fontSize: letra.cuerpo, fontWeight: 500, color: colores.tinta }}>{rol.nombre}</Typography>
+		<Typography sx={{ fontSize: letra.nota, color: colores.texto3, fontFeatureSettings: '"tnum"' }}>
 			{rol.personas} persona{rol.personas === 1 ? '' : 's'} · {rol.permisos} permisos
 			{rol.es_personalizado ? ` · sobre ${rol.rol_base}` : ''}
 		</Typography>
@@ -308,8 +308,8 @@ const RolesPermisos = () => {
 			// Revisión UX 2026-12 (#4): la lista de roles al lado solo desde 1200 px; antes, un selector arriba y la matriz a todo lo ancho.
 			<Box sx={{ display: 'grid', gridTemplateColumns: { xs: 'minmax(0, 1fr)', lg: '260px minmax(0, 1fr)' }, gap: 3, alignItems: 'start' }}>
 				{/* Lista de roles (en pantallas angostas, un selector) */}
-				<Box sx={{ display: { xs: 'none', lg: 'block' }, border: `1px solid ${colores.linea}`, borderRadius: '4px', overflow: 'hidden', bgcolor: colores.blanco }}>
-					<Typography sx={{ fontSize: 12, textTransform: 'uppercase', letterSpacing: '0.04em', color: colores.texto3, px: 2, py: 1, bgcolor: colores.banda, borderBottom: `1px solid ${colores.linea}` }}>
+				<Box sx={{ display: { xs: 'none', lg: 'block' }, border: `1px solid ${colores.linea}`, borderRadius: esquinas.tarjeta, overflow: 'hidden', bgcolor: colores.tarjeta }}>
+					<Typography sx={{ fontSize: letra.nota, textTransform: 'uppercase', letterSpacing: '0.04em', color: colores.texto3, px: 2, py: 1, bgcolor: colores.banda, borderBottom: `1px solid ${colores.linea}` }}>
 						Roles
 					</Typography>
 					<Box component="nav" aria-label="Roles">
@@ -319,10 +319,10 @@ const RolesPermisos = () => {
 					</Box>
 				</Box>
 				<Box sx={{ display: { xs: 'block', lg: 'none' }, maxWidth: 420 }}>
-					<Typography component="label" htmlFor="rol-movil" sx={{ display: 'block', fontSize: 14, color: colores.tinta, mb: 0.75 }}>
+					<Typography component="label" htmlFor="rol-movil" sx={{ display: 'block', fontSize: letra.cuerpo, color: colores.tinta, mb: 0.75 }}>
 						Rol
 					</Typography>
-					<Select id="rol-movil" value={idElegido ?? ''} onChange={(e) => elegir(e.target.value)} fullWidth size="small" sx={{ height: 40, bgcolor: colores.blanco }}>
+					<Select id="rol-movil" value={idElegido ?? ''} onChange={(e) => elegir(e.target.value)} fullWidth size="small" sx={{ height: 40, bgcolor: colores.tarjeta }}>
 						{roles.map((r) => (
 							<MenuItem key={r.id_rol} value={r.id_rol}>
 								{r.nombre} · {r.personas} persona{r.personas === 1 ? '' : 's'}
@@ -339,10 +339,10 @@ const RolesPermisos = () => {
 						<>
 							<Box sx={{ display: 'flex', alignItems: 'flex-start', justifyContent: 'space-between', gap: 2, flexWrap: 'wrap', mb: 2 }}>
 								<Box sx={{ minWidth: 0 }}>
-									<Typography component="h2" sx={{ fontSize: 22, fontWeight: 300, letterSpacing: '-0.01em', color: colores.tinta }}>
+									<Typography component="h2" sx={{ fontSize: letra.seccionGrande, fontWeight: pesoLetra.titulo, letterSpacing: '-0.01em', color: colores.tinta }}>
 										{rol.nombre}
 									</Typography>
-									<Typography sx={{ fontSize: 14, color: colores.texto2, mt: 0.5 }}>
+									<Typography sx={{ fontSize: letra.cuerpo, color: colores.texto2, mt: 0.5 }}>
 										{rol.es_personalizado
 											? `Rol personalizado sobre ${rol.rol_base}: cambia solo los permisos web; para reportes y la app sigue siendo ${rol.rol_base}.`
 											: rol.descripcion || 'Rol de siempre.'}
@@ -394,8 +394,8 @@ const RolesPermisos = () => {
 							/>
 
 							{editable && (
-								<Box sx={{ position: 'sticky', bottom: 0, mt: 2, py: 2, bgcolor: colores.blanco, borderTop: `1px solid ${colores.linea}`, display: 'flex', gap: 1, alignItems: 'center', justifyContent: 'flex-end', flexWrap: 'wrap', zIndex: 3 }}>
-									<Typography role="status" sx={{ fontSize: 14, color: colores.texto2, mr: 'auto' }}>
+								<Box sx={{ position: 'sticky', bottom: 0, mt: 2, py: 2, bgcolor: colores.lienzo, borderTop: `1px solid ${colores.linea}`, display: 'flex', gap: 1, alignItems: 'center', justifyContent: 'flex-end', flexWrap: 'wrap', zIndex: 3 }}>
+									<Typography role="status" sx={{ fontSize: letra.cuerpo, color: colores.texto2, mr: 'auto' }}>
 										{hayCambios ? `${agregados.length} por agregar y ${quitados.length} por quitar` : 'Sin cambios'}
 									</Typography>
 									<Button variant="outlined" disabled={!hayCambios || calculando} onClick={() => setBorrador(new Set(original))} sx={focoVisible}>

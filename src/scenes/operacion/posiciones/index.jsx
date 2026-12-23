@@ -9,7 +9,7 @@ import ErrorOutlineIcon from '@mui/icons-material/ErrorOutline'
 import LockOutlinedIcon from '@mui/icons-material/LockOutlined'
 import PlaceOutlinedIcon from '@mui/icons-material/PlaceOutlined'
 import TemaSero from '../../../tema/TemaSero'
-import { colores } from '../../../tema/seroTheme'
+import { colores, estiloPagina, letra } from '../../../tema/nombres'
 import useMisPermisos from '../../../hooks/useMisPermisos'
 import useContexto from '../../../hooks/useContexto'
 import { mensajeDeError } from '../../../api/usuariosAdmin'
@@ -86,7 +86,7 @@ const Posiciones = () => {
 		const etiqueta = (v) => (v.clave === 'carga' && !puede('predio_posicion', 'create') ? 'Sugerencias aplicadas' : v.lista && conteos?.[v.clave] && conteos[v.clave].total !== null && conteos[v.clave].total !== undefined ? `${textoDe(v)} (${numero(conteos[v.clave].total)})` : textoDe(v))
 		contenido = (
 			<>
-				<Tabs value={vista} onChange={cambiarVista} aria-label="Vistas de posiciones" variant="scrollable" sx={{ borderBottom: `1px solid ${colores.linea}`, mb: 3, '& .MuiTab-root': { textTransform: 'none', fontSize: 13.5, minHeight: 44, minWidth: 0, px: 1 } }}>
+				<Tabs value={vista} onChange={cambiarVista} aria-label="Vistas de posiciones" variant="scrollable" sx={{ borderBottom: `1px solid ${colores.linea}`, mb: 3, '& .MuiTab-root': { textTransform: 'none', fontSize: letra.apoyoMas, minHeight: 44, minWidth: 0, px: 1 } }}>
 					{VISTAS.filter((v) => !v.permisos || v.permisos.some((a) => puede('predio_posicion', a))).map((v) => <Tab key={v.clave} value={v.clave} label={etiqueta(v)} />)}
 				</Tabs>
 				{vista === 'buscar' && <BuscarCuenta {...comunes} />}
@@ -102,7 +102,7 @@ const Posiciones = () => {
 
 	return (
 		<TemaSero>
-			<Box sx={{ px: { xs: 2, md: 4 }, py: { xs: 3, md: 4 }, maxWidth: 1320, mx: 'auto', bgcolor: colores.blanco, minHeight: '100%' }}>
+			<Box sx={estiloPagina}>
 				<EncabezadoPagina
 					eyebrow="Operación · beta"
 					titulo="Posiciones de predios"

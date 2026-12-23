@@ -13,7 +13,7 @@ import LockOutlinedIcon from '@mui/icons-material/LockOutlined'
 import PlaceOutlinedIcon from '@mui/icons-material/PlaceOutlined'
 import GroupsOutlinedIcon from '@mui/icons-material/GroupsOutlined'
 import TemaSero from '../../tema/TemaSero'
-import { colores } from '../../tema/seroTheme'
+import { colores, esquinas, estiloPagina, letra, pesoLetra } from '../../tema/nombres'
 import useMisPermisos from '../../hooks/useMisPermisos'
 import useDiasPagos, { conDias, enDias } from '../../hooks/useDiasPagos'
 import SelectorDias from '../../components/pagos/SelectorDias'
@@ -62,10 +62,10 @@ const Pill = ({ activo, texto, onClick }) => (
 		sx={{
 			height: 32,
 			px: 1.5,
-			borderRadius: 9999,
-			fontSize: 13,
+			borderRadius: esquinas.pildora,
+			fontSize: letra.apoyo,
 			border: `1px solid ${activo ? colores.marino : colores.borde}`,
-			bgcolor: activo ? colores.seleccion : colores.blanco,
+			bgcolor: activo ? colores.seleccion : colores.tarjeta,
 			color: activo ? colores.tinta : colores.texto2,
 			'&:hover': { bgcolor: activo ? colores.seleccion : colores.banda },
 		}}
@@ -77,11 +77,11 @@ Pill.propTypes = { activo: PropTypes.bool, texto: PropTypes.string, onClick: Pro
 
 const Cifra = ({ valor, etiqueta, detalle, ancha = false }) => (
 	<Box sx={{ minWidth: 0, ...(ancha ? { gridColumn: { xs: 'span 2', lg: 'auto' } } : {}) }}>
-		<Typography sx={{ fontSize: { xs: 32, md: 40 }, fontWeight: 300, lineHeight: 1.03, letterSpacing: '-0.02em', color: colores.tinta, fontFeatureSettings: '"tnum"' }}>
+		<Typography sx={{ fontSize: { xs: letra.cifraMedia, md: letra.cifraMayor }, fontWeight: pesoLetra.titulo, lineHeight: 1.03, letterSpacing: '-0.02em', color: colores.tinta, fontFeatureSettings: '"tnum"' }}>
 			{valor}
 		</Typography>
 		<Typography sx={{ color: colores.texto2, mt: 1 }}>{etiqueta}</Typography>
-		{detalle && <Typography component="div" sx={{ fontSize: 13, color: colores.texto3, mt: 0.25 }}>{detalle}</Typography>}
+		{detalle && <Typography component="div" sx={{ fontSize: letra.apoyo, color: colores.texto3, mt: 0.25 }}>{detalle}</Typography>}
 	</Box>
 )
 Cifra.propTypes = { valor: PropTypes.node, etiqueta: PropTypes.node, detalle: PropTypes.node, ancha: PropTypes.bool }
@@ -106,14 +106,14 @@ const Variacion = ({ actual, anterior }) => {
 	const arriba = v >= 0
 	return (
 		<span>
-			<Box component="span" sx={{ color: arriba ? '#1E7A47' : '#B42318', fontWeight: 500 }}>{arriba ? '▲' : '▼'} {Math.abs(v)}%</Box> vs. periodo anterior ({numero(anterior)})
+			<Box component="span" sx={{ color: arriba ? colores.exito : colores.error, fontWeight: 500 }}>{arriba ? '▲' : '▼'} {Math.abs(v)}%</Box> vs. periodo anterior ({numero(anterior)})
 		</span>
 	)
 }
 Variacion.propTypes = { actual: PropTypes.number, anterior: PropTypes.number }
 
 const celdaNumero = { textAlign: 'right', fontFeatureSettings: '"tnum"', whiteSpace: 'nowrap' }
-const tablaCompacta = { '& td, & th': { height: 32, py: '6px', px: '12px', fontSize: 13 } }
+const tablaCompacta = { '& td, & th': { height: 32, py: '6px', px: '12px', fontSize: letra.apoyo } }
 const tenue = (texto = '—') => <Box component="span" sx={{ color: colores.texto3 }}>{texto}</Box>
 
 const Desempeno = () => {
@@ -265,7 +265,7 @@ const Desempeno = () => {
 	// --- Encabezado
 	const acciones = (
 		<>
-			<Box role="group" aria-label="Vista" sx={{ display: 'flex', border: `1px solid ${colores.borde}`, borderRadius: '4px', overflow: 'hidden', height: 40 }}>
+			<Box role="group" aria-label="Vista" sx={{ display: 'flex', border: `1px solid ${colores.borde}`, borderRadius: esquinas.control, overflow: 'hidden', height: 40 }}>
 				<Button onClick={() => navigate(conDias('/operacion', dias.dias))} sx={{ height: 38, borderRadius: 0, fontWeight: 400, color: colores.marino }}>
 					Hoy
 				</Button>
@@ -288,7 +288,7 @@ const Desempeno = () => {
 					<Pill key={a.clave} activo={atajo === a.clave && !rango.abierto} texto={a.texto} onClick={() => { setRango({ abierto: false, desde: a.desde, hasta: a.hasta, error: '' }); elegir(a.desde, a.hasta) }} />
 				))}
 				<Pill activo={atajo === 'rango' || rango.abierto} texto="Rango" onClick={() => setRango((r) => ({ ...r, abierto: true }))} />
-				<Typography component="span" sx={{ fontSize: 13, color: colores.texto3, ml: 1 }}>
+				<Typography component="span" sx={{ fontSize: letra.apoyo, color: colores.texto3, ml: 1 }}>
 					{fechaCompleta(desde)} – {fechaCompleta(hasta)} · {numero(diasEntre(desde, hasta))} días
 				</Typography>
 			</Box>
@@ -328,7 +328,7 @@ const Desempeno = () => {
 
 	return (
 		<TemaSero>
-			<Box sx={{ px: { xs: 2, md: 4 }, py: { xs: 3, md: 4 }, maxWidth: 1320, mx: 'auto', bgcolor: colores.blanco, minHeight: '100%' }}>
+			<Box sx={estiloPagina}>
 				<EncabezadoPagina
 					eyebrow="Operación · beta"
 					titulo="Desempeño"
@@ -399,7 +399,7 @@ const Contenido = ({ d, pagos, dias, pagosDe, verGestor, verTodos, setVerTodos, 
 				<Cifra valor={numero(i.localizados)} etiqueta="Predios localizados" detalle={`${numero(i.no_localizados)} no localizados · ${numero(i.domicilios_verificados)} domicilios verificados`} />
 				<Cifra
 					ancha // el monto completo y los chips de días
-					valor={pagos?.data ? montoTablero(pagos.data.monto) : pagos?.error || dias.error ? '—' : <Skeleton width={120} sx={{ fontSize: 40 }} />}
+					valor={pagos?.data ? montoTablero(pagos.data.monto) : pagos?.error || dias.error ? '—' : <Skeleton width={120} sx={{ fontSize: letra.cifraMayor }} />}
 					etiqueta="Pagos válidos"
 					detalle={(
 						<>
@@ -435,7 +435,7 @@ const Contenido = ({ d, pagos, dias, pagosDe, verGestor, verTodos, setVerTodos, 
 					<Box component="ul" sx={{ m: 0, p: 0, listStyle: 'none', display: 'grid', gap: 1 }}>
 						{revisar.map((g) => (
 							<Box component="li" key={g.id_usuario} sx={{ display: 'flex', gap: 1.5, alignItems: 'baseline', flexWrap: 'wrap', py: 1, borderBottom: `1px solid ${colores.linea}` }}>
-								<ButtonBase onClick={() => verGestor(g)} sx={{ fontSize: 14, fontWeight: 500, color: colores.tinta, borderRadius: '4px', '&:hover': { color: colores.marino, textDecoration: 'underline' } }}>
+								<ButtonBase onClick={() => verGestor(g)} sx={{ fontSize: letra.cuerpo, fontWeight: 500, color: colores.tinta, borderRadius: esquinas.control, '&:hover': { color: colores.marino, textDecoration: 'underline' } }}>
 									{g.nombre}
 								</ButtonBase>
 								{g.para_revisar.map((t) => <ChipEstado key={t} tipo="advertencia">{t}</ChipEstado>)}
@@ -452,7 +452,7 @@ const Contenido = ({ d, pagos, dias, pagosDe, verGestor, verTodos, setVerTodos, 
 					<Pill activo={soloIncompletas} texto={`Con visitas incompletas · ${numero(conIncompletas.length)}`} onClick={() => onIncompletas(true)} />
 				</Box>
 				{lista.length === 0 && <Typography sx={{ color: colores.texto2, mb: 1.5 }}>Nadie tiene visitas incompletas en este periodo.</Typography>}
-				<TableContainer sx={{ border: `1px solid ${colores.linea}`, borderRadius: '4px', overflowX: 'auto' }}>
+				<TableContainer sx={{ border: `1px solid ${colores.linea}`, borderRadius: esquinas.tarjeta, overflowX: 'auto' }}>
 					<Table size="small" stickyHeader aria-label="Desempeño por gestor" sx={{ minWidth: 980, ...tablaCompacta }}>
 						<TableHead>
 							<TableRow>
@@ -479,14 +479,14 @@ const Contenido = ({ d, pagos, dias, pagosDe, verGestor, verTodos, setVerTodos, 
 								return (
 									<TableRow key={g.id_usuario} hover>
 										<TableCell sx={{ maxWidth: 260 }}>
-											<ButtonBase onClick={() => verGestor(g)} sx={{ fontSize: 13, fontWeight: 500, color: colores.tinta, textAlign: 'left', borderRadius: '4px', '&:hover': { color: colores.marino, textDecoration: 'underline' } }}>
+											<ButtonBase onClick={() => verGestor(g)} sx={{ fontSize: letra.apoyo, fontWeight: 500, color: colores.tinta, textAlign: 'left', borderRadius: esquinas.control, '&:hover': { color: colores.marino, textDecoration: 'underline' } }}>
 												<Box component="span" sx={{ whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis', maxWidth: 240, display: 'block' }}>{g.nombre}</Box>
 											</ButtonBase>
-											{!g.asignado && <Typography component="span" sx={{ display: 'block', fontSize: 12, color: colores.texto3 }}>No asignado a este proceso</Typography>}
+											{!g.asignado && <Typography component="span" sx={{ display: 'block', fontSize: letra.nota, color: colores.texto3 }}>No asignado a este proceso</Typography>}
 										</TableCell>
 										<TableCell sx={celdaNumero}>{numero(g.dias_trabajados)}</TableCell>
 										<TableCell sx={celdaNumero}>{numero(g.gestiones)}</TableCell>
-										<TableCell sx={{ ...celdaNumero, color: g.pct_completas !== null && g.pct_completas < d.umbrales.completas_pct ? '#9A5B00' : colores.tinta }}>
+										<TableCell sx={{ ...celdaNumero, color: g.pct_completas !== null && g.pct_completas < d.umbrales.completas_pct ? colores.aviso : colores.tinta }}>
 											<Tooltip title={`${numero(g.completas)} completas · ${numero(g.incompletas)} incompletas${g.por_sincronizar ? ` · ${numero(g.por_sincronizar)} esperan fotos` : ''}`}>
 												<span>{pctTexto(g.pct_completas)}</span>
 											</Tooltip>
@@ -498,14 +498,14 @@ const Contenido = ({ d, pagos, dias, pagosDe, verGestor, verTodos, setVerTodos, 
 											{g.prom_entre_seg === null ? tenue() : tiempoCorto(g.prom_entre_seg)}
 											{g.huecos_45 > 0 && (
 												<Tooltip title={`${g.huecos_45} ${g.huecos_45 === 1 ? 'vez' : 'veces'} pasó más de 45 min sin registrar entre dos visitas`}>
-													<Box component="span" sx={{ color: '#9A5B00' }}> · {numero(g.huecos_45)} &gt;45 min</Box>
+													<Box component="span" sx={{ color: colores.aviso }}> · {numero(g.huecos_45)} &gt;45 min</Box>
 												</Tooltip>
 											)}
 										</TableCell>
 										<TableCell sx={celdaNumero}>
 											{pagos?.data ? (pg ? <Tooltip title={`${numero(pg.pagos)} pagos · ${numero(pg.cuentas)} cuentas`}><span>{montoCompleto(pg.monto)}</span></Tooltip> : tenue(pesos(0))) : pagos?.error ? tenue() : tenue('Calculando…')}
 										</TableCell>
-										<TableCell sx={{ ...celdaNumero, color: a.pct !== null && g.asignado && a.pct < d.umbrales.asistencia_pct ? '#9A5B00' : colores.tinta }}>
+										<TableCell sx={{ ...celdaNumero, color: a.pct !== null && g.asignado && a.pct < d.umbrales.asistencia_pct ? colores.aviso : colores.tinta }}>
 											<Tooltip title={`Entrada en ${a.con_entrada} de ${a.dias_habiles} días hábiles · ${a.sin_salida} sin salida · ${a.sin_entrada} con visitas sin entrada`}>
 												<span>{numero(a.con_entrada)} / {numero(a.dias_habiles)}</span>
 											</Tooltip>
@@ -517,20 +517,20 @@ const Contenido = ({ d, pagos, dias, pagosDe, verGestor, verTodos, setVerTodos, 
 					</Table>
 				</TableContainer>
 				{otrosPagos.gestores > 0 && (
-					<Typography sx={{ fontSize: 13, color: colores.texto3, mt: 1.5 }}>
+					<Typography sx={{ fontSize: letra.apoyo, color: colores.texto3, mt: 1.5 }}>
 						Además, {montoCompleto(otrosPagos.monto)} de pagos válidos de {otrosPagos.gestores} {otrosPagos.gestores === 1 ? 'gestor que no aparece' : 'gestores que no aparecen'} en la tabla
 						(visitaron antes del periodo o ya no están en este proceso): {otrosPagos.nombres}.
 					</Typography>
 				)}
 				{lista.length > 15 && (
-					<ButtonBase onClick={() => setVerTodos(!verTodos)} sx={{ mt: 1.5, color: colores.marino, fontSize: 14, px: 1, py: 0.5, borderRadius: '4px', '&:hover': { bgcolor: colores.banda } }}>
+					<ButtonBase onClick={() => setVerTodos(!verTodos)} sx={{ mt: 1.5, color: colores.marino, fontSize: letra.cuerpo, px: 1, py: 0.5, borderRadius: esquinas.control, '&:hover': { bgcolor: colores.banda } }}>
 						{verTodos ? 'Ver solo los primeros 15 ›' : `Ver todos (${lista.length}) ›`}
 					</ButtonBase>
 				)}
 			</Seccion>
 
 			<Seccion id="titulo-asistencia" titulo="Asistencia" descripcion="Registro de entrada y salida en los días hábiles del periodo (gestores asignados al proceso).">
-				<TableContainer sx={{ border: `1px solid ${colores.linea}`, borderRadius: '4px', overflowX: 'auto' }}>
+				<TableContainer sx={{ border: `1px solid ${colores.linea}`, borderRadius: esquinas.tarjeta, overflowX: 'auto' }}>
 					<Table size="small" aria-label="Asistencia por gestor" sx={{ minWidth: 640, ...tablaCompacta }}>
 						<TableHead>
 							<TableRow>
@@ -549,10 +549,10 @@ const Contenido = ({ d, pagos, dias, pagosDe, verGestor, verTodos, setVerTodos, 
 									<TableCell sx={{ fontWeight: 500 }}>{g.nombre}</TableCell>
 									<TableCell sx={celdaNumero}>{numero(g.asistencia.con_entrada)}</TableCell>
 									<TableCell sx={celdaNumero}>{numero(g.asistencia.completas)}</TableCell>
-									<TableCell sx={{ ...celdaNumero, color: g.asistencia.sin_salida ? '#9A5B00' : colores.tinta }}>{numero(g.asistencia.sin_salida)}</TableCell>
-									<TableCell sx={{ ...celdaNumero, color: g.asistencia.sin_entrada ? '#9A5B00' : colores.tinta }}>{numero(g.asistencia.sin_entrada)}</TableCell>
-									<TableCell sx={{ ...celdaNumero, color: g.asistencia.sin_asistencia ? '#B42318' : colores.tinta }}>{numero(g.asistencia.sin_asistencia)}</TableCell>
-									<TableCell sx={{ ...celdaNumero, color: g.asistencia.pct !== null && g.asistencia.pct < d.umbrales.asistencia_pct ? '#9A5B00' : colores.tinta }}>{pctTexto(g.asistencia.pct)}</TableCell>
+									<TableCell sx={{ ...celdaNumero, color: g.asistencia.sin_salida ? colores.aviso : colores.tinta }}>{numero(g.asistencia.sin_salida)}</TableCell>
+									<TableCell sx={{ ...celdaNumero, color: g.asistencia.sin_entrada ? colores.aviso : colores.tinta }}>{numero(g.asistencia.sin_entrada)}</TableCell>
+									<TableCell sx={{ ...celdaNumero, color: g.asistencia.sin_asistencia ? colores.error : colores.tinta }}>{numero(g.asistencia.sin_asistencia)}</TableCell>
+									<TableCell sx={{ ...celdaNumero, color: g.asistencia.pct !== null && g.asistencia.pct < d.umbrales.asistencia_pct ? colores.aviso : colores.tinta }}>{pctTexto(g.asistencia.pct)}</TableCell>
 								</TableRow>
 							))}
 						</TableBody>
@@ -568,7 +568,7 @@ const Contenido = ({ d, pagos, dias, pagosDe, verGestor, verTodos, setVerTodos, 
 							<Box key={dim.clave} sx={{ minWidth: 0 }}>
 								<Typography variant="h3" component="h3" sx={{ color: colores.tinta, mb: 1 }}>{dim.titulo}</Typography>
 								{lista.length === 0 ? (
-									<Typography sx={{ color: colores.texto3, fontSize: 13 }}>Sin datos en el periodo.</Typography>
+									<Typography sx={{ color: colores.texto3, fontSize: letra.apoyo }}>Sin datos en el periodo.</Typography>
 								) : (
 									<GraficaBarras horizontal etiqueta={dim.titulo} alto={Math.max(80, lista.length * 28 + 16)} categorias={lista.map((x) => x.valor)} serie={lista.map((x) => x.n)} nombreSerie="Gestiones" />
 								)}
@@ -578,7 +578,7 @@ const Contenido = ({ d, pagos, dias, pagosDe, verGestor, verTodos, setVerTodos, 
 					<Box sx={{ minWidth: 0 }}>
 						<Typography variant="h3" component="h3" sx={{ color: colores.tinta, mb: 1 }}>Gestiones por hora del día</Typography>
 						{horas.length === 0 ? (
-							<Typography sx={{ color: colores.texto3, fontSize: 13 }}>Sin datos en el periodo.</Typography>
+							<Typography sx={{ color: colores.texto3, fontSize: letra.apoyo }}>Sin datos en el periodo.</Typography>
 						) : (
 							<GraficaBarras etiqueta="Gestiones por hora del día" alto={240} categorias={horas.map((x) => `${x.valor} h`)} serie={horas.map((x) => x.n)} nombreSerie="Gestiones" />
 						)}
@@ -590,7 +590,7 @@ const Contenido = ({ d, pagos, dias, pagosDe, verGestor, verTodos, setVerTodos, 
 				{bateria.length === 0 ? (
 					<Typography sx={{ color: colores.texto2 }}>Sin lecturas de batería en el periodo.</Typography>
 				) : (
-					<TableContainer sx={{ border: `1px solid ${colores.linea}`, borderRadius: '4px', overflowX: 'auto' }}>
+					<TableContainer sx={{ border: `1px solid ${colores.linea}`, borderRadius: esquinas.tarjeta, overflowX: 'auto' }}>
 						<Table size="small" aria-label="Batería por gestor" sx={{ minWidth: 560, ...tablaCompacta }}>
 							<TableHead>
 								<TableRow>
@@ -605,8 +605,8 @@ const Contenido = ({ d, pagos, dias, pagosDe, verGestor, verTodos, setVerTodos, 
 									<TableRow key={b.id} hover>
 										<TableCell sx={{ fontWeight: 500 }}>{b.nombre}</TableCell>
 										<TableCell sx={celdaNumero}>{b.inicio === null ? tenue() : `${b.inicio}%`}</TableCell>
-										<TableCell sx={{ ...celdaNumero, color: b.fin !== null && b.fin < 20 ? '#B42318' : colores.tinta }}>{b.fin === null ? tenue() : `${b.fin}%`}</TableCell>
-										<TableCell sx={{ ...celdaNumero, color: b.bajos ? '#B42318' : colores.tinta }}>{numero(b.bajos)} de {numero(b.dias)}</TableCell>
+										<TableCell sx={{ ...celdaNumero, color: b.fin !== null && b.fin < 20 ? colores.error : colores.tinta }}>{b.fin === null ? tenue() : `${b.fin}%`}</TableCell>
+										<TableCell sx={{ ...celdaNumero, color: b.bajos ? colores.error : colores.tinta }}>{numero(b.bajos)} de {numero(b.dias)}</TableCell>
 									</TableRow>
 								))}
 							</TableBody>
@@ -639,7 +639,7 @@ const Esqueleto = () => (
 				</Box>
 			))}
 		</Box>
-		<Skeleton variant="rectangular" height={260} sx={{ mb: 4, borderRadius: '4px' }} />
+		<Skeleton variant="rectangular" height={260} sx={{ mb: 4, borderRadius: esquinas.tarjeta }} />
 		{Array.from({ length: 8 }).map((_, k) => <Skeleton key={k} height={32} />)}
 	</Box>
 )

@@ -5,11 +5,11 @@ import { Box, ButtonBase, Typography } from '@mui/material'
 import ErrorOutlineIcon from '@mui/icons-material/ErrorOutline'
 import WarningAmberOutlinedIcon from '@mui/icons-material/WarningAmberOutlined'
 import CheckCircleOutlineIcon from '@mui/icons-material/CheckCircleOutline'
-import { colores } from '../../../tema/seroTheme'
+import { colores, esquinas, iconos, letra } from '../../../tema/nombres'
 
 const ICONO = {
-	error: { Icono: ErrorOutlineIcon, color: '#B42318' },
-	advertencia: { Icono: WarningAmberOutlinedIcon, color: '#9A5B00' },
+	error: { Icono: ErrorOutlineIcon, color: colores.error },
+	advertencia: { Icono: WarningAmberOutlinedIcon, color: colores.aviso },
 }
 
 const RequiereAtencion = ({ alertas, diaInhabil, onFiltrar, titulo = 'Requiere tu atención', vacio = 'Todo en orden por ahora' }) => (
@@ -17,10 +17,10 @@ const RequiereAtencion = ({ alertas, diaInhabil, onFiltrar, titulo = 'Requiere t
 		<Typography id="titulo-atencion" variant="overline" component="h2" sx={{ textTransform: 'uppercase', display: 'block', mb: 1 }}>
 			{titulo}
 		</Typography>
-		<Box sx={{ border: `1px solid ${colores.linea}`, borderRadius: '4px' }}>
+		<Box sx={{ border: `1px solid ${colores.linea}`, borderRadius: esquinas.tarjeta }}>
 			{alertas.length === 0 ? (
 				<Box sx={{ display: 'flex', alignItems: 'center', gap: 1.5, px: 2, py: 1.5 }}>
-					<CheckCircleOutlineIcon sx={{ fontSize: 20, color: '#1E7A47' }} />
+					<CheckCircleOutlineIcon sx={{ fontSize: iconos.normal, color: colores.exito }} />
 					<Typography sx={{ color: colores.tinta }}>
 						{vacio}{diaInhabil ? '. Hoy es día inhábil: no hay alertas de entrada.' : '.'}
 					</Typography>
@@ -42,12 +42,12 @@ const RequiereAtencion = ({ alertas, diaInhabil, onFiltrar, titulo = 'Requiere t
 							}}
 						>
 							<Box sx={{ display: 'flex', alignItems: 'flex-start', gap: 1.5, flex: 1, minWidth: 0 }}>
-								<Icono sx={{ fontSize: 20, color, mt: '1px' }} aria-hidden />
+								<Icono sx={{ fontSize: iconos.normal, color, mt: '1px' }} aria-hidden />
 								<Typography sx={{ color: colores.tinta }}>{a.texto}</Typography>
 							</Box>
 							<ButtonBase
 								onClick={() => onFiltrar(a.filtro)}
-								sx={{ color: colores.marino, fontSize: 14, px: 1, py: 0.5, ml: { xs: 4, sm: 0 }, borderRadius: '4px', '&:hover': { bgcolor: colores.banda } }}
+								sx={{ color: colores.marino, fontSize: letra.cuerpo, px: 1, py: 0.5, ml: { xs: 4, sm: 0 }, borderRadius: esquinas.control, '&:hover': { bgcolor: colores.banda } }}
 							>
 								Ver en la tabla ›
 							</ButtonBase>

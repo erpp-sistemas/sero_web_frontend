@@ -6,13 +6,13 @@ import PropTypes from 'prop-types'
 import { Link as RouterLink } from 'react-router-dom'
 import { Box, Button, Link, Typography } from '@mui/material'
 import ScheduleIcon from '@mui/icons-material/Schedule'
-import { colores } from '../../../tema/seroTheme'
+import { colores, esquinas, fuentes, iconos, letra } from '../../../tema/nombres'
 import { ChipEstado } from '../../usuarios/componentes/comunes'
 import FotosVisita from './FotosVisita'
 import HistorialCambios from './HistorialCambios'
 import { distanciaTexto, duracion, hora, textoCorreccion, tiempoCorto } from './utilidades'
 
-const mono = { fontFamily: "'JetBrains Mono', ui-monospace, monospace", fontSize: 12 }
+const mono = { fontFamily: fuentes.mono, fontSize: letra.nota }
 
 const ChipResultado = ({ visita }) => {
 	if (visita.estado === 'completa') return <ChipEstado tipo="exito">{visita.completa_web ? 'Completa (con foto agregada en la web)' : 'Completa'}</ChipEstado>
@@ -34,11 +34,11 @@ const UbicacionVisita = ({ visita: v, puede, onPedir }) => {
 				<Box>
 					<Box sx={{ display: 'flex', gap: 1, alignItems: 'center', flexWrap: 'wrap' }}>
 						<ChipEstado tipo="info">Ubicación corregida</ChipEstado>
-						{vigente && <Typography sx={{ fontSize: 12, color: colores.texto2 }}>{textoCorreccion(vigente)}{vigente.hecho_por ? ` · ${vigente.hecho_por}` : ''}</Typography>}
+						{vigente && <Typography sx={{ fontSize: letra.nota, color: colores.texto2 }}>{textoCorreccion(vigente)}{vigente.hecho_por ? ` · ${vigente.hecho_por}` : ''}</Typography>}
 					</Box>
 					{/* D5: solo con Auditoría de evidencia */}
 					{v.ubicacion_original && (
-						<Typography sx={{ fontSize: 12, color: colores.texto3, mt: 0.25 }}>
+						<Typography sx={{ fontSize: letra.nota, color: colores.texto3, mt: 0.25 }}>
 							Original del teléfono: <Box component="span" sx={mono}>{coord(v.ubicacion_original)}</Box>
 							{v.metros_original_domicilio !== null && v.metros_original_domicilio !== undefined ? ` (a ${distanciaTexto(v.metros_original_domicilio).replace('≈ ', '')} del domicilio)` : ''}. En el mapa: círculo gris unido a la visita.
 						</Typography>
@@ -47,11 +47,11 @@ const UbicacionVisita = ({ visita: v, puede, onPedir }) => {
 			)}
 			{puede?.corregir && (
 				<Box sx={{ display: 'flex', gap: 1 }}>
-					<Button size="small" sx={{ height: 26, fontSize: 12, color: colores.marino, px: 1 }} onClick={parar(() => onPedir(v, 'corregir'))}>
+					<Button size="small" sx={{ height: 26, fontSize: letra.nota, color: colores.marino, px: 1 }} onClick={parar(() => onPedir(v, 'corregir'))}>
 						{v.sin_ubicacion ? 'Agregar ubicación de la visita' : 'Corregir ubicación de la visita'}
 					</Button>
 					{v.ubicacion_corregida && (
-						<Button size="small" sx={{ height: 26, fontSize: 12, color: colores.marino, px: 1 }} onClick={parar(() => onPedir(v, 'restaurar'))}>Volver a la original</Button>
+						<Button size="small" sx={{ height: 26, fontSize: letra.nota, color: colores.marino, px: 1 }} onClick={parar(() => onPedir(v, 'restaurar'))}>Volver a la original</Button>
 					)}
 				</Box>
 			)}
@@ -61,9 +61,9 @@ const UbicacionVisita = ({ visita: v, puede, onPedir }) => {
 UbicacionVisita.propTypes = { visita: PropTypes.object.isRequired, puede: PropTypes.object, onPedir: PropTypes.func }
 
 const Hueco = ({ minutos }) => (
-	<Box role="separator" sx={{ display: 'flex', alignItems: 'center', gap: 1, py: 1, px: 1.5, my: 0.5, bgcolor: '#FFF4DE', borderRadius: '4px' }}>
-		<ScheduleIcon sx={{ fontSize: 16, color: '#9A5B00' }} aria-hidden />
-		<Typography sx={{ fontSize: 13, color: '#9A5B00' }}>Hueco de {duracion(minutos)} sin visitas</Typography>
+	<Box role="separator" sx={{ display: 'flex', alignItems: 'center', gap: 1, py: 1, px: 1.5, my: 0.5, bgcolor: colores.avisoFondo, borderRadius: esquinas.control }}>
+		<ScheduleIcon sx={{ fontSize: iconos.chico, color: colores.aviso }} aria-hidden />
+		<Typography sx={{ fontSize: letra.apoyo, color: colores.aviso }}>Hueco de {duracion(minutos)} sin visitas</Typography>
 	</Box>
 )
 Hueco.propTypes = { minutos: PropTypes.number.isRequired }
@@ -78,7 +78,7 @@ const PosicionNoConfiable = ({ visita, puede }) => {
 	const texto = TEXTO_POSICION[visita.posicion_predio]
 	if (!texto) return null
 	return (
-		<Typography sx={{ fontSize: 12, color: colores.texto2, mt: 0.5 }}>
+		<Typography sx={{ fontSize: letra.nota, color: colores.texto2, mt: 0.5 }}>
 			{texto(visita.cuentas_en_el_punto)}
 			{puede && visita.cuenta && (
 				<>
@@ -87,7 +87,7 @@ const PosicionNoConfiable = ({ visita, puede }) => {
 						component={RouterLink}
 						to={`/operacion/posiciones?vista=buscar&cuenta=${encodeURIComponent(visita.cuenta)}`}
 						onClick={(e) => e.stopPropagation()}
-						sx={{ fontSize: 12, display: 'inline-block', py: '6px' }}
+						sx={{ fontSize: letra.nota, display: 'inline-block', py: '6px' }}
 					>
 						Corregir posición ›
 					</Link>
@@ -136,7 +136,7 @@ const LineaTiempo = ({ visitas, reglas, seleccionada, onElegir, onVerFoto, puede
 								'&:hover': { bgcolor: activa ? colores.seleccion : colores.banda },
 							}}
 						>
-							<Box aria-hidden sx={{ width: 24, height: 24, borderRadius: '50%', bgcolor: v.estado === 'completa' ? '#1E7A47' : v.estado === 'incompleta' ? '#9A5B00' : '#9AA8BD', color: '#fff', fontSize: 11, display: 'flex', alignItems: 'center', justifyContent: 'center', mt: '1px' }}>
+							<Box aria-hidden sx={{ width: 24, height: 24, borderRadius: '50%', bgcolor: v.estado === 'completa' ? colores.exito : v.estado === 'incompleta' ? colores.aviso : colores.datoNeutro, color: colores.sobreAccion, fontSize: letra.chica, display: 'flex', alignItems: 'center', justifyContent: 'center', mt: '1px' }}>
 								{v.numero}
 							</Box>
 							<Typography sx={{ ...mono, color: colores.texto2, pt: '3px' }}>{hora(v.hora)}</Typography>
@@ -145,33 +145,33 @@ const LineaTiempo = ({ visitas, reglas, seleccionada, onElegir, onVerFoto, puede
 									<Typography sx={{ ...mono, color: colores.tinta }}>{v.cuenta}</Typography>
 									<ChipResultado visita={v} />
 									{onVerCuenta && (
-										<Button size="small" onClick={(e) => { e.stopPropagation(); onVerCuenta(v.cuenta) }} sx={{ height: 26, fontSize: 12, px: 0.75 }} aria-label={`Ver las fotos de la cuenta ${v.cuenta}`}>Fotos de la cuenta ›</Button>
+										<Button size="small" onClick={(e) => { e.stopPropagation(); onVerCuenta(v.cuenta) }} sx={{ height: 26, fontSize: letra.nota, px: 0.75 }} aria-label={`Ver las fotos de la cuenta ${v.cuenta}`}>Fotos de la cuenta ›</Button>
 									)}
 									{v.metros_desde_anterior !== null && (
-										<Typography sx={{ fontSize: 12, color: colores.texto3 }}>
+										<Typography sx={{ fontSize: letra.nota, color: colores.texto3 }}>
 											{tiempoCorto(v.segundos_desde_anterior)} después de la anterior, a {distanciaTexto(v.metros_desde_anterior).replace('≈ ', '')}
 										</Typography>
 									)}
 								</Box>
-								<Typography sx={{ fontSize: 13, color: colores.texto2, mt: 0.25 }}>
+								<Typography sx={{ fontSize: letra.apoyo, color: colores.texto2, mt: 0.25 }}>
 									{v.estatus_predio ?? 'Sin estatus'}{v.tarea ? ` · ${v.tarea}` : ''}
 								</Typography>
 								{v.faltan.length > 0 && (
-									<Typography sx={{ fontSize: 13, color: '#9A5B00', mt: 0.25 }}>{v.faltan.join(' · ')}</Typography>
+									<Typography sx={{ fontSize: letra.apoyo, color: colores.aviso, mt: 0.25 }}>{v.faltan.join(' · ')}</Typography>
 								)}
 								{revisar.map((s) => (
-									<Typography key={s} sx={{ fontSize: 13, color: '#B42318', mt: 0.25 }}>
+									<Typography key={s} sx={{ fontSize: letra.apoyo, color: colores.error, mt: 0.25 }}>
 										Para revisar: {s}
 									</Typography>
 								))}
 								{v.comparten_fotos > 0 && (
-									<Typography sx={{ fontSize: 12, color: colores.texto2, mt: 0.5 }}>
+									<Typography sx={{ fontSize: letra.nota, color: colores.texto2, mt: 0.5 }}>
 										Esta cuenta tiene {v.comparten_fotos} visitas este día: comparten las mismas fotos.
 									</Typography>
 								)}
 								<FotosVisita visita={v} puede={puedeFotos} onVerFoto={onVerFoto} onAjustar={onAjustar} onMover={onMoverFoto} onDeshacer={(c) => onDeshacer({ cambio: c, cuenta: v.cuenta })} />
 								{v.domicilio && (
-									<Typography sx={{ fontSize: 12, color: colores.texto3, mt: 0.5 }}>
+									<Typography sx={{ fontSize: letra.nota, color: colores.texto3, mt: 0.5 }}>
 										Domicilio: {v.domicilio}{v.metros_domicilio !== null && !v.lejos_domicilio && (v.posicion_predio ?? 'con_posicion') === 'con_posicion' ? ` (la visita quedó a ${distanciaTexto(v.metros_domicilio).replace('≈ ', '')})` : ''}
 									</Typography>
 								)}
@@ -183,7 +183,7 @@ const LineaTiempo = ({ visitas, reglas, seleccionada, onElegir, onVerFoto, puede
 					</Box>
 				)
 			})}
-			<Typography component="li" sx={{ fontSize: 12, color: colores.texto3, pt: 1.5, borderTop: `1px solid ${colores.linea}` }}>
+			<Typography component="li" sx={{ fontSize: letra.nota, color: colores.texto3, pt: 1.5, borderTop: `1px solid ${colores.linea}` }}>
 				Distancias en línea recta entre las ubicaciones guardadas (la corregida, si la hay). “Para revisar”: más de {reglas.lejos_metros} m de la posición del predio (solo si es confiable), o menos de {reglas.rapida_segundos / 60} min y más de {reglas.rapida_metros} m desde la anterior, o más de {reglas.hueco_minutos} min sin visitas antes. No cambian los pagos válidos.
 			</Typography>
 		</Box>

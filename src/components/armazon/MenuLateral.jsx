@@ -8,14 +8,14 @@ import * as MUIIcons from '@mui/icons-material'
 import KeyboardDoubleArrowLeftIcon from '@mui/icons-material/KeyboardDoubleArrowLeft'
 import KeyboardDoubleArrowRightIcon from '@mui/icons-material/KeyboardDoubleArrowRight'
 import ExpandMoreIcon from '@mui/icons-material/ExpandMore'
-import { colores, medidas } from '../../tema/seroTheme'
+import { colores, esquinas, iconos, letra, medidas, sombras } from '../../tema/nombres'
 import { rutaAbsoluta } from '../../hooks/useMenusUsuario'
 
 const CLAVE_GRUPOS = 'sero.menu.gruposAbiertos'
 
 const Icono = ({ nombre, sx }) => {
 	const Componente = MUIIcons[nombre] || MUIIcons.LocationOn
-	return <Componente sx={{ fontSize: 18, ...sx }} />
+	return <Componente sx={{ fontSize: iconos.medio, ...sx }} />
 }
 Icono.propTypes = { nombre: PropTypes.string, sx: PropTypes.object }
 
@@ -39,16 +39,16 @@ const ItemMenu = ({ item, activo, onIr }) => (
 			px: 1.5,
 			gap: 1.25,
 			justifyContent: 'flex-start',
-			borderRadius: '4px',
+			borderRadius: esquinas.tarjeta,
 			color: activo ? colores.tinta : colores.texto2,
 			backgroundColor: activo ? colores.seleccion : 'transparent',
-			fontSize: 14,
+			fontSize: letra.cuerpo,
 			fontWeight: activo ? 500 : 400,
 			textAlign: 'left',
 			'&::before': activo
-				? { content: '""', position: 'absolute', left: 0, top: 6, bottom: 6, width: 2, borderRadius: 2, backgroundColor: colores.accion }
+				? { content: '""', position: 'absolute', left: 0, top: 6, bottom: 6, width: 2, borderRadius: esquinas.avance, backgroundColor: colores.accion }
 				: undefined,
-			'&:hover': { backgroundColor: activo ? colores.seleccion : '#F1F5FA', color: colores.tinta },
+			'&:hover': { backgroundColor: activo ? colores.seleccion : colores.resalte, color: colores.tinta },
 			'&.Mui-focusVisible': { outline: `2px solid ${colores.marino}`, outlineOffset: -2 },
 		}}
 	>
@@ -80,7 +80,7 @@ const ContenidoMenu = ({ grupos, cargando, error, cerrado, onAlternar, onIr, esA
 				}}
 			>
 				{!cerrado && (
-					<ButtonBase onClick={() => onIr({ ruta: '/home' })} aria-label="Ir al inicio" sx={{ borderRadius: '4px' }}>
+					<ButtonBase onClick={() => onIr({ ruta: '/home' })} aria-label="Ir al inicio" sx={{ borderRadius: esquinas.control }}>
 						<img src="/sero-logo.png" alt="SERO" style={{ height: 24, width: 'auto', display: 'block' }} />
 					</ButtonBase>
 				)}
@@ -102,20 +102,20 @@ const ContenidoMenu = ({ grupos, cargando, error, cerrado, onAlternar, onIr, esA
 					overflowX: 'hidden',
 					py: 1.5,
 					px: cerrado ? 1 : 1.5,
-					'&::-webkit-scrollbar-thumb': { backgroundColor: colores.borde, borderRadius: 4 },
+					'&::-webkit-scrollbar-thumb': { backgroundColor: colores.borde, borderRadius: esquinas.pildora },
 					'&::-webkit-scrollbar-track': { backgroundColor: 'transparent' },
 				}}
 			>
 				{cargando && [1, 2, 3, 4, 5, 6].map((n) => <Skeleton key={n} variant="rounded" height={28} sx={{ mb: 1 }} />)}
 
 				{!cargando && error && (
-					<Typography sx={{ fontSize: 13, color: colores.texto2, px: cerrado ? 0 : 1.5, textAlign: cerrado ? 'center' : 'left' }}>
+					<Typography sx={{ fontSize: letra.apoyo, color: colores.texto2, px: cerrado ? 0 : 1.5, textAlign: cerrado ? 'center' : 'left' }}>
 						{cerrado ? '!' : 'No se pudo cargar el menú. Recarga la página.'}
 					</Typography>
 				)}
 
 				{!cargando && !error && grupos.length === 0 && !cerrado && (
-					<Typography sx={{ fontSize: 13, color: colores.texto2, px: 1.5 }}>No tienes pantallas asignadas.</Typography>
+					<Typography sx={{ fontSize: letra.apoyo, color: colores.texto2, px: 1.5 }}>No tienes pantallas asignadas.</Typography>
 				)}
 
 				{!cargando && !error && grupos.map((grupo) => {
@@ -133,16 +133,16 @@ const ContenidoMenu = ({ grupos, cargando, error, cerrado, onAlternar, onIr, esA
 										mx: 'auto',
 										mb: 0.5,
 										display: 'flex',
-										borderRadius: '4px',
+										borderRadius: esquinas.tarjeta,
 										backgroundColor: tieneActiva ? colores.seleccion : 'transparent',
 										color: tieneActiva ? colores.marino : colores.texto3,
 										'&::before': tieneActiva
-											? { content: '""', position: 'absolute', left: 0, top: 8, bottom: 8, width: 2, borderRadius: 2, backgroundColor: colores.accion }
+											? { content: '""', position: 'absolute', left: 0, top: 8, bottom: 8, width: 2, borderRadius: esquinas.avance, backgroundColor: colores.accion }
 											: undefined,
-										'&:hover': { backgroundColor: '#F1F5FA', color: colores.tinta },
+										'&:hover': { backgroundColor: colores.resalte, color: colores.tinta },
 									}}
 								>
-									<Icono nombre={grupo.icono} sx={{ fontSize: 20 }} />
+									<Icono nombre={grupo.icono} sx={{ fontSize: iconos.normal }} />
 								</ButtonBase>
 							</Tooltip>
 						)
@@ -158,11 +158,11 @@ const ContenidoMenu = ({ grupos, cargando, error, cerrado, onAlternar, onIr, esA
 									height: 28,
 									px: 1.5,
 									justifyContent: 'space-between',
-									borderRadius: '4px',
+									borderRadius: esquinas.tarjeta,
 									// Grupo cerrado que contiene la pantalla actual: título en marino y peso 500.
 									color: tieneActiva && !abierto ? colores.marino : colores.texto3,
 									fontWeight: tieneActiva && !abierto ? 500 : 400,
-									fontSize: 11.5,
+									fontSize: letra.chicaMas,
 									letterSpacing: '0.06em',
 									textTransform: 'uppercase',
 									'&:hover': { color: colores.tinta },
@@ -174,13 +174,13 @@ const ContenidoMenu = ({ grupos, cargando, error, cerrado, onAlternar, onIr, esA
 									{grupo.beta && (
 										<Box
 											component="span"
-											sx={{ ml: 0.75, px: 0.75, py: '1px', borderRadius: 9999, bgcolor: colores.seleccion, color: colores.marino, fontSize: 10.5, letterSpacing: '0.04em', textTransform: 'lowercase', fontWeight: 500 }}
+											sx={{ ml: 0.75, px: 0.75, py: '1px', borderRadius: esquinas.pildora, bgcolor: colores.seleccion, color: colores.marino, fontSize: letra.minimaMas, letterSpacing: '0.04em', textTransform: 'lowercase', fontWeight: 500 }}
 										>
 											beta
 										</Box>
 									)}
 								</Box>
-								<ExpandMoreIcon sx={{ fontSize: 16, transform: abierto ? 'rotate(180deg)' : 'none', transition: 'transform 150ms' }} />
+								<ExpandMoreIcon sx={{ fontSize: iconos.chico, transform: abierto ? 'rotate(180deg)' : 'none', transition: 'transform 150ms' }} />
 							</ButtonBase>
 							{abierto && grupo.items.map((item) => <ItemMenu key={item.id} item={item} activo={esActiva(item.ruta)} onIr={onIr} />)}
 						</Box>
@@ -194,9 +194,9 @@ const ContenidoMenu = ({ grupos, cargando, error, cerrado, onAlternar, onIr, esA
 				onClose={() => setMenuFlotante({ ancla: null, grupo: null })}
 				anchorOrigin={{ vertical: 'top', horizontal: 'right' }}
 				transformOrigin={{ vertical: 'top', horizontal: 'left' }}
-				slotProps={{ paper: { sx: { minWidth: 220, border: `1px solid ${colores.linea}`, boxShadow: '0 8px 24px rgba(15,35,64,0.12)' } } }}
+				slotProps={{ paper: { sx: { minWidth: 220, border: `1px solid ${colores.linea}`, boxShadow: sombras.menu } } }}
 			>
-				<Typography sx={{ px: 2, py: 1, fontSize: 11.5, letterSpacing: '0.06em', textTransform: 'uppercase', color: colores.texto3 }}>
+				<Typography sx={{ px: 2, py: 1, fontSize: letra.chicaMas, letterSpacing: '0.06em', textTransform: 'uppercase', color: colores.texto3 }}>
 					{menuFlotante.grupo?.nombre}
 				</Typography>
 				{menuFlotante.grupo?.items.map((item) => (
@@ -207,7 +207,7 @@ const ContenidoMenu = ({ grupos, cargando, error, cerrado, onAlternar, onIr, esA
 							setMenuFlotante({ ancla: null, grupo: null })
 							onIr(item)
 						}}
-						sx={{ fontSize: 14, gap: 1.25, color: colores.tinta }}
+						sx={{ fontSize: letra.cuerpo, gap: 1.25, color: colores.tinta }}
 					>
 						<Icono nombre={item.icono} sx={{ color: colores.texto3 }} />
 						{item.nombre}

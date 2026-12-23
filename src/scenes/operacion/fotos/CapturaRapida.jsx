@@ -7,7 +7,7 @@ import { Alert, Box, Button, ButtonBase, FormControlLabel, IconButton, LinearPro
 import CloseIcon from '@mui/icons-material/Close'
 import IconoCarpeta from '@mui/icons-material/PhotoLibraryOutlined'
 import IconoZip from '@mui/icons-material/UploadFile'
-import { colores } from '../../../tema/seroTheme'
+import { colores, esquinas, iconos, letra, sombras } from '../../../tema/nombres'
 import { mensajeDeError } from '../../../api/usuariosAdmin'
 import { operacionCuentasFotosRequest, operacionGestoresFotosRequest, operacionResolverFotosRequest } from '../../../api/operacion'
 import { Campo, ChipEstado, EstadoPantalla } from '../../usuarios/componentes/comunes'
@@ -393,7 +393,7 @@ const CapturaRapida = ({ contexto, datosCargas, carga, entrega, activa, fechaVis
 				onDragOver={(e) => { e.preventDefault(); setArrastrando(true) }}
 				onDragLeave={() => setArrastrando(false)}
 				onDrop={soltar}
-				sx={{ border: `1px dashed ${arrastrando ? colores.marino : colores.borde}`, bgcolor: arrastrando ? colores.seleccion : colores.blanco, borderRadius: '4px', p: 2, mb: 2 }}
+				sx={{ border: `1px dashed ${arrastrando ? colores.marino : colores.borde}`, bgcolor: arrastrando ? colores.seleccion : colores.tarjeta, borderRadius: esquinas.tarjeta, p: 2, mb: 2 }}
 			>
 				<Typography sx={{ color: colores.tinta, mb: 1.5 }}>Arrastra aquí las fotos, una carpeta o un ZIP.</Typography>
 			<Box sx={{ display: 'flex', gap: 1.5, flexWrap: 'wrap', alignItems: 'center' }}>
@@ -401,17 +401,17 @@ const CapturaRapida = ({ contexto, datosCargas, carga, entrega, activa, fechaVis
 				<Button variant="outlined" startIcon={<IconoCarpeta />} disabled={Boolean(leyendo) || carga.subida?.enCurso} onClick={() => inputCarpeta.current?.click()}>Elegir carpeta</Button>
 				<input ref={inputArchivos} type="file" hidden multiple accept={`${ACEPTA},.zip,application/zip`} onChange={tomar} aria-label="Fotos para captura rápida" />
 				<input ref={inputCarpeta} type="file" hidden multiple webkitdirectory="" onChange={tomar} aria-label="Carpeta para captura rápida" />
-				<Typography sx={{ fontSize: 13, color: colores.texto2 }}>Para fotos sin nombre ni texto. Se usa solo con teclado.</Typography>
+				<Typography sx={{ fontSize: letra.apoyo, color: colores.texto2 }}>Para fotos sin nombre ni texto. Se usa solo con teclado.</Typography>
 			</Box>
 			</Box>
 			{leyendo && (
 				<Box sx={{ mb: 2 }} aria-live="polite">
-					<Typography sx={{ fontSize: 13, color: colores.texto2, mb: 0.5 }}>{leyendo.paso}{leyendo.total ? `: ${numero(leyendo.hechas)} de ${numero(leyendo.total)}` : ''}</Typography>
-					<LinearProgress variant={leyendo.total ? 'determinate' : 'indeterminate'} value={leyendo.total ? (leyendo.hechas / leyendo.total) * 100 : 0} sx={{ height: 6, borderRadius: 9999 }} />
+					<Typography sx={{ fontSize: letra.apoyo, color: colores.texto2, mb: 0.5 }}>{leyendo.paso}{leyendo.total ? `: ${numero(leyendo.hechas)} de ${numero(leyendo.total)}` : ''}</Typography>
+					<LinearProgress variant={leyendo.total ? 'determinate' : 'indeterminate'} value={leyendo.total ? (leyendo.hechas / leyendo.total) * 100 : 0} sx={{ height: 6, borderRadius: esquinas.pildora }} />
 				</Box>
 			)}
 			<Box component="details" sx={{ mb: 2 }}>
-				<Box component="summary" sx={{ fontSize: 14, color: colores.marino, cursor: 'pointer' }}>Ayuda para encontrar la cuenta (opcional): gestor y días{conFiltro ? ' · activa' : ''}</Box>
+				<Box component="summary" sx={{ fontSize: letra.cuerpo, color: colores.marino, cursor: 'pointer' }}>Ayuda para encontrar la cuenta (opcional): gestor y días{conFiltro ? ' · activa' : ''}</Box>
 				<Box sx={{ display: 'flex', gap: 2, flexWrap: 'wrap', mt: 1.5 }}>
 					<TextField select size="small" label="Gestor" value={filtro.gestor} onChange={(e) => setFiltro((f) => ({ ...f, gestor: e.target.value }))} sx={{ minWidth: 240 }}>
 						<MenuItem value="">Cualquiera</MenuItem>
@@ -419,7 +419,7 @@ const CapturaRapida = ({ contexto, datosCargas, carga, entrega, activa, fechaVis
 					</TextField>
 					<TextField type="date" size="small" label="Visitas desde" InputLabelProps={{ shrink: true }} value={filtro.desde} onChange={(e) => setFiltro((f) => ({ ...f, desde: e.target.value }))} />
 					<TextField type="date" size="small" label="hasta" InputLabelProps={{ shrink: true }} value={filtro.hasta} onChange={(e) => setFiltro((f) => ({ ...f, hasta: e.target.value }))} />
-					<Typography sx={{ fontSize: 12, color: colores.texto3, alignSelf: 'center' }}>Primero se ofrecen las cuentas a las que les falta una foto.</Typography>
+					<Typography sx={{ fontSize: letra.nota, color: colores.texto3, alignSelf: 'center' }}>Primero se ofrecen las cuentas a las que les falta una foto.</Typography>
 				</Box>
 			</Box>
 
@@ -431,21 +431,21 @@ const CapturaRapida = ({ contexto, datosCargas, carga, entrega, activa, fechaVis
 			) : (
 				<>
 					<Box sx={{ display: 'flex', justifyContent: 'space-between', gap: 2, flexWrap: 'wrap', mb: 1 }}>
-						<Typography sx={{ fontSize: 14, color: colores.tinta }} aria-live="polite">
+						<Typography sx={{ fontSize: letra.cuerpo, color: colores.tinta }} aria-live="polite">
 							{numero(fotos.length)} {fotos.length === 1 ? 'foto' : 'fotos'} · {numero(listas.length)} {listas.length === 1 ? 'lista' : 'listas'} · {numero(porCapturar)} por capturar · {numero(saltadas)} {saltadas === 1 ? 'saltada' : 'saltadas'}
 						</Typography>
-						<Typography sx={{ fontSize: 12, color: colores.texto3 }}>Enter guardar · F / E tipo · Esc saltar · ← anterior · Ctrl+Z deshacer · R girar · Ctrl+Enter subir</Typography>
+						<Typography sx={{ fontSize: letra.nota, color: colores.texto3 }}>Enter guardar · F / E tipo · Esc saltar · ← anterior · Ctrl+Z deshacer · R girar · Ctrl+Enter subir</Typography>
 					</Box>
-					<LinearProgress variant="determinate" value={fotos.length ? ((listas.length + saltadas) / fotos.length) * 100 : 0} aria-label="Avance de la captura" sx={{ height: 6, borderRadius: 9999, mb: 2, bgcolor: colores.seleccion, '& .MuiLinearProgress-bar': { bgcolor: colores.marino } }} />
+					<LinearProgress variant="determinate" value={fotos.length ? ((listas.length + saltadas) / fotos.length) * 100 : 0} aria-label="Avance de la captura" sx={{ height: 6, borderRadius: esquinas.pildora, mb: 2, bgcolor: colores.seleccion, '& .MuiLinearProgress-bar': { bgcolor: colores.marino } }} />
 					{terminado && <Alert severity="success" sx={{ mb: 2 }}>Terminaste de capturar. Revisa abajo y presiona “Subir” (o Ctrl+Enter).</Alert>}
 					<Box ref={zona} sx={{ display: 'grid', gridTemplateColumns: { xs: '1fr', md: 'minmax(0, 1.2fr) minmax(0, 1fr)' }, gap: 3, alignItems: 'start' }}>
-						<Box sx={{ bgcolor: colores.banda, border: `1px solid ${colores.linea}`, borderRadius: '4px', height: 420, display: 'flex', alignItems: 'center', justifyContent: 'center', overflow: 'hidden' }}>
-							{malo ? <Typography sx={{ color: '#B42318', p: 2, textAlign: 'center' }}>{malo} Presiona Enter o Esc para seguir.</Typography>
+						<Box sx={{ bgcolor: colores.banda, border: `1px solid ${colores.linea}`, borderRadius: esquinas.tarjeta, height: 420, display: 'flex', alignItems: 'center', justifyContent: 'center', overflow: 'hidden' }}>
+							{malo ? <Typography sx={{ color: colores.error, p: 2, textAlign: 'center' }}>{malo} Presiona Enter o Esc para seguir.</Typography>
 								: url ? <Box component="img" src={url} alt={`Foto ${indice + 1}: ${foto.nombre}`} sx={{ maxWidth: giro % 180 ? 420 : '100%', maxHeight: giro % 180 ? '70%' : '100%', objectFit: 'contain', transform: `rotate(${giro}deg)` }} />
 									: <Skeleton variant="rectangular" width="100%" height="100%" />}
 						</Box>
 						<Box sx={{ display: 'flex', flexDirection: 'column', gap: 2 }}>
-							<Typography sx={{ ...mono, color: colores.texto3, fontSize: 12, wordBreak: 'break-all' }}>
+							<Typography sx={{ ...mono, color: colores.texto3, fontSize: letra.nota, wordBreak: 'break-all' }}>
 								Foto {numero(indice + 1)} de {numero(fotos.length)} · {foto.nombre}{dato?.camara ? ` · cámara ${diaConNombre(dato.camara)} ${dato.camara.slice(11, 16)}` : ''}
 							</Typography>
 							<Campo id="captura-cuenta" etiqueta="Cuenta (ej. 101-1-338080)">
@@ -455,12 +455,12 @@ const CapturaRapida = ({ contexto, datosCargas, carga, entrega, activa, fechaVis
 									inputProps={{ role: 'combobox', 'aria-expanded': sugerencias.length > 0, 'aria-controls': 'captura-sugerencias', 'aria-activedescendant': sugerida >= 0 ? `captura-op-${sugerida}` : undefined, inputMode: 'numeric' }}
 								/>
 								{sugerencias.length > 0 && (
-									<Box id="captura-sugerencias" role="listbox" sx={{ bgcolor: colores.blanco, border: `1px solid ${colores.borde}`, borderRadius: '4px', boxShadow: '0 8px 24px rgba(15, 35, 64, 0.16)', mt: 0.5, p: 0.5, maxHeight: 220, overflowY: 'auto' }}>
+									<Box id="captura-sugerencias" role="listbox" sx={{ bgcolor: colores.tarjeta, border: `1px solid ${colores.borde}`, borderRadius: esquinas.tarjeta, boxShadow: sombras.lista, mt: 0.5, p: 0.5, maxHeight: 220, overflowY: 'auto' }}>
 										{sugerencias.map((s, i) => (
 											<ButtonBase key={s.cuenta} id={`captura-op-${i}`} role="option" aria-selected={i === sugerida} tabIndex={-1} onClick={() => elegirSugerencia(s)}
-												sx={{ display: 'block', width: '100%', textAlign: 'left', px: 1.5, py: 0.75, borderRadius: '4px', bgcolor: i === sugerida ? colores.seleccion : colores.blanco, '&:hover': { bgcolor: colores.seleccion } }}>
+												sx={{ display: 'block', width: '100%', textAlign: 'left', px: 1.5, py: 0.75, borderRadius: esquinas.control, bgcolor: i === sugerida ? colores.seleccion : colores.tarjeta, '&:hover': { bgcolor: colores.seleccion } }}>
 												<Typography sx={{ ...mono, color: colores.tinta }}>{s.cuenta}{s.falta?.length ? ` · falta ${s.falta.map((t) => TIPO_TEXTO[t].toLowerCase()).join(' y ')}` : ''}</Typography>
-												<Typography sx={{ fontSize: 12, color: colores.texto3 }}>{s.direccion ?? 'Sin dirección'}</Typography>
+												<Typography sx={{ fontSize: letra.nota, color: colores.texto3 }}>{s.direccion ?? 'Sin dirección'}</Typography>
 											</ButtonBase>
 										))}
 									</Box>
@@ -473,22 +473,22 @@ const CapturaRapida = ({ contexto, datosCargas, carga, entrega, activa, fechaVis
 								</RadioGroup>
 							</Campo>
 							<Box>
-								<Typography sx={{ fontSize: 14, color: colores.tinta, mb: 0.5 }} id="captura-visita">Visita</Typography>
-								{!CUENTA_COMPLETA.test(cuenta.trim()) ? <Typography sx={{ fontSize: 13, color: colores.texto3 }}>Aparece al escribir la cuenta completa.</Typography>
+								<Typography sx={{ fontSize: letra.cuerpo, color: colores.tinta, mb: 0.5 }} id="captura-visita">Visita</Typography>
+								{!CUENTA_COMPLETA.test(cuenta.trim()) ? <Typography sx={{ fontSize: letra.apoyo, color: colores.texto3 }}>Aparece al escribir la cuenta completa.</Typography>
 									: !fila ? <Skeleton height={40} />
-										: !fila.opciones.length ? <Typography sx={{ fontSize: 13, color: '#9A5B00' }}>{fila.mensaje}</Typography>
+										: !fila.opciones.length ? <Typography sx={{ fontSize: letra.apoyo, color: colores.aviso }}>{fila.mensaje}</Typography>
 											: (
 												<>
-												{!fila.visita && fila.mensaje && <Typography sx={{ fontSize: 13, color: '#9A5B00', mb: 0.5 }}>{fila.mensaje}</Typography>}
+												{!fila.visita && fila.mensaje && <Typography sx={{ fontSize: letra.apoyo, color: colores.aviso, mb: 0.5 }}>{fila.mensaje}</Typography>}
 												<RadioGroup aria-labelledby="captura-visita" value={fila.visita?.id_gestion ?? ''} onChange={(e) => setElegida(Number(e.target.value))}>
 													{fila.opciones.map((o) => (
 														<FormControlLabel key={o.id_gestion} value={o.id_gestion} disabled={!o.puede} control={<Radio size="small" />}
-															label={<Box component="span" sx={{ fontSize: 13 }}>{textoVisita(o)}{o.tiene && !o.tiene.fachada ? ' · sin fachada' : ''}{o.tiene && !o.tiene.evidencia ? ' · sin evidencia' : ''}{o.puede ? '' : ` · ${o.motivo}`}</Box>} />
+															label={<Box component="span" sx={{ fontSize: letra.apoyo }}>{textoVisita(o)}{o.tiene && !o.tiene.fachada ? ' · sin fachada' : ''}{o.tiene && !o.tiene.evidencia ? ' · sin evidencia' : ''}{o.puede ? '' : ` · ${o.motivo}`}</Box>} />
 													))}
 												</RadioGroup>
 												</>
 											)}
-								{fila?.nota && <Typography sx={{ fontSize: 12, color: colores.texto3, mt: 0.5 }}>{fila.nota}</Typography>}
+								{fila?.nota && <Typography sx={{ fontSize: letra.nota, color: colores.texto3, mt: 0.5 }}>{fila.nota}</Typography>}
 								{fila && ['ya_tiene', 'en_otra', 'en_esta_visita', 'ya_subida'].includes(fila.estado) && <Box sx={{ mt: 0.5 }}><ChipEstado tipo="advertencia">{fila.mensaje}</ChipEstado></Box>}
 							</Box>
 							<Box sx={{ display: 'flex', gap: 1.5, flexWrap: 'wrap' }}>
@@ -502,16 +502,16 @@ const CapturaRapida = ({ contexto, datosCargas, carga, entrega, activa, fechaVis
 
 			{listas.length > 0 && (
 				<Box sx={{ mt: 3 }}>
-					<Typography sx={{ fontSize: 13, color: colores.texto2, mb: 1 }}>Capturadas, por subir</Typography>
+					<Typography sx={{ fontSize: letra.apoyo, color: colores.texto2, mb: 1 }}>Capturadas, por subir</Typography>
 					<Box sx={{ display: 'flex', gap: 1.5, flexWrap: 'wrap' }}>
 						{listas.map((f) => (
-							<Box key={f.clave} sx={{ display: 'flex', gap: 1, alignItems: 'center', border: `1px solid ${colores.linea}`, borderRadius: '4px', p: 0.5 }}>
+							<Box key={f.clave} sx={{ display: 'flex', gap: 1, alignItems: 'center', border: `1px solid ${colores.linea}`, borderRadius: esquinas.tarjeta, p: 0.5 }}>
 								<Miniatura leer={f.leer} nombre={f.nombre} />
 								<Box>
-									<Typography sx={{ ...mono, fontSize: 12 }}>{hechas[f.clave].cuenta}</Typography>
-									<Typography sx={{ fontSize: 12, color: colores.texto3 }}>{TIPO_TEXTO[hechas[f.clave].tipo]} · {diaConNombre(hechas[f.clave].visita.dia)}</Typography>
+									<Typography sx={{ ...mono, fontSize: letra.nota }}>{hechas[f.clave].cuenta}</Typography>
+									<Typography sx={{ fontSize: letra.nota, color: colores.texto3 }}>{TIPO_TEXTO[hechas[f.clave].tipo]} · {diaConNombre(hechas[f.clave].visita.dia)}</Typography>
 								</Box>
-								<IconButton size="small" aria-label={`Quitar la foto de ${hechas[f.clave].cuenta}`} onClick={() => quitar(f.clave)} sx={{ width: 32, height: 32 }}><CloseIcon sx={{ fontSize: 16 }} /></IconButton>
+								<IconButton size="small" aria-label={`Quitar la foto de ${hechas[f.clave].cuenta}`} onClick={() => quitar(f.clave)} sx={{ width: 32, height: 32 }}><CloseIcon sx={{ fontSize: iconos.chico }} /></IconButton>
 							</Box>
 						))}
 					</Box>

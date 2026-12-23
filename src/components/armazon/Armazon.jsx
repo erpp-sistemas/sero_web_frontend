@@ -7,6 +7,9 @@ import { useLocation } from 'react-router-dom'
 import { Box, useMediaQuery } from '@mui/material'
 import TemaSero from '../../tema/TemaSero'
 import { seroTheme } from '../../tema/seroTheme'
+import Hoja from '../../tema/Hoja' // S13
+import { hojaDe } from '../../tema/hojas'
+import { fuentes } from '../../tema/nombres'
 import MenuLateral from './MenuLateral'
 import BarraSuperior from './BarraSuperior'
 import VolverTablero from './VolverTablero' // S08
@@ -32,6 +35,8 @@ const Armazon = ({ children }) => {
 	const usuario = useSelector((state) => state.user)
 	const mapa = useSelector((state) => state.plaza_mapa)
 	const enMapa = location.pathname === `/map/${mapa.place_id}`
+	// S13: hoja de la pantalla (tema del contenido y de lo que se abre desde ella). El menú y la barra van aparte.
+	const hoja = hojaDe(location.pathname)
 	const esMovil = useMediaQuery(seroTheme.breakpoints.down('md'))
 
 	const { grupos, cargando, error } = useMenusUsuario(usuario.user_id)
@@ -136,22 +141,25 @@ const Armazon = ({ children }) => {
 				<Box
 					component="main"
 					className="content"
+					data-tema={hoja ?? undefined}
 					sx={{
-						'&.content': { flex: 1, minHeight: 0, height: 'auto', overflow: 'auto' },
+						'&.content': { flex: 1, minHeight: 0, height: 'auto', overflow: 'auto', ...(hoja === 'anterior' ? {} : { fontFamily: fuentes.texto }) },
 						// 16px de aire arriba con un espaciador, no con padding: el padding también correría lo que se fija con top: 0.
 						...(enMapa ? {} : { '&::before': { content: '""', display: 'block', height: '16px' } }),
 						'--sero-nav-config': conNav ? '88px' : '0px',
 					}}
 				>
-					{conNav && (
+					<Hoja hoja={hoja}>
+						{conNav && (
+							<TemaSero>
+								<NavConfiguracion secciones={secciones} />
+							</TemaSero>
+						)}
 						<TemaSero>
-							<NavConfiguracion secciones={secciones} />
+							<VolverTablero />
 						</TemaSero>
-					)}
-					<TemaSero>
-						<VolverTablero />
-					</TemaSero>
-					<ContextoPantallas.Provider value={contexto}>{children}</ContextoPantallas.Provider>
+						<ContextoPantallas.Provider value={contexto}>{children}</ContextoPantallas.Provider>
+					</Hoja>
 				</Box>
 			</Box>
 		</Box>

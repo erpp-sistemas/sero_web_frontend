@@ -1,10 +1,11 @@
 // S06 Pagos válidos (beta): formatos y reglas de pantalla compartidos por la lista y la revisión.
 import { pesos } from '../../utils/dinero'
+import { fuentes, letra } from '../../tema/nombres'
 
 export { pesos }
 export const numero = (n) => new Intl.NumberFormat('es-MX').format(n ?? 0)
 export const tnum = { fontFeatureSettings: '"tnum"' }
-export const mono = { fontFamily: "'JetBrains Mono', ui-monospace, monospace", fontSize: 13 }
+export const mono = { fontFamily: fuentes.mono, fontSize: letra.apoyo }
 // Hoy en México (regla 11): nunca toISOString().
 export const hoyMexico = () => new Intl.DateTimeFormat('en-CA', { timeZone: 'America/Mexico_City', year: 'numeric', month: '2-digit', day: '2-digit' }).format(new Date())
 export const fechaHora = (t) => (t ? `${t.slice(8, 10)}/${t.slice(5, 7)}/${t.slice(0, 4)} ${t.slice(11, 16)}` : '—')

@@ -4,7 +4,7 @@ import PropTypes from 'prop-types'
 import { Box, Table, TableBody, TableCell, TableContainer, TableHead, TableRow, Typography } from '@mui/material'
 import ChevronRightIcon from '@mui/icons-material/ChevronRight'
 import ExpandMoreIcon from '@mui/icons-material/ExpandMore'
-import { colores } from '../../../tema/seroTheme'
+import { colores, esquinas, iconos, letra } from '../../../tema/nombres'
 import { ChipEstado } from '../../usuarios/componentes/comunes'
 import { celda, fecha, numero, pct, pesos, plural, rangoTexto } from './comun'
 import { Accion, Pill, Seccion } from './piezas'
@@ -16,7 +16,7 @@ const GRUPOS = [
 	{ clave: 'pocos_datos', texto: 'Pocos datos', chip: ['neutro', 'Pocos datos'], explica: (u) => `Trabajaron menos de ${u.min_jornadas} días: no alcanza para comparar.` },
 ]
 const FILAS = 10
-const chico = { display: 'block', fontSize: 12, color: colores.texto3, whiteSpace: 'normal' }
+const chico = { display: 'block', fontSize: letra.nota, color: colores.texto3, whiteSpace: 'normal' }
 // Encabezado que dice qué es el dato y con qué se compara; la celda repite sus propias cifras.
 const Titulo = ({ children, que, equipo, antes }) => (
 	<TableCell sx={{ ...celda, whiteSpace: 'normal', minWidth: 120, verticalAlign: 'top' }}>
@@ -46,11 +46,11 @@ const Gente = ({ d, filtro, onFiltro, todos, onTodos, inactivos, onInactivos, ve
 						<Pill activo={!filtro} onClick={() => onFiltro('')}>Todos · {numero(d.gestores.length)}</Pill>
 						{GRUPOS.filter((g) => cuantos(g.clave) || g.clave === filtro).map((g) => <Pill key={g.clave} activo={filtro === g.clave} onClick={() => onFiltro(filtro === g.clave ? '' : g.clave)}>{g.texto} · {numero(cuantos(g.clave))}</Pill>)}
 					</Box>
-					<Typography role="status" sx={{ fontSize: 13, color: colores.texto2, mt: 1.5, mb: grupo ? 1.5 : 0, maxWidth: 900 }}>{grupo?.explica(d.umbrales)}</Typography>
+					<Typography role="status" sx={{ fontSize: letra.apoyo, color: colores.texto2, mt: 1.5, mb: grupo ? 1.5 : 0, maxWidth: 900 }}>{grupo?.explica(d.umbrales)}</Typography>
 					{lista.length === 0 && <Typography sx={{ color: colores.texto2 }}>Nadie en este grupo.</Typography>}
 					{conVisitas.length > 0 && (
-						<TableContainer sx={{ border: `1px solid ${colores.linea}`, borderRadius: '4px', overflowX: 'auto' }}>
-							<Table size="small" aria-label="Gestores" sx={{ minWidth: 680, '& td, & th': { fontSize: 13, px: '8px', py: '8px', verticalAlign: 'top' }, '& th': { whiteSpace: 'normal' } }}>
+						<TableContainer sx={{ border: `1px solid ${colores.linea}`, borderRadius: esquinas.tarjeta, overflowX: 'auto' }}>
+							<Table size="small" aria-label="Gestores" sx={{ minWidth: 680, '& td, & th': { fontSize: letra.apoyo, px: '8px', py: '8px', verticalAlign: 'top' }, '& th': { whiteSpace: 'normal' } }}>
 								<TableHead>
 									<TableRow>
 										<TableCell>Gestor</TableCell><TableCell>Qué pasa</TableCell>
@@ -68,7 +68,7 @@ const Gente = ({ d, filtro, onFiltro, todos, onTodos, inactivos, onInactivos, ve
 											<TableRow key={g.id_usuario} hover>
 												<TableCell sx={{ minWidth: 130, maxWidth: 200 }}>
 													<Accion onClick={() => verGestor(g.id_usuario)} sx={{ minHeight: 24 }}>{g.nombre}</Accion>
-													{(g.coordinador || !g.asignado) && <Typography sx={{ fontSize: 12, color: colores.texto3 }}>{g.coordinador ? `Coordinación: ${g.coordinador}` : 'Ya no está asignado'}</Typography>}
+													{(g.coordinador || !g.asignado) && <Typography sx={{ fontSize: letra.nota, color: colores.texto3 }}>{g.coordinador ? `Coordinación: ${g.coordinador}` : 'Ya no está asignado'}</Typography>}
 												</TableCell>
 												<TableCell sx={{ minWidth: 190 }}>
 													<ChipEstado tipo={def.chip[0]}>{def.chip[1]}</ChipEstado>
@@ -83,7 +83,7 @@ const Gente = ({ d, filtro, onFiltro, todos, onTodos, inactivos, onInactivos, ve
 													{g.visitas > g.evaluadas && <Box component="span" sx={chico}>{plural(g.visitas - g.evaluadas, 'más espera', 'más esperan')} fotos</Box>}
 												</TableCell>
 												<TableCell sx={celda}>{pct(g.pct_localizados)}<Box component="span" sx={chico}>{numero(g.localizados)} de {plural(g.visitas, 'visita', 'visitas')}</Box></TableCell>
-												{conPagos && <TableCell sx={celda}>{numero(g.pagos_validos)}{d.ve_dinero && <Typography sx={{ fontSize: 12, color: colores.texto3 }}>{pesos(g.monto_valido)}</Typography>}</TableCell>}
+												{conPagos && <TableCell sx={celda}>{numero(g.pagos_validos)}{d.ve_dinero && <Typography sx={{ fontSize: letra.nota, color: colores.texto3 }}>{pesos(g.monto_valido)}</Typography>}</TableCell>}
 											</TableRow>
 										)
 									})}
@@ -96,13 +96,13 @@ const Gente = ({ d, filtro, onFiltro, todos, onTodos, inactivos, onInactivos, ve
 						<Box sx={{ mt: 1.5 }}>
 							<Box sx={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', columnGap: 1 }}>
 								<Accion onClick={() => onInactivos(!inactivos)} aria-expanded={inactivos} sx={{ mx: 0, px: 0, display: 'inline-flex', gap: 0.5 }}>
-									{inactivos ? <ExpandMoreIcon sx={{ fontSize: 18 }} /> : <ChevronRightIcon sx={{ fontSize: 18 }} />}
+									{inactivos ? <ExpandMoreIcon sx={{ fontSize: iconos.medio }} /> : <ChevronRightIcon sx={{ fontSize: iconos.medio }} />}
 									{plural(sinVisitas.length, 'asignado sin visitas en el periodo', 'asignados sin visitas en el periodo')}
 								</Accion>
 								{verUsuarios && <><Box component="span" aria-hidden sx={{ color: colores.texto3, display: { xs: 'none', sm: 'inline' } }}>·</Box><Accion onClick={() => verUsuarios()} sx={{ mx: 0 }}>Revisar su asignación ›</Accion></>}
 							</Box>
 							{inactivos && (
-								<Box component="ul" sx={{ m: 0, pl: 2.75, listStyle: 'none', fontSize: 13, color: colores.tinta }}>
+								<Box component="ul" sx={{ m: 0, pl: 2.75, listStyle: 'none', fontSize: letra.apoyo, color: colores.tinta }}>
 									{sinVisitas.map((g) => (
 										<Box component="li" key={g.id_usuario} sx={{ display: 'flex', flexWrap: 'wrap', columnGap: 1.5, alignItems: 'center', minHeight: 32 }}>
 											{verUsuarios ? <Accion onClick={() => verUsuarios(g.id_usuario)} aria-label={`Revisar la asignación de ${g.nombre}`} sx={{ mx: 0, px: 0 }}>{g.nombre}</Accion> : <span>{g.nombre}</span>}
@@ -114,7 +114,7 @@ const Gente = ({ d, filtro, onFiltro, todos, onTodos, inactivos, onInactivos, ve
 						</Box>
 					)}
 					{d.otros_pagos.n > 0 && (
-						<Typography sx={{ fontSize: 13, color: colores.texto2, mt: 1 }}>
+						<Typography sx={{ fontSize: letra.apoyo, color: colores.texto2, mt: 1 }}>
 							Fuera de esta lista hay {plural(d.otros_pagos.n, 'pago válido', 'pagos válidos')}{d.ve_dinero ? ` (${pesos(d.otros_pagos.monto)})` : ''} de {plural(d.otros_pagos.gestores, 'gestor', 'gestores')} sin visitas en el periodo.
 						</Typography>
 					)}

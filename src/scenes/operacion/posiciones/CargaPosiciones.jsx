@@ -11,7 +11,7 @@ import {
 	TableContainer, TableHead, TablePagination, TableRow, TextField, Typography,
 } from '@mui/material'
 import FileDownloadOutlinedIcon from '@mui/icons-material/FileDownloadOutlined'
-import { colores } from '../../../tema/seroTheme'
+import { colores, esquinas, letra } from '../../../tema/nombres'
 import { mensajeDeError } from '../../../api/usuariosAdmin'
 import {
 	posicionesAplicarCargaRequest, posicionesPlantillaRequest, posicionesCargaRequest, posicionesCargasRequest, posicionesDeshacerCargaRequest, posicionesSubirCargaRequest,
@@ -43,7 +43,7 @@ const FILTROS = [
 ]
 
 const Pill = ({ activo, texto, onClick }) => (
-	<ButtonBase onClick={onClick} aria-pressed={activo} sx={{ height: 32, px: 1.5, borderRadius: 9999, fontSize: 13, border: `1px solid ${activo ? colores.marino : colores.borde}`, bgcolor: activo ? colores.seleccion : colores.blanco, color: activo ? colores.tinta : colores.texto2 }}>
+	<ButtonBase onClick={onClick} aria-pressed={activo} sx={{ height: 32, px: 1.5, borderRadius: esquinas.pildora, fontSize: letra.apoyo, border: `1px solid ${activo ? colores.marino : colores.borde}`, bgcolor: activo ? colores.seleccion : colores.tarjeta, color: activo ? colores.tinta : colores.texto2 }}>
 		{texto}
 	</ButtonBase>
 )
@@ -71,7 +71,7 @@ const DialogoDeshacerCarga = ({ carga, contexto, onCerrar, onHecho }) => {
 		<Dialog open onClose={enviando ? undefined : onCerrar} maxWidth="sm" fullWidth aria-labelledby="titulo-deshacer-carga">
 			<DialogTitle id="titulo-deshacer-carga">Deshacer la carga {carga.id}</DialogTitle>
 			<DialogContent>
-				<Typography sx={{ fontSize: 14, color: colores.texto2, mb: 2 }}>
+				<Typography sx={{ fontSize: letra.cuerpo, color: colores.texto2, mb: 2 }}>
 					Vuelven a su posición anterior las {numero(carga.aplicadas)} cuentas de esta carga, salvo las que tuvieron cambios después (esas se saltan y se listan). Los cambios originales se quedan en el historial.
 				</Typography>
 				<Campo id="deshacer-carga-comentario" etiqueta="Comentario (opcional)">
@@ -167,16 +167,16 @@ const DetalleCarga = ({ idCarga, contexto, puedeCargar, puedeDeshacer, puedeExpo
 	const c = datos.carga
 	const est = ESTADO_CARGA[c.estado] ?? ESTADO_CARGA.vencida
 	return (
-		<Box component="section" aria-labelledby="titulo-detalle-carga" sx={{ border: `1px solid ${colores.linea}`, borderRadius: '4px', p: 3, mb: 4 }}>
+		<Box component="section" aria-labelledby="titulo-detalle-carga" sx={{ border: `1px solid ${colores.linea}`, borderRadius: esquinas.tarjeta, p: 3, mb: 4 }}>
 			<Box sx={{ display: 'flex', gap: 1.5, alignItems: 'center', flexWrap: 'wrap', mb: 1 }}>
-				<Typography id="titulo-detalle-carga" component="h3" sx={{ fontSize: 16, fontWeight: 500, color: colores.tinta }}>
+				<Typography id="titulo-detalle-carga" component="h3" sx={{ fontSize: letra.destacado, fontWeight: 500, color: colores.tinta }}>
 					{c.origen === 'sugerencia' ? `Sugerencias aplicadas · lote ${c.id}` : `Carga ${c.id} · ${c.archivo ?? ''}`}
 				</Typography>
 				<ChipEstado tipo={est.tipo}>{est.texto}</ChipEstado>
 				<Box sx={{ flex: 1 }} />
 				<Button size="small" onClick={onCerrar}>Cerrar</Button>
 			</Box>
-			<Typography sx={{ fontSize: 13, color: colores.texto2, mb: 2, fontFeatureSettings: '"tnum"' }}>
+			<Typography sx={{ fontSize: letra.apoyo, color: colores.texto2, mb: 2, fontFeatureSettings: '"tnum"' }}>
 				{c.usuario} · {cuando(c.creado_en)} · {numero(c.filas)} filas: {numero(c.validas)} válidas, {numero(c.errores)} con error, {numero(c.sin_cambio)} sin cambio{c.mas_de_500 ? `, ${numero(c.mas_de_500)} se mueven más de 500 m` : ''}
 				{c.aplicadas !== null && ` · aplicadas ${numero(c.aplicadas)}${c.saltadas ? `, saltadas ${numero(c.saltadas)}` : ''}`}
 				{c.deshechas !== null && ` · deshechas ${numero(c.deshechas)}${c.no_deshechas ? `, no deshechas ${numero(c.no_deshechas)}` : ''}`}
@@ -197,9 +197,9 @@ const DetalleCarga = ({ idCarga, contexto, puedeCargar, puedeDeshacer, puedeExpo
 				)}
 			</Box>
 			{datos.filas.length === 0 ? (
-				<Typography sx={{ fontSize: 14, color: colores.texto2 }}>Ninguna fila con este filtro.</Typography>
+				<Typography sx={{ fontSize: letra.cuerpo, color: colores.texto2 }}>Ninguna fila con este filtro.</Typography>
 			) : (
-				<TableContainer sx={{ border: `1px solid ${colores.linea}`, borderRadius: '4px', maxHeight: 520 }}>
+				<TableContainer sx={{ border: `1px solid ${colores.linea}`, borderRadius: esquinas.tarjeta, maxHeight: 520 }}>
 					<Table size="small" stickyHeader aria-label="Filas de la carga" sx={compacta}>
 						<TableHead>
 							<TableRow>
@@ -224,7 +224,7 @@ const DetalleCarga = ({ idCarga, contexto, puedeCargar, puedeDeshacer, puedeExpo
 										<TableCell sx={{ whiteSpace: 'nowrap', color: f.estado === 'sin_cambio' ? colores.texto3 : colores.tinta }}>{f.que_pasa}</TableCell>
 										<TableCell sx={{ ...mono, whiteSpace: 'nowrap' }}>{f.latitud_vista === null ? '—' : coordenadas(f.latitud_vista, f.longitud_vista)}</TableCell>
 										<TableCell sx={{ ...mono, whiteSpace: 'nowrap' }}>{f.latitud === null ? '—' : coordenadas(f.latitud, f.longitud)}</TableCell>
-										<TableCell align="right" sx={{ fontFeatureSettings: '"tnum"', color: f.mas_de_500 ? '#9A5B00' : undefined }}>{metrosTexto(f.metros)}</TableCell>
+										<TableCell align="right" sx={{ fontFeatureSettings: '"tnum"', color: f.mas_de_500 ? colores.aviso : undefined }}>{metrosTexto(f.metros)}</TableCell>
 										<TableCell>{f.motivo_texto}</TableCell>
 										<TableCell><ChipEstado tipo={e.tipo}>{e.texto}</ChipEstado></TableCell>
 										<TableCell sx={{ maxWidth: 320 }}>{f.estado === 'sin_cambio' ? '' : f.error ?? ''}</TableCell>
@@ -340,12 +340,12 @@ const CargaPosiciones = ({ contexto, motivos, puedeCargar, puedeCorregir, puedeE
 				<Box sx={{ display: 'grid', gridTemplateColumns: { xs: '1fr', md: puedeExportar ? 'minmax(0, 1fr) minmax(0, 1.3fr)' : '1fr' }, gap: 3, mb: 4 }}>
 					{/* Revisión UX 2026-12 (#6): sin permiso de descargar no se muestra la sección de la plantilla. */}
 					{puedeExportar && (
-					<Box component="section" aria-labelledby="titulo-plantilla" sx={{ border: `1px solid ${colores.linea}`, borderRadius: '4px', p: 3 }}>
-						<Typography id="titulo-plantilla" component="h3" sx={{ fontSize: 16, fontWeight: 500, color: colores.tinta, mb: 0.5 }}>1. Plantilla</Typography>
-						<Typography sx={{ fontSize: 13, color: colores.texto2, mb: 2 }}>
+					<Box component="section" aria-labelledby="titulo-plantilla" sx={{ border: `1px solid ${colores.linea}`, borderRadius: esquinas.tarjeta, p: 3 }}>
+						<Typography id="titulo-plantilla" component="h3" sx={{ fontSize: letra.destacado, fontWeight: 500, color: colores.tinta, mb: 0.5 }}>1. Plantilla</Typography>
+						<Typography sx={{ fontSize: letra.apoyo, color: colores.texto2, mb: 2 }}>
 							Llena solo las columnas verdes (LLENA ESTO): Latitud nueva y Longitud nueva, o “Sí” en Usar sugerencia. Las grises son solo referencia.
 						</Typography>
-						<Typography sx={{ fontSize: 13, color: colores.texto2, mb: 2 }}>
+						<Typography sx={{ fontSize: letra.apoyo, color: colores.texto2, mb: 2 }}>
 							Las filas sin cambios se ignoran; si una trae las dos cosas, gana la coordenada escrita. La plantilla anterior aún se acepta.
 						</Typography>
 						{puedeExportar ? (
@@ -356,13 +356,13 @@ const CargaPosiciones = ({ contexto, motivos, puedeCargar, puedeCorregir, puedeE
 								<Button variant="outlined" onClick={() => bajarPlantilla('csv')} disabled={plantilla?.estado === 'bajando'}>{plantilla?.estado === 'bajando' && plantilla.formato === 'csv' ? 'Descargando…' : 'CSV'}</Button>
 							</Box>
 						) : null}
-						{plantilla?.estado === 'bajando' && <Typography sx={{ fontSize: 12, color: colores.texto3, mt: 1 }}>Todas las cuentas del servicio: tarda unos segundos.</Typography>}
+						{plantilla?.estado === 'bajando' && <Typography sx={{ fontSize: letra.nota, color: colores.texto3, mt: 1 }}>Todas las cuentas del servicio: tarda unos segundos.</Typography>}
 						{plantilla?.estado === 'error' && <Alert severity="error" sx={{ mt: 1.5 }}>{plantilla.texto}</Alert>}
 					</Box>
 					)}
-					<Box component="section" aria-labelledby="titulo-subir" sx={{ border: `1px solid ${colores.linea}`, borderRadius: '4px', p: 3 }}>
-						<Typography id="titulo-subir" component="h3" sx={{ fontSize: 16, fontWeight: 500, color: colores.tinta, mb: 0.5 }}>{puedeExportar ? '2. ' : ''}Subir el archivo</Typography>
-						<Typography sx={{ fontSize: 13, color: colores.texto2, mb: 2 }}>
+					<Box component="section" aria-labelledby="titulo-subir" sx={{ border: `1px solid ${colores.linea}`, borderRadius: esquinas.tarjeta, p: 3 }}>
+						<Typography id="titulo-subir" component="h3" sx={{ fontSize: letra.destacado, fontWeight: 500, color: colores.tinta, mb: 0.5 }}>{puedeExportar ? '2. ' : ''}Subir el archivo</Typography>
+						<Typography sx={{ fontSize: letra.apoyo, color: colores.texto2, mb: 2 }}>
 							Excel (.xlsx) o CSV de hasta {MAX_MB} MB y 60,000 filas, con la plantilla de la izquierda. Primero ves una vista previa que dice qué se hará con cada fila; nada cambia hasta aplicar.
 						</Typography>
 						<Box sx={{ display: 'flex', gap: 1.5, alignItems: 'center', flexWrap: 'wrap', mb: 1.5 }}>
@@ -370,7 +370,7 @@ const CargaPosiciones = ({ contexto, motivos, puedeCargar, puedeCorregir, puedeE
 								Elegir archivo
 								<input ref={entrada} hidden type="file" accept=".xlsx,.csv" onChange={(e) => setArchivo(e.target.files?.[0] ?? null)} />
 							</Button>
-							<Typography sx={{ fontSize: 13, color: archivo ? colores.tinta : colores.texto3 }}>{archivo ? `${archivo.name} · ${(archivo.size / 1024).toFixed(0)} KB` : 'Ningún archivo elegido'}</Typography>
+							<Typography sx={{ fontSize: letra.apoyo, color: archivo ? colores.tinta : colores.texto3 }}>{archivo ? `${archivo.name} · ${(archivo.size / 1024).toFixed(0)} KB` : 'Ningún archivo elegido'}</Typography>
 						</Box>
 						<Box sx={{ display: 'grid', gridTemplateColumns: { xs: '1fr', sm: '1fr 1fr' }, gap: 1.5 }}>
 							<Campo id="carga-motivo" etiqueta="Motivo para las filas sin motivo">
@@ -392,9 +392,9 @@ const CargaPosiciones = ({ contexto, motivos, puedeCargar, puedeCorregir, puedeE
 			<Typography variant="h2" component="h2" sx={{ color: colores.tinta, mb: 1.5 }}>Cargas y sugerencias aplicadas</Typography>
 			{errorLista && <Alert severity="error" action={<Button onClick={cargarLista}>Reintentar</Button>} sx={{ mb: 2 }}>{errorLista}</Alert>}
 			{!cargas && !errorLista && <EsqueletoTabla columnas={5} filas={3} />}
-			{cargas && cargas.length === 0 && <Typography sx={{ fontSize: 14, color: colores.texto2 }}>Todavía no hay cargas en este servicio.</Typography>}
+			{cargas && cargas.length === 0 && <Typography sx={{ fontSize: letra.cuerpo, color: colores.texto2 }}>Todavía no hay cargas en este servicio.</Typography>}
 			{cargas && cargas.length > 0 && (
-				<TableContainer sx={{ border: `1px solid ${colores.linea}`, borderRadius: '4px' }}>
+				<TableContainer sx={{ border: `1px solid ${colores.linea}`, borderRadius: esquinas.tarjeta }}>
 					<Table size="small" aria-label="Cargas" sx={compacta}>
 						<TableHead>
 							<TableRow>

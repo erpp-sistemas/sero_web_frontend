@@ -25,7 +25,7 @@ import {
 } from '@mui/material'
 import AddIcon from '@mui/icons-material/Add'
 import ArrowBackIcon from '@mui/icons-material/ArrowBack'
-import { colores } from '../../../tema/seroTheme'
+import { colores, esquinas, fuentes, letra, pesoLetra } from '../../../tema/nombres'
 import { ChipEstado, Campo } from '../../usuarios/componentes/comunes'
 import { estiloInput } from '../../usuarios/componentes/utilidades'
 import { mensajeDeError } from '../../../api/usuariosAdmin'
@@ -95,8 +95,8 @@ const validar = (tipo, f) => {
 
 const SoloLectura = ({ etiqueta, valor }) => (
 	<Box>
-		<Typography sx={{ fontSize: 12, color: colores.texto3, textTransform: 'uppercase', letterSpacing: '0.04em' }}>{etiqueta}</Typography>
-		<Typography sx={{ fontSize: 14, color: colores.tinta, mt: 0.25, fontFamily: "'JetBrains Mono', monospace", wordBreak: 'break-all' }}>{valor || '—'}</Typography>
+		<Typography sx={{ fontSize: letra.nota, color: colores.texto3, textTransform: 'uppercase', letterSpacing: '0.04em' }}>{etiqueta}</Typography>
+		<Typography sx={{ fontSize: letra.cuerpo, color: colores.tinta, mt: 0.25, fontFamily: fuentes.mono, wordBreak: 'break-all' }}>{valor || '—'}</Typography>
 	</Box>
 )
 SoloLectura.propTypes = { etiqueta: PropTypes.string, valor: PropTypes.node }
@@ -104,7 +104,7 @@ SoloLectura.propTypes = { etiqueta: PropTypes.string, valor: PropTypes.node }
 const Seccion = ({ titulo, accion, children }) => (
 	<Box component="section" sx={{ mt: 4, pt: 3, borderTop: `1px solid ${colores.linea}` }}>
 		<Box sx={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 2, mb: 1.5, flexWrap: 'wrap' }}>
-			<Typography component="h3" sx={{ fontSize: 16, fontWeight: 500, color: colores.tinta }}>
+			<Typography component="h3" sx={{ fontSize: letra.destacado, fontWeight: 500, color: colores.tinta }}>
 				{titulo}
 			</Typography>
 			{accion}
@@ -116,9 +116,9 @@ Seccion.propTypes = { titulo: PropTypes.string, accion: PropTypes.node, children
 
 const TablaSimple = ({ etiqueta, columnas, filas, vacio }) =>
 	filas.length === 0 ? (
-		<Typography sx={{ fontSize: 14, color: colores.texto2 }}>{vacio}</Typography>
+		<Typography sx={{ fontSize: letra.cuerpo, color: colores.texto2 }}>{vacio}</Typography>
 	) : (
-		<Box sx={{ border: `1px solid ${colores.linea}`, borderRadius: '4px', overflowX: 'auto' }}>
+		<Box sx={{ border: `1px solid ${colores.linea}`, borderRadius: esquinas.tarjeta, overflowX: 'auto' }}>
 			<Table size="small" aria-label={etiqueta}>
 				<TableHead>
 					<TableRow>
@@ -172,11 +172,11 @@ const DialogoCombinacion = ({ abierto, plaza, catalogo, onCerrar, onGuardar }) =
 	return (
 		<Dialog open={abierto} onClose={guardando ? undefined : onCerrar} maxWidth="xs" fullWidth aria-labelledby="titulo-combinacion">
 			<form onSubmit={guardar} noValidate>
-				<DialogTitle id="titulo-combinacion" sx={{ fontSize: 18, fontWeight: 500 }}>
+				<DialogTitle id="titulo-combinacion" sx={{ fontSize: letra.subtitulo, fontWeight: 500 }}>
 					Agregar servicio y proceso a {plaza?.nombre}
 				</DialogTitle>
 				<DialogContent>
-					<Typography sx={{ fontSize: 13, color: colores.texto2, mb: 2 }}>
+					<Typography sx={{ fontSize: letra.apoyo, color: colores.texto2, mb: 2 }}>
 						Los servicios y procesos son los mismos para todas las plazas. Si falta uno, créalo primero en el catálogo general.
 					</Typography>
 					<Campo id="combinacion-servicio" etiqueta="Servicio" obligatorio>
@@ -249,7 +249,7 @@ const DialogoTarea = ({ abierto, tarea, proceso, onCerrar, onGuardar }) => {
 	return (
 		<Dialog open={abierto} onClose={guardando ? undefined : onCerrar} maxWidth="xs" fullWidth aria-labelledby="titulo-tarea">
 			<form onSubmit={guardar} noValidate>
-				<DialogTitle id="titulo-tarea" sx={{ fontSize: 18, fontWeight: 500 }}>
+				<DialogTitle id="titulo-tarea" sx={{ fontSize: letra.subtitulo, fontWeight: 500 }}>
 					{tarea ? 'Cambiar nombre de la tarea' : `Nueva tarea en ${proceso?.nombre}`}
 				</DialogTitle>
 				<DialogContent>
@@ -371,7 +371,7 @@ const Detalle = ({ tipo, elemento, nuevo, catalogo, idPlazaContexto, puede, pued
 						{t.nombre}
 						{plazaContexto && !nuevo ? ` · en ${plazaContexto.nombre}` : ''}
 					</Typography>
-					<Typography component="h2" sx={{ fontSize: 22, fontWeight: 300, letterSpacing: '-0.01em', color: colores.tinta, overflowWrap: 'anywhere' }}>
+					<Typography component="h2" sx={{ fontSize: letra.seccionGrande, fontWeight: pesoLetra.titulo, letterSpacing: '-0.01em', color: colores.tinta, overflowWrap: 'anywhere' }}>
 						{titulo}
 					</Typography>
 				</Box>
@@ -382,7 +382,7 @@ const Detalle = ({ tipo, elemento, nuevo, catalogo, idPlazaContexto, puede, pued
 							<Button
 								variant="outlined"
 								onClick={() => onEstado(tipo, elemento, !elemento.activo)}
-								sx={elemento.activo ? { color: '#B42318', borderColor: '#F3C5C1', height: 36 } : { height: 36 }}
+								sx={elemento.activo ? { color: colores.error, borderColor: colores.errorLinea, height: 36 } : { height: 36 }}
 							>
 								{elemento.activo ? 'Desactivar' : 'Activar'}
 							</Button>
@@ -397,12 +397,12 @@ const Detalle = ({ tipo, elemento, nuevo, catalogo, idPlazaContexto, puede, pued
 				</Alert>
 			)}
 			{!nuevo && (tipo === 'servicio' || tipo === 'proceso') && usos.length > 1 && (
-				<Typography sx={{ fontSize: 13, color: colores.texto2, mt: 1 }}>
+				<Typography sx={{ fontSize: letra.apoyo, color: colores.texto2, mt: 1 }}>
 					Se usa en {plural(new Set(usos.map((u) => u.plaza.id_plaza)).size, 'plaza', 'plazas')}: los cambios se ven en todas.
 				</Typography>
 			)}
 			{lectura && (
-				<Typography sx={{ fontSize: 13, color: colores.texto2, mt: 1 }}>Solo lectura: no tienes permiso para {nuevo ? 'crear' : 'editar'} {t.nombre === 'plaza' ? 'plazas' : `${t.nombre}s`}.</Typography>
+				<Typography sx={{ fontSize: letra.apoyo, color: colores.texto2, mt: 1 }}>Solo lectura: no tienes permiso para {nuevo ? 'crear' : 'editar'} {t.nombre === 'plaza' ? 'plazas' : `${t.nombre}s`}.</Typography>
 			)}
 
 			<Box component="form" onSubmit={guardar} noValidate sx={{ mt: 3 }}>
@@ -437,7 +437,7 @@ const Detalle = ({ tipo, elemento, nuevo, catalogo, idPlazaContexto, puede, pued
 							<FormControlLabel
 								sx={{ gridColumn: { sm: '1 / -1' }, ml: 0 }}
 								control={<Checkbox checked={form.have_service_public} onChange={cambiar('have_service_public')} disabled={lectura} />}
-								label={<Typography sx={{ fontSize: 14, color: colores.tinta }}>La app ofrece servicios públicos en esta plaza</Typography>}
+								label={<Typography sx={{ fontSize: letra.cuerpo, color: colores.tinta }}>La app ofrece servicios públicos en esta plaza</Typography>}
 							/>
 						</>
 					)}
@@ -460,7 +460,7 @@ const Detalle = ({ tipo, elemento, nuevo, catalogo, idPlazaContexto, puede, pued
 					)}
 				</Box>
 				{(tipo === 'proceso' || tipo === 'servicio' || tipo === 'plaza') && !nuevo && (
-					<Typography sx={{ fontSize: 12, color: colores.texto3, mt: 2 }}>La imagen se cambia más adelante (pendiente H0.7).</Typography>
+					<Typography sx={{ fontSize: letra.nota, color: colores.texto3, mt: 2 }}>La imagen se cambia más adelante (pendiente H0.7).</Typography>
 				)}
 				{error && (
 					<Alert severity="error" sx={{ mt: 2 }} role="alert">
@@ -519,7 +519,7 @@ const Detalle = ({ tipo, elemento, nuevo, catalogo, idPlazaContexto, puede, pued
 								</TableRow>
 							))}
 					/>
-					<Typography sx={{ fontSize: 12, color: colores.texto3, mt: 1 }}>Quitar un servicio o proceso de la plaza llegará después; por ahora solo se agregan.</Typography>
+					<Typography sx={{ fontSize: letra.nota, color: colores.texto3, mt: 1 }}>Quitar un servicio o proceso de la plaza llegará después; por ahora solo se agregan.</Typography>
 				</Seccion>
 			)}
 
@@ -583,7 +583,7 @@ const Detalle = ({ tipo, elemento, nuevo, catalogo, idPlazaContexto, puede, pued
 										<Button
 											variant="text"
 											onClick={() => onEstado('tarea', x, !x.activo)}
-											sx={{ height: 32, fontWeight: 400, color: x.activo ? '#B42318' : colores.marino }}
+											sx={{ height: 32, fontWeight: 400, color: x.activo ? colores.error : colores.marino }}
 										>
 											{x.activo ? 'Desactivar' : 'Activar'}
 										</Button>

@@ -2,7 +2,7 @@
 import { useEffect, useState } from 'react'
 import PropTypes from 'prop-types'
 import { Alert, Button, Dialog, DialogActions, DialogContent, DialogTitle, MenuItem, OutlinedInput, Select, Typography } from '@mui/material'
-import { colores } from '../../../tema/seroTheme'
+import { colores, letra, pesoLetra } from '../../../tema/nombres'
 import { mensajeDeError } from '../../../api/usuariosAdmin'
 import { Campo } from '../../usuarios/componentes/comunes'
 import { estiloInput } from '../../usuarios/componentes/utilidades'
@@ -53,7 +53,7 @@ const DialogoRol = ({ modo, rol, roles, idRolActor, nivelActor, onCerrar, onCrea
 	return (
 		<Dialog open={Boolean(modo)} onClose={enviando ? undefined : onCerrar} maxWidth="xs" fullWidth aria-labelledby="dialogo-rol-titulo">
 			<form onSubmit={enviar} noValidate>
-				<DialogTitle id="dialogo-rol-titulo" sx={{ fontWeight: 300, fontSize: 22, color: colores.tinta }}>
+				<DialogTitle id="dialogo-rol-titulo" sx={{ fontWeight: pesoLetra.titulo, fontSize: letra.seccionGrande, color: colores.tinta }}>
 					{TITULOS[modo] ?? ''}
 				</DialogTitle>
 				<DialogContent sx={{ display: 'grid', gap: 2 }}>
@@ -63,7 +63,7 @@ const DialogoRol = ({ modo, rol, roles, idRolActor, nivelActor, onCerrar, onCrea
 						</Alert>
 					)}
 					{modo === 'nuevo' && (
-						<Typography sx={{ fontSize: 14, color: colores.texto2 }}>
+						<Typography sx={{ fontSize: letra.cuerpo, color: colores.texto2 }}>
 							Un rol personalizado (por ejemplo RH o Validación) cambia solo lo que la persona ve y hace en la web. Para reportes, asignaciones y la app sigue contando su rol base.
 						</Typography>
 					)}

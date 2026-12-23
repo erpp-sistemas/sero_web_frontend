@@ -10,7 +10,7 @@ import LockOutlinedIcon from '@mui/icons-material/LockOutlined'
 import PlaceOutlinedIcon from '@mui/icons-material/PlaceOutlined'
 import EventBusyOutlinedIcon from '@mui/icons-material/EventBusyOutlined'
 import TemaSero from '../../tema/TemaSero'
-import { colores } from '../../tema/seroTheme'
+import { colores, esquinas, estiloPagina, iconos, letra, pesoLetra } from '../../tema/nombres'
 import useMisPermisos from '../../hooks/useMisPermisos'
 import { conDias, diasDeTexto } from '../../hooks/useDiasPagos'
 import useContexto from '../../hooks/useContexto'
@@ -30,7 +30,7 @@ const tenue = (t = '—') => <Box component="span" sx={{ color: colores.texto3 }
 
 const Cifra = ({ valor, etiqueta }) => (
 	<Box>
-		<Typography sx={{ fontSize: { xs: 32, md: 40 }, fontWeight: 300, lineHeight: 1.03, letterSpacing: '-0.02em', color: colores.tinta, fontFeatureSettings: '"tnum"' }}>{valor}</Typography>
+		<Typography sx={{ fontSize: { xs: letra.cifraMedia, md: letra.cifraMayor }, fontWeight: pesoLetra.titulo, lineHeight: 1.03, letterSpacing: '-0.02em', color: colores.tinta, fontFeatureSettings: '"tnum"' }}>{valor}</Typography>
 		<Typography sx={{ color: colores.texto2, mt: 1 }}>{etiqueta}</Typography>
 	</Box>
 )
@@ -114,8 +114,8 @@ const DesempenoGestor = () => {
 						onClic={(k) => navigate(conDias(`/operacion/gestor/${d.id_usuario}?fecha=${d.dias[k].fecha}`, dias))}
 					/>
 				</Box>
-				<TableContainer sx={{ border: `1px solid ${colores.linea}`, borderRadius: '4px', overflowX: 'auto' }}>
-					<Table size="small" aria-label="Días del gestor" sx={{ minWidth: 1000, '& td, & th': { height: 32, py: '6px', px: '12px', fontSize: 13 } }}>
+				<TableContainer sx={{ border: `1px solid ${colores.linea}`, borderRadius: esquinas.tarjeta, overflowX: 'auto' }}>
+					<Table size="small" aria-label="Días del gestor" sx={{ minWidth: 1000, '& td, & th': { height: 32, py: '6px', px: '12px', fontSize: letra.apoyo } }}>
 						<TableHead>
 							<TableRow>
 								<TableCell>Día</TableCell>
@@ -135,7 +135,7 @@ const DesempenoGestor = () => {
 							{d.dias.map((x) => (
 								<TableRow key={x.fecha} hover>
 									<TableCell>
-										<ButtonBase onClick={() => navigate(conDias(`/operacion/gestor/${d.id_usuario}?fecha=${x.fecha}`, dias))} sx={{ fontSize: 13, fontWeight: 500, color: colores.tinta, borderRadius: '4px', '&:hover': { color: colores.marino, textDecoration: 'underline' } }}>
+										<ButtonBase onClick={() => navigate(conDias(`/operacion/gestor/${d.id_usuario}?fecha=${x.fecha}`, dias))} sx={{ fontSize: letra.apoyo, fontWeight: 500, color: colores.tinta, borderRadius: esquinas.control, '&:hover': { color: colores.marino, textDecoration: 'underline' } }}>
 											<Tooltip title={fechaLarga(x.fecha)}>
 												<Box component="span" sx={{ whiteSpace: 'nowrap', fontFeatureSettings: '"tnum"' }}>{diaCorto(x.fecha)}</Box>
 											</Tooltip>
@@ -163,11 +163,11 @@ const DesempenoGestor = () => {
 										{x.prom_entre_seg === null ? tenue() : (
 											<>
 												{tiempoCorto(x.prom_entre_seg)}
-												<Box component="span" sx={{ color: x.max_entre_seg > 45 * 60 ? '#9A5B00' : colores.texto3 }}> · máx. {tiempoCorto(x.max_entre_seg)}</Box>
+												<Box component="span" sx={{ color: x.max_entre_seg > 45 * 60 ? colores.aviso : colores.texto3 }}> · máx. {tiempoCorto(x.max_entre_seg)}</Box>
 											</>
 										)}
 									</TableCell>
-									<TableCell sx={{ fontSize: 12, color: colores.texto2, whiteSpace: 'nowrap' }}>
+									<TableCell sx={{ fontSize: letra.nota, color: colores.texto2, whiteSpace: 'nowrap' }}>
 										{x.metros_entrada_primera === null && x.metros_ultima_salida === null ? tenue() : (
 											<>
 												{x.metros_entrada_primera !== null && <Box component="span" sx={{ display: 'block' }}>Entrada → 1.ª: {distanciaTexto(x.metros_entrada_primera)}{x.minutos_entrada_primera !== null ? `, ${duracion(Math.max(0, x.minutos_entrada_primera))}` : ''}</Box>}
@@ -175,7 +175,7 @@ const DesempenoGestor = () => {
 											</>
 										)}
 									</TableCell>
-									<TableCell sx={{ ...celdaNumero, color: x.bateria_ultima !== null && x.bateria_ultima < 20 ? '#B42318' : colores.tinta }}>
+									<TableCell sx={{ ...celdaNumero, color: x.bateria_ultima !== null && x.bateria_ultima < 20 ? colores.error : colores.tinta }}>
 										{x.bateria_primera === null && x.bateria_ultima === null ? tenue() : `${x.bateria_primera ?? '—'}% → ${x.bateria_ultima ?? '—'}%`}
 									</TableCell>
 								</TableRow>
@@ -189,9 +189,9 @@ const DesempenoGestor = () => {
 
 	return (
 		<TemaSero>
-			<Box sx={{ px: { xs: 2, md: 4 }, py: { xs: 3, md: 4 }, maxWidth: 1320, mx: 'auto', bgcolor: colores.blanco, minHeight: '100%' }}>
-				<ButtonBase onClick={volver} sx={{ color: colores.marino, fontSize: 14, gap: 0.5, mb: 2, borderRadius: '4px', px: 0.5, '&:hover': { bgcolor: colores.banda } }}>
-					<ArrowBackIcon sx={{ fontSize: 18 }} /> Desempeño
+			<Box sx={estiloPagina}>
+				<ButtonBase onClick={volver} sx={{ color: colores.marino, fontSize: letra.cuerpo, gap: 0.5, mb: 2, borderRadius: esquinas.control, px: 0.5, '&:hover': { bgcolor: colores.banda } }}>
+					<ArrowBackIcon sx={{ fontSize: iconos.medio }} /> Desempeño
 				</ButtonBase>
 				<EncabezadoPagina
 					eyebrow="Operación · Desempeño"

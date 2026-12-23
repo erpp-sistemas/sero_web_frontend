@@ -19,7 +19,7 @@ import {
 	TableRow,
 	Typography,
 } from '@mui/material'
-import { colores } from '../../../tema/seroTheme'
+import { colores, esquinas, letra } from '../../../tema/nombres'
 import { impactoRequest } from '../../../api/catalogoAdmin'
 import { mensajeDeError } from '../../../api/usuariosAdmin'
 import { TIPOS, efectoEnApp, numero, plural } from './utilidadesCatalogo'
@@ -73,12 +73,12 @@ const DialogoEstado = ({ abierto, tipo, elemento, activar, onCerrar, onConfirmar
 
 	return (
 		<Dialog open={abierto} onClose={guardando ? undefined : onCerrar} maxWidth="sm" fullWidth aria-labelledby="titulo-estado">
-			<DialogTitle id="titulo-estado" sx={{ fontSize: 18, fontWeight: 500 }}>
+			<DialogTitle id="titulo-estado" sx={{ fontSize: letra.subtitulo, fontWeight: 500 }}>
 				{activar ? `¿Activar ${t.articulo} “${elemento.nombre}”?` : `¿Desactivar ${t.articulo} “${elemento.nombre}”?`}
 			</DialogTitle>
 			<DialogContent>
 				{activar ? (
-					<Typography sx={{ fontSize: 14, color: colores.texto2 }}>
+					<Typography sx={{ fontSize: letra.cuerpo, color: colores.texto2 }}>
 						{tipo === 'tarea' || tipo === 'proceso'
 							? 'Vuelve a aparecer en la web y en la app.'
 							: 'Vuelve a aparecer en la web. En la app no cambia nada: la app muestra lo que cada persona tiene asignado.'}
@@ -98,7 +98,7 @@ const DialogoEstado = ({ abierto, tipo, elemento, activar, onCerrar, onConfirmar
 							</Alert>
 						)}
 						{!cargando && (
-							<Box component="ul" sx={{ m: 0, pl: 2.5, color: colores.tinta, fontSize: 14, '& li': { mb: 1 } }}>
+							<Box component="ul" sx={{ m: 0, pl: 2.5, color: colores.tinta, fontSize: letra.cuerpo, '& li': { mb: 1 } }}>
 								{efecto.map((linea) => (
 									<li key={linea}>{linea}</li>
 								))}
@@ -107,12 +107,12 @@ const DialogoEstado = ({ abierto, tipo, elemento, activar, onCerrar, onConfirmar
 						)}
 						{impacto && (
 							<Box sx={{ mt: 2 }}>
-								<Typography sx={{ fontSize: 13, color: colores.texto2 }}>
+								<Typography sx={{ fontSize: letra.apoyo, color: colores.texto2 }}>
 									{plural(impacto.personas, 'persona activa lo tiene asignado', 'personas activas lo tienen asignado')}
 									{tipo === 'plaza' ? '' : ` · en ${plural(impacto.plazas, 'plaza', 'plazas')}`}
 								</Typography>
 								{conPlazas && impacto.por_plaza.length > 0 && (
-									<Box sx={{ mt: 1.5, border: `1px solid ${colores.linea}`, borderRadius: '4px', overflowX: 'auto' }}>
+									<Box sx={{ mt: 1.5, border: `1px solid ${colores.linea}`, borderRadius: esquinas.tarjeta, overflowX: 'auto' }}>
 										<Table size="small" aria-label="Uso por plaza">
 											<TableHead>
 												<TableRow>
@@ -136,17 +136,17 @@ const DialogoEstado = ({ abierto, tipo, elemento, activar, onCerrar, onConfirmar
 									</Box>
 								)}
 								{tipo === 'plaza' && (
-									<Typography sx={{ fontSize: 13, color: colores.texto2, mt: 1 }}>
+									<Typography sx={{ fontSize: letra.apoyo, color: colores.texto2, mt: 1 }}>
 										Asignaciones abiertas en la plaza: {numero(impacto.asignaciones_abiertas)}
 									</Typography>
 								)}
 								{impacto.plazas_sin_dato > 0 && (
-									<Typography sx={{ fontSize: 12, color: colores.texto3, mt: 1 }}>
+									<Typography sx={{ fontSize: letra.nota, color: colores.texto3, mt: 1 }}>
 										“Sin dato”: la base de {plural(impacto.plazas_sin_dato, 'plaza', 'plazas')} no respondió o no está configurada; los totales no la incluyen.
 									</Typography>
 								)}
 								{conPlazas && (
-									<Typography sx={{ fontSize: 12, color: colores.texto3, mt: 1 }}>
+									<Typography sx={{ fontSize: letra.nota, color: colores.texto3, mt: 1 }}>
 										Las gestiones y fotos ya registradas se conservan; solo se cuentan para que sepas cuánto se usa.
 									</Typography>
 								)}
@@ -173,7 +173,7 @@ const DialogoEstado = ({ abierto, tipo, elemento, activar, onCerrar, onConfirmar
 						variant="contained"
 						onClick={confirmar}
 						disabled={guardando || cargando}
-						sx={{ bgcolor: '#B42318', color: colores.blanco, '&:hover': { bgcolor: '#8F1C13' } }}
+						sx={{ bgcolor: colores.error, color: colores.sobreAccion, '&:hover': { bgcolor: colores.errorPresionado } }}
 					>
 						{guardando ? 'Desactivando…' : 'Desactivar'}
 					</Button>

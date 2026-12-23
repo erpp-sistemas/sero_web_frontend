@@ -6,10 +6,11 @@ import { Box, Typography } from '@mui/material'
 import mapboxgl from 'mapbox-gl'
 import 'mapbox-gl/dist/mapbox-gl.css'
 import { MAPBOX_TOKEN } from '../../../config/mapbox'
-import { colores } from '../../../tema/seroTheme'
+import { colores, esquinas, letra } from '../../../tema/nombres'
+import useColores from '../../../tema/useColores'
 import { DETALLE_WEBGL, crearMapa, quitarMapa } from '../../../utils/mapaSeguro'
 import { AvisoMapa } from '../../../components/mapa/LimiteMapa'
-import { BORDE_SEMAFORO, ORDEN_SEMAFORO, SEMAFORO, colorDominante, numero } from './comun'
+import { ORDEN_SEMAFORO, SEMAFORO, colorDominante, numero } from './comun'
 import { Punto } from './piezas'
 
 const FUENTE = 'colonias'
@@ -41,6 +42,7 @@ const encuadrar = (mapa, datos) => {
 }
 
 const MapaColonias = ({ colonias, color, elegida, onColonia, claveEncuadre }) => {
+	const c = useColores()
 	const contenedor = useRef(null)
 	const mapa = useRef(null)
 	const listo = useRef(false)
@@ -59,7 +61,7 @@ const MapaColonias = ({ colonias, color, elegida, onColonia, claveEncuadre }) =>
 	useEffect(() => {
 		if (!MAPBOX_TOKEN || !contenedor.current) return undefined
 		mapboxgl.accessToken = MAPBOX_TOKEN
-		const m = crearMapa({ container: contenedor.current, style: 'mapbox://styles/mapbox/light-v11', center: [-101.19, 19.7], zoom: 11, cooperativeGestures: true, locale: { 'ScrollZoomBlocker.CtrlMessage': 'Usa Ctrl + rueda para acercar el mapa', 'ScrollZoomBlocker.CmdMessage': 'Usa ⌘ + rueda para acercar el mapa', 'TouchPanBlocker.Message': 'Usa dos dedos para mover el mapa' } }, { onFalla: setFalla })
+		const m = crearMapa({ container: contenedor.current, style: c.mapa, center: [-101.19, 19.7], zoom: 11, cooperativeGestures: true, locale: { 'ScrollZoomBlocker.CtrlMessage': 'Usa Ctrl + rueda para acercar el mapa', 'ScrollZoomBlocker.CmdMessage': 'Usa ⌘ + rueda para acercar el mapa', 'TouchPanBlocker.Message': 'Usa dos dedos para mover el mapa' } }, { onFalla: setFalla })
 		if (!m) return undefined
 		mapa.current = m
 		const aviso = new mapboxgl.Popup({ closeButton: false, closeOnClick: false, offset: 8 })
@@ -73,7 +75,7 @@ const MapaColonias = ({ colonias, color, elegida, onColonia, claveEncuadre }) =>
 					layout: { 'circle-sort-key': ['-', 0, ['get', 'radio']] }, // los chicos encima: siempre se pueden tocar
 					paint: {
 						'circle-radius': ['get', 'radio'], 'circle-color': ['get', 'relleno'], 'circle-opacity': 0.85,
-						'circle-stroke-color': ['case', ['==', ['get', 'elegida'], 1], colores.tinta, BORDE_SEMAFORO], 'circle-stroke-width': ['case', ['==', ['get', 'elegida'], 1], 3, 1],
+						'circle-stroke-color': ['case', ['==', ['get', 'elegida'], 1], c.tinta, c.aroSemaforo], 'circle-stroke-width': ['case', ['==', ['get', 'elegida'], 1], 3, 1],
 					},
 				})
 				m.on('mousemove', FUENTE, (e) => {
@@ -81,18 +83,18 @@ const MapaColonias = ({ colonias, color, elegida, onColonia, claveEncuadre }) =>
 					if (!p) return
 					m.getCanvas().style.cursor = 'pointer'
 					const nodo = document.createElement('div')
-					nodo.style.cssText = `font: 13px 'Inter Tight', sans-serif; color: ${colores.tinta}`
+					nodo.style.cssText = `font: ${c.letra.apoyo}px ${c.fuente}; color: ${c.tinta}`
 					const nombre = document.createElement('strong')
 					nombre.style.fontWeight = '500'
 					nombre.textContent = p.colonia
 					const detalle = document.createElement('div')
-					detalle.style.color = colores.texto2
+					detalle.style.color = c.texto2
 					detalle.textContent = p.texto
 					nodo.append(nombre, detalle)
 					aviso.setLngLat(e.lngLat).setDOMContent(nodo).addTo(m)
 				})
 				m.on('mouseleave', FUENTE, () => { m.getCanvas().style.cursor = ''; aviso.remove() })
-				m.on('click', FUENTE, (e) => { const c = e.features?.[0]?.properties?.colonia; if (c) clic.current(c) })
+				m.on('click', FUENTE, (e) => { const colonia = e.features?.[0]?.properties?.colonia; if (colonia) clic.current(colonia) })
 				listo.current = true
 				encuadre.current = claveRef.current
 				encuadrar(m, datosRef.current)
@@ -103,7 +105,7 @@ const MapaColonias = ({ colonias, color, elegida, onColonia, claveEncuadre }) =>
 			throw error
 		}
 		return () => { listo.current = false; quitarMapa(m); mapa.current = null }
-	}, [intento])
+	}, [intento, c])
 	useEffect(() => {
 		if (!falla || !mapa.current) return
 		listo.current = false
@@ -121,12 +123,12 @@ const MapaColonias = ({ colonias, color, elegida, onColonia, claveEncuadre }) =>
 		<Box sx={{ minWidth: 0 }}>
 			{falla === 'token' ? <AvisoMapa alto={ALTO} titulo="Mapa no disponible" detalle="Las mismas colonias están en la tabla." />
 				: falla ? <AvisoMapa alto={ALTO} titulo={falla === 'perdido' ? 'El mapa dejó de responder' : 'No se pudo cargar el mapa en este navegador'} detalle={DETALLE_WEBGL} onReintentar={() => { setFalla(null); setIntento((i) => i + 1) }} />
-					: <Box ref={contenedor} role="region" aria-label="Mapa de colonias. Las mismas colonias están en la tabla." sx={{ height: ALTO, border: `1px solid ${colores.linea}`, borderRadius: '4px', overflow: 'hidden' }} />}
-			<Box sx={{ display: 'flex', flexWrap: 'wrap', columnGap: 2, rowGap: 0.5, mt: 1, fontSize: 12, color: colores.texto2 }}>
+					: <Box ref={contenedor} role="region" aria-label="Mapa de colonias. Las mismas colonias están en la tabla." sx={{ height: ALTO, border: `1px solid ${colores.linea}`, borderRadius: esquinas.tarjeta, overflow: 'hidden' }} />}
+			<Box sx={{ display: 'flex', flexWrap: 'wrap', columnGap: 2, rowGap: 0.5, mt: 1, fontSize: letra.nota, color: colores.texto2 }}>
 				{(color ? [color] : ORDEN_SEMAFORO).map((k) => <Box key={k} component="span" sx={{ display: 'inline-flex', alignItems: 'center', gap: 0.75 }}><Punto color={k} /> {SEMAFORO[k].texto}</Box>)}
 				<span>{color ? `Más grande = más cuentas ${SEMAFORO[color].frase}.` : 'Más grande = más cuentas. El color es el que más cuentas tiene en la colonia; para ver dónde están las de otro color, elige su tarjeta.'}{sinPunto > 0 && ` ${numero(sinPunto)} ${sinPunto === 1 ? 'colonia no aparece' : 'colonias no aparecen'}: sus cuentas no tienen posición.`}</span>
 			</Box>
-			<Typography sx={{ fontSize: 12, color: colores.texto3, mt: 0.5 }}>Clic en una colonia para ver sus cuentas.</Typography>
+			<Typography sx={{ fontSize: letra.nota, color: colores.texto3, mt: 0.5 }}>Clic en una colonia para ver sus cuentas.</Typography>
 		</Box>
 	)
 }

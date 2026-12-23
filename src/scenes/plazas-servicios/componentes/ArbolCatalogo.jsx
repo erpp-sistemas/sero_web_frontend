@@ -8,7 +8,7 @@ import { Box, ButtonBase, InputAdornment, OutlinedInput, Typography } from '@mui
 import SearchIcon from '@mui/icons-material/Search'
 import ChevronRightIcon from '@mui/icons-material/ChevronRight'
 import ExpandMoreIcon from '@mui/icons-material/ExpandMore'
-import { colores } from '../../../tema/seroTheme'
+import { colores, esquinas, letra } from '../../../tema/nombres'
 import { focoVisible } from '../../usuarios/componentes/utilidades'
 import { ChipEstado } from '../../usuarios/componentes/comunes'
 import { normalizar, plural } from './utilidadesCatalogo'
@@ -79,7 +79,7 @@ const Nodo = ({ nivel, nombre, detalle, activo, seleccionado, abierto, onAlterna
 					onClick={onAlternar}
 					aria-label={`${abierto ? 'Cerrar' : 'Abrir'} ${nombre}`}
 					aria-expanded={abierto}
-					sx={{ width: 24, height: 24, borderRadius: '4px', color: colores.texto3, flexShrink: 0, ...focoVisible }}
+					sx={{ width: 24, height: 24, borderRadius: esquinas.miniatura, color: colores.texto3, flexShrink: 0, ...focoVisible }}
 				>
 					{abierto ? <ExpandMoreIcon fontSize="small" /> : <ChevronRightIcon fontSize="small" />}
 				</ButtonBase>
@@ -89,16 +89,16 @@ const Nodo = ({ nivel, nombre, detalle, activo, seleccionado, abierto, onAlterna
 			<ButtonBase
 				onClick={onSeleccionar}
 				aria-current={seleccionado ? 'true' : undefined}
-				sx={{ flex: 1, minWidth: 0, justifyContent: 'flex-start', textAlign: 'left', py: 0.75, px: 0.75, borderRadius: '4px', gap: 1, ...focoVisible }}
+				sx={{ flex: 1, minWidth: 0, justifyContent: 'flex-start', textAlign: 'left', py: 0.75, px: 0.75, borderRadius: esquinas.control, gap: 1, ...focoVisible }}
 			>
 				<Typography
 					component="span"
-					sx={{ fontSize: 14, color: activo ? colores.tinta : colores.texto3, fontWeight: seleccionado ? 500 : 400, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}
+					sx={{ fontSize: letra.cuerpo, color: activo ? colores.tinta : colores.texto3, fontWeight: seleccionado ? 500 : 400, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}
 				>
 					{nombre}
 				</Typography>
 				{detalle && (
-					<Typography component="span" sx={{ fontSize: 12, color: colores.texto3, whiteSpace: 'nowrap', flexShrink: 0 }}>
+					<Typography component="span" sx={{ fontSize: letra.nota, color: colores.texto3, whiteSpace: 'nowrap', flexShrink: 0 }}>
 						{detalle}
 					</Typography>
 				)}
@@ -124,7 +124,7 @@ Nodo.propTypes = {
 }
 
 const Titulo = ({ children }) => (
-	<Typography component="h2" sx={{ fontSize: 12, textTransform: 'uppercase', letterSpacing: '0.04em', color: colores.texto3, px: 1.5, pt: 2, pb: 0.5 }}>
+	<Typography component="h2" sx={{ fontSize: letra.nota, textTransform: 'uppercase', letterSpacing: '0.04em', color: colores.texto3, px: 1.5, pt: 2, pb: 0.5 }}>
 		{children}
 	</Typography>
 )
@@ -162,7 +162,7 @@ const ArbolCatalogo = ({ catalogo, buscar, onBuscar, filtro, onFiltro, seleccion
 						<SearchIcon fontSize="small" sx={{ color: colores.texto3 }} />
 					</InputAdornment>
 				}
-				sx={{ width: '100%', height: 36, bgcolor: colores.blanco }}
+				sx={{ width: '100%', height: 36, bgcolor: colores.tarjeta }}
 			/>
 			<Box role="group" aria-label="Estado" sx={{ display: 'flex', gap: 1, mt: 1.5, flexWrap: 'wrap' }}>
 				{FILTROS_ESTADO.map((f) => (
@@ -173,11 +173,11 @@ const ArbolCatalogo = ({ catalogo, buscar, onBuscar, filtro, onFiltro, seleccion
 						sx={{
 							px: 1.5,
 							height: 28,
-							borderRadius: 9999,
-							fontSize: 13,
+							borderRadius: esquinas.pildora,
+							fontSize: letra.apoyo,
 							border: `1px solid ${filtro === f.valor ? colores.marino : colores.borde}`,
-							bgcolor: filtro === f.valor ? colores.marino : colores.blanco,
-							color: filtro === f.valor ? colores.blanco : colores.marino,
+							bgcolor: filtro === f.valor ? colores.accionRelleno : colores.tarjeta,
+							color: filtro === f.valor ? colores.sobreAccion : colores.marino,
 							...focoVisible,
 						}}
 					>
@@ -186,9 +186,9 @@ const ArbolCatalogo = ({ catalogo, buscar, onBuscar, filtro, onFiltro, seleccion
 				))}
 			</Box>
 
-			<Box id="arbol-catalogo" sx={{ mt: 1.5, border: `1px solid ${colores.linea}`, borderRadius: '4px', bgcolor: colores.blanco, pb: 1 }}>
+			<Box id="arbol-catalogo" sx={{ mt: 1.5, border: `1px solid ${colores.linea}`, borderRadius: esquinas.tarjeta, bgcolor: colores.tarjeta, pb: 1 }}>
 				{nada && (
-					<Typography sx={{ p: 3, textAlign: 'center', color: colores.texto2, fontSize: 14 }}>
+					<Typography sx={{ p: 3, textAlign: 'center', color: colores.texto2, fontSize: letra.cuerpo }}>
 						{buscando ? `Nada coincide con “${buscar}”.` : 'No hay elementos con este estado.'}
 					</Typography>
 				)}
@@ -249,7 +249,7 @@ const ArbolCatalogo = ({ catalogo, buscar, onBuscar, filtro, onFiltro, seleccion
 				</Box>
 
 				{(servicios.length > 0 || procesos.length > 0) && (
-					<Typography sx={{ fontSize: 12, color: colores.texto3, px: 1.5, pt: 2 }}>
+					<Typography sx={{ fontSize: letra.nota, color: colores.texto3, px: 1.5, pt: 2 }}>
 						Catálogo general: los mismos servicios y procesos para todas las plazas.
 					</Typography>
 				)}

@@ -2,16 +2,16 @@
 import PropTypes from 'prop-types'
 import { Box, Button, Typography } from '@mui/material'
 import FileDownloadOutlinedIcon from '@mui/icons-material/FileDownloadOutlined'
-import { colores } from '../../../tema/seroTheme'
+import { colores, letra, pesoLetra } from '../../../tema/nombres'
 import { nombrePeriodo, numero, pct, plural, tnum } from './comun'
 import { Accion, Cambio, Cifra, Seccion } from './piezas'
 
 const Fila = ({ n, titulo, detalle, accion }) => (
 	<Box component="li" sx={{ display: 'grid', gridTemplateColumns: { xs: '64px minmax(0, 1fr)', md: '72px minmax(0, 1fr) auto' }, columnGap: 2, alignItems: 'center', py: 1.25, borderTop: `1px solid ${colores.linea}` }}>
-		<Typography sx={{ fontSize: 18, fontWeight: 300, textAlign: 'right', color: n ? colores.tinta : colores.texto3, ...tnum }}>{numero(n)}</Typography>
+		<Typography sx={{ fontSize: letra.subtitulo, fontWeight: pesoLetra.titulo, textAlign: 'right', color: n ? colores.tinta : colores.texto3, ...tnum }}>{numero(n)}</Typography>
 		<Box sx={{ minWidth: 0 }}>
 			<Typography sx={{ color: colores.tinta }}>{titulo}</Typography>
-			{detalle && <Typography sx={{ fontSize: 13, color: colores.texto2, ...tnum }}>{detalle}</Typography>}
+			{detalle && <Typography sx={{ fontSize: letra.apoyo, color: colores.texto2, ...tnum }}>{detalle}</Typography>}
 		</Box>
 		{accion && n > 0 && <Accion onClick={accion.hacer} sx={{ gridColumn: { xs: 2, md: 3 }, mx: 0 }}>{accion.texto} ›</Accion>}
 	</Box>
@@ -39,7 +39,7 @@ const Evidencia = ({ d, enlaces, contra, verVisitas }) => {
 				</Box>
 			</Box>
 			{enlaces.fotos && (
-				<Typography sx={{ fontSize: 13, color: colores.texto2, mt: 2 }}>
+				<Typography sx={{ fontSize: letra.apoyo, color: colores.texto2, mt: 2 }}>
 					¿Te mandaron las fotos por otro medio? <Accion onClick={enlaces.fotos} sx={{ minHeight: 24, mx: 0 }}>Subirlas en Fotos de las visitas ›</Accion>
 				</Typography>
 			)}

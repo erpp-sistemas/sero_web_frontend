@@ -11,7 +11,7 @@ import {
 import FileDownloadOutlinedIcon from '@mui/icons-material/FileDownloadOutlined'
 import ErrorOutlineIcon from '@mui/icons-material/ErrorOutline'
 import CheckCircleOutlineIcon from '@mui/icons-material/CheckCircleOutline'
-import { colores } from '../../../tema/seroTheme'
+import { colores, esquinas, letra } from '../../../tema/nombres'
 import { mensajeDeError } from '../../../api/usuariosAdmin'
 import { posicionesColoniasRequest, posicionesListaRequest, posicionesUsarSugerenciasRequest } from '../../../api/posiciones'
 import { Campo, EsqueletoTabla, EstadoPantalla } from '../../usuarios/componentes/comunes'
@@ -38,7 +38,7 @@ const OPCIONES_SUGERENCIA = [
 ]
 
 const Pill = ({ activo, texto, onClick }) => (
-	<ButtonBase onClick={onClick} aria-pressed={activo} sx={{ height: 32, px: 1.5, borderRadius: 9999, fontSize: 13, border: `1px solid ${activo ? colores.marino : colores.borde}`, bgcolor: activo ? colores.seleccion : colores.blanco, color: activo ? colores.tinta : colores.texto2 }}>
+	<ButtonBase onClick={onClick} aria-pressed={activo} sx={{ height: 32, px: 1.5, borderRadius: esquinas.pildora, fontSize: letra.apoyo, border: `1px solid ${activo ? colores.marino : colores.borde}`, bgcolor: activo ? colores.seleccion : colores.tarjeta, color: activo ? colores.tinta : colores.texto2 }}>
 		{texto}
 	</ButtonBase>
 )
@@ -73,7 +73,7 @@ const DialogoSugerencias = ({ filas, contexto, motivos, onCerrar, onHecho }) => 
 		<Dialog open onClose={enviando ? undefined : onCerrar} maxWidth="sm" fullWidth aria-labelledby="titulo-sugerencias">
 			<DialogTitle id="titulo-sugerencias">{filas.length === 1 ? `Usar la sugerencia en ${filas[0].cuenta}` : `Usar la sugerencia en ${filas.length} cuentas`}</DialogTitle>
 			<DialogContent>
-				<Typography sx={{ fontSize: 14, color: colores.texto2, mb: 2 }}>
+				<Typography sx={{ fontSize: letra.cuerpo, color: colores.texto2, mb: 2 }}>
 					La posición de {filas.length === 1 ? 'la cuenta' : 'cada cuenta'} pasa a su posición sugerida. Se aplica al guardar y se puede deshacer{filas.length > 1 ? ' (la carga completa o cuenta por cuenta)' : ''}.
 				</Typography>
 				{lejos > 0 && <Alert severity="warning" sx={{ mb: 2 }}>{lejos === 1 ? 'Una cuenta se mueve' : `${lejos} cuentas se mueven`} más de 500 m de su posición actual.</Alert>}
@@ -196,7 +196,7 @@ const ListaPosiciones = ({ tipo, contexto, motivos, puedeCorregir, puedeExportar
 
 	const filtrosUi = (
 		<Box sx={{ display: 'flex', flexDirection: 'column', gap: 1.5, mb: 2 }}>
-			<Typography sx={{ fontSize: 13, color: colores.texto2 }}>{TEXTOS[tipo].ayuda(nombrePlaza)}</Typography>
+			<Typography sx={{ fontSize: letra.apoyo, color: colores.texto2 }}>{TEXTOS[tipo].ayuda(nombrePlaza)}</Typography>
 			<Box sx={{ display: 'flex', gap: 1.5, flexWrap: 'wrap', alignItems: 'center' }}>
 				<Autocomplete
 					size="small" options={colonias} value={filtros.colonia || null} onChange={(_, v) => cambiar({ colonia: v ?? '' })}
@@ -211,7 +211,7 @@ const ListaPosiciones = ({ tipo, contexto, motivos, puedeCorregir, puedeExportar
 				)}
 			</Box>
 			<Box role="group" aria-label="Sugerencia" sx={{ display: 'flex', gap: 1, flexWrap: 'wrap', alignItems: 'center' }}>
-				<Typography component="span" sx={{ fontSize: 12, color: colores.texto3, textTransform: 'uppercase', letterSpacing: '0.04em', mr: 0.5 }}>Posición sugerida</Typography>
+				<Typography component="span" sx={{ fontSize: letra.nota, color: colores.texto3, textTransform: 'uppercase', letterSpacing: '0.04em', mr: 0.5 }}>Posición sugerida</Typography>
 				{OPCIONES_SUGERENCIA.map((o) => (
 					<Pill
 						key={o.clave}
@@ -221,7 +221,7 @@ const ListaPosiciones = ({ tipo, contexto, motivos, puedeCorregir, puedeExportar
 					/>
 				))}
 			</Box>
-			<Typography sx={{ fontSize: 12, color: colores.texto3 }}>{AYUDA_SUGERIDA}</Typography>
+			<Typography sx={{ fontSize: letra.nota, color: colores.texto3 }}>{AYUDA_SUGERIDA}</Typography>
 		</Box>
 	)
 
@@ -229,18 +229,18 @@ const ListaPosiciones = ({ tipo, contexto, motivos, puedeCorregir, puedeExportar
 	// botón principal. Sin selección, el total y la descarga.
 	const unaVisita = [...seleccion.values()].filter((f) => !f.sugerencia?.verificada).length
 	const barra = puedeCorregir && seleccion.size > 0 ? (
-		<Box role="region" aria-label="Cuentas seleccionadas" sx={{ display: 'flex', gap: 1.5, alignItems: 'center', flexWrap: 'wrap', mb: 1.5, px: 2, py: 1, bgcolor: colores.seleccion, border: `1px solid ${colores.borde}`, borderRadius: '4px' }}>
-			<Typography sx={{ fontSize: 14, color: colores.tinta, fontWeight: 500, fontFeatureSettings: '"tnum"' }}>
+		<Box role="region" aria-label="Cuentas seleccionadas" sx={{ display: 'flex', gap: 1.5, alignItems: 'center', flexWrap: 'wrap', mb: 1.5, px: 2, py: 1, bgcolor: colores.seleccion, border: `1px solid ${colores.borde}`, borderRadius: esquinas.tarjeta }}>
+			<Typography sx={{ fontSize: letra.cuerpo, color: colores.tinta, fontWeight: 500, fontFeatureSettings: '"tnum"' }}>
 				{seleccion.size} {seleccion.size === 1 ? 'seleccionada' : 'seleccionadas'}
 			</Typography>
-			{unaVisita > 0 && <Typography sx={{ fontSize: 13, color: colores.texto2 }}>{unaVisita} de una visita</Typography>}
+			{unaVisita > 0 && <Typography sx={{ fontSize: letra.apoyo, color: colores.texto2 }}>{unaVisita} de una visita</Typography>}
 			<Button size="small" onClick={() => setSeleccion(new Map())} sx={{ height: 32 }}>Quitar selección</Button>
 			<Box sx={{ flex: 1 }} />
 			<Button variant="contained" onClick={() => setDialogo([...seleccion.values()])}>Usar sugerencia en {seleccion.size} {seleccion.size === 1 ? 'cuenta' : 'cuentas'}</Button>
 		</Box>
 	) : (
 		<Box sx={{ display: 'flex', gap: 1.5, alignItems: 'center', flexWrap: 'wrap', mb: 1.5 }}>
-			<Typography sx={{ fontSize: 13, color: colores.texto2, fontFeatureSettings: '"tnum"', flex: 1 }}>
+			<Typography sx={{ fontSize: letra.apoyo, color: colores.texto2, fontFeatureSettings: '"tnum"', flex: 1 }}>
 				{d ? `${new Intl.NumberFormat('es-MX').format(d.total)} cuentas` : ''}{puedeCorregir && d?.total ? ' · Marca las casillas para usar la posición sugerida en varias a la vez' : ''}
 			</Typography>
 			{puedeExportar && (
@@ -255,7 +255,7 @@ const ListaPosiciones = ({ tipo, contexto, motivos, puedeCorregir, puedeExportar
 	else if (!d.filas.length) tabla = <EstadoPantalla icono={CheckCircleOutlineIcon} titulo="Nada por aquí" descripcion={TEXTOS[tipo].vacio} />
 	else {
 		tabla = (
-			<TableContainer sx={{ border: `1px solid ${colores.linea}`, borderRadius: '4px', maxHeight: 640 }}>
+			<TableContainer sx={{ border: `1px solid ${colores.linea}`, borderRadius: esquinas.tarjeta, maxHeight: 640 }}>
 				<Table size="small" stickyHeader aria-label="Cuentas" sx={compacta}>
 					<TableHead>
 						<TableRow>
@@ -292,8 +292,8 @@ const ListaPosiciones = ({ tipo, contexto, motivos, puedeCorregir, puedeExportar
 								</TableCell>
 								<TableCell sx={{ whiteSpace: 'nowrap' }}>
 									<Box component="span" sx={mono}>{coordenadas(f.posicion?.latitud, f.posicion?.longitud)}</Box>
-									{tipo === 'aproximadas' && <Box sx={{ fontSize: 12, color: colores.texto3 }}>la comparten {f.cuentas_en_el_punto} cuentas</Box>}
-									{tipo === 'fuera_del_area' && <Box sx={{ fontSize: 12, color: colores.texto3 }}>a {metrosTexto(f.metros_al_centro)} del centro</Box>}
+									{tipo === 'aproximadas' && <Box sx={{ fontSize: letra.nota, color: colores.texto3 }}>la comparten {f.cuentas_en_el_punto} cuentas</Box>}
+									{tipo === 'fuera_del_area' && <Box sx={{ fontSize: letra.nota, color: colores.texto3 }}>a {metrosTexto(f.metros_al_centro)} del centro</Box>}
 								</TableCell>
 								<TableCell sx={{ whiteSpace: 'nowrap' }}>
 									{f.sugerencia ? (
@@ -301,9 +301,9 @@ const ListaPosiciones = ({ tipo, contexto, motivos, puedeCorregir, puedeExportar
 											<Box component="span" sx={mono}>{coordenadas(f.sugerencia.latitud, f.sugerencia.longitud)}</Box>
 											<Box sx={{ mt: 0.25, display: 'flex', alignItems: 'center', gap: 1 }}>
 												<ChipSugerida verificada={f.sugerencia.verificada} />
-												<Box component="span" sx={{ fontSize: 12, fontFeatureSettings: '"tnum"', color: f.sugerencia.metros > 500 ? '#9A5B00' : colores.texto3 }}>a {metrosTexto(f.sugerencia.metros)}</Box>
+												<Box component="span" sx={{ fontSize: letra.nota, fontFeatureSettings: '"tnum"', color: f.sugerencia.metros > 500 ? colores.aviso : colores.texto3 }}>a {metrosTexto(f.sugerencia.metros)}</Box>
 											</Box>
-											{f.sugerencia.texto_origen && <Typography sx={{ fontSize: 12, color: colores.texto2, mt: 0.25, whiteSpace: 'normal', maxWidth: 300 }}>{f.sugerencia.texto_origen}</Typography>}
+											{f.sugerencia.texto_origen && <Typography sx={{ fontSize: letra.nota, color: colores.texto2, mt: 0.25, whiteSpace: 'normal', maxWidth: 300 }}>{f.sugerencia.texto_origen}</Typography>}
 										</>
 									) : <Box component="span" sx={{ color: colores.texto3 }}>Sin sugerencia</Box>}
 								</TableCell>
@@ -323,7 +323,7 @@ const ListaPosiciones = ({ tipo, contexto, motivos, puedeCorregir, puedeExportar
 											sugerencia={f.sugerencia ? { lat: f.sugerencia.latitud, lon: f.sugerencia.longitud } : null}
 											etiquetaMapa={`Mapa de la cuenta ${f.cuenta}`}
 										/>
-										<Typography sx={{ fontSize: 12, color: colores.texto3, mt: 0.75 }}>
+										<Typography sx={{ fontSize: letra.nota, color: colores.texto3, mt: 0.75 }}>
 											D = posición actual (la que ve la app){f.sugerencia ? ` · S = posición sugerida, a ${metrosTexto(f.sugerencia.metros)}` : ' · Sin posición sugerida'}{!f.posicion ? ' · La cuenta no tiene punto' : ''}
 											{f.sugerencia?.texto_origen && <Box component="span" sx={{ display: 'block', color: colores.texto2 }}>S: {f.sugerencia.texto_origen}{f.sugerencia.detalle_origen ? `. ${f.sugerencia.detalle_origen}` : ''}</Box>}
 										</Typography>

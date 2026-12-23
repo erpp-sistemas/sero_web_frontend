@@ -3,7 +3,7 @@
 import { useState } from 'react'
 import PropTypes from 'prop-types'
 import { Box, Button, Typography } from '@mui/material'
-import { colores } from '../../../tema/seroTheme'
+import { colores, letra } from '../../../tema/nombres'
 import { ChipEstado } from '../../usuarios/componentes/comunes'
 import { cuandoTexto } from './utilidades'
 
@@ -15,24 +15,24 @@ const HistorialCambios = ({ cambios, onDeshacer, abiertoInicial = false }) => {
 	const parar = (fn) => (e) => { e.stopPropagation(); fn() }
 	return (
 		<Box sx={{ mt: 0.75 }}>
-			<Button size="small" sx={{ height: 26, fontSize: 12, color: colores.marino, px: 1 }} onClick={parar(() => setAbierto((x) => !x))} aria-expanded={abierto}>
+			<Button size="small" sx={{ height: 26, fontSize: letra.nota, color: colores.marino, px: 1 }} onClick={parar(() => setAbierto((x) => !x))} aria-expanded={abierto}>
 				{abierto ? 'Ocultar cambios' : `Cambios (${cambios.length})`}
 			</Button>
 			{abierto && (
 				<Box component="ul" sx={{ listStyle: 'none', m: 0, mt: 0.5, p: 0, borderLeft: `2px solid ${colores.linea}`, pl: 1.5 }}>
 					{cambios.map((c) => (
 						<Box component="li" key={`${c.tipo}-${c.id}`} sx={{ py: 0.5, display: 'flex', gap: 1, alignItems: 'center', flexWrap: 'wrap' }}>
-							<Typography sx={{ fontSize: 13, color: c.deshecho ? colores.texto3 : colores.tinta, textDecoration: c.deshecho ? 'line-through' : 'none' }}>{c.que}</Typography>
+							<Typography sx={{ fontSize: letra.apoyo, color: c.deshecho ? colores.texto3 : colores.tinta, textDecoration: c.deshecho ? 'line-through' : 'none' }}>{c.que}</Typography>
 							{ORIGEN[c.origen] && <ChipEstado tipo="info">{ORIGEN[c.origen]}{c.id_lote ? ` · carga ${c.id_lote}` : ''}</ChipEstado>}
 							{c.deshecho && <ChipEstado tipo="neutro">Deshecho</ChipEstado>}
 							{c.sin_efecto && !c.deshecho && <ChipEstado tipo="neutro">Ya no aplica: la foto se quitó</ChipEstado>}
 							{c.estado === 'pendiente' && <ChipEstado tipo="advertencia">No se aplicó</ChipEstado>}
-							<Typography sx={{ fontSize: 12, color: colores.texto3 }}>
+							<Typography sx={{ fontSize: letra.nota, color: colores.texto3 }}>
 								{c.motivo ?? '—'}{c.comentario ? ` · “${c.comentario}”` : ''} · {c.hecho_por ?? '—'} · {cuandoTexto(c.cuando)}
 								{c.deshecho && c.deshecho_por ? ` · deshizo ${c.deshecho_por} ${cuandoTexto(c.deshecho_en)}` : ''}
 							</Typography>
 							{c.puede_deshacer && !c.sin_efecto && (
-								<Button size="small" sx={{ height: 32, fontSize: 13 }} onClick={parar(() => onDeshacer(c))}>Deshacer</Button>
+								<Button size="small" sx={{ height: 32, fontSize: letra.apoyo }} onClick={parar(() => onDeshacer(c))}>Deshacer</Button>
 							)}
 						</Box>
 					))}

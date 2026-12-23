@@ -8,7 +8,7 @@ import CloseIcon from '@mui/icons-material/Close'
 import AddPhotoAlternateOutlinedIcon from '@mui/icons-material/AddPhotoAlternateOutlined'
 import SearchIcon from '@mui/icons-material/Search'
 import ErrorOutlineIcon from '@mui/icons-material/ErrorOutline'
-import { colores } from '../../../tema/seroTheme'
+import { colores, esquinas, iconos, letra } from '../../../tema/nombres'
 import { mensajeDeError } from '../../../api/usuariosAdmin'
 import { operacionCuentasFotosRequest, operacionFotosCuentaRequest, operacionOrdenFotoRequest } from '../../../api/operacion'
 import { ChipEstado, EstadoPantalla } from '../../usuarios/componentes/comunes'
@@ -31,22 +31,22 @@ const FilaTipo = ({ visita, tipo, porSubir, puede, puedeAgregar, onVerFoto, onAj
 	const quitadas = (visita.cambios ?? []).some((c) => c.quitada && c.vigente && String(c.tipo_antes ?? '').toLowerCase().includes(tipo))
 	return (
 		<Box sx={{ display: 'flex', gap: 2, alignItems: 'flex-start', flexWrap: { xs: 'wrap', sm: 'nowrap' }, py: 1, borderTop: `1px solid ${colores.linea}` }}>
-			<Typography sx={{ width: 90, flexShrink: 0, fontSize: 14, color: colores.tinta, pt: 1 }}>{TIPO_TEXTO[tipo]}</Typography>
+			<Typography sx={{ width: 90, flexShrink: 0, fontSize: letra.cuerpo, color: colores.tinta, pt: 1 }}>{TIPO_TEXTO[tipo]}</Typography>
 			<Box sx={{ flex: 1, minWidth: 0, display: 'flex', gap: 1, flexWrap: 'wrap', alignItems: 'flex-start' }}>
 				{(fotos.length > 0 || quitadas) && <FotosVisita visita={filtrada} puede={puede} onVerFoto={onVerFoto} onAjustar={onAjustar} onMover={onMover} onDeshacer={onDeshacer} />}
 				{porSubir.map((p) => (
 					<Box key={p.clave} sx={{ position: 'relative', mt: 1 }}>
-						<Box sx={{ width: 72, border: `1px dashed ${colores.marino}`, borderRadius: '4px', overflow: 'hidden' }}>
+						<Box sx={{ width: 72, border: `1px dashed ${colores.marino}`, borderRadius: esquinas.miniatura, overflow: 'hidden' }}>
 							<Box component="img" src={p.url} alt={`${TIPO_TEXTO[tipo]} por subir: ${p.nombre}`} sx={{ display: 'block', width: '100%', height: 54, objectFit: 'cover' }} />
-							<Typography sx={{ fontSize: 11, textAlign: 'center', color: colores.marino, borderTop: `1px solid ${colores.linea}` }}>Por subir</Typography>
+							<Typography sx={{ fontSize: letra.chica, textAlign: 'center', color: colores.marino, borderTop: `1px solid ${colores.linea}` }}>Por subir</Typography>
 						</Box>
 						<IconButton size="small" aria-label={`Quitar ${p.nombre} de las fotos por subir`} onClick={() => onQuitar(p.clave)}
-							sx={{ position: 'absolute', top: 2, right: 2, width: 32, height: 32, bgcolor: 'rgba(255,255,255,.92)', border: `1px solid ${colores.linea}`, '&:hover': { bgcolor: colores.blanco } }}>
-							<CloseIcon sx={{ fontSize: 16, color: colores.marino }} />
+							sx={{ position: 'absolute', top: 2, right: 2, width: 32, height: 32, bgcolor: colores.velo, border: `1px solid ${colores.linea}`, '&:hover': { bgcolor: colores.tarjeta } }}>
+							<CloseIcon sx={{ fontSize: iconos.chico, color: colores.marino }} />
 						</IconButton>
 					</Box>
 				))}
-				{!fotos.some((f) => !f.oculta) && !porSubir.length && <Typography sx={{ fontSize: 13, color: colores.texto3, pt: 1.5 }}>(ninguna)</Typography>}
+				{!fotos.some((f) => !f.oculta) && !porSubir.length && <Typography sx={{ fontSize: letra.apoyo, color: colores.texto3, pt: 1.5 }}>(ninguna)</Typography>}
 			</Box>
 			{puedeAgregar && (
 				<Button size="small" startIcon={<AddPhotoAlternateOutlinedIcon />} onClick={() => onAgregar(visita, tipo)} sx={{ height: 36, mt: 0.5 }} aria-label={`Agregar foto de ${tipo} a la visita del ${diaConNombre(visita.dia)}`}>
@@ -194,7 +194,7 @@ const UnaPorUna = ({ contexto, datosCargas, carga, cuenta, onCuenta, activa = tr
 					renderOption={(props, o) => (
 						<Box component="li" {...props} key={o.cuenta} sx={{ display: 'block !important' }}>
 							<Typography sx={{ ...mono, color: colores.tinta }}>{o.cuenta}</Typography>
-							<Typography sx={{ fontSize: 12, color: colores.texto3 }}>{o.direccion ?? 'Sin dirección'} · última visita {diaConNombre(o.ultima_visita)}</Typography>
+							<Typography sx={{ fontSize: letra.nota, color: colores.texto3 }}>{o.direccion ?? 'Sin dirección'} · última visita {diaConNombre(o.ultima_visita)}</Typography>
 						</Box>
 					)}
 					sx={{ width: { xs: '100%', sm: 360 } }}
@@ -209,7 +209,7 @@ const UnaPorUna = ({ contexto, datosCargas, carga, cuenta, onCuenta, activa = tr
 
 			{cargando && (
 				<Box aria-busy="true" aria-label="Buscando la cuenta">
-					<Skeleton width={220} sx={{ fontSize: 16 }} />
+					<Skeleton width={220} sx={{ fontSize: letra.destacado }} />
 					{[0, 1].map((i) => <Skeleton key={i} variant="rounded" height={150} sx={{ mb: 2 }} />)}
 				</Box>
 			)}
@@ -220,10 +220,10 @@ const UnaPorUna = ({ contexto, datosCargas, carga, cuenta, onCuenta, activa = tr
 			{datos && !cargando && (
 				<>
 					<Box sx={{ mb: 1.5 }}>
-						<Typography sx={{ ...mono, fontSize: 16, color: colores.tinta }}>{datos.cuenta}</Typography>
-						{datos.direccion && <Typography sx={{ fontSize: 13, color: colores.texto3 }}>{datos.direccion}</Typography>}
+						<Typography sx={{ ...mono, fontSize: letra.destacado, color: colores.tinta }}>{datos.cuenta}</Typography>
+						{datos.direccion && <Typography sx={{ fontSize: letra.apoyo, color: colores.texto3 }}>{datos.direccion}</Typography>}
 					</Box>
-					{datos.ajenas.length > 0 && <Typography sx={{ fontSize: 13, color: colores.texto2, mb: 1.5 }}>También tiene visitas que no puedes ver aquí: {datos.ajenas.join(', ')}.</Typography>}
+					{datos.ajenas.length > 0 && <Typography sx={{ fontSize: letra.apoyo, color: colores.texto2, mb: 1.5 }}>También tiene visitas que no puedes ver aquí: {datos.ajenas.join(', ')}.</Typography>}
 					{datos.visitas.length === 0 ? (
 						<EstadoPantalla
 							icono={SearchIcon}
@@ -232,7 +232,7 @@ const UnaPorUna = ({ contexto, datosCargas, carga, cuenta, onCuenta, activa = tr
 						/>
 					) : (
 						<>
-							<Typography sx={{ fontSize: 13, color: colores.texto2, mb: 1.5 }}>
+							<Typography sx={{ fontSize: letra.apoyo, color: colores.texto2, mb: 1.5 }}>
 								Principal: la foto de cada tipo que usan Pagos Válidos y las fichas nuevas (la de hora más reciente del día). “Hora asignada”: la foto no traía su hora y el sistema le puso una para ordenarla.
 							</Typography>
 							{datos.visitas.map((v) => {
@@ -241,15 +241,15 @@ const UnaPorUna = ({ contexto, datosCargas, carga, cuenta, onCuenta, activa = tr
 								const clave = claveVisita(v)
 								const otras = v.fotos.filter((f) => !['fachada', 'evidencia'].includes(f.clase))
 								return (
-									<Box component="article" key={clave} aria-label={`Visita del ${diaConNombre(v.dia)}`} sx={{ border: `1px solid ${colores.linea}`, borderRadius: '4px', p: 2, mb: 2 }}>
+									<Box component="article" key={clave} aria-label={`Visita del ${diaConNombre(v.dia)}`} sx={{ border: `1px solid ${colores.linea}`, borderRadius: esquinas.tarjeta, p: 2, mb: 2 }}>
 										<Box sx={{ display: 'flex', gap: 1, flexWrap: 'wrap', alignItems: 'center', mb: 1 }}>
-											<Typography component="h3" sx={{ fontSize: 16, fontWeight: 500, color: colores.tinta, fontFeatureSettings: '"tnum"' }}>{diaConNombre(v.dia)} {hora(v.hora)}</Typography>
-											<Typography sx={{ fontSize: 14, color: colores.texto2 }}>{v.gestor} · {v.estatus_predio ?? 'Sin estatus'} · {v.proceso}</Typography>
+											<Typography component="h3" sx={{ fontSize: letra.destacado, fontWeight: 500, color: colores.tinta, fontFeatureSettings: '"tnum"' }}>{diaConNombre(v.dia)} {hora(v.hora)}</Typography>
+											<Typography sx={{ fontSize: letra.cuerpo, color: colores.texto2 }}>{v.gestor} · {v.estatus_predio ?? 'Sin estatus'} · {v.proceso}</Typography>
 											<ChipEstado tipo={v.estado === 'completa' ? 'exito' : 'advertencia'}>{v.estado === 'completa' ? 'Completa' : 'Incompleta'}</ChipEstado>
-											{v.faltan.length > 0 && <Typography sx={{ fontSize: 13, color: colores.texto2 }}>{v.faltan.join(' · ')}</Typography>}
+											{v.faltan.length > 0 && <Typography sx={{ fontSize: letra.apoyo, color: colores.texto2 }}>{v.faltan.join(' · ')}</Typography>}
 										</Box>
 										{v.comparten_fotos > 0 && <Alert severity="info" icon={false} sx={{ mb: 1 }}>{avisoCompartidas(v.comparten_fotos)}</Alert>}
-										{v.es_de_hoy && <Typography sx={{ fontSize: 13, color: colores.texto3, mb: 1 }}>Es de hoy: la app todavía puede mandar sus fotos.</Typography>}
+										{v.es_de_hoy && <Typography sx={{ fontSize: letra.apoyo, color: colores.texto3, mb: 1 }}>Es de hoy: la app todavía puede mandar sus fotos.</Typography>}
 										{!enFecha && <Alert severity="info" sx={{ mb: 1 }}>{v.puede_fecha.mensaje}</Alert>}
 										{['fachada', 'evidencia'].map((tipo) => (
 											<FilaTipo
@@ -267,12 +267,12 @@ const UnaPorUna = ({ contexto, datosCargas, carga, cuenta, onCuenta, activa = tr
 												onDeshacer={(c) => setDeshacer({ cambio: c, cuenta: v.cuenta, visita: v })}
 											/>
 										))}
-										{otras.length > 0 && <Typography sx={{ fontSize: 13, color: colores.texto3 }}>{otras.length} {otras.length === 1 ? 'foto de otro tipo' : 'fotos de otro tipo'} en esta visita.</Typography>}
+										{otras.length > 0 && <Typography sx={{ fontSize: letra.apoyo, color: colores.texto3 }}>{otras.length} {otras.length === 1 ? 'foto de otro tipo' : 'fotos de otro tipo'} en esta visita.</Typography>}
 										<HistorialCambios cambios={v.cambios} onDeshacer={(c) => setDeshacer({ cambio: c, cuenta: v.cuenta, visita: v })} />
 									</Box>
 								)
 							})}
-							{datos.mas_visitas > 0 && <Typography sx={{ fontSize: 13, color: colores.texto3 }}>Hay {datos.mas_visitas} visitas más antiguas que no se muestran.</Typography>}
+							{datos.mas_visitas > 0 && <Typography sx={{ fontSize: letra.apoyo, color: colores.texto3 }}>Hay {datos.mas_visitas} visitas más antiguas que no se muestran.</Typography>}
 						</>
 					)}
 				</>
@@ -286,7 +286,7 @@ const UnaPorUna = ({ contexto, datosCargas, carga, cuenta, onCuenta, activa = tr
 				ocupado={Boolean(carga.subida?.enCurso)}
 				onSubir={subir}
 			>
-				<Typography sx={{ fontSize: 13, color: colores.texto2, mb: 1.5 }}>
+				<Typography sx={{ fontSize: letra.apoyo, color: colores.texto2, mb: 1.5 }}>
 					{listas} {listas === 1 ? 'foto' : 'fotos'} por subir de {cuentasPorSubir} {cuentasPorSubir === 1 ? 'cuenta' : 'cuentas'}. Puedes buscar otra cuenta y agregar más antes de subir.
 				</Typography>
 			</BarraSubir>

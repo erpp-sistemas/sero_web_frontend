@@ -1,7 +1,7 @@
 // S02-H2.4: piezas comunes de las pantallas de usuarios (DESIGN.md: encabezado de página, estados, chip, campo).
 import PropTypes from 'prop-types'
 import { Box, Skeleton, Typography } from '@mui/material'
-import { colores } from '../../../tema/seroTheme'
+import { colores, esquinas, iconos, letra } from '../../../tema/nombres'
 import { ESTADOS } from './utilidades'
 
 // Encabezado igual en todas: eyebrow → título 30/300 → frase → acciones a la derecha.
@@ -53,12 +53,12 @@ export const EstadoPantalla = ({ icono: Icono, titulo, descripcion, accion }) =>
 			py: 6,
 			px: 2,
 			border: `1px solid ${colores.linea}`,
-			borderRadius: '4px',
-			bgcolor: colores.blanco,
+			borderRadius: esquinas.tarjeta,
+			bgcolor: colores.tarjeta,
 		}}
 	>
-		{Icono && <Icono sx={{ fontSize: 32, color: colores.deshabilitado }} />}
-		<Typography sx={{ fontSize: 16, fontWeight: 500, color: colores.tinta, mt: 1.5 }}>{titulo}</Typography>
+		{Icono && <Icono sx={{ fontSize: iconos.aviso, color: colores.deshabilitado }} />}
+		<Typography sx={{ fontSize: letra.destacado, fontWeight: 500, color: colores.tinta, mt: 1.5 }}>{titulo}</Typography>
 		{descripcion && <Typography sx={{ color: colores.texto2, mt: 0.5, maxWidth: 420 }}>{descripcion}</Typography>}
 		{accion && <Box sx={{ mt: 2 }}>{accion}</Box>}
 	</Box>
@@ -83,10 +83,10 @@ export const ChipEstado = ({ tipo = 'neutro', children }) => {
 				gap: '6px',
 				px: 1,
 				py: '2px',
-				borderRadius: 9999,
+				borderRadius: esquinas.pildora,
 				bgcolor: c.fondo,
 				color: c.texto,
-				fontSize: 12,
+				fontSize: letra.nota,
 				lineHeight: 1.45,
 				whiteSpace: 'nowrap',
 			}}
@@ -102,7 +102,7 @@ ChipEstado.propTypes = { tipo: PropTypes.oneOf(Object.keys(ESTADOS)), children: 
 // Campo de formulario con etiqueta real arriba (13–14px) y error debajo (12px).
 export const Campo = ({ id, etiqueta, ayuda, error, obligatorio, children, sx }) => (
 	<Box sx={sx}>
-		<Typography component="label" htmlFor={id} sx={{ display: 'block', mb: 0.75, fontSize: 14, color: colores.tinta }}>
+		<Typography component="label" htmlFor={id} sx={{ display: 'block', mb: 0.75, fontSize: letra.cuerpo, color: colores.tinta }}>
 			{etiqueta}
 			{obligatorio && (
 				<Box component="span" aria-hidden sx={{ color: colores.texto3 }}>
@@ -113,12 +113,12 @@ export const Campo = ({ id, etiqueta, ayuda, error, obligatorio, children, sx })
 		</Typography>
 		{children}
 		{error ? (
-			<Typography id={`${id}-error`} role="alert" sx={{ mt: 0.75, fontSize: 12, color: '#B42318' }}>
+			<Typography id={`${id}-error`} role="alert" sx={{ mt: 0.75, fontSize: letra.nota, color: colores.error }}>
 				{error}
 			</Typography>
 		) : (
 			ayuda && (
-				<Typography id={`${id}-ayuda`} sx={{ mt: 0.75, fontSize: 12, color: colores.texto3 }}>
+				<Typography id={`${id}-ayuda`} sx={{ mt: 0.75, fontSize: letra.nota, color: colores.texto3 }}>
 					{ayuda}
 				</Typography>
 			)
@@ -139,13 +139,13 @@ Campo.propTypes = {
 // Revisión UX 2026-12 (regla c de DESIGN.md): mientras carga una tabla, su forma (encabezado y filas), nunca un bloque
 // en blanco ni un spinner.
 export const EsqueletoTabla = ({ columnas = 4, filas = 8 }) => (
-	<Box aria-busy="true" aria-label="Cargando la tabla" sx={{ border: `1px solid ${colores.linea}`, borderRadius: '4px', overflow: 'hidden' }}>
+	<Box aria-busy="true" aria-label="Cargando la tabla" sx={{ border: `1px solid ${colores.linea}`, borderRadius: esquinas.tarjeta, overflow: 'hidden' }}>
 		<Box sx={{ display: 'grid', gridTemplateColumns: `repeat(${columnas}, minmax(0, 1fr))`, gap: 2, px: 2, py: 1.25, bgcolor: colores.banda, borderBottom: `1px solid ${colores.linea}` }}>
-			{Array.from({ length: columnas }).map((_, i) => <Skeleton key={i} width="50%" sx={{ fontSize: 12 }} />)}
+			{Array.from({ length: columnas }).map((_, i) => <Skeleton key={i} width="50%" sx={{ fontSize: letra.nota }} />)}
 		</Box>
 		{Array.from({ length: filas }).map((_, f) => (
 			<Box key={f} sx={{ display: 'grid', gridTemplateColumns: `repeat(${columnas}, minmax(0, 1fr))`, gap: 2, px: 2, py: 1.25, borderBottom: f < filas - 1 ? `1px solid ${colores.linea}` : 'none' }}>
-				{Array.from({ length: columnas }).map((_, c) => <Skeleton key={c} width={`${50 + ((f * 7 + c * 13) % 45)}%`} sx={{ fontSize: 13 }} />)}
+				{Array.from({ length: columnas }).map((_, c) => <Skeleton key={c} width={`${50 + ((f * 7 + c * 13) % 45)}%`} sx={{ fontSize: letra.apoyo }} />)}
 			</Box>
 		))}
 	</Box>
@@ -158,7 +158,7 @@ export const EsqueletoCampos = ({ campos = 6, columnas = 2 }) => (
 	<Box aria-busy="true" aria-label="Cargando" sx={{ display: 'grid', gridTemplateColumns: { xs: '1fr', md: `repeat(${columnas}, minmax(0, 1fr))` }, gap: 2.5 }}>
 		{Array.from({ length: campos }).map((_, i) => (
 			<Box key={i}>
-				<Skeleton width={`${30 + ((i * 11) % 30)}%`} sx={{ fontSize: 13, mb: 0.75 }} />
+				<Skeleton width={`${30 + ((i * 11) % 30)}%`} sx={{ fontSize: letra.apoyo, mb: 0.75 }} />
 				<Skeleton variant="rounded" height={40} />
 			</Box>
 		))}

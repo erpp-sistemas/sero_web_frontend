@@ -6,7 +6,7 @@ import PropTypes from 'prop-types'
 import { Box, Button, ButtonBase, Typography } from '@mui/material'
 import ExpandMoreIcon from '@mui/icons-material/ExpandMore'
 import ChevronRightIcon from '@mui/icons-material/ChevronRight'
-import { colores } from '../../../tema/seroTheme'
+import { colores, esquinas, letra } from '../../../tema/nombres'
 import { ChipEstado } from './comunes'
 import { focoVisible } from './utilidades'
 import CuadriculaPermisos from '../../../components/permisos/CuadriculaPermisos'
@@ -43,12 +43,12 @@ const ExcepcionesPermisos = ({ permisos, base, excepciones, onCambiar, deshabili
 	const listaExcepciones = (lista, tipo, titulo) =>
 		lista.length > 0 && (
 			<Box sx={{ mb: 1.5 }}>
-				<Typography sx={{ fontSize: 12, color: colores.texto3, textTransform: 'uppercase', letterSpacing: '0.04em', mb: 0.5 }}>{titulo}</Typography>
+				<Typography sx={{ fontSize: letra.nota, color: colores.texto3, textTransform: 'uppercase', letterSpacing: '0.04em', mb: 0.5 }}>{titulo}</Typography>
 				<Box sx={{ maxHeight: 240, overflowY: 'auto' }}>
 					{lista.map((codigo) => (
 						<Box key={codigo} sx={{ display: 'flex', alignItems: 'center', gap: 1, minHeight: 36, borderBottom: `1px solid ${colores.linea}` }}>
 							<ChipEstado tipo={tipo}>{tipo === 'exito' ? 'Adicional' : 'Quitado'}</ChipEstado>
-							<Typography sx={{ fontSize: 14, color: colores.tinta, flex: 1, minWidth: 0 }}>{nombre(codigo)}</Typography>
+							<Typography sx={{ fontSize: letra.cuerpo, color: colores.tinta, flex: 1, minWidth: 0 }}>{nombre(codigo)}</Typography>
 							{!deshabilitado && (
 								<Button size="small" variant="text" onClick={() => quitar(codigo)} sx={{ height: 28, color: colores.marino, fontWeight: 400, ...focoVisible }}>
 									Quitar
@@ -63,7 +63,7 @@ const ExcepcionesPermisos = ({ permisos, base, excepciones, onCambiar, deshabili
 	return (
 		<Box>
 			<Box sx={{ display: 'flex', alignItems: 'baseline', justifyContent: 'space-between', gap: 2, mb: 1.5, flexWrap: 'wrap' }}>
-				<Typography sx={{ fontSize: 14, color: colores.texto2 }}>
+				<Typography sx={{ fontSize: letra.cuerpo, color: colores.texto2 }}>
 					Tiene <b style={{ fontWeight: 500, color: colores.tinta }}>{total}</b> de {permisos.length} permisos.{' '}
 					{excepciones.size === 0 ? `Igual que ${nombreBase ? `“${nombreBase}”` : 'su rol'}.` : `${excepciones.size} diferencia${excepciones.size === 1 ? '' : 's'} con ${nombreBase ? `“${nombreBase}”` : 'su rol'}.`}
 				</Typography>
@@ -75,7 +75,7 @@ const ExcepcionesPermisos = ({ permisos, base, excepciones, onCambiar, deshabili
 			</Box>
 
 			{excepciones.size > 0 && (
-				<Typography sx={{ fontSize: 14, color: colores.tinta, mb: 1 }}>Permisos que esta persona tiene distinto a lo que da su rol</Typography>
+				<Typography sx={{ fontSize: letra.cuerpo, color: colores.tinta, mb: 1 }}>Permisos que esta persona tiene distinto a lo que da su rol</Typography>
 			)}
 			{listaExcepciones(agregados, 'exito', 'Tiene además de su rol')}
 			{listaExcepciones(quitados, 'error', 'Su rol lo da, pero a esta persona no')}
@@ -83,7 +83,7 @@ const ExcepcionesPermisos = ({ permisos, base, excepciones, onCambiar, deshabili
 			<ButtonBase
 				onClick={() => setVerTodos((v) => !v)}
 				aria-expanded={verTodos}
-				sx={{ display: 'flex', alignItems: 'center', gap: 0.5, color: colores.marino, fontSize: 14, py: 0.5, borderRadius: '4px', ...focoVisible }}
+				sx={{ display: 'flex', alignItems: 'center', gap: 0.5, color: colores.marino, fontSize: letra.cuerpo, py: 0.5, borderRadius: esquinas.tarjeta, ...focoVisible }}
 			>
 				{verTodos ? <ExpandMoreIcon fontSize="small" /> : <ChevronRightIcon fontSize="small" />}
 				{verTodos ? 'Ocultar todos los permisos' : 'Ver y cambiar todos los permisos'}

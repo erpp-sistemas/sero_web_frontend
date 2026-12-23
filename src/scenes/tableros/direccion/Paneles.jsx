@@ -1,7 +1,7 @@
 // S08-e Paneles laterales: el semáforo de una plaza (o de todas) y de dónde sale la comisión. Nada se vuelve a pedir: ya vino con el tablero.
 import PropTypes from 'prop-types'
 import { Box, Button, Table, TableBody, TableCell, TableContainer, TableHead, TableRow, Typography } from '@mui/material'
-import { colores } from '../../../tema/seroTheme'
+import { colores, letra } from '../../../tema/nombres'
 import { enDias } from '../../../hooks/useDiasPagos'
 import { ORDEN_SEMAFORO, SEMAFORO, celda, fecha, nombrePeriodo, numero, pct, pctDe, pesos, textoAdeudo, tnum } from '../gerente/comun'
 import PanelLateral from '../gerente/PanelLateral'
@@ -9,7 +9,7 @@ import { Punto } from '../gerente/piezas'
 import { Capturar } from './Comision'
 import { mesesSinPorcentaje, porcentajes, textoSinPorcentaje } from './textoComision'
 
-const tabla = { '& td, & th': { fontSize: 13, px: '8px', verticalAlign: 'top' } }
+const tabla = { '& td, & th': { fontSize: letra.apoyo, px: '8px', verticalAlign: 'top' } }
 
 export const PanelSemaforo = ({ d, plaza, abrir, onCerrar }) => {
 	const cartera = plaza ? plaza.cartera : d.total.cartera
@@ -26,14 +26,14 @@ export const PanelSemaforo = ({ d, plaza, abrir, onCerrar }) => {
 							<TableRow key={c}>
 								<TableCell>
 									<Box sx={{ display: 'flex', gap: 1, alignItems: 'center', color: colores.tinta, fontWeight: 500 }}><Punto color={c} lado={12} />{SEMAFORO[c].texto}</Box>
-									<Typography sx={{ fontSize: 12, color: colores.texto2 }}>{SEMAFORO[c].explica(d.dias, d.hoy, d.hoy)}</Typography>
+									<Typography sx={{ fontSize: letra.nota, color: colores.texto2 }}>{SEMAFORO[c].explica(d.dias, d.hoy, d.hoy)}</Typography>
 								</TableCell>
 								<TableCell sx={celda}>{numero(cuentas(c))}</TableCell><TableCell sx={celda}>{pct(pctDe(cuentas(c), cartera.cuentas))}</TableCell>{conAdeudo && <TableCell sx={celda}>{pesos(plaza.semaforo[c].adeudo)}</TableCell>}
 							</TableRow>
 						))}
 					</TableBody>
 				</Table>
-				{plaza?.adeudo && <Typography sx={{ fontSize: 13, color: colores.texto2, mt: 1.5 }}>{textoAdeudo(plaza.adeudo)}</Typography>}
+				{plaza?.adeudo && <Typography sx={{ fontSize: letra.apoyo, color: colores.texto2, mt: 1.5 }}>{textoAdeudo(plaza.adeudo)}</Typography>}
 				{abrir && <Button variant="contained" onClick={() => abrir('territorio')} sx={{ mt: 2 }}>Ver las colonias de {plaza.nombre} en el Tablero de Gerente</Button>}
 			</>
 		</PanelLateral>
@@ -56,7 +56,7 @@ export const PanelComision = ({ d, plazas, onCapturar, onCerrar }) => {
 							<TableBody>
 								{con.map((p) => (
 									<TableRow key={`${p.id_plaza}-${p.id_servicio}`}>
-										<TableCell>{p.nombre}<Typography component="span" sx={{ display: 'block', fontSize: 12, color: colores.texto2 }}>{p.comision.origen}. {mesesSinPorcentaje(p.comision)}</Typography></TableCell>
+										<TableCell>{p.nombre}<Typography component="span" sx={{ display: 'block', fontSize: letra.nota, color: colores.texto2 }}>{p.comision.origen}. {mesesSinPorcentaje(p.comision)}</Typography></TableCell>
 										{p.pagos.pagos ? <><TableCell sx={celda}>{pesos(p.pagos.monto)}</TableCell><TableCell sx={celda}>{porcentajes(p.comision)}</TableCell><TableCell sx={celda}>{pesos(p.comision.comision)}</TableCell><TableCell sx={celda}>{pesos(p.comision.iva)}</TableCell></> : <TableCell colSpan={4} sx={{ color: colores.texto2 }}>Sin pagos cargados</TableCell>}
 									</TableRow>
 								))}

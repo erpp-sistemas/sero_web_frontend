@@ -3,7 +3,7 @@
 import PropTypes from 'prop-types'
 import { Box, Skeleton, Typography } from '@mui/material'
 import CheckCircleOutlineIcon from '@mui/icons-material/CheckCircleOutline'
-import { colores } from '../../../tema/seroTheme'
+import { colores, iconos, letra } from '../../../tema/nombres'
 import { tnum } from './comun'
 import { Accion, Seccion } from './piezas'
 
@@ -14,7 +14,7 @@ const QueHacer = ({ tareas, cargando, conError }) => (
 		) : (
 			<>
 				{tareas.length === 0 && !conError && (
-					<Box sx={{ display: 'flex', gap: 1, alignItems: 'center', color: colores.texto2 }}><CheckCircleOutlineIcon sx={{ fontSize: 20, color: colores.exito }} aria-hidden /> Nada urgente por ahora.</Box>
+					<Box sx={{ display: 'flex', gap: 1, alignItems: 'center', color: colores.texto2 }}><CheckCircleOutlineIcon sx={{ fontSize: iconos.normal, color: colores.exito }} aria-hidden /> Nada urgente por ahora.</Box>
 				)}
 				<Box component="ol" sx={{ m: 0, p: 0, listStyle: 'none' }}>
 					{tareas.map((t, i) => (
@@ -22,7 +22,7 @@ const QueHacer = ({ tareas, cargando, conError }) => (
 							<Typography aria-hidden sx={{ color: colores.texto3, ...tnum }}>{i + 1}</Typography>
 							<Box sx={{ minWidth: 0 }}>
 								<Typography component="h3" sx={{ fontWeight: 500, color: colores.tinta }}>{t.titulo}</Typography>
-								<Typography sx={{ fontSize: 13, color: colores.texto2, ...tnum }}>{t.detalle}</Typography>
+								<Typography sx={{ fontSize: letra.apoyo, color: colores.texto2, ...tnum }}>{t.detalle}</Typography>
 							</Box>
 							<Box sx={{ gridColumn: { xs: 2, md: 3 }, display: 'flex', flexWrap: 'wrap', columnGap: 2, justifyContent: { md: 'flex-end' }, maxWidth: { md: 340 } }}>
 								{t.acciones.map((a) => <Accion key={a.texto} onClick={a.hacer} sx={{ mx: 0 }}>{a.texto} ›</Accion>)}
@@ -30,7 +30,7 @@ const QueHacer = ({ tareas, cargando, conError }) => (
 						</Box>
 					))}
 				</Box>
-				{conError && <Typography role="status" sx={{ fontSize: 13, color: '#9A5B00', mt: 1 }}>Una parte del tablero no cargó: puede faltar algo en esta lista.</Typography>}
+				{conError && <Typography role="status" sx={{ fontSize: letra.apoyo, color: colores.aviso, mt: 1 }}>Una parte del tablero no cargó: puede faltar algo en esta lista.</Typography>}
 			</>
 		)}
 	</Seccion>

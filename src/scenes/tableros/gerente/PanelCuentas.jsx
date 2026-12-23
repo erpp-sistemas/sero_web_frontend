@@ -8,7 +8,7 @@ import { tableroCuentasRequest } from '../../../api/tableroGerente'
 import { mensajeDeError } from '../../../api/usuariosAdmin'
 import LimiteMapa from '../../../components/mapa/LimiteMapa'
 import { enDias } from '../../../hooks/useDiasPagos'
-import { colores } from '../../../tema/seroTheme'
+import { colores, letra } from '../../../tema/nombres'
 import { ORDEN_SEMAFORO, SEMAFORO, celda, fecha, numero, pct, pctDe, pesos, plural, textoAdeudo, tnum } from './comun'
 import MapaPuntos from './MapaPuntos'
 import PanelLateral from './PanelLateral'
@@ -56,7 +56,7 @@ const PanelCuentas = ({ filtro, pagina, onPagina, ctx, clave, d, onFiltro, onCer
 			subtitulo={`${filtro.colonia && filtro.color ? `${deQue} · ` : ''}${pasada ? `al ${fecha(d.fecha)} · ` : ''}${l ? (l.error ? '' : plural(l.total, 'cuenta', 'cuentas')) : 'Cargando…'}`}>
 			<>
 				{colonia && (
-					<Typography sx={{ fontSize: 13, color: colores.texto2, mb: 1.5, ...tnum }}>
+					<Typography sx={{ fontSize: letra.apoyo, color: colores.texto2, mb: 1.5, ...tnum }}>
 						{numero(colonia.visitadas)} de {plural(colonia.cuentas, 'cuenta visitada', 'cuentas visitadas')} en el periodo ({pct(pctDe(colonia.visitadas, colonia.cuentas))})
 						{colonia.pagos_validos > 0 && ` · ${plural(colonia.pagos_validos, 'pago válido', 'pagos válidos')}${d.ve_dinero ? ` por ${pesos(colonia.monto_valido)}` : ''}`}
 						{d.adeudo?.mes && ` · adeudo ${pesos(colonia.adeudo)}`}
@@ -76,32 +76,32 @@ const PanelCuentas = ({ filtro, pagina, onPagina, ctx, clave, d, onFiltro, onCer
 				{puedeExportar && (
 					<Box sx={{ mb: 2 }}>
 						<Button variant="contained" startIcon={<FileDownloadOutlinedIcon />} disabled={!l?.total || Boolean(bajando) || (muchas && grande.enCurso)} onClick={() => bajarCuentas(filtro, { total: l.total, directa: l.descarga_directa, que: filtro.colonia ?? deQue })}>{bajando ? 'Preparando…' : 'Descargar para asignar'}</Button>
-						<Typography sx={{ fontSize: 13, color: colores.texto3, mt: 0.75 }}>Un Excel con {l?.total ? `estas ${plural(l.total, 'cuenta', 'cuentas')}` : 'estas cuentas'}: eliges el gestor y la tarea de una lista y lo subes en Asignación › Manual.{muchas && ' Son muchas: se prepara aparte y te avisa aquí cuando esté; puedes seguir usando el tablero.'}</Typography>
+						<Typography sx={{ fontSize: letra.apoyo, color: colores.texto3, mt: 0.75 }}>Un Excel con {l?.total ? `estas ${plural(l.total, 'cuenta', 'cuentas')}` : 'estas cuentas'}: eliges el gestor y la tarea de una lista y lo subes en Asignación › Manual.{muchas && ' Son muchas: se prepara aparte y te avisa aquí cuando esté; puedes seguir usando el tablero.'}</Typography>
 						<DescargaGrande grande={grande} />
 					</Box>
 				)}
 				{error && <Alert severity="error" sx={{ mb: 2 }} onClose={quitarError}>{error}</Alert>}
-				{l?.adeudo?.mes && <Typography sx={{ fontSize: 12, color: colores.texto3, mb: 1 }}>{textoAdeudo(l.adeudo)}</Typography>}
+				{l?.adeudo?.mes && <Typography sx={{ fontSize: letra.nota, color: colores.texto3, mb: 1 }}>{textoAdeudo(l.adeudo)}</Typography>}
 				<Box ref={tabla} sx={{ scrollMarginTop: 72 }} />
 				{!l ? <Box aria-busy="true" aria-label="Cargando las cuentas">{Array.from({ length: 8 }).map((_, i) => <Skeleton key={i} height={44} />)}</Box>
 					: l.error ? <Alert severity="error" action={<Button color="inherit" size="small" onClick={() => { setLista(null); pedir() }}>Reintentar</Button>}>{l.error}</Alert>
 						: l.total === 0 ? <Typography sx={{ color: colores.texto2 }}>Ninguna cuenta de este color.</Typography> : (
 							<Box aria-busy={cambiandoPagina} sx={{ opacity: cambiandoPagina ? 0.45 : 1 }}>
-								<Table size="small" aria-label="Cuentas" sx={{ '& td, & th': { fontSize: 13, px: '8px', verticalAlign: 'top' }, tableLayout: 'fixed' }}>
+								<Table size="small" aria-label="Cuentas" sx={{ '& td, & th': { fontSize: letra.apoyo, px: '8px', verticalAlign: 'top' }, tableLayout: 'fixed' }}>
 									<TableHead><TableRow><TableCell sx={{ width: '44%' }}>Cuenta</TableCell><TableCell>Última visita</TableCell>{l.ve_adeudo && <TableCell sx={{ ...celda, width: 124 }}>Adeudo</TableCell>}</TableRow></TableHead>
 									<TableBody>
 										{l.cuentas.map((c) => (
 											<TableRow key={c.cuenta}>
 												<TableCell sx={{ overflowWrap: 'anywhere' }}>
 													<Box component="span" sx={{ fontWeight: 500, color: colores.tinta, ...tnum }}>{c.cuenta}</Box>
-													<Typography sx={{ fontSize: 12, color: colores.texto2 }}>{c.domicilio || 'Sin domicilio'}</Typography>
-													{!c.latitud && <Typography sx={{ fontSize: 12, color: '#9A5B00' }}>Sin posición en el mapa</Typography>}
+													<Typography sx={{ fontSize: letra.nota, color: colores.texto2 }}>{c.domicilio || 'Sin domicilio'}</Typography>
+													{!c.latitud && <Typography sx={{ fontSize: letra.nota, color: colores.aviso }}>Sin posición en el mapa</Typography>}
 												</TableCell>
 												<TableCell>
 													<Box component="span" sx={{ display: 'inline-flex', alignItems: 'center', gap: 0.75, color: colores.tinta }}><Punto color={c.color} lado={8} />{SEMAFORO[c.color].texto}</Box>
-													{c.ultima_visita && <Typography sx={{ fontSize: 12, color: colores.texto2, ...tnum }}>{fecha(c.ultima_visita)}{lugar(c) && ` · ${lugar(c)}`}</Typography>}
-													{c.gestor && <Typography sx={{ fontSize: 12, color: colores.texto3 }}>{c.gestor}</Typography>}
-													{c.asignada_a && <Typography sx={{ fontSize: 12, color: colores.texto3 }}>Asignada a {c.asignada_a}</Typography>}
+													{c.ultima_visita && <Typography sx={{ fontSize: letra.nota, color: colores.texto2, ...tnum }}>{fecha(c.ultima_visita)}{lugar(c) && ` · ${lugar(c)}`}</Typography>}
+													{c.gestor && <Typography sx={{ fontSize: letra.nota, color: colores.texto3 }}>{c.gestor}</Typography>}
+													{c.asignada_a && <Typography sx={{ fontSize: letra.nota, color: colores.texto3 }}>Asignada a {c.asignada_a}</Typography>}
 												</TableCell>
 												{l.ve_adeudo && <TableCell sx={celda}>{pesos(c.adeudo)}</TableCell>}
 											</TableRow>
@@ -125,7 +125,7 @@ export const DescargaGrande = ({ grande }) => {
 	if (!grande.enCurso) return <Alert severity="error" sx={{ mt: 1.5 }} onClose={grande.quitar}>No se pudo preparar “{d.que}”. {d.error}</Alert>
 	return (
 		<Box role="status" sx={{ mt: 1.5, maxWidth: 420 }}>
-			<Typography sx={{ fontSize: 13, color: colores.texto2, ...tnum }}>{d.estado === 'en_cola' ? 'En espera' : `Preparando… ${d.avance ?? 0}%`} · {d.que}</Typography>
+			<Typography sx={{ fontSize: letra.apoyo, color: colores.texto2, ...tnum }}>{d.estado === 'en_cola' ? 'En espera' : `Preparando… ${d.avance ?? 0}%`} · {d.que}</Typography>
 			<LinearProgress variant={d.avance ? 'determinate' : 'indeterminate'} value={d.avance ?? 0} aria-label="Avance de la descarga" sx={{ mt: 0.5 }} />
 		</Box>
 	)

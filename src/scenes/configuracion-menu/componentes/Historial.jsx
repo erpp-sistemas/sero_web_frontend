@@ -3,7 +3,7 @@
 import PropTypes from 'prop-types'
 import { Box, Button, Table, TableBody, TableCell, TableContainer, TableHead, TableRow, Typography } from '@mui/material'
 import UndoIcon from '@mui/icons-material/Undo'
-import { colores } from '../../../tema/seroTheme'
+import { colores, esquinas, letra } from '../../../tema/nombres'
 import { ChipEstado, EsqueletoTabla, EstadoPantalla } from '../../usuarios/componentes/comunes'
 
 const fecha = (iso) => {
@@ -17,7 +17,7 @@ const Historial = ({ cambios, cargando, error, puedeEditar, ocupado, onDeshacer,
 	if (error) return <EstadoPantalla titulo="No se pudo cargar el historial" descripcion={error} accion={<Button variant="outlined" onClick={onReintentar}>Reintentar</Button>} />
 	if (!cambios.length) return <EstadoPantalla titulo="Todavía no hay cambios" descripcion="Aquí aparecerá cada cambio que se haga al menú, con quién lo hizo y la opción de deshacerlo." />
 	return (
-		<TableContainer sx={{ border: `1px solid ${colores.linea}`, borderRadius: '4px', bgcolor: colores.blanco }}>
+		<TableContainer sx={{ border: `1px solid ${colores.linea}`, borderRadius: esquinas.tarjeta, bgcolor: colores.tarjeta }}>
 			<Table size="small" aria-label="Historial de cambios del menú">
 				<TableHead>
 					<TableRow>
@@ -30,16 +30,16 @@ const Historial = ({ cambios, cargando, error, puedeEditar, ocupado, onDeshacer,
 				<TableBody>
 					{cambios.map((c) => (
 						<TableRow key={c.id_cambio}>
-							<TableCell sx={{ fontSize: 13, color: colores.texto2, whiteSpace: 'nowrap', fontFeatureSettings: '"tnum"' }}>{fecha(c.fecha)}</TableCell>
-							<TableCell sx={{ fontSize: 13 }}>{c.actor}</TableCell>
-							<TableCell sx={{ fontSize: 13 }}>
+							<TableCell sx={{ fontSize: letra.apoyo, color: colores.texto2, whiteSpace: 'nowrap', fontFeatureSettings: '"tnum"' }}>{fecha(c.fecha)}</TableCell>
+							<TableCell sx={{ fontSize: letra.apoyo }}>{c.actor}</TableCell>
+							<TableCell sx={{ fontSize: letra.apoyo }}>
 								<Box sx={{ display: 'flex', gap: 1, alignItems: 'center', flexWrap: 'wrap' }}>
 									<span>{c.resumen}</span>
 									{c.deshecho && <ChipEstado tipo="neutro">Deshecho</ChipEstado>}
 								</Box>
-								{c.motivo && <Typography sx={{ fontSize: 12, color: colores.texto3 }}>Motivo: {c.motivo}</Typography>}
+								{c.motivo && <Typography sx={{ fontSize: letra.nota, color: colores.texto3 }}>Motivo: {c.motivo}</Typography>}
 							</TableCell>
-							<TableCell sx={{ fontSize: 12, color: colores.texto3 }}>
+							<TableCell sx={{ fontSize: letra.nota, color: colores.texto3 }}>
 								{c.puede_deshacer && puedeEditar ? (
 									<Button size="small" variant="text" startIcon={<UndoIcon />} disabled={ocupado} onClick={() => onDeshacer(c)}>
 										Deshacer

@@ -5,7 +5,7 @@ import PropTypes from 'prop-types'
 import { Alert, Box, ButtonBase, MenuItem, Skeleton, Table, TableBody, TableCell, TableContainer, TableHead, TableRow, TextField, Tooltip, Typography } from '@mui/material'
 import LimiteMapa from '../../../components/mapa/LimiteMapa'
 import { enDias } from '../../../hooks/useDiasPagos'
-import { colores } from '../../../tema/seroTheme'
+import { colores, esquinas, letra, pesoLetra } from '../../../tema/nombres'
 import MapaColonias from './MapaColonias'
 import { ORDEN_SEMAFORO, SEMAFORO, celda, fecha, nombreMes, numero, pct, pctDe, pesos, plural, textoAdeudo, tnum } from './comun'
 import { Accion, Paginas, Parte, Pill, Punto, Seccion } from './piezas'
@@ -32,13 +32,13 @@ const FechaReferencia = ({ valor, hoy, minimo, onFecha }) => {
 	const poner = (t) => { setTexto(t); if (esDia(t) && t <= hoy && t !== valor) onFecha(t === hoy ? '' : t) }
 	return (
 		<Box>
-			<Typography component="label" htmlFor="fecha-semaforo" sx={{ display: 'block', fontSize: 13, color: colores.texto2, mb: 0.5 }}>Fecha de referencia</Typography>
+			<Typography component="label" htmlFor="fecha-semaforo" sx={{ display: 'block', fontSize: letra.apoyo, color: colores.texto2, mb: 0.5 }}>Fecha de referencia</Typography>
 			<Box sx={{ display: 'flex', gap: 0.75, alignItems: 'center' }}>
 				<TextField id="fecha-semaforo" type="date" size="small" value={texto} error={mal} onChange={(e) => poner(e.target.value)} onBlur={() => { if (!esDia(texto) || mal) setTexto(valor) }}
-					inputProps={{ max: hoy, min: minimo ?? undefined, style: { padding: '5.5px 8px', fontSize: 13 } }} />
+					inputProps={{ max: hoy, min: minimo ?? undefined, style: { padding: '5.5px 8px', fontSize: letra.apoyo } }} />
 				<Pill activo={valor === hoy} onClick={() => onFecha('')}>Hoy</Pill>
 			</Box>
-			{mal && <Typography role="alert" sx={{ fontSize: 12, color: '#B42318', mt: 0.5 }}>No puede ser una fecha futura.</Typography>}
+			{mal && <Typography role="alert" sx={{ fontSize: letra.nota, color: colores.error, mt: 0.5 }}>No puede ser una fecha futura.</Typography>}
 		</Box>
 	)
 }
@@ -50,21 +50,21 @@ const Tarjeta = ({ k, d, dinero, activa, onClick, onVer, onBajar, bajando, sinDe
 	const s = SEMAFORO[k]
 	const n = d.total[k]
 	return (
-		<Box sx={{ display: 'flex', flexDirection: 'column', minWidth: 0, borderRadius: '4px', border: `1px solid ${activa ? colores.marino : colores.linea}`, boxShadow: activa ? `0 0 0 1px ${colores.marino}` : 'none', bgcolor: activa ? colores.seleccion : colores.blanco, overflow: 'hidden' }}>
+		<Box sx={{ display: 'flex', flexDirection: 'column', minWidth: 0, borderRadius: esquinas.tarjeta, border: `1px solid ${activa ? colores.marino : colores.linea}`, boxShadow: activa ? `0 0 0 1px ${colores.marino}` : 'none', bgcolor: activa ? colores.seleccion : colores.tarjeta, overflow: 'hidden' }}>
 			<Box aria-hidden sx={{ height: 4, bgcolor: s.hex, borderBottom: k === 'blanco' ? `1px solid ${colores.borde}` : 0, boxSizing: 'content-box' }} />
 			<ButtonBase aria-pressed={activa} onClick={onClick}
 				sx={{ flex: 1, display: 'flex', flexDirection: 'column', alignItems: 'stretch', justifyContent: 'flex-start', textAlign: 'left', px: 2, pt: 1.5, pb: 1, color: colores.tinta, '&:hover': { bgcolor: activa ? colores.accionSuaveHover : colores.banda }, '&:focus-visible': { boxShadow: `inset 0 0 0 2px ${colores.marino}` } }}>
-				<Box sx={{ display: 'flex', alignItems: 'baseline', gap: 0.75, fontSize: 14 }}>
-					<Punto color={k} /><Box component="span" sx={{ fontWeight: 500, flex: 1, minWidth: 0 }}>{s.texto}</Box><Box component="span" sx={{ fontSize: 12, color: colores.texto3 }}>{s.nombre}</Box>
+				<Box sx={{ display: 'flex', alignItems: 'baseline', gap: 0.75, fontSize: letra.cuerpo }}>
+					<Punto color={k} /><Box component="span" sx={{ fontWeight: 500, flex: 1, minWidth: 0 }}>{s.texto}</Box><Box component="span" sx={{ fontSize: letra.nota, color: colores.texto3 }}>{s.nombre}</Box>
 				</Box>
-				<Box component="span" sx={{ fontSize: 28, fontWeight: 300, lineHeight: 1.25, mt: 0.75, ...tnum }}>{numero(n)} <Box component="span" sx={{ fontSize: 13, fontWeight: 400, color: colores.texto2, display: 'inline-block', whiteSpace: 'nowrap' }}>{n === 1 ? 'cuenta' : 'cuentas'} · {pct(pctDe(n, d.total.cuentas))}</Box></Box>
-				{dinero && <Box component="span" sx={{ fontSize: 13, overflowWrap: 'anywhere', ...tnum }}>{pesos(d.total[`adeudo_${k}`])} de adeudo</Box>}
-				<Box component="span" sx={{ fontSize: 12, mt: 0.5, color: colores.texto2 }}>{s.explica(d.dias, d.fecha, d.hoy)}</Box>
+				<Box component="span" sx={{ fontSize: letra.cifraChica, fontWeight: pesoLetra.titulo, lineHeight: 1.25, mt: 0.75, ...tnum }}>{numero(n)} <Box component="span" sx={{ fontSize: letra.apoyo, fontWeight: 400, color: colores.texto2, display: 'inline-block', whiteSpace: 'nowrap' }}>{n === 1 ? 'cuenta' : 'cuentas'} · {pct(pctDe(n, d.total.cuentas))}</Box></Box>
+				{dinero && <Box component="span" sx={{ fontSize: letra.apoyo, overflowWrap: 'anywhere', ...tnum }}>{pesos(d.total[`adeudo_${k}`])} de adeudo</Box>}
+				<Box component="span" sx={{ fontSize: letra.nota, mt: 0.5, color: colores.texto2 }}>{s.explica(d.dias, d.fecha, d.hoy)}</Box>
 			</ButtonBase>
 			<Box sx={{ display: 'flex', flexWrap: 'wrap', columnGap: 2, px: 2, pb: 0.75, minHeight: 33, alignItems: 'center' }}>
 				{n > 0 ? <><Accion onClick={onVer} aria-label={`Ver las cuentas de ${s.texto} (${s.nombre})`} sx={{ mx: 0, px: 0 }}>Ver cuentas</Accion>
 					{onBajar && <Accion onClick={onBajar} disabled={bajando || sinDescarga} aria-label={`Descargar las cuentas de ${s.texto} (${s.nombre})`} sx={{ mx: 0, px: 0, '&.Mui-disabled': { color: colores.texto3 } }}>{bajando ? 'Preparando…' : 'Descargar'}</Accion>}</>
-					: <Typography component="span" sx={{ fontSize: 13, color: colores.texto3 }}>Ninguna cuenta</Typography>}
+					: <Typography component="span" sx={{ fontSize: letra.apoyo, color: colores.texto3 }}>Ninguna cuenta</Typography>}
 			</Box>
 		</Box>
 	)
@@ -111,10 +111,10 @@ const Contenido = ({ d, ctx, color, onColor, colonia, abrirLista, verFuera, clav
 				))}
 			</Box>
 			{error && <Alert severity="error" sx={{ mt: 1.5 }} onClose={quitarError}>{error}</Alert>}
-			<Box role="status" sx={{ mt: color ? 1.5 : 0, fontSize: 13, color: colores.texto2, ...tnum }}>
+			<Box role="status" sx={{ mt: color ? 1.5 : 0, fontSize: letra.apoyo, color: colores.texto2, ...tnum }}>
 				{color && <><Box component="span" sx={{ display: 'inline-flex', alignItems: 'center', gap: 0.75, color: colores.tinta, fontWeight: 500 }}><Punto color={color} />Mapa y tabla: solo {SEMAFORO[color].texto} ({SEMAFORO[color].nombre.toLowerCase()}).</Box> <Accion onClick={() => onColor('')} sx={{ mx: 0, minHeight: 24 }}>Ver todos los colores</Accion></>}
 			</Box>
-			<Typography component="div" sx={{ mt: 0.5, fontSize: 13, color: colores.texto2, ...tnum }}>
+			<Typography component="div" sx={{ mt: 0.5, fontSize: letra.apoyo, color: colores.texto2, ...tnum }}>
 				{numero(t.cuentas)} cuentas en el padrón.
 				{sinAdeudo > 0 && ` ${numero(sinAdeudo)} sin adeudo de ${nombreMes(d.padron.mes_adeudo)}: ${sinAdeudo === 1 ? 'cuenta' : 'cuentan'} con $0.`}
 				{fuera?.cuentas > 0 && <> Aparte, {plural(fuera.cuentas, 'cuenta tiene', 'cuentas tienen')} adeudo{dinero && ` (${pesos(fuera.total)})`} pero no {fuera.cuentas === 1 ? 'está' : 'están'} en el padrón. <Accion onClick={verFuera} sx={{ mx: 0, px: 0, minHeight: 24 }}>Ver cuáles ›</Accion></>}
@@ -126,14 +126,14 @@ const Contenido = ({ d, ctx, color, onColor, colonia, abrirLista, verFuera, clav
 
 			<Box sx={{ display: 'flex', flexWrap: 'wrap', gap: 1.5, alignItems: 'center', mt: 3, mb: 1.5 }}>
 				<TextField size="small" label="Buscar colonia" value={busca} onChange={(e) => setBusca(e.target.value)} sx={{ width: 240 }} />
-				{color ? <Typography sx={{ fontSize: 13, color: colores.texto2 }}>Ordenadas por cuentas {SEMAFORO[color].frase}.</Typography> : (
+				{color ? <Typography sx={{ fontSize: letra.apoyo, color: colores.texto2 }}>Ordenadas por cuentas {SEMAFORO[color].frase}.</Typography> : (
 					<TextField select size="small" label="Ordenar por" value={def.clave} onChange={(e) => onVista({ orden: e.target.value, pagina: 1 })} sx={{ minWidth: 290 }}>{ordenes.map((o) => <MenuItem key={o.clave} value={o.clave}>{o.texto}</MenuItem>)}</TextField>
 				)}
 				{deChicas.length > 0 && !texto && <Pill activo={chicas} onClick={() => onVista({ chicas: !chicas, pagina: 1 })}>Colonias con menos de {d.colonia_chica} cuentas · {numero(deChicas.length)}</Pill>}
 			</Box>
 			{filas.length === 0 ? <Typography sx={{ color: colores.texto2 }}>{texto ? `Ninguna colonia coincide con “${busca.trim()}”.` : 'Ninguna colonia tiene cuentas de este color.'}</Typography> : (
-				<TableContainer sx={{ border: `1px solid ${colores.linea}`, borderRadius: '4px', overflowX: 'auto' }}>
-					<Table size="small" aria-label="Colonias" sx={{ '& td, & th': { fontSize: 13, px: '4px', py: '6px' }, '& th': { fontSize: 11.5, letterSpacing: 0, textTransform: 'none' }, '& td:first-of-type, & th:first-of-type': { pl: '12px', position: 'sticky', left: 0, zIndex: 1, bgcolor: colores.blanco }, '& th:first-of-type': { bgcolor: colores.banda }, '& tr.Mui-selected td:first-of-type': { bgcolor: colores.seleccion }, '& td:last-of-type, & th:last-of-type': { pr: '12px' } }}>
+				<TableContainer sx={{ border: `1px solid ${colores.linea}`, borderRadius: esquinas.tarjeta, overflowX: 'auto' }}>
+					<Table size="small" aria-label="Colonias" sx={{ '& td, & th': { fontSize: letra.apoyo, px: '4px', py: '6px' }, '& th': { fontSize: letra.chicaMas, letterSpacing: 0, textTransform: 'none' }, '& td:first-of-type, & th:first-of-type': { pl: '12px', position: 'sticky', left: 0, zIndex: 1, bgcolor: colores.tarjeta }, '& th:first-of-type': { bgcolor: colores.banda }, '& tr.Mui-selected td:first-of-type': { bgcolor: colores.seleccion }, '& td:last-of-type, & th:last-of-type': { pr: '12px' } }}>
 						<TableHead>
 							<TableRow>
 								<TableCell>Colonia</TableCell><TableCell sx={celda}>Cuentas</TableCell>

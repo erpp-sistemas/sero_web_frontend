@@ -20,7 +20,7 @@ import PlaceOutlinedIcon from '@mui/icons-material/PlaceOutlined'
 import IconoCarpeta from '@mui/icons-material/PhotoLibraryOutlined'
 import IconoZip from '@mui/icons-material/UploadFile'
 import TemaSero from '../../tema/TemaSero'
-import { colores } from '../../tema/seroTheme'
+import { colores, esquinas, estiloPagina, fuentes, letra } from '../../tema/nombres'
 import useMisPermisos from '../../hooks/useMisPermisos'
 import useContexto from '../../hooks/useContexto'
 import { mensajeDeError } from '../../api/usuariosAdmin'
@@ -37,7 +37,7 @@ import { revisarMotivo } from './componentes/ajustesFotos'
 const A_LA_VEZ = 5
 const POR_PAGINA = 50
 const EXTENSIONES = /\.(jpe?g|png|webp)$/i
-const mono = { fontFamily: "'JetBrains Mono', ui-monospace, monospace", fontSize: 12 }
+const mono = { fontFamily: fuentes.mono, fontSize: letra.nota }
 const fechaCorta = (f) => (f ? `${f.slice(8, 10)}/${f.slice(5, 7)}/${f.slice(0, 4)}` : '')
 const fechaHora = (f) => (f ? `${f.slice(8, 10)}/${f.slice(5, 7)} ${f.slice(11, 16)}` : '')
 const tamanoTexto = (b) => (b >= 1048576 ? `${(b / 1048576).toFixed(1)} MB` : `${Math.max(1, Math.round(b / 1024))} KB`)
@@ -75,9 +75,9 @@ const Pill = ({ activo, texto, conteo, onClick }) => (
 		onClick={onClick}
 		aria-pressed={activo}
 		sx={{
-			height: 28, px: 1.25, gap: 0.75, borderRadius: 9999, fontSize: 13,
+			height: 28, px: 1.25, gap: 0.75, borderRadius: esquinas.pildora, fontSize: letra.apoyo,
 			border: `1px solid ${activo ? colores.marino : colores.borde}`,
-			bgcolor: activo ? colores.seleccion : colores.blanco,
+			bgcolor: activo ? colores.seleccion : colores.tarjeta,
 			color: activo ? colores.tinta : colores.texto2,
 			'&:hover': { bgcolor: activo ? colores.seleccion : colores.banda },
 		}}
@@ -110,8 +110,8 @@ const VerFoto = ({ fila, onCerrar }) => {
 	return (
 		<Dialog open onClose={onCerrar} maxWidth="md" fullWidth aria-labelledby="titulo-ver-foto">
 			<DialogTitle id="titulo-ver-foto" sx={{ pr: 6 }}>
-				<Typography component="span" sx={{ ...mono, fontSize: 14, color: colores.tinta, display: 'block' }}>{fila.nombre}</Typography>
-				<Typography component="span" sx={{ fontSize: 13, color: colores.texto2, display: 'block' }}>
+				<Typography component="span" sx={{ ...mono, fontSize: letra.cuerpo, color: colores.tinta, display: 'block' }}>{fila.nombre}</Typography>
+				<Typography component="span" sx={{ fontSize: letra.apoyo, color: colores.texto2, display: 'block' }}>
 					{fila.gestor ? `${fila.gestor.nombre} · visita del ${fechaCorta(fila.dia)} (${fila.visitas.join(', ')})` : VISTA[fila.estado]?.corto}
 				</Typography>
 				<IconButton onClick={onCerrar} aria-label="Cerrar" sx={{ position: 'absolute', top: 12, right: 12 }}><CloseIcon /></IconButton>
@@ -346,7 +346,7 @@ const CargaFotos = () => {
 						<input ref={inputCarpeta} type="file" hidden multiple webkitdirectory="" onChange={tomarCarpeta} aria-label="Carpeta de fotos" />
 						<input ref={inputZip} type="file" hidden accept=".zip,application/zip" onChange={tomarZip} aria-label="ZIP de fotos" />
 						{archivos.length > 0 && (
-							<Typography sx={{ fontSize: 14, color: colores.texto2 }}>
+							<Typography sx={{ fontSize: letra.cuerpo, color: colores.texto2 }}>
 								{numero(archivos.length)} {archivos.length === 1 ? 'foto' : 'fotos'} en {origen} · {tamanoTexto(archivos.reduce((s, a) => s + a.tamano, 0))}
 							</Typography>
 						)}
@@ -379,34 +379,34 @@ const CargaFotos = () => {
 						<Alert severity="warning" sx={{ mb: 2 }}>Una carga puede tener hasta {numero(revision.max)} fotos y elegiste {numero(elegidas.length)}. Quita algunas o divide la carpeta.</Alert>
 					)}
 					{subida && (
-						<Box sx={{ mb: 2, p: 2, border: `1px solid ${colores.linea}`, borderRadius: '4px' }} aria-live="polite">
-							<Typography sx={{ fontSize: 14, color: colores.tinta, mb: 1 }}>
+						<Box sx={{ mb: 2, p: 2, border: `1px solid ${colores.linea}`, borderRadius: esquinas.tarjeta }} aria-live="polite">
+							<Typography sx={{ fontSize: letra.cuerpo, color: colores.tinta, mb: 1 }}>
 								{subida.enCurso ? `Subiendo la carga #${subida.id}: ` : `Carga #${subida.id}: `}
 								{numero(subida.hechas)} de {numero(subida.total)} fotos subidas{subida.errores.length ? ` · ${numero(subida.errores.length)} con error` : ''}
 								{subida.noEstan ? ` · ${numero(subida.noEstan)} no están en lo que elegiste` : ''}
 							</Typography>
-							<LinearProgress variant="determinate" value={subida.total ? (subida.hechas / subida.total) * 100 : 0} sx={{ height: 6, borderRadius: 9999, bgcolor: colores.seleccion, '& .MuiLinearProgress-bar': { bgcolor: colores.marino } }} />
+							<LinearProgress variant="determinate" value={subida.total ? (subida.hechas / subida.total) * 100 : 0} sx={{ height: 6, borderRadius: esquinas.pildora, bgcolor: colores.seleccion, '& .MuiLinearProgress-bar': { bgcolor: colores.marino } }} />
 							{!subida.enCurso && subida.hechas >= subida.total && (
-								<Typography sx={{ fontSize: 14, color: '#1E7A47', mt: 1 }}>Listo: las fotos ya cuentan en sus visitas. Si algo salió mal, usa “Deshacer carga” en “Tus cargas”.</Typography>
+								<Typography sx={{ fontSize: letra.cuerpo, color: colores.exito, mt: 1 }}>Listo: las fotos ya cuentan en sus visitas. Si algo salió mal, usa “Deshacer carga” en “Tus cargas”.</Typography>
 							)}
 							{subida.errores.length > 0 && (
 								<Box sx={{ mt: 1 }}>
-									{subida.errores.slice(0, 5).map((x) => <Typography key={x.nombre} sx={{ fontSize: 13, color: '#B42318' }}><Box component="span" sx={mono}>{x.nombre}</Box>: {x.texto}</Typography>)}
+									{subida.errores.slice(0, 5).map((x) => <Typography key={x.nombre} sx={{ fontSize: letra.apoyo, color: colores.error }}><Box component="span" sx={mono}>{x.nombre}</Box>: {x.texto}</Typography>)}
 									{!subida.enCurso && <Button size="small" sx={{ mt: 1 }} onClick={() => { setSubida(null); cargarMisCargas() }}>Reintentar las que fallaron ›</Button>}
 								</Box>
 							)}
-							{subida.enCurso && <Button size="small" sx={{ mt: 1, color: '#B42318' }} onClick={() => { detener.current = true }}>Detener (podrás continuar después)</Button>}
+							{subida.enCurso && <Button size="small" sx={{ mt: 1, color: colores.error }} onClick={() => { detener.current = true }}>Detener (podrás continuar después)</Button>}
 						</Box>
 					)}
 					{!revision ? (
-						<Typography sx={{ color: colores.texto3, fontSize: 14 }}>{archivos.length ? 'Presiona “Revisar fotos”.' : 'Primero elige una carpeta o un ZIP.'}</Typography>
+						<Typography sx={{ color: colores.texto3, fontSize: letra.cuerpo }}>{archivos.length ? 'Presiona “Revisar fotos”.' : 'Primero elige una carpeta o un ZIP.'}</Typography>
 					) : (
 						<>
 							<Box role="group" aria-label="Filtrar fotos" sx={{ display: 'flex', gap: 1, flexWrap: 'wrap', mb: 1.5 }}>
 								{FILTROS.map((f) => <Pill key={f.clave} activo={filtro === f.clave} texto={f.texto} conteo={conteoDe(f)} onClick={() => { setFiltro(f.clave); setPagina(0) }} />)}
 							</Box>
-							<TableContainer sx={{ border: `1px solid ${colores.linea}`, borderRadius: '4px', overflowX: 'auto' }}>
-								<Table size="small" stickyHeader aria-label="Vista previa de la carga" sx={{ minWidth: 1000, '& td, & th': { height: 32, py: '6px', px: '12px', fontSize: 13 } }}>
+							<TableContainer sx={{ border: `1px solid ${colores.linea}`, borderRadius: esquinas.tarjeta, overflowX: 'auto' }}>
+								<Table size="small" stickyHeader aria-label="Vista previa de la carga" sx={{ minWidth: 1000, '& td, & th': { height: 32, py: '6px', px: '12px', fontSize: letra.apoyo } }}>
 									<TableHead>
 										<TableRow>
 											<TableCell padding="checkbox">Subir</TableCell>
@@ -446,7 +446,7 @@ const CargaFotos = () => {
 															onChange={(e) => elegirGestor(f, Number(e.target.value))}
 															SelectProps={{ displayEmpty: true }}
 															inputProps={{ 'aria-label': `Gestor de ${f.nombre}` }}
-															sx={{ '& .MuiInputBase-root': { height: 30, fontSize: 13 } }}
+															sx={{ '& .MuiInputBase-root': { height: 30, fontSize: letra.apoyo } }}
 														>
 															<MenuItem value="" disabled>Elige el gestor</MenuItem>
 															{f.opciones.map((o) => <MenuItem key={o.id} value={o.id}>{o.nombre} ({o.visitas.join(', ')})</MenuItem>)}
@@ -475,11 +475,11 @@ const CargaFotos = () => {
 							{filtradas.length > POR_PAGINA && (
 								<Box sx={{ display: 'flex', gap: 1, alignItems: 'center', mt: 1.5 }}>
 									<Button size="small" disabled={pagina === 0} onClick={() => setPagina((p) => p - 1)}>‹ Anteriores</Button>
-									<Typography sx={{ fontSize: 13, color: colores.texto3 }}>{numero(pagina * POR_PAGINA + 1)}–{numero(Math.min(filtradas.length, (pagina + 1) * POR_PAGINA))} de {numero(filtradas.length)}</Typography>
+									<Typography sx={{ fontSize: letra.apoyo, color: colores.texto3 }}>{numero(pagina * POR_PAGINA + 1)}–{numero(Math.min(filtradas.length, (pagina + 1) * POR_PAGINA))} de {numero(filtradas.length)}</Typography>
 									<Button size="small" disabled={(pagina + 1) * POR_PAGINA >= filtradas.length} onClick={() => setPagina((p) => p + 1)}>Siguientes ›</Button>
 								</Box>
 							)}
-							<Typography sx={{ fontSize: 13, color: colores.texto3, mt: 1.5 }}>
+							<Typography sx={{ fontSize: letra.apoyo, color: colores.texto3, mt: 1.5 }}>
 								Las marcadas “Para revisar” no se suben salvo que las elijas. Pasa el cursor sobre el estado para ver el detalle.
 							</Typography>
 						</>
@@ -492,8 +492,8 @@ const CargaFotos = () => {
 					{!misCargas ? <Skeleton height={64} /> : misCargas.lotes.length === 0 ? (
 						<Typography sx={{ color: colores.texto2 }}>Todavía no has subido fotos aquí.</Typography>
 					) : (
-						<TableContainer sx={{ border: `1px solid ${colores.linea}`, borderRadius: '4px', overflowX: 'auto' }}>
-							<Table size="small" aria-label="Tus cargas" sx={{ minWidth: 760, '& td, & th': { height: 32, py: '6px', px: '12px', fontSize: 13 } }}>
+						<TableContainer sx={{ border: `1px solid ${colores.linea}`, borderRadius: esquinas.tarjeta, overflowX: 'auto' }}>
+							<Table size="small" aria-label="Tus cargas" sx={{ minWidth: 760, '& td, & th': { height: 32, py: '6px', px: '12px', fontSize: letra.apoyo } }}>
 								<TableHead>
 									<TableRow>
 										<TableCell>Carga</TableCell>
@@ -513,12 +513,12 @@ const CargaFotos = () => {
 											<TableCell sx={{ whiteSpace: 'nowrap', fontFeatureSettings: '"tnum"' }}>{fechaHora(l.creado_en)}</TableCell>
 											<TableCell><ChipEstado tipo={ESTADO_CARGA[l.estado]?.tipo ?? 'neutro'}>{ESTADO_CARGA[l.estado]?.texto ?? l.estado}</ChipEstado></TableCell>
 											<TableCell sx={{ textAlign: 'right', fontFeatureSettings: '"tnum"' }}>{numero(l.subidas)} / {numero(l.total)}</TableCell>
-											<TableCell sx={{ textAlign: 'right', fontFeatureSettings: '"tnum"', color: l.aplicadas ? '#1E7A47' : colores.tinta }}>{numero(l.aplicadas)}</TableCell>
+											<TableCell sx={{ textAlign: 'right', fontFeatureSettings: '"tnum"', color: l.aplicadas ? colores.exito : colores.tinta }}>{numero(l.aplicadas)}</TableCell>
 											<TableCell sx={{ textAlign: 'right', fontFeatureSettings: '"tnum"' }}>{numero(l.deshechas)}</TableCell>
 											<TableCell sx={{ maxWidth: 280, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }} title={l.motivo}>{l.motivo}</TableCell>
 											<TableCell sx={{ textAlign: 'right', whiteSpace: 'nowrap' }}>
 												{l.puede_deshacer && (
-													<Button size="small" sx={{ height: 32, fontSize: 13 }} onClick={() => setDeshacer({ carga: { id: l.id, aplicadas: l.aplicadas } })}>Deshacer carga</Button>
+													<Button size="small" sx={{ height: 32, fontSize: letra.apoyo }} onClick={() => setDeshacer({ carga: { id: l.id, aplicadas: l.aplicadas } })}>Deshacer carga</Button>
 												)}
 											</TableCell>
 										</TableRow>
@@ -534,7 +534,7 @@ const CargaFotos = () => {
 
 	return (
 		<TemaSero>
-			<Box sx={{ px: { xs: 2, md: 4 }, py: { xs: 3, md: 4 }, maxWidth: 1320, mx: 'auto', bgcolor: colores.blanco, minHeight: '100%' }}>
+			<Box sx={estiloPagina}>
 				<EncabezadoPagina
 					eyebrow="Operación · beta"
 					titulo="Cargar fotos"

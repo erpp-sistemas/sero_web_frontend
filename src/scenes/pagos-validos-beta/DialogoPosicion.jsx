@@ -4,7 +4,7 @@
 import { useEffect, useState } from 'react'
 import PropTypes from 'prop-types'
 import { Alert, Box, Button, Dialog, DialogActions, DialogContent, DialogTitle, MenuItem, TextField, Typography } from '@mui/material'
-import { colores } from '../../tema/seroTheme'
+import { colores, esquinas, letra } from '../../tema/nombres'
 import { mensajeDeError } from '../../api/usuariosAdmin'
 import { posicionCorregirRequest, posicionDeshacerRequest, posicionesCatalogoRequest } from '../../api/posiciones'
 import { Campo } from '../usuarios/componentes/comunes'
@@ -78,14 +78,14 @@ const DialogoPosicion = ({ abierto, contexto, predio, onCerrar, onHecho }) => {
 						<MapaPunto domicilio={actual} sugerencia={sug} nuevo={nuevo} alto={320} etiquetaMapa="Mapa para marcar la posición del predio"
 							alHacerClic={(p) => { setLat(String(redondo(p.lat))); setLon(String(redondo(p.lon))) }} />
 					</LimiteMapa>
-					<Typography sx={{ fontSize: 12, color: colores.texto3, mt: 0.75 }}>D = posición actual (la que usa la ficha y ve la app) · S = sugerida · N = nueva. Haz clic en el mapa para marcar la nueva.</Typography>
+					<Typography sx={{ fontSize: letra.nota, color: colores.texto3, mt: 0.75 }}>D = posición actual (la que usa la ficha y ve la app) · S = sugerida · N = nueva. Haz clic en el mapa para marcar la nueva.</Typography>
 				</Box>
 				<Box sx={{ display: 'flex', flexDirection: 'column', gap: 1.5 }}>
-					<Typography sx={{ fontSize: 13, color: colores.texto2 }}>Actual: {actual ? coordenadas(actual.lat, actual.lon) : 'sin posición'}</Typography>
+					<Typography sx={{ fontSize: letra.apoyo, color: colores.texto2 }}>Actual: {actual ? coordenadas(actual.lat, actual.lon) : 'sin posición'}</Typography>
 					{sug && (
-						<Box sx={{ bgcolor: colores.banda, border: `1px solid ${colores.linea}`, borderRadius: '4px', p: 1.5 }}>
-							<Typography sx={{ fontSize: 13, color: colores.tinta }}>Sugerida: {coordenadas(sug.lat, sug.lon)}{actual ? ` · a ${metrosTexto(metrosEntre(actual, sug))}` : ''}</Typography>
-							{predio.sugerencia.texto_origen && <Typography sx={{ fontSize: 12, color: colores.texto2 }}>{predio.sugerencia.texto_origen}</Typography>}
+						<Box sx={{ bgcolor: colores.banda, border: `1px solid ${colores.linea}`, borderRadius: esquinas.tarjeta, p: 1.5 }}>
+							<Typography sx={{ fontSize: letra.apoyo, color: colores.tinta }}>Sugerida: {coordenadas(sug.lat, sug.lon)}{actual ? ` · a ${metrosTexto(metrosEntre(actual, sug))}` : ''}</Typography>
+							{predio.sugerencia.texto_origen && <Typography sx={{ fontSize: letra.nota, color: colores.texto2 }}>{predio.sugerencia.texto_origen}</Typography>}
 							<Button size="small" sx={{ mt: 0.5, ml: -1, height: 32 }} onClick={() => { setLat(String(sug.lat)); setLon(String(sug.lon)); if (!motivo) setMotivo('visitas_coinciden') }}>Usar sugerencia</Button>
 						</Box>
 					)}
@@ -106,7 +106,7 @@ const DialogoPosicion = ({ abierto, contexto, predio, onCerrar, onHecho }) => {
 					<Campo id="pv-pos-comentario" etiqueta={motivo === 'otro' ? 'Comentario' : 'Comentario (opcional)'} error={errores.comentario} obligatorio={motivo === 'otro'}>
 						<TextField id="pv-pos-comentario" size="small" fullWidth multiline minRows={2} value={comentario} onChange={(e) => setComentario(e.target.value)} inputProps={{ maxLength: 500 }} />
 					</Campo>
-					{nuevo && actual && <Typography sx={{ fontSize: 13, color: metrosEntre(actual, nuevo) > 500 ? '#9A5B00' : colores.texto2 }}>Se moverá {metrosTexto(metrosEntre(actual, nuevo))}.</Typography>}
+					{nuevo && actual && <Typography sx={{ fontSize: letra.apoyo, color: metrosEntre(actual, nuevo) > 500 ? colores.aviso : colores.texto2 }}>Se moverá {metrosTexto(metrosEntre(actual, nuevo))}.</Typography>}
 					{error && <Alert severity="error">{error}</Alert>}
 				</Box>
 			</DialogContent>

@@ -4,7 +4,7 @@ import { useEffect, useState } from 'react'
 import PropTypes from 'prop-types'
 import { Box, ButtonBase } from '@mui/material'
 import { areaDePagina } from '../../../hooks/volverTablero'
-import { colores } from '../../../tema/seroTheme'
+import { colores, letra } from '../../../tema/nombres'
 import { ALTO_INDICE, irASeccion } from './comun'
 
 // secciones = [[id, texto]…], una lista fija (fuera del componente que la usa).
@@ -33,10 +33,10 @@ const IndiceSecciones = ({ secciones }) => {
 	}, [secciones])
 	return (
 		<Box component="nav" aria-label="Secciones del tablero"
-			sx={{ position: 'sticky', top: 0, zIndex: 20, bgcolor: colores.blanco, borderBottom: `1px solid ${colores.linea}`, mx: { xs: -2, md: -4 }, px: { xs: 1, md: 4 }, mb: 3, display: 'flex', justifyContent: { xs: 'space-between', sm: 'flex-start' }, gap: { sm: 1 }, overflowX: 'auto' }}>
+			sx={{ position: 'sticky', top: 0, zIndex: 20, bgcolor: colores.lienzo, borderBottom: `1px solid ${colores.linea}`, mx: { xs: -2, md: -4 }, px: { xs: 1, md: 4 }, mb: 3, display: 'flex', justifyContent: { xs: 'space-between', sm: 'flex-start' }, gap: { sm: 1 }, overflowX: 'auto' }}>
 			{secciones.map(([id, texto]) => (
 				<ButtonBase key={id} onClick={() => irASeccion(id)} aria-current={actual === id ? 'true' : undefined}
-					sx={{ height: ALTO_INDICE - 1, px: { xs: 0.75, sm: 1.5 }, fontSize: { xs: 13, sm: 14 }, whiteSpace: 'nowrap', fontWeight: actual === id ? 500 : 400, color: actual === id ? colores.tinta : colores.texto2, borderBottom: `2px solid ${actual === id ? colores.marino : 'transparent'}`, '&:hover': { bgcolor: colores.banda }, '&.Mui-focusVisible': { boxShadow: `inset 0 0 0 2px ${colores.marino}` } }}>
+					sx={{ height: ALTO_INDICE - 1, px: { xs: 0.75, sm: 1.5 }, fontSize: { xs: letra.apoyo, sm: letra.cuerpo }, whiteSpace: 'nowrap', fontWeight: actual === id ? 500 : 400, color: actual === id ? colores.tinta : colores.texto2, borderBottom: `2px solid ${actual === id ? colores.marino : 'transparent'}`, '&:hover': { bgcolor: colores.banda }, '&.Mui-focusVisible': { boxShadow: `inset 0 0 0 2px ${colores.marino}` } }}>
 					{texto}
 				</ButtonBase>
 			))}

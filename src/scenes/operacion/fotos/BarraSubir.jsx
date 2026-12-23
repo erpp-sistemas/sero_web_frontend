@@ -3,7 +3,7 @@
 import { useEffect, useState } from 'react'
 import PropTypes from 'prop-types'
 import { Alert, Box, Button, LinearProgress, Typography } from '@mui/material'
-import { colores } from '../../../tema/seroTheme'
+import { colores, esquinas, letra } from '../../../tema/nombres'
 import { numero } from '../componentes/utilidades'
 import MotivoCambio from '../componentes/MotivoCambio'
 import { RECORDATORIO_FOTOS, revisarMotivo } from '../componentes/ajustesFotos'
@@ -13,21 +13,21 @@ import { mono } from './comun'
 export const Avance = ({ subida, onDetener, onCerrar }) => {
 	if (!subida) return null
 	return (
-		<Box sx={{ p: 2, border: `1px solid ${colores.linea}`, borderRadius: '4px', mb: 2 }} aria-live="polite">
-			<Typography sx={{ fontSize: 14, color: colores.tinta, mb: 1 }}>
+		<Box sx={{ p: 2, border: `1px solid ${colores.linea}`, borderRadius: esquinas.tarjeta, mb: 2 }} aria-live="polite">
+			<Typography sx={{ fontSize: letra.cuerpo, color: colores.tinta, mb: 1 }}>
 				{subida.enCurso ? `Subiendo la carga #${subida.id}: ` : `Carga #${subida.id}: `}
 				{numero(subida.hechas)} de {numero(subida.total)} fotos subidas{subida.errores.length ? ` · ${numero(subida.errores.length)} con error` : ''}
 				{subida.noEstan ? ` · ${numero(subida.noEstan)} no están en lo que elegiste` : ''}
 			</Typography>
-			<LinearProgress variant="determinate" value={subida.total ? (subida.hechas / subida.total) * 100 : 0} sx={{ height: 6, borderRadius: 9999, bgcolor: colores.seleccion, '& .MuiLinearProgress-bar': { bgcolor: colores.marino } }} />
+			<LinearProgress variant="determinate" value={subida.total ? (subida.hechas / subida.total) * 100 : 0} sx={{ height: 6, borderRadius: esquinas.pildora, bgcolor: colores.seleccion, '& .MuiLinearProgress-bar': { bgcolor: colores.marino } }} />
 			{!subida.enCurso && subida.hechas >= subida.total && (
-				<Typography sx={{ fontSize: 14, color: colores.exito, mt: 1 }}>Listo: las fotos ya cuentan en sus visitas. Si algo salió mal, usa “Deshacer carga” en “Mis cargas”.</Typography>
+				<Typography sx={{ fontSize: letra.cuerpo, color: colores.exito, mt: 1 }}>Listo: las fotos ya cuentan en sus visitas. Si algo salió mal, usa “Deshacer carga” en “Mis cargas”.</Typography>
 			)}
 			{subida.errores.slice(0, 5).map((x) => (
-				<Typography key={x.clave} sx={{ fontSize: 13, color: '#B42318', mt: 0.5 }}><Box component="span" sx={mono}>{x.nombre}</Box>: {x.texto}</Typography>
+				<Typography key={x.clave} sx={{ fontSize: letra.apoyo, color: colores.error, mt: 0.5 }}><Box component="span" sx={mono}>{x.nombre}</Box>: {x.texto}</Typography>
 			))}
 			{subida.enCurso
-				? <Button size="small" sx={{ mt: 1, color: '#B42318' }} onClick={onDetener}>Detener (podrás continuar después)</Button>
+				? <Button size="small" sx={{ mt: 1, color: colores.error }} onClick={onDetener}>Detener (podrás continuar después)</Button>
 				: <Button size="small" sx={{ mt: 1 }} onClick={onCerrar}>Cerrar aviso</Button>}
 		</Box>
 	)
@@ -59,12 +59,12 @@ const BarraSubir = ({ cantidad, motivos, motivoPorDefecto, comentarioObligatorio
 
 	if (!cantidad) return null
 	return (
-		<Box component="section" aria-label="Subir las fotos" sx={{ position: 'sticky', bottom: 0, zIndex: 2, bgcolor: colores.blanco, borderTop: `1px solid ${colores.borde}`, pt: 2, pb: 2, mt: 3 }}>
+		<Box component="section" aria-label="Subir las fotos" sx={{ position: 'sticky', bottom: 0, zIndex: 2, bgcolor: colores.lienzo, borderTop: `1px solid ${colores.borde}`, pt: 2, pb: 2, mt: 3 }}>
 			{children}
-			<Typography sx={{ fontSize: 13, color: colores.tinta, mb: 1.5 }}>{RECORDATORIO_FOTOS}</Typography>
+			<Typography sx={{ fontSize: letra.apoyo, color: colores.tinta, mb: 1.5 }}>{RECORDATORIO_FOTOS}</Typography>
 			{error && <Alert severity="error" sx={{ mb: 1.5 }} onClose={() => setError('')}>{error}</Alert>}
-			{bloqueo && <Typography sx={{ fontSize: 13, color: '#9A5B00', mb: 1 }}>{bloqueo}</Typography>}
-			{comentarioObligatorio && <Typography sx={{ fontSize: 13, color: colores.texto2, mb: 1 }}>{comentarioObligatorio}</Typography>}
+			{bloqueo && <Typography sx={{ fontSize: letra.apoyo, color: colores.aviso, mb: 1 }}>{bloqueo}</Typography>}
+			{comentarioObligatorio && <Typography sx={{ fontSize: letra.apoyo, color: colores.texto2, mb: 1 }}>{comentarioObligatorio}</Typography>}
 			<Box sx={{ display: 'grid', gridTemplateColumns: { xs: '1fr', md: 'minmax(220px, 280px) 1fr auto' }, gap: 2, alignItems: 'start' }}>
 				<MotivoCambio id="subir" motivos={motivos} motivo={motivo} comentario={comentario} onMotivo={setMotivo} onComentario={setComentario} errores={errores} ayudaComentario="" filasComentario={1} comentarioObligatorio={Boolean(comentarioObligatorio)} />
 				<Box sx={{ alignSelf: 'start', mt: { md: 3 } }}>

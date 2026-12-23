@@ -12,7 +12,7 @@ import SearchIcon from '@mui/icons-material/Search'
 import CloseIcon from '@mui/icons-material/Close'
 import ExpandMoreIcon from '@mui/icons-material/ExpandMore'
 import ExpandLessIcon from '@mui/icons-material/ExpandLess'
-import { colores } from '../../../tema/seroTheme'
+import { colores, esquinas, letra } from '../../../tema/nombres'
 import { mensajeDeError } from '../../../api/usuariosAdmin'
 import { operacionCambiarPlantillaRequest, operacionCrearPlantillaRequest, operacionQuitarPlantillaRequest } from '../../../api/operacion'
 import { Campo } from '../../usuarios/componentes/comunes'
@@ -46,7 +46,7 @@ const DialogoGuardar = ({ abierto, onCerrar, onGuardar }) => {
 				<Campo id="plantilla-nombre" etiqueta="Nombre" obligatorio>
 					<TextField id="plantilla-nombre" size="small" fullWidth value={nombre} onChange={(e) => setNombre(e.target.value)} inputProps={{ maxLength: 120 }} />
 				</Campo>
-				<FormControlLabel sx={{ mt: 1 }} control={<Checkbox size="small" checked={compartida} onChange={(e) => setCompartida(e.target.checked)} />} label={<Typography sx={{ fontSize: 14 }}>Compartir con todos los que pueden descargar</Typography>} />
+				<FormControlLabel sx={{ mt: 1 }} control={<Checkbox size="small" checked={compartida} onChange={(e) => setCompartida(e.target.checked)} />} label={<Typography sx={{ fontSize: letra.cuerpo }}>Compartir con todos los que pueden descargar</Typography>} />
 				{error && <Alert severity="error" sx={{ mt: 1 }}>{error}</Alert>}
 			</DialogContent>
 			<DialogActions sx={{ px: 3, pb: 2 }}>
@@ -67,14 +67,14 @@ export const EsqueletoSelector = () => (
 		</Box>
 		<Box sx={{ display: 'grid', gridTemplateColumns: { xs: '1fr', md: '1fr 1fr' }, gap: 2 }}>
 			{[0, 1].map((lado) => (
-				<Box key={lado} sx={{ border: `1px solid ${colores.linea}`, borderRadius: '4px', p: 1.5 }}>
+				<Box key={lado} sx={{ border: `1px solid ${colores.linea}`, borderRadius: esquinas.tarjeta, p: 1.5 }}>
 					<Skeleton variant="rounded" height={36} sx={{ mb: 1.5 }} />
 					{Array.from({ length: 7 }).map((_, i) => (
 						<Box key={i} sx={{ display: 'flex', alignItems: 'center', gap: 1.25, py: 0.75 }}>
 							<Skeleton variant="rounded" width={18} height={18} />
 							<Box sx={{ flex: 1 }}>
-								<Skeleton width={`${55 + ((i * 13) % 35)}%`} sx={{ fontSize: 13 }} />
-								<Skeleton width={`${35 + ((i * 7) % 25)}%`} sx={{ fontSize: 11 }} />
+								<Skeleton width={`${55 + ((i * 13) % 35)}%`} sx={{ fontSize: letra.apoyo }} />
+								<Skeleton width={`${35 + ((i * 7) % 25)}%`} sx={{ fontSize: letra.chica }} />
 							</Box>
 						</Box>
 					))}
@@ -147,7 +147,7 @@ const SelectorCampos = ({ contexto, catalogo, valor, onChange, onRecargarCatalog
 	return (
 		<Box component="section" aria-labelledby="titulo-columnas" sx={{ mt: 3 }}>
 			<Box sx={{ display: 'flex', gap: 1.5, alignItems: 'flex-end', flexWrap: 'wrap', mb: 1.5 }}>
-				<Typography id="titulo-columnas" sx={{ fontSize: 16, fontWeight: 500, color: colores.tinta, flex: 1, minWidth: 160 }}>Columnas</Typography>
+				<Typography id="titulo-columnas" sx={{ fontSize: letra.destacado, fontWeight: 500, color: colores.tinta, flex: 1, minWidth: 160 }}>Columnas</Typography>
 				<TextField select size="small" label="Plantilla" value={plantillaId} onChange={(e) => usarPlantilla(e.target.value)} sx={{ minWidth: 280 }} SelectProps={{ displayEmpty: true }} InputLabelProps={{ shrink: true }}>
 					<MenuItem value="">Sin plantilla</MenuItem>
 					{catalogo.plantillas.map((p) => (
@@ -165,13 +165,13 @@ const SelectorCampos = ({ contexto, catalogo, valor, onChange, onRecargarCatalog
 			</Box>
 			{aviso && <Alert severity={aviso.tipo} onClose={() => setAviso(null)} sx={{ mb: 1.5 }}>{aviso.texto}</Alert>}
 			<Box sx={{ display: 'grid', gridTemplateColumns: { xs: '1fr', md: 'minmax(0, 1fr) minmax(0, 1fr)' }, gap: 2 }}>
-				<Box sx={{ border: `1px solid ${colores.linea}`, borderRadius: '4px', p: 1.5 }}>
+				<Box sx={{ border: `1px solid ${colores.linea}`, borderRadius: esquinas.tarjeta, p: 1.5 }}>
 					<Box sx={{ display: 'flex', gap: 1, alignItems: 'center', flexWrap: 'wrap', mb: 1 }}>
 						<TextField
 							size="small" placeholder="Buscar columna" value={buscar} onChange={(e) => setBuscar(e.target.value)} sx={{ flex: 1, minWidth: 180 }}
 							InputProps={{ startAdornment: <InputAdornment position="start"><SearchIcon fontSize="small" /></InputAdornment> }} inputProps={{ 'aria-label': 'Buscar columna' }}
 						/>
-						<FormControlLabel control={<Checkbox size="small" checked={verVacios} onChange={(e) => setVerVacios(e.target.checked)} />} label={<Typography sx={{ fontSize: 13 }}>Mostrar también los vacíos</Typography>} />
+						<FormControlLabel control={<Checkbox size="small" checked={verVacios} onChange={(e) => setVerVacios(e.target.checked)} />} label={<Typography sx={{ fontSize: letra.apoyo }}>Mostrar también los vacíos</Typography>} />
 					</Box>
 					<Box sx={{ maxHeight: 420, overflowY: 'auto' }}>
 						{/* Revisión UX 2026-12 (#6): un grupo sin permiso (adeudo y pagos) no se muestra. */}
@@ -186,45 +186,45 @@ const SelectorCampos = ({ contexto, catalogo, valor, onChange, onRecargarCatalog
 									<ButtonBase
 										onClick={() => { const n = new Set(abiertos); if (n.has(g.clave)) n.delete(g.clave); else n.add(g.clave); setAbiertos(n) }}
 										aria-expanded={abierto}
-										sx={{ width: '100%', justifyContent: 'space-between', py: 1, px: 0.5, fontSize: 14, color: colores.tinta }}
+										sx={{ width: '100%', justifyContent: 'space-between', py: 1, px: 0.5, fontSize: letra.cuerpo, color: colores.tinta }}
 									>
-										<span>{g.nombre} <Box component="span" sx={{ color: colores.texto3, fontSize: 12 }}>· {marcadas} de {total.length}</Box></span>
+										<span>{g.nombre} <Box component="span" sx={{ color: colores.texto3, fontSize: letra.nota }}>· {marcadas} de {total.length}</Box></span>
 										{abierto ? <ExpandLessIcon fontSize="small" /> : <ExpandMoreIcon fontSize="small" />}
 									</ButtonBase>
 									{abierto && !g.permitido && (
-										<Typography sx={{ fontSize: 12, color: colores.texto3, px: 0.5, pb: 1 }}>Necesitas el permiso “Operación › Descargas: adeudo y pagos”.</Typography>
+										<Typography sx={{ fontSize: letra.nota, color: colores.texto3, px: 0.5, pb: 1 }}>Necesitas el permiso “Operación › Descargas: adeudo y pagos”.</Typography>
 									)}
 									{abierto && g.permitido && campos.map((c) => (
 										<Box key={c.clave} sx={{ display: 'flex', alignItems: 'center', pl: 0.5 }}>
 											<Checkbox size="small" checked={elegidas.has(c.clave)} onChange={() => alternar(c)} inputProps={{ 'aria-label': c.nombre }} />
 											<Box sx={{ minWidth: 0 }}>
-												<Typography sx={{ fontSize: 13, color: c.disponible_pct === 0 ? colores.texto3 : colores.tinta }}>{c.nombre}</Typography>
-												<Typography sx={{ fontSize: 11, color: colores.texto3 }}>{c.ayuda}{pctTexto(c.disponible_pct) ? `${c.ayuda ? ' · ' : ''}${pctTexto(c.disponible_pct)}` : ''}</Typography>
+												<Typography sx={{ fontSize: letra.apoyo, color: c.disponible_pct === 0 ? colores.texto3 : colores.tinta }}>{c.nombre}</Typography>
+												<Typography sx={{ fontSize: letra.chica, color: colores.texto3 }}>{c.ayuda}{pctTexto(c.disponible_pct) ? `${c.ayuda ? ' · ' : ''}${pctTexto(c.disponible_pct)}` : ''}</Typography>
 											</Box>
 										</Box>
 									))}
 									{abierto && g.permitido && !campos.length && !filtro && (
-										<Typography sx={{ fontSize: 12, color: colores.texto3, px: 0.5, pb: 1 }}>Todo este grupo está vacío en esta plaza; marca “Mostrar también los vacíos” para verlo.</Typography>
+										<Typography sx={{ fontSize: letra.nota, color: colores.texto3, px: 0.5, pb: 1 }}>Todo este grupo está vacío en esta plaza; marca “Mostrar también los vacíos” para verlo.</Typography>
 									)}
 								</Box>
 							)
 						})}
 					</Box>
 				</Box>
-				<Box sx={{ border: `1px solid ${colores.linea}`, borderRadius: '4px', p: 1.5 }}>
-					<Typography sx={{ fontSize: 13, color: colores.texto2, mb: 1, fontFeatureSettings: '"tnum"' }}>
+				<Box sx={{ border: `1px solid ${colores.linea}`, borderRadius: esquinas.tarjeta, p: 1.5 }}>
+					<Typography sx={{ fontSize: letra.apoyo, color: colores.texto2, mb: 1, fontFeatureSettings: '"tnum"' }}>
 						Orden en el archivo · se descargarán {valor.length} {valor.length === 1 ? 'columna' : 'columnas'} (máximo {catalogo.max_columnas})
 					</Typography>
-					{!valor.length && <Typography sx={{ fontSize: 13, color: colores.texto3 }}>Elige al menos una columna.</Typography>}
+					{!valor.length && <Typography sx={{ fontSize: letra.apoyo, color: colores.texto3 }}>Elige al menos una columna.</Typography>}
 					<Box component="ol" sx={{ listStyle: 'none', m: 0, p: 0, maxHeight: 420, overflowY: 'auto' }}>
 						{valor.map((v, i) => {
 							const c = porClave.get(v.clave)
 							return (
 								<Box component="li" key={v.clave} sx={{ display: 'flex', alignItems: 'center', gap: 0.5, py: 0.25, borderBottom: `1px solid ${colores.linea}` }}>
-									<Typography sx={{ fontSize: 12, color: colores.texto3, width: 26, textAlign: 'right', fontFeatureSettings: '"tnum"' }}>{i + 1}</Typography>
+									<Typography sx={{ fontSize: letra.nota, color: colores.texto3, width: 26, textAlign: 'right', fontFeatureSettings: '"tnum"' }}>{i + 1}</Typography>
 									<Box sx={{ flex: 1, minWidth: 0 }}>
-										<Typography sx={{ fontSize: 13, color: colores.tinta }}>{v.encabezado ?? c?.nombre ?? v.clave}</Typography>
-										{v.encabezado && c && <Typography sx={{ fontSize: 11, color: colores.texto3 }}>{c.nombre}</Typography>}
+										<Typography sx={{ fontSize: letra.apoyo, color: colores.tinta }}>{v.encabezado ?? c?.nombre ?? v.clave}</Typography>
+										{v.encabezado && c && <Typography sx={{ fontSize: letra.chica, color: colores.texto3 }}>{c.nombre}</Typography>}
 									</Box>
 									<IconButton size="small" aria-label={`Subir ${v.encabezado ?? c?.nombre ?? v.clave}`} onClick={() => mover(i, -1)} disabled={i === 0}><ExpandLessIcon fontSize="small" /></IconButton>
 									<IconButton size="small" aria-label={`Bajar ${v.encabezado ?? c?.nombre ?? v.clave}`} onClick={() => mover(i, 1)} disabled={i === valor.length - 1}><ExpandMoreIcon fontSize="small" /></IconButton>

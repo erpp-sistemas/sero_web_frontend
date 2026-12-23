@@ -7,7 +7,7 @@ import ArrowUpwardIcon from '@mui/icons-material/ArrowUpward'
 import ArrowDownwardIcon from '@mui/icons-material/ArrowDownward'
 import ExpandMoreIcon from '@mui/icons-material/ExpandMore'
 import AddIcon from '@mui/icons-material/Add'
-import { colores } from '../../../tema/seroTheme'
+import { colores, esquinas, iconos, letra } from '../../../tema/nombres'
 import { ChipEstado } from '../../usuarios/componentes/comunes'
 import { IconoMenu } from './comunes'
 import { CHIP_AVISO, textoRoles } from './utilidades'
@@ -17,14 +17,14 @@ const BotonesOrden = ({ etiqueta, indice, total, deshabilitado, onSubir, onBajar
 		<Tooltip title={`Subir ${etiqueta}`} disableInteractive>
 			<span>
 				<IconButton size="small" aria-label={`Subir ${etiqueta}`} disabled={deshabilitado || indice === 0} onClick={onSubir}>
-					<ArrowUpwardIcon sx={{ fontSize: 18 }} />
+					<ArrowUpwardIcon sx={{ fontSize: iconos.medio }} />
 				</IconButton>
 			</span>
 		</Tooltip>
 		<Tooltip title={`Bajar ${etiqueta}`} disableInteractive>
 			<span>
 				<IconButton size="small" aria-label={`Bajar ${etiqueta}`} disabled={deshabilitado || indice === total - 1} onClick={onBajar}>
-					<ArrowDownwardIcon sx={{ fontSize: 18 }} />
+					<ArrowDownwardIcon sx={{ fontSize: iconos.medio }} />
 				</IconButton>
 			</span>
 		</Tooltip>
@@ -62,8 +62,8 @@ const MenuAcciones = ({ etiqueta, acciones, deshabilitado }) => {
 						}}
 					>
 						<Box>
-							<Typography sx={{ fontSize: 14 }}>{a.texto}</Typography>
-							{a.motivo && <Typography sx={{ fontSize: 12, color: colores.texto3, whiteSpace: 'normal', maxWidth: 260 }}>{a.motivo}</Typography>}
+							<Typography sx={{ fontSize: letra.cuerpo }}>{a.texto}</Typography>
+							{a.motivo && <Typography sx={{ fontSize: letra.nota, color: colores.texto3, whiteSpace: 'normal', maxWidth: 260 }}>{a.motivo}</Typography>}
 						</Box>
 					</MenuItem>
 				))}
@@ -82,7 +82,7 @@ const Avisos = ({ avisos }) =>
 				))}
 			</Box>
 			{avisos.map((a) => (
-				<Typography key={a.tipo} sx={{ fontSize: 12, color: colores.texto3, mt: 0.25 }}>{a.texto}</Typography>
+				<Typography key={a.tipo} sx={{ fontSize: letra.nota, color: colores.texto3, mt: 0.25 }}>{a.texto}</Typography>
 			))}
 		</Box>
 	) : null
@@ -96,15 +96,15 @@ const TarjetaSeccion = ({ seccion, indice, total, roles, puedeEditar, puedeCrear
 		<Box
 			component="section"
 			aria-label={`Sección ${seccion.nombre}`}
-			sx={{ border: `1px solid ${colores.linea}`, borderRadius: '4px', bgcolor: colores.blanco, mb: 1.5 }}
+			sx={{ border: `1px solid ${colores.linea}`, borderRadius: esquinas.tarjeta, bgcolor: colores.tarjeta, mb: 1.5 }}
 		>
 			{/* Encabezado de la sección */}
 			<Box sx={{ display: 'flex', alignItems: 'flex-start', gap: 1, px: 1.5, py: 1.25, bgcolor: colores.banda, borderBottom: `1px solid ${colores.linea}`, opacity: seccion.activo ? 1 : 0.75 }}>
 				<IconoMenu nombre={seccion.icono} sx={{ color: colores.marino, mt: '6px' }} />
 				<Box sx={{ minWidth: 0, flex: 1 }}>
-					<Typography component="h2" sx={{ fontSize: 15, fontWeight: 600, color: colores.tinta, lineHeight: '32px' }}>
+					<Typography component="h2" sx={{ fontSize: letra.lectura, fontWeight: 600, color: colores.tinta, lineHeight: '32px' }}>
 						{seccion.nombre}
-						<Typography component="span" sx={{ fontSize: 12, fontWeight: 400, color: colores.texto3, ml: 1 }}>
+						<Typography component="span" sx={{ fontSize: letra.nota, fontWeight: 400, color: colores.texto3, ml: 1 }}>
 							{n === 1 ? '1 opción' : `${n} opciones`}
 						</Typography>
 					</Typography>
@@ -136,7 +136,7 @@ const TarjetaSeccion = ({ seccion, indice, total, roles, puedeEditar, puedeCrear
 
 			{/* Opciones */}
 			{n === 0 ? (
-				<Typography sx={{ px: 2, py: 1.5, fontSize: 13, color: colores.texto3 }}>
+				<Typography sx={{ px: 2, py: 1.5, fontSize: letra.apoyo, color: colores.texto3 }}>
 					Sin opciones. {puedeCrear ? 'Usa "Agregar opción" o mueve aquí una opción de otra sección.' : ''}
 				</Typography>
 			) : (
@@ -149,11 +149,11 @@ const TarjetaSeccion = ({ seccion, indice, total, roles, puedeEditar, puedeCrear
 						>
 							<IconoMenu nombre={o.icono} sx={{ color: colores.texto2, mt: '6px', ml: 2 }} />
 							<Box sx={{ minWidth: 0, flex: 1 }}>
-								<Typography sx={{ fontSize: 14, color: colores.tinta, lineHeight: '32px' }}>
+								<Typography sx={{ fontSize: letra.cuerpo, color: colores.tinta, lineHeight: '32px' }}>
 									{o.nombre}
-									<Typography component="span" sx={{ fontSize: 12, color: colores.texto3, ml: 1 }}>{o.ruta}</Typography>
+									<Typography component="span" sx={{ fontSize: letra.nota, color: colores.texto3, ml: 1 }}>{o.ruta}</Typography>
 								</Typography>
-								<Typography sx={{ fontSize: 12, color: colores.texto2 }}>
+								<Typography sx={{ fontSize: letra.nota, color: colores.texto2 }}>
 									La ven: {textoRoles(o.roles_ver, roles, 3)}
 								</Typography>
 								<Avisos avisos={o.avisos} />

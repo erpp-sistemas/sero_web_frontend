@@ -153,12 +153,16 @@ export const filtroPorClave = (clave) => FILTROS.find((f) => f.clave === clave) 
 
 // Mapa (ajustes 2026-12-01): se distinguen por color, tamaño y forma (no solo color).
 //   trabajando: relleno verde señal con borde tinta; sin actividad: ámbar y más grande; terminó: círculo hueco gris.
+// Color = nombre en tema/tokens.js; el valor real lo da useColores().
 export const estiloPunto = {
-	trabajando: { relleno: '#17E85D', borde: '#0F2340', radio: 6, grosor: 1.5, opacidad: 1 },
-	sin_actividad: { relleno: '#9A5B00', borde: '#FFFFFF', radio: 10, grosor: 2, opacidad: 1 },
-	termino: { relleno: '#FFFFFF', borde: '#9AA8BD', radio: 6, grosor: 2.5, opacidad: 0 },
+	trabajando: { relleno: 'verde', borde: 'tinta', radio: 6, grosor: 1.5, opacidad: 1 },
+	sin_actividad: { relleno: 'aviso', borde: 'tarjeta', radio: 10, grosor: 2, opacidad: 1 },
+	termino: { relleno: 'tarjeta', borde: 'datoNeutro', radio: 6, grosor: 2.5, opacidad: 0 },
 }
-export const estiloPor = (estado) => estiloPunto[estado] ?? estiloPunto.termino
+export const estiloPor = (estado, c) => {
+	const e = estiloPunto[estado] ?? estiloPunto.termino
+	return { ...e, relleno: c[e.relleno], borde: c[e.borde] }
+}
 
 // "A las 10:30 llevan 321 visitas; un día normal llevan 164. Van 96% arriba."
 export const fraseAcumulado = ({ modo, horaReferencia, visitas, promedioAEstaHora, promedioDia, variacion }) => {

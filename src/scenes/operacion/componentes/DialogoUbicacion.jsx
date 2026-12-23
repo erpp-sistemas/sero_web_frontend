@@ -9,7 +9,7 @@
 import { useEffect, useMemo, useState } from 'react'
 import PropTypes from 'prop-types'
 import { Alert, Box, Button, Checkbox, Dialog, DialogActions, DialogContent, DialogTitle, FormControlLabel, Radio, RadioGroup, Skeleton, Typography } from '@mui/material'
-import { colores } from '../../../tema/seroTheme'
+import { colores, esquinas, fuentes, letra } from '../../../tema/nombres'
 import { mensajeDeError } from '../../../api/usuariosAdmin'
 import { operacionCorregirUbicacionRequest, operacionDatosUbicacionRequest } from '../../../api/operacion'
 import { Campo } from '../../usuarios/componentes/comunes'
@@ -26,7 +26,7 @@ const metrosEntre = (a, b) => {
 	const h = Math.sin(((b.lat - a.lat) * r) / 2) ** 2 + Math.cos(a.lat * r) * Math.cos(b.lat * r) * Math.sin(((b.lon - a.lon) * r) / 2) ** 2
 	return Math.round(6371000 * 2 * Math.asin(Math.sqrt(h)))
 }
-const mono = { fontFamily: "'JetBrains Mono', ui-monospace, monospace", fontSize: 12 }
+const mono = { fontFamily: fuentes.mono, fontSize: letra.nota }
 
 // pedido: { visita, accion: 'corregir' | 'restaurar' }
 const DialogoUbicacion = ({ pedido, contexto, onCerrar, onHecho }) => {
@@ -102,10 +102,10 @@ const DialogoUbicacion = ({ pedido, contexto, onCerrar, onHecho }) => {
 	return (
 		<Dialog open onClose={enviando ? undefined : onCerrar} maxWidth="md" fullWidth aria-labelledby="titulo-ubicacion">
 			<DialogTitle id="titulo-ubicacion">
-				<Typography component="span" sx={{ fontSize: 18, fontWeight: 500, color: colores.tinta, display: 'block' }}>
+				<Typography component="span" sx={{ fontSize: letra.subtitulo, fontWeight: 500, color: colores.tinta, display: 'block' }}>
 					{restaurar ? 'Volver a la ubicación original' : 'Corregir la ubicación de la visita'}
 				</Typography>
-				<Typography component="span" sx={{ fontSize: 13, color: colores.texto2, display: 'block', mt: 0.5 }}>
+				<Typography component="span" sx={{ fontSize: letra.apoyo, color: colores.texto2, display: 'block', mt: 0.5 }}>
 					Cuenta <Box component="span" sx={mono}>{pedido.visita.cuenta}</Box> · visita de las {hora(pedido.visita.hora)}
 				</Typography>
 			</DialogTitle>
@@ -113,7 +113,7 @@ const DialogoUbicacion = ({ pedido, contexto, onCerrar, onHecho }) => {
 				{errorCarga && <Alert severity="error">{errorCarga}</Alert>}
 				{!datos && !errorCarga && <Skeleton variant="rectangular" height={300} />}
 				{!restaurar && (
-					<Typography sx={{ fontSize: 14, color: colores.tinta }}>
+					<Typography sx={{ fontSize: letra.cuerpo, color: colores.tinta }}>
 						Corrige la ubicación solo si el GPS del teléfono falló: brincó a otro lugar o marca un punto imposible. Si el predio está mal ubicado, corrige la posición del predio.
 					</Typography>
 				)}
@@ -131,13 +131,13 @@ const DialogoUbicacion = ({ pedido, contexto, onCerrar, onHecho }) => {
 									<FormControlLabel value="mapa" control={<Radio size="small" />} label="Marcarla en el mapa" />
 									<FormControlLabel value="domicilio" disabled={!domicilioUsable} control={<Radio size="small" />} label="Usar el domicilio de la cuenta" />
 								</RadioGroup>
-								{!domicilio && <Typography sx={{ fontSize: 12, color: colores.texto3 }}>La cuenta no tiene coordenadas en su domicilio.</Typography>}
+								{!domicilio && <Typography sx={{ fontSize: letra.nota, color: colores.texto3 }}>La cuenta no tiene coordenadas en su domicilio.</Typography>}
 								{domicilio?.compartido && (
-									<Typography sx={{ fontSize: 12, color: '#9A5B00' }}>
+									<Typography sx={{ fontSize: letra.nota, color: colores.aviso }}>
 										El domicilio está en un punto que comparten {domicilio.cuentas_en_el_punto} cuentas: no sirve como ubicación del predio.
 									</Typography>
 								)}
-								{fuente === 'domicilio' && <Typography sx={{ fontSize: 12, color: colores.texto3 }}>Se marcará como “ubicación del domicilio, no del gestor”.</Typography>}
+								{fuente === 'domicilio' && <Typography sx={{ fontSize: letra.nota, color: colores.texto3 }}>Se marcará como “ubicación del domicilio, no del gestor”.</Typography>}
 							</Campo>
 						)}
 						<LimiteMapa alto={300}>
@@ -150,34 +150,34 @@ const DialogoUbicacion = ({ pedido, contexto, onCerrar, onHecho }) => {
 								alHacerClic={!restaurar && fuente === 'mapa' ? setNuevo : undefined}
 							/>
 						</LimiteMapa>
-						<Typography sx={{ fontSize: 12, color: colores.texto3 }}>
+						<Typography sx={{ fontSize: letra.nota, color: colores.texto3 }}>
 							V = la visita hoy{datos.corregida ? ' (corregida)' : ''}{datos.original && datos.corregida ? ' · O = original del teléfono' : ''} · D = posición del predio (domicilio, la que ve la app){datos.predio ? ` · S = posición sugerida (${datos.predio.verificada ? 'confiable' : 'de una visita'})` : ''}{!restaurar ? ' · N = nueva' : ''}
 							{!restaurar && fuente === 'mapa' ? '. Haz clic donde fue la visita.' : '.'}
 						</Typography>
-						{errores.punto && <Typography sx={{ fontSize: 12, color: '#B42318' }}>{errores.punto}</Typography>}
-						<Box sx={{ display: 'flex', gap: 3, flexWrap: 'wrap', fontSize: 13, color: colores.texto2 }} aria-live="polite">
+						{errores.punto && <Typography sx={{ fontSize: letra.nota, color: colores.error }}>{errores.punto}</Typography>}
+						<Box sx={{ display: 'flex', gap: 3, flexWrap: 'wrap', fontSize: letra.apoyo, color: colores.texto2 }} aria-live="polite">
 							{!datos.tiene_original && <span>El teléfono no mandó ubicación.</span>}
 							{restaurar && datos.vigente && <span>Corrección de hoy: {datos.vigente.motivo_texto} · {datos.vigente.fuente_texto}{datos.vigente.metros_desde_original !== null ? `; a ${distanciaTexto(datos.vigente.metros_desde_original).replace('≈ ', '')} de la original` : ''}.</span>}
 							{!restaurar && punto && desdeActual !== null && <span>A {distanciaTexto(desdeActual).replace('≈ ', '')} de donde está hoy</span>}
 							{!restaurar && punto && alDomicilio !== null && <span>A {distanciaTexto(alDomicilio).replace('≈ ', '')} del domicilio</span>}
-							{!restaurar && actual && punto && metrosEntre(actual, punto) > 5000 && <Box component="span" sx={{ color: '#9A5B00' }}>Más de 5 km: revisa que el punto sea correcto.</Box>}
+							{!restaurar && actual && punto && metrosEntre(actual, punto) > 5000 && <Box component="span" sx={{ color: colores.aviso }}>Más de 5 km: revisa que el punto sea correcto.</Box>}
 						</Box>
 						{restringido && (
-							<Typography sx={{ fontSize: 12, color: colores.texto3 }}>La visita sí tiene ubicación: para usar el domicilio el motivo debe ser que el GPS brincó o que la ubicación es imposible.</Typography>
+							<Typography sx={{ fontSize: letra.nota, color: colores.texto3 }}>La visita sí tiene ubicación: para usar el domicilio el motivo debe ser que el GPS brincó o que la ubicación es imposible.</Typography>
 						)}
 						<MotivoCambio id="ubicacion" motivos={motivosPermitidos} motivo={motivo} comentario={comentario} onMotivo={setMotivo} onComentario={setComentario} errores={errores} comentarioObligatorio={Boolean(datos.asistencia)} ayudaComentario="Qué revisaste y por qué. Queda en el historial." />
 						{ofrecerPosicion && (
-							<Box sx={{ bgcolor: colores.banda, border: `1px solid ${colores.linea}`, borderRadius: '4px', px: 2, py: 1 }}>
+							<Box sx={{ bgcolor: colores.banda, border: `1px solid ${colores.linea}`, borderRadius: esquinas.tarjeta, px: 2, py: 1 }}>
 								<FormControlLabel
 									control={<Checkbox size="small" checked={actualizarPosicion} onChange={(e) => setActualizarPosicion(e.target.checked)} />}
-									label={<Typography sx={{ fontSize: 14, color: colores.tinta }}>También actualizar la posición del predio</Typography>}
+									label={<Typography sx={{ fontSize: letra.cuerpo, color: colores.tinta }}>También actualizar la posición del predio</Typography>}
 								/>
-								<Typography sx={{ fontSize: 12, color: colores.texto3, ml: 4 }}>
+								<Typography sx={{ fontSize: letra.nota, color: colores.texto3, ml: 4 }}>
 									La posición del predio es la que ve la app de los gestores{alDomicilio !== null && punto ? `; hoy está a ${distanciaTexto(alDomicilio).replace('≈ ', '')} de este punto` : ''}. Se guarda en su propio historial: deshacer esta corrección no la regresa.
 								</Typography>
 							</Box>
 						)}
-						<Typography sx={{ fontSize: 13, color: colores.texto2 }}>Se aplica al guardar, con tu nombre y la hora, y se puede deshacer. La original queda guardada para Auditoría.</Typography>
+						<Typography sx={{ fontSize: letra.apoyo, color: colores.texto2 }}>Se aplica al guardar, con tu nombre y la hora, y se puede deshacer. La original queda guardada para Auditoría.</Typography>
 						{error && <Alert severity="error">{error}</Alert>}
 					</>
 				)}

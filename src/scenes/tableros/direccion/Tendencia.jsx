@@ -4,22 +4,24 @@ import { useEffect, useRef } from 'react'
 import PropTypes from 'prop-types'
 import { Box, Table, TableBody, TableCell, TableContainer, TableHead, TableRow } from '@mui/material'
 import * as echarts from 'echarts'
-import { colores } from '../../../tema/seroTheme'
+import { colores, esquinas, letra } from '../../../tema/nombres'
+import useColores from '../../../tema/useColores'
 import { enDias } from '../../../hooks/useDiasPagos'
 import { celda, mesCorto, nombreMes, pct, pctDe, pesos } from '../gerente/comun'
 import { Seccion } from '../gerente/piezas'
 
-const series = (conComision) => [
-	{ name: 'Recaudación reportada', campo: 'reportado', type: 'line', color: '#4A90C2', symbol: 'circle' },
-	{ name: 'Pagos válidos', campo: 'monto_valido', type: 'line', color: colores.marino, symbol: 'rect' },
-	...(conComision ? [{ name: 'Comisión estimada', campo: 'comision', type: 'bar', color: '#C9A227' }] : []),
+const series = (conComision, c) => [
+	{ name: 'Recaudación reportada', campo: 'reportado', type: 'line', color: c.datoReportada, symbol: 'circle' },
+	{ name: 'Pagos válidos', campo: 'monto_valido', type: 'line', color: c.datoPrincipal, symbol: 'rect' },
+	...(conComision ? [{ name: 'Comisión estimada', campo: 'comision', type: 'bar', color: c.datoDorado }] : []),
 ]
 
 // Un mes sin pagos y un mes sin porcentaje capturado no son lo mismo: el globo lo dice.
-const globo = (m, conComision) => `<b style="font-weight:500">${nombreMes(m.mes, true)}</b>${!m.pagos ? '<br>Sin pagos cargados'
-	: series(conComision).map((s) => `<br>${s.name}: ${m[s.campo] === null ? 'sin porcentaje capturado' : pesos(m[s.campo])}`).join('')}`
+const globo = (m, conComision, c) => `<b style="font-weight:500">${nombreMes(m.mes, true)}</b>${!m.pagos ? '<br>Sin pagos cargados'
+	: series(conComision, c).map((s) => `<br>${s.name}: ${m[s.campo] === null ? 'sin porcentaje capturado' : pesos(m[s.campo])}`).join('')}`
 
 const Grafica = ({ meses, conComision }) => {
+	const c = useColores()
 	const nodo = useRef(null)
 	const grafica = useRef(null)
 	useEffect(() => {
@@ -32,18 +34,18 @@ const Grafica = ({ meses, conComision }) => {
 	useEffect(() => {
 		grafica.current?.setOption({
 			animation: false,
-			textStyle: { fontFamily: "'Inter Tight', sans-serif", color: colores.texto3 },
+			textStyle: { fontFamily: c.fuente, color: c.texto3 },
 			grid: { left: 8, right: 12, top: 56, bottom: 4, containLabel: true },
-			legend: { top: 0, left: 0, itemWidth: 16, itemHeight: 10, textStyle: { color: colores.texto2, fontSize: 12 } },
-			tooltip: { trigger: 'axis', axisPointer: { type: 'line' }, formatter: (l) => globo(meses[l[0].dataIndex], conComision) },
-			xAxis: { type: 'category', data: meses.map((m) => mesCorto(m.mes)), axisLabel: { color: colores.texto3, fontSize: 12, hideOverlap: true }, axisLine: { lineStyle: { color: colores.linea } }, axisTick: { show: false } },
-			yAxis: { type: 'value', splitNumber: 4, axisLabel: { color: colores.texto3, fontSize: 12, formatter: pesos }, splitLine: { lineStyle: { color: colores.linea } } },
-			series: series(conComision).map((s) => ({
-				name: s.name, type: s.type, data: meses.map((m) => m[s.campo]), itemStyle: { color: s.color, ...(s.type === 'bar' ? { borderRadius: [4, 4, 0, 0] } : { borderColor: colores.blanco, borderWidth: 2 }) },
+			legend: { top: 0, left: 0, itemWidth: 16, itemHeight: 10, textStyle: { color: c.texto2, fontSize: c.letra.nota } },
+			tooltip: { trigger: 'axis', axisPointer: { type: 'line' }, formatter: (l) => globo(meses[l[0].dataIndex], conComision, c) },
+			xAxis: { type: 'category', data: meses.map((m) => mesCorto(m.mes)), axisLabel: { color: c.texto3, fontSize: c.letra.nota, hideOverlap: true }, axisLine: { lineStyle: { color: c.linea } }, axisTick: { show: false } },
+			yAxis: { type: 'value', splitNumber: 4, axisLabel: { color: c.texto3, fontSize: c.letra.nota, formatter: pesos }, splitLine: { lineStyle: { color: c.linea } } },
+			series: series(conComision, c).map((s) => ({
+				name: s.name, type: s.type, data: meses.map((m) => m[s.campo]), itemStyle: { color: s.color, ...(s.type === 'bar' ? { borderRadius: [c.esquinas.tarjeta, c.esquinas.tarjeta, 0, 0] } : { borderColor: c.lienzo, borderWidth: 2 }) },
 				...(s.type === 'line' ? { lineStyle: { width: 2, color: s.color }, symbol: s.symbol, symbolSize: 10, connectNulls: false, z: 3 } : { barMaxWidth: 20 }),
 			})),
 		}, true)
-	}, [meses, conComision])
+	}, [meses, conComision, c])
 	return <Box ref={nodo} role="img" aria-label={`Recaudación reportada${conComision ? ', pagos válidos y comisión estimada' : ' y pagos válidos'} por mes. Las cifras están en la tabla que sigue.`} sx={{ width: '100%', height: 320 }} />
 }
 Grafica.propTypes = { meses: PropTypes.array.isRequired, conComision: PropTypes.bool }
@@ -60,8 +62,8 @@ const Tendencia = ({ d }) => {
 		<Seccion id="tendencia" titulo="Tendencia de 12 meses" descripcion={`Lo que reportaron las plazas y lo que fue válido, con ${enDias(d.dias)} después de la visita.${nota}`}>
 			<Box sx={{ display: 'grid', gridTemplateColumns: { xs: 'minmax(0, 1fr)', lg: 'minmax(0, 1fr) 512px' }, gap: 3, alignItems: 'start' }}>
 				<Grafica meses={d.por_mes} conComision={c} />
-				<TableContainer sx={{ border: `1px solid ${colores.linea}`, borderRadius: '4px' }}>
-					<Table size="small" aria-label="Tendencia por mes" sx={{ '& td, & th': { fontSize: 13, px: '10px', py: '6px' }, minWidth: 440 }}>
+				<TableContainer sx={{ border: `1px solid ${colores.linea}`, borderRadius: esquinas.tarjeta }}>
+					<Table size="small" aria-label="Tendencia por mes" sx={{ '& td, & th': { fontSize: letra.apoyo, px: '10px', py: '6px' }, minWidth: 440 }}>
 						<TableHead><TableRow><TableCell>Mes</TableCell><TableCell sx={celda}>Reportada</TableCell><TableCell sx={celda}>Válidos</TableCell><TableCell sx={celda}>% válido</TableCell>{c && <TableCell sx={celda}>Comisión</TableCell>}</TableRow></TableHead>
 						<TableBody>
 							{[...d.por_mes].reverse().map((m) => (

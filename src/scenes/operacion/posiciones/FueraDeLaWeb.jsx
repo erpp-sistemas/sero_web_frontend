@@ -11,7 +11,7 @@ import {
 } from '@mui/material'
 import ErrorOutlineIcon from '@mui/icons-material/ErrorOutline'
 import CheckCircleOutlineIcon from '@mui/icons-material/CheckCircleOutline'
-import { colores } from '../../../tema/seroTheme'
+import { colores, esquinas, letra } from '../../../tema/nombres'
 import { mensajeDeError } from '../../../api/usuariosAdmin'
 import { posicionesFueraDeLaWebRequest, posicionesRegistrarExternosRequest } from '../../../api/posiciones'
 import { Campo, EsqueletoTabla, EstadoPantalla } from '../../usuarios/componentes/comunes'
@@ -47,7 +47,7 @@ const DialogoRegistrar = ({ filas, contexto, motivos, onCerrar, onHecho }) => {
 		<Dialog open onClose={enviando ? undefined : onCerrar} maxWidth="sm" fullWidth aria-labelledby="titulo-registrar-externos">
 			<DialogTitle id="titulo-registrar-externos">Registrar {filas.length === 1 ? 'el cambio' : `${filas.length} cambios`} en el historial</DialogTitle>
 			<DialogContent>
-				<Typography sx={{ fontSize: 14, color: colores.texto2, mb: 2 }}>
+				<Typography sx={{ fontSize: letra.cuerpo, color: colores.texto2, mb: 2 }}>
 					No cambia la posición: deja constancia, con tu nombre y la hora, de que la revisaste y de qué averiguaste. Desde ahí es la posición esperada. Si estaba mal, corrígela o deshaz el registro en “Buscar cuenta”.
 				</Typography>
 				<Campo id="externo-motivo" etiqueta="Qué averiguaste (motivo)" obligatorio>
@@ -100,7 +100,7 @@ const FueraDeLaWeb = ({ contexto, motivos, puedeCorregir, onCambio, version = 0 
 
 	return (
 		<>
-			<Typography sx={{ fontSize: 13, color: colores.texto2, mb: 2, maxWidth: 900 }}>
+			<Typography sx={{ fontSize: letra.apoyo, color: colores.texto2, mb: 2, maxWidth: 900 }}>
 				Posiciones que cambiaron sin pasar por esta pantalla: alguien las cambió sin usar Posiciones de predios, o la app volvió a escribirlas. Revisa cada una: si está bien, regístrala en el historial; si no, corrígela.
 				{datos.revision_nocturna && ` Última revisión nocturna: ${cuando(datos.revision_nocturna.revisado_en)} (${datos.revision_nocturna.total}).`}
 			</Typography>
@@ -115,16 +115,16 @@ const FueraDeLaWeb = ({ contexto, motivos, puedeCorregir, onCambio, version = 0 
 				<>
 					{/* Revisión UX 2026-12 (regla b): barra de selección arriba de la tabla */}
 					{puedeCorregir && seleccion.size > 0 ? (
-						<Box role="region" aria-label="Posiciones seleccionadas" sx={{ display: 'flex', gap: 1.5, alignItems: 'center', flexWrap: 'wrap', mb: 1.5, px: 2, py: 1, bgcolor: colores.seleccion, border: `1px solid ${colores.borde}`, borderRadius: '4px' }}>
-							<Typography sx={{ fontSize: 14, color: colores.tinta, fontWeight: 500 }}>{seleccion.size} {seleccion.size === 1 ? 'seleccionada' : 'seleccionadas'}</Typography>
+						<Box role="region" aria-label="Posiciones seleccionadas" sx={{ display: 'flex', gap: 1.5, alignItems: 'center', flexWrap: 'wrap', mb: 1.5, px: 2, py: 1, bgcolor: colores.seleccion, border: `1px solid ${colores.borde}`, borderRadius: esquinas.tarjeta }}>
+							<Typography sx={{ fontSize: letra.cuerpo, color: colores.tinta, fontWeight: 500 }}>{seleccion.size} {seleccion.size === 1 ? 'seleccionada' : 'seleccionadas'}</Typography>
 							<Button size="small" onClick={() => setSeleccion(new Set())} sx={{ height: 32 }}>Quitar selección</Button>
 							<Box sx={{ flex: 1 }} />
 							<Button variant="contained" onClick={() => setDialogo(datos.filas.filter((f) => seleccion.has(f.id_domicilio)))}>Registrar {seleccion.size} en el historial</Button>
 						</Box>
 					) : (
-						<Typography sx={{ fontSize: 13, color: colores.texto2, mb: 1.5 }}>{datos.total} {datos.total === 1 ? 'posición' : 'posiciones'} por revisar</Typography>
+						<Typography sx={{ fontSize: letra.apoyo, color: colores.texto2, mb: 1.5 }}>{datos.total} {datos.total === 1 ? 'posición' : 'posiciones'} por revisar</Typography>
 					)}
-					<TableContainer sx={{ border: `1px solid ${colores.linea}`, borderRadius: '4px', maxHeight: 600 }}>
+					<TableContainer sx={{ border: `1px solid ${colores.linea}`, borderRadius: esquinas.tarjeta, maxHeight: 600 }}>
 						<Table size="small" stickyHeader aria-label="Cambios fuera de la web" sx={compacta}>
 							<TableHead>
 								<TableRow>

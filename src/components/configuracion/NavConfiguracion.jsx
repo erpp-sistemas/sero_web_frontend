@@ -5,7 +5,7 @@ import PropTypes from 'prop-types'
 import { Link as RouterLink, useLocation } from 'react-router-dom'
 import { Box, ButtonBase, IconButton, Tab, Tabs, Tooltip } from '@mui/material'
 import SettingsOutlinedIcon from '@mui/icons-material/SettingsOutlined'
-import { colores } from '../../tema/seroTheme'
+import { colores, esquinas, iconos, letra } from '../../tema/nombres'
 import { pantallaActual } from './secciones'
 
 const NavConfiguracion = ({ secciones }) => {
@@ -15,17 +15,17 @@ const NavConfiguracion = ({ secciones }) => {
 	return (
 		// Va pegada a la barra superior (mt -2: el contenido empieza 16px abajo) y se queda visible al bajar. En pantallas
 		// angostas o bajas no se fija, para no quitarle espacio al contenido.
-		<Box component="nav" aria-label="Configuración" sx={{ mt: -2, position: 'static', '@media (min-width: 900px) and (min-height: 700px)': { position: 'sticky', top: 0, zIndex: 30 }, bgcolor: colores.blanco, borderBottom: `1px solid ${colores.linea}`, px: { xs: 2, md: 3 } }}>
+		<Box component="nav" aria-label="Configuración" sx={{ mt: -2, position: 'static', '@media (min-width: 900px) and (min-height: 700px)': { position: 'sticky', top: 0, zIndex: 30 }, bgcolor: colores.lienzo, borderBottom: `1px solid ${colores.linea}`, px: { xs: 2, md: 3 } }}>
 			<Box sx={{ display: 'flex', alignItems: 'center', gap: 0.5, minWidth: 0 }}>
 				{/* Ícono en lugar del texto: así las seis secciones caben a 1024 px sin desplazarse. */}
 				<Tooltip title="Todas las opciones de Configuración">
 					<IconButton component={RouterLink} to="/configuracion" size="small" aria-label="Configuración" sx={{ color: colores.tinta }}>
-						<SettingsOutlinedIcon sx={{ fontSize: 20 }} />
+						<SettingsOutlinedIcon sx={{ fontSize: iconos.normal }} />
 					</IconButton>
 				</Tooltip>
 				<Tabs value={actual.seccion.clave} variant="scrollable" scrollButtons="auto" aria-label="Secciones de Configuración" sx={{ minHeight: 44, minWidth: 0, flex: 1 }}>
 					{secciones.map((s) => (
-						<Tab key={s.clave} value={s.clave} label={s.nombre} component={RouterLink} to={s.pantallas[0].ruta} sx={{ textTransform: 'none', fontSize: 13, px: 1, minWidth: 0 }} />
+						<Tab key={s.clave} value={s.clave} label={s.nombre} component={RouterLink} to={s.pantallas[0].ruta} sx={{ textTransform: 'none', fontSize: letra.apoyo, px: 1, minWidth: 0 }} />
 					))}
 				</Tabs>
 			</Box>
@@ -42,8 +42,8 @@ const NavConfiguracion = ({ secciones }) => {
 								sx={{
 									px: 1.25,
 									py: 0.5,
-									borderRadius: '4px',
-									fontSize: 13,
+									borderRadius: esquinas.tarjeta,
+									fontSize: letra.apoyo,
 									color: activa ? colores.accion : colores.texto2,
 									bgcolor: activa ? colores.accionSuave : 'transparent',
 									fontWeight: activa ? 600 : 400,

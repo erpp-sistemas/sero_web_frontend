@@ -4,12 +4,12 @@ import { useEffect, useMemo, useState } from 'react'
 import PropTypes from 'prop-types'
 import { Box, Dialog, DialogContent, DialogTitle, IconButton, Skeleton, Table, TableBody, TableCell, TableContainer, TableHead, TableRow, TextField, Typography } from '@mui/material'
 import CloseIcon from '@mui/icons-material/Close'
-import { colores } from '../../../tema/seroTheme'
+import { colores, esquinas, fuentes, letra } from '../../../tema/nombres'
 import { mensajeDeError } from '../../../api/usuariosAdmin'
 import { operacionPendientesGestorRequest } from '../../../api/operacion'
 import { numero } from './utilidades'
 
-const mono = { fontFamily: "'JetBrains Mono', ui-monospace, monospace", fontSize: 12 }
+const mono = { fontFamily: fuentes.mono, fontSize: letra.nota }
 
 const DialogoPendientes = ({ abierto, contexto, idUsuario, nombre, onCerrar }) => {
 	const [datos, setDatos] = useState(null)
@@ -38,8 +38,8 @@ const DialogoPendientes = ({ abierto, contexto, idUsuario, nombre, onCerrar }) =
 	return (
 		<Dialog open={abierto} onClose={onCerrar} maxWidth="sm" fullWidth aria-labelledby="titulo-pendientes">
 			<DialogTitle id="titulo-pendientes" sx={{ pr: 6 }}>
-				<Typography component="span" sx={{ fontSize: 18, fontWeight: 500, color: colores.tinta, display: 'block' }}>Cuentas asignadas sin visitar</Typography>
-				<Typography component="span" sx={{ fontSize: 13, color: colores.texto2, display: 'block' }}>
+				<Typography component="span" sx={{ fontSize: letra.subtitulo, fontWeight: 500, color: colores.tinta, display: 'block' }}>Cuentas asignadas sin visitar</Typography>
+				<Typography component="span" sx={{ fontSize: letra.apoyo, color: colores.texto2, display: 'block' }}>
 					{nombre} · asignadas y todavía sin gestión registrada{datos ? ` · ${numero(datos.total)} ${datos.total === 1 ? 'cuenta' : 'cuentas'}` : ''}
 				</Typography>
 				<IconButton onClick={onCerrar} aria-label="Cerrar" sx={{ position: 'absolute', top: 12, right: 12 }}>
@@ -47,7 +47,7 @@ const DialogoPendientes = ({ abierto, contexto, idUsuario, nombre, onCerrar }) =
 				</IconButton>
 			</DialogTitle>
 			<DialogContent dividers>
-				{error && <Typography role="alert" sx={{ color: '#B42318' }}>{error}</Typography>}
+				{error && <Typography role="alert" sx={{ color: colores.error }}>{error}</Typography>}
 				{!error && !datos && Array.from({ length: 6 }).map((_, i) => <Skeleton key={i} height={32} />)}
 				{datos && datos.total === 0 && <Typography sx={{ color: colores.texto2 }}>No tiene cuentas asignadas sin visitar.</Typography>}
 				{datos && datos.total > 0 && (
@@ -61,8 +61,8 @@ const DialogoPendientes = ({ abierto, contexto, idUsuario, nombre, onCerrar }) =
 							inputProps={{ 'aria-label': 'Buscar cuenta o tarea' }}
 							sx={{ mb: 1.5 }}
 						/>
-						<TableContainer sx={{ maxHeight: 420, border: `1px solid ${colores.linea}`, borderRadius: '4px' }}>
-							<Table size="small" stickyHeader aria-label="Cuentas asignadas sin visitar" sx={{ '& td, & th': { fontSize: 13, py: '6px', px: '12px' } }}>
+						<TableContainer sx={{ maxHeight: 420, border: `1px solid ${colores.linea}`, borderRadius: esquinas.tarjeta }}>
+							<Table size="small" stickyHeader aria-label="Cuentas asignadas sin visitar" sx={{ '& td, & th': { fontSize: letra.apoyo, py: '6px', px: '12px' } }}>
 								<TableHead>
 									<TableRow>
 										<TableCell>Cuenta</TableCell>

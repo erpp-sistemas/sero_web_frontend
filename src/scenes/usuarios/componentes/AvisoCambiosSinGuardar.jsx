@@ -7,7 +7,7 @@ import { useContext, useEffect, useState } from 'react'
 import PropTypes from 'prop-types'
 import { UNSAFE_NavigationContext } from 'react-router-dom'
 import { Button, Dialog, DialogActions, DialogContent, DialogTitle, Typography } from '@mui/material'
-import { colores } from '../../../tema/seroTheme'
+import { colores, letra } from '../../../tema/nombres'
 
 const AvisoCambiosSinGuardar = ({ activo, salidaPermitida }) => {
 	const { navigator } = useContext(UNSAFE_NavigationContext)
@@ -46,15 +46,15 @@ const AvisoCambiosSinGuardar = ({ activo, salidaPermitida }) => {
 
 	return (
 		<Dialog open={Boolean(pendiente)} onClose={() => setPendiente(null)} maxWidth="xs" fullWidth>
-			<DialogTitle sx={{ fontSize: 18, fontWeight: 500 }}>Tienes cambios sin guardar</DialogTitle>
+			<DialogTitle sx={{ fontSize: letra.subtitulo, fontWeight: 500 }}>Tienes cambios sin guardar</DialogTitle>
 			<DialogContent>
-				<Typography sx={{ fontSize: 14, color: colores.texto2 }}>Si sales ahora, se pierden. ¿Quieres salir de todos modos?</Typography>
+				<Typography sx={{ fontSize: letra.cuerpo, color: colores.texto2 }}>Si sales ahora, se pierden. ¿Quieres salir de todos modos?</Typography>
 			</DialogContent>
 			<DialogActions sx={{ px: 3, pb: 2 }}>
 				<Button variant="contained" onClick={() => setPendiente(null)} autoFocus>
 					Seguir editando
 				</Button>
-				<Button variant="outlined" onClick={salir} sx={{ color: '#B42318', borderColor: '#F3C5C1' }}>
+				<Button variant="outlined" onClick={salir} sx={{ color: colores.error, borderColor: colores.errorLinea }}>
 					Salir sin guardar
 				</Button>
 			</DialogActions>

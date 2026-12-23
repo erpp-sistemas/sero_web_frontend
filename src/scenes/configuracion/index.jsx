@@ -7,14 +7,14 @@ import LockOutlinedIcon from '@mui/icons-material/LockOutlined'
 import ErrorOutlineIcon from '@mui/icons-material/ErrorOutline'
 import ChevronRightIcon from '@mui/icons-material/ChevronRight'
 import TemaSero from '../../tema/TemaSero'
-import { colores } from '../../tema/seroTheme'
+import { colores, esquinas, iconos, letra } from '../../tema/nombres'
 import { EncabezadoPagina, EstadoPantalla } from '../usuarios/componentes/comunes'
 import { ContextoPantallas } from '../../components/configuracion/contextoPantallas'
 import { seccionesVisibles } from '../../components/configuracion/secciones'
 import { IconoMenu } from '../configuracion-menu/componentes/comunes'
 
 const rejilla = { display: 'grid', gap: 2, gridTemplateColumns: { xs: '1fr', md: 'repeat(2, minmax(0, 1fr))' } }
-const tarjeta = { border: `1px solid ${colores.linea}`, borderRadius: '4px', bgcolor: colores.blanco }
+const tarjeta = { border: `1px solid ${colores.linea}`, borderRadius: esquinas.tarjeta, bgcolor: colores.tarjeta }
 
 const Configuracion = () => {
 	const { pantallas, cargando, error } = useContext(ContextoPantallas)
@@ -43,8 +43,8 @@ const Configuracion = () => {
 				{secciones.map((s) => (
 					<Box component="section" key={s.clave} aria-label={s.nombre} sx={{ ...tarjeta, display: 'flex', flexDirection: 'column' }}>
 						<Box sx={{ px: 2, py: 1.5, borderBottom: `1px solid ${colores.linea}` }}>
-							<Typography component="h2" sx={{ fontSize: 15, fontWeight: 600, color: colores.tinta }}>{s.nombre}</Typography>
-							<Typography sx={{ fontSize: 13, color: colores.texto2 }}>{s.descripcion}</Typography>
+							<Typography component="h2" sx={{ fontSize: letra.lectura, fontWeight: 600, color: colores.tinta }}>{s.nombre}</Typography>
+							<Typography sx={{ fontSize: letra.apoyo, color: colores.texto2 }}>{s.descripcion}</Typography>
 						</Box>
 						<Box component="ul" sx={{ listStyle: 'none', m: 0, p: 0.5 }}>
 							{s.pantallas.map((p) => (
@@ -52,14 +52,14 @@ const Configuracion = () => {
 									<ButtonBase
 										component={RouterLink}
 										to={p.ruta}
-										sx={{ display: 'flex', width: '100%', gap: 1.5, px: 1.5, py: 1, textAlign: 'left', borderRadius: '4px', '&:hover': { bgcolor: colores.accionSuave }, '&.Mui-focusVisible': { outline: `2px solid ${colores.accion}`, outlineOffset: -2 } }}
+										sx={{ display: 'flex', width: '100%', gap: 1.5, px: 1.5, py: 1, textAlign: 'left', borderRadius: esquinas.control, '&:hover': { bgcolor: colores.accionSuave }, '&.Mui-focusVisible': { outline: `2px solid ${colores.accion}`, outlineOffset: -2 } }}
 									>
 										<IconoMenu nombre={p.icono} sx={{ color: colores.texto2 }} />
 										<Box sx={{ flex: 1, minWidth: 0 }}>
-											<Typography sx={{ fontSize: 14, color: colores.tinta, fontWeight: 500 }}>{p.nombre}</Typography>
-											<Typography sx={{ fontSize: 13, color: colores.texto3 }}>{p.descripcion}</Typography>
+											<Typography sx={{ fontSize: letra.cuerpo, color: colores.tinta, fontWeight: 500 }}>{p.nombre}</Typography>
+											<Typography sx={{ fontSize: letra.apoyo, color: colores.texto3 }}>{p.descripcion}</Typography>
 										</Box>
-										<ChevronRightIcon sx={{ fontSize: 18, color: colores.texto3 }} />
+										<ChevronRightIcon sx={{ fontSize: iconos.medio, color: colores.texto3 }} />
 									</ButtonBase>
 								</li>
 							))}

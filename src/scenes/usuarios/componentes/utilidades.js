@@ -1,10 +1,10 @@
 // S02-H2.4: constantes y funciones de las pantallas de usuarios (separadas de los componentes por fast refresh).
-import { colores } from '../../../tema/seroTheme'
+import { colores, letra } from '../../../tema/nombres'
 
 export const ESTADOS = {
-	exito: { texto: '#1E7A47', fondo: '#E8FBEF' },
-	advertencia: { texto: '#9A5B00', fondo: '#FFF4DE' },
-	error: { texto: '#B42318', fondo: '#FEECEB' },
+	exito: { texto: colores.exito, fondo: colores.exitoFondo },
+	advertencia: { texto: colores.aviso, fondo: colores.avisoFondo },
+	error: { texto: colores.error, fondo: colores.errorFondo },
 	info: { texto: colores.marino, fondo: colores.seleccion },
 	neutro: { texto: colores.texto3, fondo: colores.banda },
 }
@@ -12,9 +12,9 @@ export const ESTADOS = {
 // Estilo de inputs de 40px (DESIGN.md: Input). El foco y el error vienen del tema.
 export const estiloInput = {
 	height: 40,
-	fontSize: 14,
+	fontSize: letra.cuerpo,
 	color: colores.tinta,
-	bgcolor: colores.blanco,
+	bgcolor: colores.tarjeta,
 	'& input': { height: 40, boxSizing: 'border-box', py: 0, px: 1.5 },
 }
 

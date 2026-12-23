@@ -9,7 +9,7 @@ import ErrorOutlineIcon from '@mui/icons-material/ErrorOutline'
 import LockOutlinedIcon from '@mui/icons-material/LockOutlined'
 import PlaceOutlinedIcon from '@mui/icons-material/PlaceOutlined'
 import TemaSero from '../../tema/TemaSero'
-import { colores } from '../../tema/seroTheme'
+import { colores, estiloPagina, letra } from '../../tema/nombres'
 import useMisPermisos from '../../hooks/useMisPermisos'
 import useContexto from '../../hooks/useContexto'
 import { posicionesCatalogoRequest } from '../../api/posiciones'
@@ -53,7 +53,7 @@ const AuditoriaEvidencia = () => {
 					value={vista}
 					onChange={(_, v) => setBusqueda({ vista: v }, { replace: false })}
 					aria-label="Vistas de la auditoría"
-					sx={{ borderBottom: `1px solid ${colores.linea}`, mb: 3, '& .MuiTab-root': { textTransform: 'none', fontSize: 14, minHeight: 44 } }}
+					sx={{ borderBottom: `1px solid ${colores.linea}`, mb: 3, '& .MuiTab-root': { textTransform: 'none', fontSize: letra.cuerpo, minHeight: 44 } }}
 				>
 					{VISTAS.map((v) => <Tab key={v.clave} value={v.clave} label={v.texto} />)}
 				</Tabs>
@@ -68,7 +68,7 @@ const AuditoriaEvidencia = () => {
 
 	return (
 		<TemaSero>
-			<Box sx={{ px: { xs: 2, md: 4 }, py: { xs: 3, md: 4 }, maxWidth: 1320, mx: 'auto', bgcolor: colores.blanco, minHeight: '100%' }}>
+			<Box sx={estiloPagina}>
 				<EncabezadoPagina
 					eyebrow="Configuración › Sistema"
 					titulo="Auditoría de evidencia"

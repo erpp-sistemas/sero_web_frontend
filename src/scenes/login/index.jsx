@@ -23,7 +23,7 @@ import VisibilityOff from '@mui/icons-material/VisibilityOff'
 import { loginRequest } from '../../api/auth'
 import { setUser } from '../../features/user/userSlice'
 import TemaSero from '../../tema/TemaSero'
-import { colores } from '../../tema/seroTheme'
+import { colores, esquinas, fuentes, letra, pesoLetra } from '../../tema/nombres'
 
 // Frase del panel izquierdo (escritorio). Alternativas propuestas en docs/PROGRESO.md.
 const FRASE_PANEL = 'Planea, opera y mide. Todo en un solo lugar.'
@@ -46,9 +46,9 @@ const anilloFoco = { outline: `2px solid ${colores.marino}`, outlineOffset: 2 }
 
 const estiloInput = {
 	height: 40,
-	fontSize: 15,
+	fontSize: letra.lectura,
 	color: colores.tinta,
-	bgcolor: colores.blanco,
+	bgcolor: colores.tarjeta,
 	'& input': { height: 40, boxSizing: 'border-box', py: 0, px: 1.5 },
 }
 
@@ -57,13 +57,13 @@ const Campo = ({ id, etiqueta, error, children }) => (
 		<Typography
 			component="label"
 			htmlFor={id}
-			sx={{ display: 'block', mb: 0.75, fontSize: 14, color: colores.tinta }}
+			sx={{ display: 'block', mb: 0.75, fontSize: letra.cuerpo, color: colores.tinta }}
 		>
 			{etiqueta}
 		</Typography>
 		{children}
 		{error && (
-			<FormHelperText id={`${id}-error`} error sx={{ mx: 0, mt: 0.75, fontSize: 12 }}>
+			<FormHelperText id={`${id}-error`} error sx={{ mx: 0, mt: 0.75, fontSize: letra.nota }}>
 				{error}
 			</FormHelperText>
 		)}
@@ -123,9 +123,10 @@ const Login = ({ setLogin }) => {
 				component="main"
 				sx={{
 					minHeight: '100vh',
+					fontFamily: fuentes.texto,
 					display: 'grid',
 					gridTemplateColumns: { xs: 'minmax(0, 1fr)', md: 'minmax(0, 5fr) minmax(0, 6fr)' },
-					bgcolor: colores.blanco,
+					bgcolor: colores.lienzo,
 				}}
 			>
 				{/* Panel de contraste: solo en pantallas anchas */}
@@ -134,7 +135,7 @@ const Login = ({ setLogin }) => {
 						display: { xs: 'none', md: 'flex' },
 						flexDirection: 'column',
 						justifyContent: 'space-between',
-						bgcolor: colores.tinta,
+						bgcolor: colores.oscuro,
 						p: 6,
 					}}
 				>
@@ -142,9 +143,9 @@ const Login = ({ setLogin }) => {
 					<Typography
 						component="p"
 						sx={{
-							color: colores.blanco,
-							fontWeight: 300,
-							fontSize: 'clamp(36px, 4vw, 56px)',
+							color: colores.sobreOscuro,
+							fontWeight: pesoLetra.titulo,
+							fontSize: letra.portada,
 							lineHeight: 1.03,
 							letterSpacing: '-0.025em',
 							maxWidth: 460,
@@ -152,7 +153,7 @@ const Login = ({ setLogin }) => {
 					>
 						{FRASE_PANEL}
 					</Typography>
-					<Typography sx={{ color: colores.borde, fontSize: 13 }}>ERPP · Plataforma de recaudación</Typography>
+					<Typography sx={{ color: colores.sobreOscuro2, fontSize: letra.apoyo }}>ERPP · Plataforma de recaudación</Typography>
 				</Box>
 
 				<Box sx={{ display: 'flex', alignItems: 'center', justifyContent: 'center', px: { xs: 2, md: 4 }, py: 4 }}>
@@ -239,7 +240,7 @@ const Login = ({ setLogin }) => {
 								aria-disabled={isLoading}
 								sx={{
 									mt: 1,
-									fontSize: 14,
+									fontSize: letra.cuerpo,
 									'&.Mui-focusVisible': anilloFoco,
 									// aria-disabled (no disabled): así el botón no pierde el foco mientras entra; entrar() ignora el segundo envío.
 									'&[aria-disabled="true"]': { opacity: 0.75, cursor: 'progress' },
@@ -247,7 +248,7 @@ const Login = ({ setLogin }) => {
 							>
 								{isLoading ? (
 									<>
-										<CircularProgress size={16} thickness={5} sx={{ color: colores.blanco, mr: 1 }} />
+										<CircularProgress size={16} thickness={5} sx={{ color: colores.sobreAccion, mr: 1 }} />
 										Entrando…
 									</>
 								) : (
@@ -263,16 +264,16 @@ const Login = ({ setLogin }) => {
 											display: 'flex',
 											alignItems: 'flex-start',
 											gap: 1,
-											bgcolor: '#FEECEB',
-											color: '#B42318',
-											border: '1px solid #F3C5C1',
-											borderRadius: '4px',
+											bgcolor: colores.errorFondo,
+											color: colores.error,
+											border: `1px solid ${colores.errorLinea}`,
+											borderRadius: esquinas.tarjeta,
 											px: 2,
 											py: 1.5,
-											fontSize: 14,
+											fontSize: letra.cuerpo,
 										}}
 									>
-										<ErrorOutline sx={{ fontSize: 20, mt: '1px' }} />
+										<ErrorOutline sx={{ fontSize: letra.seccion, mt: '1px' }} />
 										<span>{mensajeError}</span>
 									</Box>
 								)}

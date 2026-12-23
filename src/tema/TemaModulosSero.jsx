@@ -1,10 +1,14 @@
 import PropTypes from 'prop-types'
 import { createTheme, ThemeProvider } from '@mui/material/styles'
+import { conMarca } from './hojas'
 import { seroTheme } from './seroTheme'
+import { temas } from './tokens'
 
 // DESIGN.md de la raíz de erpp-ser0. Alcance local, también en portales;
 // no cambia el tema de las pantallas heredadas ni de las notificaciones.
-const tema = createTheme(seroTheme, {
+// S13: usa el "tema anterior", congelado en tokens.js, hasta que se revisen estas pantallas con el estilo nuevo.
+const c = temas.anterior.colores
+const tema = conMarca(createTheme(seroTheme, {
   typography: {
     h4: { fontSize: 22, fontWeight: 300 },
     h5: { fontSize: 20, fontWeight: 300 },
@@ -19,30 +23,30 @@ const tema = createTheme(seroTheme, {
     MuiPopover: { styleOverrides: { paper: { boxShadow: '0 8px 24px rgba(15,35,64,.10)' } } },
     MuiButton: { styleOverrides: {
       root: { minHeight: 40, height: 'auto', whiteSpace: 'normal' },
-      outlinedError: { color: '#B42318', borderColor: '#F3C5C1', '&:hover': { color: '#B42318', borderColor: '#B42318', backgroundColor: '#FEECEB' } },
+      outlinedError: { color: c.error, borderColor: c.errorLinea, '&:hover': { color: c.error, borderColor: c.error, backgroundColor: c.errorFondo } },
     } },
     MuiIconButton: { styleOverrides: { root: { minWidth: 40, minHeight: 40 } } },
     MuiOutlinedInput: { styleOverrides: { root: { minHeight: 40 }, input: { padding: '10px 14px' }, multiline: { padding: 0 } } },
     MuiChip: { styleOverrides: {
-      root: { fontWeight: 400, color: '#254061', backgroundColor: '#EAF0F8', '& .MuiChip-icon': { color: 'inherit' } },
-      colorSuccess: { color: '#1E7A47', backgroundColor: '#E8FBEF' },
-      colorWarning: { color: '#9A5B00', backgroundColor: '#FFF4DE' },
-      colorError: { color: '#B42318', backgroundColor: '#FEECEB' },
+      root: { fontWeight: 400, color: c.accion, backgroundColor: c.accionSuave, '& .MuiChip-icon': { color: 'inherit' } },
+      colorSuccess: { color: c.exito, backgroundColor: c.exitoFondo },
+      colorWarning: { color: c.aviso, backgroundColor: c.avisoFondo },
+      colorError: { color: c.error, backgroundColor: c.errorFondo },
     } },
     MuiAlert: { styleOverrides: {
-      standardSuccess: { color: '#1E7A47', backgroundColor: '#E8FBEF', '& .MuiAlert-icon': { color: '#1E7A47' } },
-      standardWarning: { color: '#9A5B00', backgroundColor: '#FFF4DE', '& .MuiAlert-icon': { color: '#9A5B00' } },
-      standardError: { color: '#B42318', backgroundColor: '#FEECEB', '& .MuiAlert-icon': { color: '#B42318' } },
-      standardInfo: { color: '#254061', backgroundColor: '#EAF0F8', '& .MuiAlert-icon': { color: '#254061' } },
+      standardSuccess: { color: c.exito, backgroundColor: c.exitoFondo, '& .MuiAlert-icon': { color: c.exito } },
+      standardWarning: { color: c.aviso, backgroundColor: c.avisoFondo, '& .MuiAlert-icon': { color: c.aviso } },
+      standardError: { color: c.error, backgroundColor: c.errorFondo, '& .MuiAlert-icon': { color: c.error } },
+      standardInfo: { color: c.accion, backgroundColor: c.accionSuave, '& .MuiAlert-icon': { color: c.accion } },
     } },
     MuiTableRow: { styleOverrides: { root: {
-      '&:hover': { backgroundColor: '#F8FAFD' },
-      '&.Mui-selected, &.Mui-selected:hover': { backgroundColor: '#EAF0F8' },
-      '&.Mui-selected > td:first-of-type': { boxShadow: 'inset 2px 0 #254061' },
+      '&:hover': { backgroundColor: c.banda },
+      '&.Mui-selected, &.Mui-selected:hover': { backgroundColor: c.accionSuave },
+      '&.Mui-selected > td:first-of-type': { boxShadow: `inset 2px 0 ${c.accion}` },
     } } },
     MuiTableCell: { styleOverrides: { head: { fontWeight: 400 } } },
   },
-})
+}), 'anterior')
 
 export default function TemaModulosSero({ children }) {
   return <ThemeProvider theme={tema}>{children}</ThemeProvider>

@@ -5,41 +5,41 @@ import { Box, Dialog, IconButton, Typography } from '@mui/material'
 import CloseIcon from '@mui/icons-material/Close'
 import ChevronLeftIcon from '@mui/icons-material/ChevronLeft'
 import ChevronRightIcon from '@mui/icons-material/ChevronRight'
-import { colores } from '../../../tema/seroTheme'
+import { colores, fuentes, letra } from '../../../tema/nombres'
 import { etiquetaFoto, hora } from './utilidades'
 import { origenFoto, textoHoraFoto } from './ajustesFotos'
 
-const mono = { fontFamily: "'JetBrains Mono', ui-monospace, monospace", fontSize: 12 }
+const mono = { fontFamily: fuentes.mono, fontSize: letra.nota }
 
 const VisorFotos = ({ abierto, fotos, indice, cuenta, onCambiar, onCerrar }) => {
 	const foto = fotos[indice]
 	return (
 		<Dialog open={abierto && Boolean(foto)} onClose={onCerrar} maxWidth="md" fullWidth aria-label={`Fotos de la cuenta ${cuenta}`}>
 			{foto && (
-				<Box sx={{ position: 'relative', bgcolor: colores.tinta }}>
-					<IconButton onClick={onCerrar} aria-label="Cerrar" sx={{ position: 'absolute', top: 8, right: 8, color: '#fff', bgcolor: 'rgba(15,35,64,.5)', zIndex: 1 }}>
+				<Box sx={{ position: 'relative', bgcolor: colores.oscuro }}>
+					<IconButton onClick={onCerrar} aria-label="Cerrar" sx={{ position: 'absolute', top: 8, right: 8, color: colores.sobreOscuro, bgcolor: colores.veloFoto, zIndex: 1 }}>
 						<CloseIcon />
 					</IconButton>
 					<Box component="img" src={foto.url} alt={`${etiquetaFoto(foto.tipo)} de la cuenta ${cuenta}`} sx={{ display: 'block', width: '100%', maxHeight: '70vh', objectFit: 'contain' }} />
 					{fotos.length > 1 && (
 						<>
-							<IconButton onClick={() => onCambiar((indice - 1 + fotos.length) % fotos.length)} aria-label="Foto anterior" sx={{ position: 'absolute', top: '45%', left: 8, color: '#fff', bgcolor: 'rgba(15,35,64,.5)' }}>
+							<IconButton onClick={() => onCambiar((indice - 1 + fotos.length) % fotos.length)} aria-label="Foto anterior" sx={{ position: 'absolute', top: '45%', left: 8, color: colores.sobreOscuro, bgcolor: colores.veloFoto }}>
 								<ChevronLeftIcon />
 							</IconButton>
-							<IconButton onClick={() => onCambiar((indice + 1) % fotos.length)} aria-label="Foto siguiente" sx={{ position: 'absolute', top: '45%', right: 8, color: '#fff', bgcolor: 'rgba(15,35,64,.5)' }}>
+							<IconButton onClick={() => onCambiar((indice + 1) % fotos.length)} aria-label="Foto siguiente" sx={{ position: 'absolute', top: '45%', right: 8, color: colores.sobreOscuro, bgcolor: colores.veloFoto }}>
 								<ChevronRightIcon />
 							</IconButton>
 						</>
 					)}
-					<Box sx={{ bgcolor: colores.blanco, px: 2, py: 1.5, display: 'flex', flexWrap: 'wrap', gap: 2, alignItems: 'center' }}>
-						<Typography sx={{ fontSize: 14, fontWeight: 500, color: colores.tinta }}>{etiquetaFoto(foto.tipo)}</Typography>
+					<Box sx={{ bgcolor: colores.tarjeta, px: 2, py: 1.5, display: 'flex', flexWrap: 'wrap', gap: 2, alignItems: 'center' }}>
+						<Typography sx={{ fontSize: letra.cuerpo, fontWeight: 500, color: colores.tinta }}>{etiquetaFoto(foto.tipo)}</Typography>
 						<Typography sx={{ ...mono, color: colores.texto2 }}>{cuenta}</Typography>
 						<Typography sx={{ ...mono, color: foto.hora_fuente === 'asignada' ? colores.texto3 : colores.texto2 }}>{foto.hora_fuente ? textoHoraFoto(foto) : hora(foto.hora)}</Typography>
-						{foto.principal && <Typography sx={{ fontSize: 12, color: colores.tinta }}>Principal</Typography>}
+						{foto.principal && <Typography sx={{ fontSize: letra.nota, color: colores.tinta }}>Principal</Typography>}
 						{foto.origen !== undefined && (
-							<Typography sx={{ fontSize: 12, color: foto.subida_web ? colores.marino : colores.texto3, fontWeight: foto.subida_web ? 500 : 400 }}>{origenFoto(foto)}</Typography>
+							<Typography sx={{ fontSize: letra.nota, color: foto.subida_web ? colores.marino : colores.texto3, fontWeight: foto.subida_web ? 500 : 400 }}>{origenFoto(foto)}</Typography>
 						)}
-						<Typography sx={{ fontSize: 12, color: colores.texto3, ml: 'auto' }}>
+						<Typography sx={{ fontSize: letra.nota, color: colores.texto3, ml: 'auto' }}>
 							{indice + 1} de {fotos.length}
 						</Typography>
 					</Box>

@@ -1,11 +1,13 @@
+import { colores, fuentes, letra } from '../../../tema/nombres'
+
 // S05-H5.14 Posiciones de predios: utilidades compartidas por las pestañas.
-export const mono = { fontFamily: "'JetBrains Mono', ui-monospace, monospace", fontSize: 12 }
-export const compacta = { '& td, & th': { height: 32, py: '6px', px: '12px', fontSize: 13 } }
+export const mono = { fontFamily: fuentes.mono, fontSize: letra.nota }
+export const compacta = { '& td, & th': { height: 32, py: '6px', px: '12px', fontSize: letra.apoyo } }
 // Revisión UX 2026-12 (#2): casilla con 32 px de área (WCAG 2.5.8 pide al menos 24); la tabla compacta la dejaba en 20.
 export const casilla = { '&&&': { p: '6px', m: '-6px 0' } } // &&&: MUI pone padding 0 a las casillas de tablas compactas
 // Revisión UX 2026-12 (#4): columna de acciones fija a la derecha, para que "Usar sugerencia" y "Corregir" siempre se vean.
-export const accionesFijas = { position: 'sticky', right: 0, zIndex: 1, bgcolor: '#FFFFFF', boxShadow: 'inset 1px 0 0 #E5EDF5' }
-export const accionesFijasEncabezado = { ...accionesFijas, zIndex: 3, bgcolor: '#F8FAFD' }
+export const accionesFijas = { position: 'sticky', right: 0, zIndex: 1, bgcolor: colores.tarjeta, boxShadow: `inset 1px 0 0 ${colores.linea}` }
+export const accionesFijasEncabezado = { ...accionesFijas, zIndex: 3, bgcolor: colores.banda }
 
 export const ESTADOS_POSICION = {
 	con_posicion: { tipo: 'exito', texto: 'Con posición' },

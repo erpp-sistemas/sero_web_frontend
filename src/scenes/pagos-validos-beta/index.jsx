@@ -22,7 +22,7 @@ import PaidOutlinedIcon from '@mui/icons-material/PaidOutlined'
 import FileDownloadOutlinedIcon from '@mui/icons-material/FileDownloadOutlined'
 import ExpandMoreIcon from '@mui/icons-material/ExpandMore'
 import TemaSero from '../../tema/TemaSero'
-import { colores } from '../../tema/seroTheme'
+import { colores, esquinas, estiloPagina, iconos, letra, pesoLetra } from '../../tema/nombres'
 import useMisPermisos from '../../hooks/useMisPermisos'
 import { diasDeTexto, diasValidos, enDias, usePreferenciaDias } from '../../hooks/useDiasPagos'
 import SelectorDias from '../../components/pagos/SelectorDias'
@@ -345,7 +345,7 @@ const PagosValidosBeta = () => {
 		contenido = (
 			<>
 				{/* Filtros: periodo (un mes), días válidos y procesos. "Calcular" es la acción de esta sección. */}
-				<Box component="section" aria-label="Qué calcular" sx={{ border: `1px solid ${colores.linea}`, borderRadius: '4px', p: 2.5, mb: 3, display: 'flex', flexDirection: 'column', gap: 2 }}>
+				<Box component="section" aria-label="Qué calcular" sx={{ border: `1px solid ${colores.linea}`, borderRadius: esquinas.tarjeta, p: 2.5, mb: 3, display: 'flex', flexDirection: 'column', gap: 2 }}>
 					<Box sx={{ display: 'flex', gap: 3, flexWrap: 'wrap', alignItems: 'flex-end' }}>
 						<Box sx={{ display: 'flex', gap: 1.5, alignItems: 'flex-end', flexWrap: 'wrap' }}>
 							<TextField id="pv-desde" type="date" size="small" label="Pagos desde" value={desde} onChange={(e) => setDesde(e.target.value)} InputLabelProps={{ shrink: true }} sx={{ width: 170 }} />
@@ -354,7 +354,7 @@ const PagosValidosBeta = () => {
 						<SelectorDias key={preferencia.clave} preferencia={preferencia} valor={diasElegidos} onCambio={(n) => { eligio.current = true; setBorrador(n) }} />
 					</Box>
 					<Box role="group" aria-labelledby="pv-procesos-titulo">
-						<Typography id="pv-procesos-titulo" sx={{ fontSize: 13, color: colores.texto2 }}>Procesos de {servicio.nombre_servicio}</Typography>
+						<Typography id="pv-procesos-titulo" sx={{ fontSize: letra.apoyo, color: colores.texto2 }}>Procesos de {servicio.nombre_servicio}</Typography>
 						<Box sx={{ display: 'flex', flexWrap: 'wrap', columnGap: 2 }}>
 							{procesosServicio.map((p) => (
 								<FormControlLabel key={p.id_proceso} label={p.nombre_proceso}
@@ -364,8 +364,8 @@ const PagosValidosBeta = () => {
 					</Box>
 					<Box sx={{ display: 'flex', gap: 2, alignItems: 'center', flexWrap: 'wrap' }}>
 						<Button variant="contained" onClick={calcular} disabled={cargando || !preferencia.pref || Boolean(errorFiltros)}>{cargando ? 'Calculando…' : 'Calcular'}</Button>
-						{errorFiltros && <Typography sx={{ fontSize: 13, color: '#9A5B00' }}>{errorFiltros}</Typography>}
-						{listo && !cargando && <Typography sx={{ fontSize: 12, color: colores.texto3, ...tnum }}>Calculado con {enDias(datos.parametros.dias)} en {(datos.ms / 1000).toLocaleString('es-MX', { maximumFractionDigits: 1 })} s</Typography>}
+						{errorFiltros && <Typography sx={{ fontSize: letra.apoyo, color: colores.aviso }}>{errorFiltros}</Typography>}
+						{listo && !cargando && <Typography sx={{ fontSize: letra.nota, color: colores.texto3, ...tnum }}>Calculado con {enDias(datos.parametros.dias)} en {(datos.ms / 1000).toLocaleString('es-MX', { maximumFractionDigits: 1 })} s</Typography>}
 					</Box>
 				</Box>
 
@@ -392,23 +392,23 @@ const PagosValidosBeta = () => {
 								const activo = foco === f.clave
 								return (
 									<ButtonBase key={f.clave} aria-pressed={activo} onClick={() => cambiarUrl({ foco: f.clave, falta: null, p: null })}
-										sx={{ display: 'block', textAlign: 'left', p: 1.5, borderRadius: '4px', border: `1px solid ${activo ? colores.marino : colores.linea}`, bgcolor: activo ? colores.seleccion : colores.blanco, '&:hover': { borderColor: colores.borde } }}>
-										<Typography sx={{ fontSize: 12.5, color: colores.texto2, minHeight: 34, lineHeight: 1.35 }}>{f.texto}</Typography>
-										<Typography sx={{ fontSize: 22, fontWeight: 300, color: colores.tinta, ...tnum }}>{numero(f.n)}</Typography>
-										<Typography sx={{ fontSize: 13, color: colores.texto2, ...tnum }}>{pesos(f.monto)}</Typography>
+										sx={{ display: 'block', textAlign: 'left', p: 1.5, borderRadius: esquinas.tarjeta, border: `1px solid ${activo ? colores.marino : colores.linea}`, bgcolor: activo ? colores.seleccion : colores.tarjeta, '&:hover': { borderColor: colores.borde } }}>
+										<Typography sx={{ fontSize: letra.notaMas, color: colores.texto2, minHeight: 34, lineHeight: 1.35 }}>{f.texto}</Typography>
+										<Typography sx={{ fontSize: letra.seccionGrande, fontWeight: pesoLetra.titulo, color: colores.tinta, ...tnum }}>{numero(f.n)}</Typography>
+										<Typography sx={{ fontSize: letra.apoyo, color: colores.texto2, ...tnum }}>{pesos(f.monto)}</Typography>
 									</ButtonBase>
 								)
 							})}
 						</Box>
-						<Typography sx={{ fontSize: 13, color: colores.texto2, mb: 0.5 }}>{focoActual?.explica}</Typography>
-						<Typography sx={{ fontSize: 13, color: colores.texto2 }}>
+						<Typography sx={{ fontSize: letra.apoyo, color: colores.texto2, mb: 0.5 }}>{focoActual?.explica}</Typography>
+						<Typography sx={{ fontSize: letra.apoyo, color: colores.texto2 }}>
 							Completa = predio localizado: fachada + evidencia + ubicación de la visita · otro estatus: evidencia + ubicación.{' '}
-							<Link component="button" type="button" onClick={() => setAyuda((v) => !v)} sx={{ fontSize: 13, verticalAlign: 'baseline' }}>
-								¿Cómo se calcula?<ExpandMoreIcon sx={{ fontSize: 16, verticalAlign: 'middle', transform: ayuda ? 'rotate(180deg)' : 'none' }} />
+							<Link component="button" type="button" onClick={() => setAyuda((v) => !v)} sx={{ fontSize: letra.apoyo, verticalAlign: 'baseline' }}>
+								¿Cómo se calcula?<ExpandMoreIcon sx={{ fontSize: iconos.chico, verticalAlign: 'middle', transform: ayuda ? 'rotate(180deg)' : 'none' }} />
 							</Link>
 						</Typography>
 						<Collapse in={ayuda}>
-							<Box sx={{ bgcolor: colores.banda, border: `1px solid ${colores.linea}`, borderRadius: '4px', p: 2, mt: 1, fontSize: 13, color: colores.texto2, '& p': { m: 0, mb: 0.75 } }}>
+							<Box sx={{ bgcolor: colores.banda, border: `1px solid ${colores.linea}`, borderRadius: esquinas.tarjeta, p: 2, mt: 1, fontSize: letra.apoyo, color: colores.texto2, '& p': { m: 0, mb: 0.75 } }}>
 								<p><b>Pago válido:</b> la cuenta tuvo una visita de los procesos elegidos en los {datos.parametros.dias} días anteriores al pago. Se toma la visita más cercana antes del pago; si la más cercana es de hace más días, el pago queda “fuera de rango”.</p>
 								<p><b>Gestión posterior:</b> la cuenta no tiene visitas antes del pago, solo después. <b>Nunca gestionados:</b> no tiene visitas de esos procesos.</p>
 								<p><b>Fotos:</b> las de la cuenta del día de la visita; de cada tipo, la de hora más reciente (las mismas que usa la ficha). <b>Ubicación:</b> la de la visita, sin vacíos ni ceros.</p>
@@ -420,10 +420,10 @@ const PagosValidosBeta = () => {
 							<Typography variant="h2" component="h2" sx={{ color: colores.tinta, mr: 1 }}>{focoActual?.texto} ({numero(delFoco.length)})</Typography>
 							{['incompletos', 'listos', 'todos'].includes(foco) && Object.values(conteoFalta).some(Boolean) && (
 								<Box role="group" aria-label="Qué falta" sx={{ display: 'flex', gap: 1, alignItems: 'center', flexWrap: 'wrap' }}>
-									<Typography sx={{ fontSize: 13, color: colores.texto2 }}>Falta:</Typography>
+									<Typography sx={{ fontSize: letra.apoyo, color: colores.texto2 }}>Falta:</Typography>
 									{Object.entries(FALTA_TEXTO).filter(([k]) => conteoFalta[k] > 0).map(([k, t]) => (
 										<ButtonBase key={k} aria-pressed={url.falta === k} onClick={() => cambiarUrl({ falta: url.falta === k ? null : k, p: null })}
-											sx={{ height: 28, px: 1.25, borderRadius: 9999, fontSize: 13, border: `1px solid ${url.falta === k ? colores.marino : colores.borde}`, bgcolor: url.falta === k ? colores.seleccion : colores.blanco, color: url.falta === k ? colores.tinta : colores.texto2, ...tnum }}>
+											sx={{ height: 28, px: 1.25, borderRadius: esquinas.pildora, fontSize: letra.apoyo, border: `1px solid ${url.falta === k ? colores.marino : colores.borde}`, bgcolor: url.falta === k ? colores.seleccion : colores.tarjeta, color: url.falta === k ? colores.tinta : colores.texto2, ...tnum }}>
 											{t.replace('Falta ', '').replace(/^./, (c) => c.toUpperCase())} ({numero(conteoFalta[k])})
 										</ButtonBase>
 									))}
@@ -431,10 +431,10 @@ const PagosValidosBeta = () => {
 							)}
 							{(conteoRevision.sin > 0 || conteoRevision.si > 0) && (
 								<Box role="group" aria-label="Revisión de fotos" sx={{ display: 'flex', gap: 1, alignItems: 'center', flexWrap: 'wrap' }}>
-									<Typography sx={{ fontSize: 13, color: colores.texto2 }}>Fotos:</Typography>
+									<Typography sx={{ fontSize: letra.apoyo, color: colores.texto2 }}>Fotos:</Typography>
 									{[['sin', 'Sin revisar'], ['si', 'Revisadas']].filter(([k]) => conteoRevision[k] > 0).map(([k, t]) => (
 										<ButtonBase key={k} aria-pressed={url.rev === k} onClick={() => cambiarUrl({ rev: url.rev === k ? null : k, p: null })}
-											sx={{ height: 28, px: 1.25, borderRadius: 9999, fontSize: 13, border: `1px solid ${url.rev === k ? colores.marino : colores.borde}`, bgcolor: url.rev === k ? colores.seleccion : colores.blanco, color: url.rev === k ? colores.tinta : colores.texto2, ...tnum }}>
+											sx={{ height: 28, px: 1.25, borderRadius: esquinas.pildora, fontSize: letra.apoyo, border: `1px solid ${url.rev === k ? colores.marino : colores.borde}`, bgcolor: url.rev === k ? colores.seleccion : colores.tarjeta, color: url.rev === k ? colores.tinta : colores.texto2, ...tnum }}>
 											{t} ({numero(conteoRevision[k])})
 										</ButtonBase>
 									))}
@@ -454,8 +454,8 @@ const PagosValidosBeta = () => {
 						{visibles.length === 0 ? (
 							<EstadoPantalla icono={PaidOutlinedIcon} titulo={delFoco.length ? 'Nada con ese filtro' : 'Nada en este foco'} descripcion={delFoco.length ? 'Quita la búsqueda o los filtros de lo que falta y de las fotos.' : 'No hay pagos en este estado para el periodo elegido.'} />
 						) : (
-							<TableContainer sx={{ border: `1px solid ${colores.linea}`, borderRadius: '4px', overflowX: 'auto' }}>
-								<Table size="small" aria-label={focoActual?.texto} sx={{ minWidth: 1040, '& td, & th': { py: '8px', px: '12px', fontSize: 13, verticalAlign: 'top' } }}>
+							<TableContainer sx={{ border: `1px solid ${colores.linea}`, borderRadius: esquinas.tarjeta, overflowX: 'auto' }}>
+								<Table size="small" aria-label={focoActual?.texto} sx={{ minWidth: 1040, '& td, & th': { py: '8px', px: '12px', fontSize: letra.apoyo, verticalAlign: 'top' } }}>
 									<TableHead>
 										<TableRow>
 											<TableCell>Cuenta</TableCell>
@@ -474,7 +474,7 @@ const PagosValidosBeta = () => {
 												<TableRow key={g.clave} hover>
 													<TableCell>
 														<Typography sx={{ ...mono, color: colores.tinta }}>{g.cuenta}</Typography>
-														<Typography sx={{ fontSize: 12, color: colores.texto3, maxWidth: 240 }}>{g.propietario}</Typography>
+														<Typography sx={{ fontSize: letra.nota, color: colores.texto3, maxWidth: 240 }}>{g.propietario}</Typography>
 													</TableCell>
 													<TableCell sx={{ py: '6px !important' }}>
 														{g.fecha_gestion ? (
@@ -490,19 +490,19 @@ const PagosValidosBeta = () => {
 																	)
 																})}
 															</Box>
-														) : <Typography sx={{ fontSize: 13, color: colores.texto3 }}>—</Typography>}
+														) : <Typography sx={{ fontSize: letra.apoyo, color: colores.texto3 }}>—</Typography>}
 													</TableCell>
 													<TableCell>
 														{g.fecha_gestion ? (
 															<>
-																<Typography sx={{ fontSize: 13, ...tnum }}>{fechaHora(g.fecha_gestion)} · {g.gestor}</Typography>
-																<Typography sx={{ fontSize: 12, color: colores.texto3 }}>{g.tarea}</Typography>
+																<Typography sx={{ fontSize: letra.apoyo, ...tnum }}>{fechaHora(g.fecha_gestion)} · {g.gestor}</Typography>
+																<Typography sx={{ fontSize: letra.nota, color: colores.texto3 }}>{g.tarea}</Typography>
 															</>
-														) : <Typography sx={{ fontSize: 13, color: colores.texto3 }}>Sin gestión</Typography>}
+														) : <Typography sx={{ fontSize: letra.apoyo, color: colores.texto3 }}>Sin gestión</Typography>}
 													</TableCell>
 													<TableCell align="right" sx={{ whiteSpace: 'nowrap', ...tnum }}>
-														<Typography sx={{ fontSize: 13 }}>{g.pagos.length === 1 ? pesos(g.monto) : `${numero(g.pagos.length)} pagos · ${pesos(g.monto)}`}</Typography>
-														<Typography sx={{ fontSize: 12, color: colores.texto3 }}>{g.pagos.length === 1 ? `${fechaCorta(g.pagos[0].fecha)} · recibo ${g.pagos[0].recibo}` : `del ${fechaCorta(g.pagos[0].fecha)} al ${fechaCorta(g.pagos.at(-1).fecha)}`}</Typography>
+														<Typography sx={{ fontSize: letra.apoyo }}>{g.pagos.length === 1 ? pesos(g.monto) : `${numero(g.pagos.length)} pagos · ${pesos(g.monto)}`}</Typography>
+														<Typography sx={{ fontSize: letra.nota, color: colores.texto3 }}>{g.pagos.length === 1 ? `${fechaCorta(g.pagos[0].fecha)} · recibo ${g.pagos[0].recibo}` : `del ${fechaCorta(g.pagos[0].fecha)} al ${fechaCorta(g.pagos.at(-1).fecha)}`}</Typography>
 													</TableCell>
 													<TableCell>{g.estatus_predio ?? '—'}</TableCell>
 													<TableCell>
@@ -511,11 +511,11 @@ const PagosValidosBeta = () => {
 																? g.falta.map((k) => <ChipEstado key={k} tipo="advertencia">{FALTA_TEXTO[k]}</ChipEstado>)
 																: <ChipEstado tipo={tono}>{texto}</ChipEstado>}
 														</Box>
-														{g.foco === 'fuera_de_rango' && g.entraria_con !== undefined && <Typography sx={{ fontSize: 12, color: colores.texto3, mt: 0.25, ...tnum }}>La visita fue {numero(g.entraria_con)} días antes del pago</Typography>}
-														{g.foco === 'posterior' && <Typography sx={{ fontSize: 12, color: colores.texto3, mt: 0.25 }}>La visita fue después del pago</Typography>}
+														{g.foco === 'fuera_de_rango' && g.entraria_con !== undefined && <Typography sx={{ fontSize: letra.nota, color: colores.texto3, mt: 0.25, ...tnum }}>La visita fue {numero(g.entraria_con)} días antes del pago</Typography>}
+														{g.foco === 'posterior' && <Typography sx={{ fontSize: letra.nota, color: colores.texto3, mt: 0.25 }}>La visita fue después del pago</Typography>}
 													</TableCell>
 													<TableCell align="right" sx={{ whiteSpace: 'nowrap' }}>
-														{g.fecha_gestion && <Link component="button" type="button" onClick={() => abrir(g)} sx={{ fontSize: 13 }}>{g.foco === 'incompletos' ? 'Revisar ›' : 'Ver fotos ›'}</Link>}
+														{g.fecha_gestion && <Link component="button" type="button" onClick={() => abrir(g)} sx={{ fontSize: letra.apoyo }}>{g.foco === 'incompletos' ? 'Revisar ›' : 'Ver fotos ›'}</Link>}
 													</TableCell>
 												</TableRow>
 											)
@@ -536,7 +536,7 @@ const PagosValidosBeta = () => {
 
 	return (
 		<TemaSero>
-			<Box sx={{ px: { xs: 2, md: 4 }, py: { xs: 3, md: 4 }, maxWidth: 1320, mx: 'auto', bgcolor: colores.blanco, minHeight: '100%' }}>
+			<Box sx={estiloPagina}>
 				<EncabezadoPagina
 					eyebrow="Reportes · beta"
 					titulo={url.cuenta ? 'Revisión de la cuenta' : 'Pagos válidos'}
@@ -553,7 +553,7 @@ const PagosValidosBeta = () => {
 				<Dialog open={confirmarExcel} onClose={() => setConfirmarExcel(false)} maxWidth="xs" fullWidth aria-labelledby="pv-confirmar-titulo">
 					<DialogTitle id="pv-confirmar-titulo">Quedan {numero(incompletos)} válidos incompletos</DialogTitle>
 					<DialogContent>
-						<Typography sx={{ fontSize: 14, color: colores.texto2 }}>
+						<Typography sx={{ fontSize: letra.cuerpo, color: colores.texto2 }}>
 							Saldrán en el Excel como hoy, sin lo que les falta (las que no tienen foto quedarán como “SIN FOTO” en Fichas). Puedes completarlos antes o descargar igual.
 						</Typography>
 					</DialogContent>

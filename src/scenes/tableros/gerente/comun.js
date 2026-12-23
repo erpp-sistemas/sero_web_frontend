@@ -1,5 +1,6 @@
 // S08-b Tablero de Gerente: formatos, meses, colores del semáforo y descarga de archivos.
 import { pesos } from '../../../utils/dinero'
+import { semaforo } from '../../../tema/tokens'
 
 export { pesos }
 export const numero = (n) => (n === null || n === undefined ? '—' : new Intl.NumberFormat('es-MX', { maximumFractionDigits: 1 }).format(n))
@@ -40,20 +41,18 @@ export const textoAdeudo = (a) => {
 }
 
 // Semáforo de la cartera: los colores, nombres y orden de Reportes › Semáforo de cuentas (sus colores con transparencia, ya sobre blanco). Siempre con
-// nombre y número, nunca solo el color. tinta = texto legible sobre el color (AA: el más justo es el rojo, 4.75:1). frase = "472 que vencen en 7 días o menos". Los mismos nombres van en las descargas (servidor: TEXTO_COLOR).
-const OSCURA = '#0F1B2D'
+// nombre y número, nunca solo el color. hex y tinta (texto legible sobre el color) vienen de tema/tokens.js; el aro, colores.aroSemaforo. frase = "472 que vencen en 7 días o menos". Los mismos nombres van en las descargas (servidor: TEXTO_COLOR).
 export const SEMAFORO = {
-	negro: { hex: '#333333', tinta: '#FFFFFF', nombre: 'Negro', texto: 'Sin gestión', frase: 'sin gestión', explica: () => 'Nunca se les ha hecho ninguna acción.' },
-	gris: { hex: '#C2C2C2', tinta: OSCURA, nombre: 'Gris', texto: 'Vencidas', frase: 'vencidas', explica: (dias) => `Ya pasaron los ${dias} días: si pagan, el pago ya no es válido.` },
-	rojo: { hex: '#FF3333', tinta: OSCURA, nombre: 'Rojo', texto: 'Vence en 7 días o menos', frase: 'que vencen en 7 días o menos', explica: () => 'Les quedan 7 días o menos de gestión válida.' },
-	naranja: { hex: '#FF9333', tinta: OSCURA, nombre: 'Naranja', texto: 'Vence en 8 a 14 días', frase: 'que vencen en 8 a 14 días', explica: () => 'Les quedan de 8 a 14 días de gestión válida.' },
-	amarillo: { hex: '#FFF533', tinta: OSCURA, nombre: 'Amarillo', texto: 'En 15 a 21', frase: 'que vencen en 15 a 21 días', explica: () => 'Les quedan de 15 a 21 días de gestión válida.' },
-	verde: { hex: '#4AFF33', tinta: OSCURA, nombre: 'Verde', texto: 'En 22 a 30', frase: 'que vencen en 22 a 30 días', explica: () => 'Les quedan de 22 a 30 días de gestión válida.' },
-	azul: { hex: '#33D2FF', tinta: OSCURA, nombre: 'Azul', texto: 'Más de 30 días', frase: 'con más de 30 días', explica: () => 'Les quedan más de 30 días de gestión válida.' },
-	blanco: { hex: '#FFFFFF', tinta: OSCURA, nombre: 'Blanco', texto: 'Visitada en la fecha', frase: 'visitadas en la fecha', explica: (dias, f, hoy) => `Visitadas ${f === hoy ? 'hoy' : `el ${fecha(f)}`}: ese día empieza su validez.` },
+	negro: { ...semaforo.negro, nombre: 'Negro', texto: 'Sin gestión', frase: 'sin gestión', explica: () => 'Nunca se les ha hecho ninguna acción.' },
+	gris: { ...semaforo.gris, nombre: 'Gris', texto: 'Vencidas', frase: 'vencidas', explica: (dias) => `Ya pasaron los ${dias} días: si pagan, el pago ya no es válido.` },
+	rojo: { ...semaforo.rojo, nombre: 'Rojo', texto: 'Vence en 7 días o menos', frase: 'que vencen en 7 días o menos', explica: () => 'Les quedan 7 días o menos de gestión válida.' },
+	naranja: { ...semaforo.naranja, nombre: 'Naranja', texto: 'Vence en 8 a 14 días', frase: 'que vencen en 8 a 14 días', explica: () => 'Les quedan de 8 a 14 días de gestión válida.' },
+	amarillo: { ...semaforo.amarillo, nombre: 'Amarillo', texto: 'En 15 a 21', frase: 'que vencen en 15 a 21 días', explica: () => 'Les quedan de 15 a 21 días de gestión válida.' },
+	verde: { ...semaforo.verde, nombre: 'Verde', texto: 'En 22 a 30', frase: 'que vencen en 22 a 30 días', explica: () => 'Les quedan de 22 a 30 días de gestión válida.' },
+	azul: { ...semaforo.azul, nombre: 'Azul', texto: 'Más de 30 días', frase: 'con más de 30 días', explica: () => 'Les quedan más de 30 días de gestión válida.' },
+	blanco: { ...semaforo.blanco, nombre: 'Blanco', texto: 'Visitada en la fecha', frase: 'visitadas en la fecha', explica: (dias, f, hoy) => `Visitadas ${f === hoy ? 'hoy' : `el ${fecha(f)}`}: ese día empieza su validez.` },
 }
 export const ORDEN_SEMAFORO = ['negro', 'gris', 'rojo', 'naranja', 'amarillo', 'verde', 'azul', 'blanco'] // el mismo del servidor
-export const BORDE_SEMAFORO = '#50617A' // para que blanco, amarillo y verde se distingan del fondo
 // El color que más se repite; si empatan, el más urgente.
 const URGENCIA = ['rojo', 'naranja', 'amarillo', 'verde', 'gris', 'negro', 'azul', 'blanco']
 export const colorDominante = (c) => URGENCIA.reduce((m, k) => (c[k] > c[m] ? k : m), URGENCIA[0])

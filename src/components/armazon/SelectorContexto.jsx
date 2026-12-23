@@ -10,15 +10,15 @@ import PropTypes from 'prop-types'
 import { setContexto } from '../../features/contexto/contextoSlice'
 import useContexto from '../../hooks/useContexto'
 import useMisPermisos from '../../hooks/useMisPermisos'
-import { colores } from '../../tema/seroTheme'
+import { colores, esquinas, iconos, letra, sombras } from '../../tema/nombres'
 
 const Columna = ({ titulo, opciones, idSeleccionado, campoId, campoNombre, onElegir, vacio }) => (
 	<Box sx={{ minWidth: 200, flex: 1, borderRight: { sm: `1px solid ${colores.linea}` }, '&:last-of-type': { borderRight: 'none' } }}>
-		<Typography sx={{ px: 2, pt: 1.5, pb: 1, fontSize: 11.5, letterSpacing: '0.06em', textTransform: 'uppercase', color: colores.texto3 }}>
+		<Typography sx={{ px: 2, pt: 1.5, pb: 1, fontSize: letra.chicaMas, letterSpacing: '0.06em', textTransform: 'uppercase', color: colores.texto3 }}>
 			{titulo}
 		</Typography>
 		{opciones.length === 0 ? (
-			<Typography sx={{ px: 2, pb: 2, fontSize: 13, color: colores.texto2 }}>{vacio}</Typography>
+			<Typography sx={{ px: 2, pb: 2, fontSize: letra.apoyo, color: colores.texto2 }}>{vacio}</Typography>
 		) : (
 			<List dense disablePadding sx={{ maxHeight: 320, overflowY: 'auto', pb: 1 }}>
 				{opciones.map((op) => {
@@ -30,8 +30,8 @@ const Columna = ({ titulo, opciones, idSeleccionado, campoId, campoNombre, onEle
 							onClick={() => onElegir(op)}
 							sx={{
 								mx: 1,
-								borderRadius: '4px',
-								fontSize: 14,
+								borderRadius: esquinas.tarjeta,
+								fontSize: letra.cuerpo,
 								color: elegido ? colores.tinta : colores.texto2,
 								'&.Mui-selected, &.Mui-selected:hover': { backgroundColor: colores.seleccion },
 							}}
@@ -99,10 +99,10 @@ const SelectorContexto = ({ soloPlaza = false, sinProceso = false }) => {
 					gap: 0.5,
 					maxWidth: '100%',
 					minWidth: 0,
-					borderRadius: '4px',
+					borderRadius: esquinas.tarjeta,
 					border: `1px solid ${colores.linea}`,
 					color: colores.tinta,
-					fontSize: 14,
+					fontSize: letra.cuerpo,
 					'&:hover': { backgroundColor: colores.banda },
 					'&.Mui-disabled': { color: colores.texto2 },
 				}}
@@ -110,8 +110,8 @@ const SelectorContexto = ({ soloPlaza = false, sinProceso = false }) => {
 				{/* Teléfono: plaza arriba y proceso · servicio abajo (el proceso primero: es lo que más cambia), para que siempre se vea con qué se está trabajando. */}
 				{partes.length > 1 && (
 					<Box component="span" sx={{ display: { xs: 'flex', sm: 'none' }, flexDirection: 'column', alignItems: 'flex-start', minWidth: 0, lineHeight: 1.2 }}>
-						<Box component="span" sx={{ fontSize: 13, fontWeight: 500, maxWidth: '100%', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>{partes[0]}</Box>
-						<Box component="span" sx={{ fontSize: 11, color: colores.texto2, maxWidth: '100%', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>{partes.slice(1).reverse().join(' · ')}</Box>
+						<Box component="span" sx={{ fontSize: letra.apoyo, fontWeight: 500, maxWidth: '100%', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>{partes[0]}</Box>
+						<Box component="span" sx={{ fontSize: letra.chica, color: colores.texto2, maxWidth: '100%', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>{partes.slice(1).reverse().join(' · ')}</Box>
 					</Box>
 				)}
 				<Box component="span" sx={{ display: { xs: partes.length > 1 ? 'none' : 'flex', sm: 'flex' }, alignItems: 'center', minWidth: 0, overflow: 'hidden' }}>
@@ -121,14 +121,14 @@ const SelectorContexto = ({ soloPlaza = false, sinProceso = false }) => {
 							key={`${i}-${texto}`}
 							sx={{ display: 'flex', alignItems: 'center', minWidth: 0, flexShrink: i === 0 ? 0 : 1, maxWidth: i === 0 ? 180 : 'none' }}
 						>
-							{i > 0 && <ChevronRightIcon sx={{ fontSize: 16, color: colores.texto3, mx: 0.25 }} />}
+							{i > 0 && <ChevronRightIcon sx={{ fontSize: iconos.chico, color: colores.texto3, mx: 0.25 }} />}
 							<Box component="span" sx={{ whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis', fontWeight: i === 0 ? 500 : 400 }}>
 								{texto}
 							</Box>
 						</Box>
 					))}
 				</Box>
-				{!sinAsignacion && <UnfoldMoreIcon sx={{ fontSize: 16, color: colores.texto3, ml: 0.5 }} />}
+				{!sinAsignacion && <UnfoldMoreIcon sx={{ fontSize: iconos.chico, color: colores.texto3, ml: 0.5 }} />}
 			</ButtonBase>
 
 			<Popover
@@ -137,7 +137,7 @@ const SelectorContexto = ({ soloPlaza = false, sinProceso = false }) => {
 				onClose={() => setAncla(null)}
 				anchorOrigin={{ vertical: 'bottom', horizontal: 'left' }}
 				transformOrigin={{ vertical: 'top', horizontal: 'left' }}
-				slotProps={{ paper: { sx: { mt: 0.5, border: `1px solid ${colores.linea}`, boxShadow: '0 8px 24px rgba(15,35,64,0.12)', maxWidth: 'calc(100vw - 32px)' } } }}
+				slotProps={{ paper: { sx: { mt: 0.5, border: `1px solid ${colores.linea}`, boxShadow: sombras.menu, maxWidth: 'calc(100vw - 32px)' } } }}
 			>
 				<Box sx={{ display: 'flex', flexDirection: { xs: 'column', sm: 'row' } }}>
 					<Columna titulo="Plaza" opciones={plazas} idSeleccionado={plazaVisible?.id_plaza} campoId="id_plaza" campoNombre="nombre_plaza" onElegir={elegirPlaza} vacio="Sin plazas" />

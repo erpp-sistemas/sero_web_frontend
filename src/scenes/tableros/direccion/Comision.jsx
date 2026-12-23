@@ -2,7 +2,7 @@
 // se dice y, a quien puede, se le da el enlace para capturarlo.
 import PropTypes from 'prop-types'
 import { Box } from '@mui/material'
-import { colores } from '../../../tema/seroTheme'
+import { colores, letra } from '../../../tema/nombres'
 import { pesos } from '../gerente/comun'
 import { Accion } from '../gerente/piezas'
 import { porcentajes, textoSinPorcentaje } from './textoComision'
@@ -14,6 +14,6 @@ Capturar.propTypes = { p: PropTypes.object.isRequired, onCapturar: PropTypes.fun
 export const Comision = ({ p, falla, onCapturar }) => {
 	if (!p.comision) return <Box component="span" sx={{ color: colores.texto2, whiteSpace: 'normal' }}>{textoSinPorcentaje(p, falla)}{!falla && <><br /><Capturar p={p} onCapturar={onCapturar} /></>}</Box>
 	if (!p.pagos.pagos) return '—'
-	return <>{pesos(p.comision.comision)}<Box component="span" sx={{ display: 'block', fontSize: 12, color: colores.texto3 }}>{porcentajes(p.comision)}</Box></>
+	return <>{pesos(p.comision.comision)}<Box component="span" sx={{ display: 'block', fontSize: letra.nota, color: colores.texto3 }}>{porcentajes(p.comision)}</Box></>
 }
 Comision.propTypes = { p: PropTypes.object.isRequired, falla: PropTypes.bool, onCapturar: PropTypes.func }

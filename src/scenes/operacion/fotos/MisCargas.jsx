@@ -2,7 +2,7 @@
 import { useState } from 'react'
 import PropTypes from 'prop-types'
 import { Alert, Box, Button, Table, TableBody, TableCell, TableContainer, TableHead, TableRow, Typography } from '@mui/material'
-import { colores } from '../../../tema/seroTheme'
+import { colores, esquinas, letra } from '../../../tema/nombres'
 import { ChipEstado, EsqueletoTabla, EstadoPantalla } from '../../usuarios/componentes/comunes'
 import { numero } from '../componentes/utilidades'
 import DialogoDeshacer from '../componentes/DialogoDeshacer'
@@ -33,8 +33,8 @@ const MisCargas = ({ datos, contexto, onCambio }) => {
 	else if (!datos.lotes.length) contenido = <EstadoPantalla icono={PhotoLibraryOutlinedIcon} titulo="Todavía no has subido fotos aquí" descripcion="Cuando subas fotos, aquí verás cada carga y podrás deshacerla." />
 	else {
 		contenido = (
-			<TableContainer sx={{ border: `1px solid ${colores.linea}`, borderRadius: '4px', overflowX: 'auto' }}>
-				<Table size="small" aria-label="Mis cargas" sx={{ minWidth: 700, '& td, & th': { height: 32, py: '6px', px: '8px', fontSize: 13 } }}>
+			<TableContainer sx={{ border: `1px solid ${colores.linea}`, borderRadius: esquinas.tarjeta, overflowX: 'auto' }}>
+				<Table size="small" aria-label="Mis cargas" sx={{ minWidth: 700, '& td, & th': { height: 32, py: '6px', px: '8px', fontSize: letra.apoyo } }}>
 					<TableHead>
 						<TableRow>
 							<TableCell>Carga</TableCell>
@@ -53,15 +53,15 @@ const MisCargas = ({ datos, contexto, onCambio }) => {
 								<TableCell sx={mono}>#{l.id}</TableCell>
 								<TableCell sx={{ whiteSpace: 'nowrap', fontFeatureSettings: '"tnum"' }}>{fechaHora(l.creado_en)}</TableCell>
 								<TableCell sx={{ maxWidth: 190 }}>
-									<Typography sx={{ fontSize: 13, color: colores.tinta }}>{NOMBRE_FORMA[l.forma] ?? 'Carga anterior'}</Typography>
-									<Typography sx={{ fontSize: 12, color: colores.texto3 }}>{l.motivo}</Typography>
+									<Typography sx={{ fontSize: letra.apoyo, color: colores.tinta }}>{NOMBRE_FORMA[l.forma] ?? 'Carga anterior'}</Typography>
+									<Typography sx={{ fontSize: letra.nota, color: colores.texto3 }}>{l.motivo}</Typography>
 								</TableCell>
 								<TableCell><ChipEstado tipo={ESTADO_CARGA[l.estado_real ?? l.estado]?.tipo ?? 'neutro'}>{l.estado_texto ?? ESTADO_CARGA[l.estado_real ?? l.estado]?.texto ?? l.estado}</ChipEstado></TableCell>
 								<TableCell sx={{ textAlign: 'right', fontFeatureSettings: '"tnum"' }}>{numero(l.subidas)} / {numero(l.total)}</TableCell>
 								<TableCell sx={{ textAlign: 'right', fontFeatureSettings: '"tnum"' }}>{numero(l.aplicadas)}</TableCell>
 								<TableCell sx={{ textAlign: 'right', fontFeatureSettings: '"tnum"' }}>{numero(l.estado === 'terminada' ? l.quitadas_o_deshechas : l.deshechas)}</TableCell>
 								<TableCell sx={{ textAlign: 'right', whiteSpace: 'nowrap' }}>
-									{l.puede_deshacer && <Button size="small" sx={{ height: 32, fontSize: 13 }} onClick={() => setDeshacer({ carga: { id: l.id, aplicadas: l.aplicadas } })}>Deshacer carga</Button>}
+									{l.puede_deshacer && <Button size="small" sx={{ height: 32, fontSize: letra.apoyo }} onClick={() => setDeshacer({ carga: { id: l.id, aplicadas: l.aplicadas } })}>Deshacer carga</Button>}
 								</TableCell>
 							</TableRow>
 						))}

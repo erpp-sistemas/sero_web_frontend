@@ -4,7 +4,7 @@ import PropTypes from 'prop-types'
 import { useNavigate } from 'react-router-dom'
 import { Box, ButtonBase, Dialog, InputBase, List, ListItemButton, Typography } from '@mui/material'
 import SearchIcon from '@mui/icons-material/Search'
-import { colores } from '../../tema/seroTheme'
+import { colores, esquinas, fuentes, iconos, letra, sombras } from '../../tema/nombres'
 
 const normalizar = (texto) => String(texto || '').normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase()
 const esMac = typeof navigator !== 'undefined' && /Mac|iPhone|iPad/.test(navigator.platform)
@@ -67,16 +67,16 @@ const BuscadorPantallas = ({ pantallas }) => {
 					height: 36,
 					px: 1.5,
 					gap: 1,
-					borderRadius: '4px',
+					borderRadius: esquinas.tarjeta,
 					border: `1px solid ${colores.linea}`,
 					color: colores.texto3,
-					fontSize: 14,
+					fontSize: letra.cuerpo,
 					minWidth: { xs: 36, md: 240 },
 					justifyContent: 'flex-start',
 					'&:hover': { backgroundColor: colores.banda },
 				}}
 			>
-				<SearchIcon sx={{ fontSize: 18 }} />
+				<SearchIcon sx={{ fontSize: iconos.medio }} />
 				<Box component="span" sx={{ display: { xs: 'none', md: 'inline' }, flex: 1, textAlign: 'left' }}>
 					Buscar pantalla…
 				</Box>
@@ -84,11 +84,11 @@ const BuscadorPantallas = ({ pantallas }) => {
 					component="kbd"
 					sx={{
 						display: { xs: 'none', md: 'inline' },
-						fontFamily: "'JetBrains Mono', ui-monospace, monospace",
-						fontSize: 11,
+						fontFamily: fuentes.mono,
+						fontSize: letra.chica,
 						px: 0.75,
 						py: 0.25,
-						borderRadius: '4px',
+						borderRadius: esquinas.tarjeta,
 						border: `1px solid ${colores.linea}`,
 						backgroundColor: colores.banda,
 					}}
@@ -102,10 +102,10 @@ const BuscadorPantallas = ({ pantallas }) => {
 				onClose={cerrar}
 				fullWidth
 				maxWidth="sm"
-				PaperProps={{ sx: { alignSelf: 'flex-start', mt: '12vh', boxShadow: '0 16px 48px rgba(15,35,64,0.18)' } }}
+				PaperProps={{ sx: { alignSelf: 'flex-start', mt: '12vh', boxShadow: sombras.buscador } }}
 			>
 				<Box sx={{ display: 'flex', alignItems: 'center', gap: 1, px: 2, height: 52, borderBottom: `1px solid ${colores.linea}` }}>
-					<SearchIcon sx={{ fontSize: 20, color: colores.texto3 }} />
+					<SearchIcon sx={{ fontSize: iconos.normal, color: colores.texto3 }} />
 					<InputBase
 						autoFocus
 						fullWidth
@@ -114,11 +114,11 @@ const BuscadorPantallas = ({ pantallas }) => {
 						onChange={(e) => setTexto(e.target.value)}
 						onKeyDown={alTeclear}
 						inputProps={{ 'aria-label': 'Buscar pantalla' }}
-						sx={{ fontSize: 15, color: colores.tinta }}
+						sx={{ fontSize: letra.lectura, color: colores.tinta }}
 					/>
 				</Box>
 				{resultados.length === 0 ? (
-					<Typography sx={{ p: 3, fontSize: 14, color: colores.texto2, textAlign: 'center' }}>
+					<Typography sx={{ p: 3, fontSize: letra.cuerpo, color: colores.texto2, textAlign: 'center' }}>
 						{pantallas.length === 0 ? 'No tienes pantallas asignadas.' : 'Ninguna pantalla coincide con la búsqueda.'}
 					</Typography>
 				) : (
@@ -129,10 +129,10 @@ const BuscadorPantallas = ({ pantallas }) => {
 								selected={i === indice}
 								onMouseEnter={() => setIndice(i)}
 								onClick={() => ir(p)}
-								sx={{ borderRadius: '4px', gap: 1, '&.Mui-selected, &.Mui-selected:hover': { backgroundColor: colores.seleccion } }}
+								sx={{ borderRadius: esquinas.tarjeta, gap: 1, '&.Mui-selected, &.Mui-selected:hover': { backgroundColor: colores.seleccion } }}
 							>
-								<Typography sx={{ fontSize: 14, color: colores.tinta }}>{p.nombre}</Typography>
-								<Typography sx={{ fontSize: 12, color: colores.texto3, ml: 'auto' }}>{p.grupo}</Typography>
+								<Typography sx={{ fontSize: letra.cuerpo, color: colores.tinta }}>{p.nombre}</Typography>
+								<Typography sx={{ fontSize: letra.nota, color: colores.texto3, ml: 'auto' }}>{p.grupo}</Typography>
 							</ListItemButton>
 						))}
 					</List>

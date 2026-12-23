@@ -10,7 +10,7 @@ import {
 import SearchIcon from '@mui/icons-material/Search'
 import ErrorOutlineIcon from '@mui/icons-material/ErrorOutline'
 import BuscarCuentaIcon from '@mui/icons-material/PlaceOutlined'
-import { colores } from '../../../tema/seroTheme'
+import { colores, esquinas, letra } from '../../../tema/nombres'
 import { mensajeDeError } from '../../../api/usuariosAdmin'
 import { posicionCorregirRequest, posicionCuentaRequest, posicionDeshacerRequest } from '../../../api/posiciones'
 import { Campo, ChipEstado, EstadoPantalla } from '../../usuarios/componentes/comunes'
@@ -42,7 +42,7 @@ const DialogoDeshacerPosicion = ({ cambio, contexto, onCerrar, onHecho }) => {
 		<Dialog open onClose={enviando ? undefined : onCerrar} maxWidth="sm" fullWidth aria-labelledby="titulo-deshacer-posicion">
 			<DialogTitle id="titulo-deshacer-posicion">Deshacer el cambio de posición</DialogTitle>
 			<DialogContent>
-				<Typography sx={{ fontSize: 14, color: colores.texto2, mb: 2 }}>
+				<Typography sx={{ fontSize: letra.cuerpo, color: colores.texto2, mb: 2 }}>
 					La posición vuelve a <Box component="span" sx={mono}>{coordenadas(cambio.latitud_antes, cambio.longitud_antes)}</Box>. El cambio original se queda en el historial.
 				</Typography>
 				<Campo id="deshacer-comentario" etiqueta="Comentario (opcional)">
@@ -172,7 +172,7 @@ const BuscarCuenta = ({ contexto, motivos, puedeCorregir, onCambio }) => {
 	)
 
 	if (estado === 'vacio') return <>{formulario}<EstadoPantalla icono={BuscarCuentaIcon} titulo="Busca una cuenta" descripcion="Escribe la cuenta para ver y corregir la posición de su predio." /></>
-	if (estado === 'cargando' && !datos) return <>{formulario}<Skeleton variant="rectangular" height={360} sx={{ borderRadius: '4px' }} /></>
+	if (estado === 'cargando' && !datos) return <>{formulario}<Skeleton variant="rectangular" height={360} sx={{ borderRadius: esquinas.tarjeta }} /></>
 	if (estado === 'no_existe') return <>{formulario}<EstadoPantalla icono={BuscarCuentaIcon} titulo="No encontramos esa cuenta" descripcion={errorCarga} /></>
 	if (estado === 'error') return <>{formulario}<EstadoPantalla icono={ErrorOutlineIcon} titulo="No se pudo cargar la cuenta" descripcion={errorCarga} accion={<Button variant="outlined" onClick={() => cargar(cuentaUrl)}>Reintentar</Button>} /></>
 
@@ -181,16 +181,16 @@ const BuscarCuenta = ({ contexto, motivos, puedeCorregir, onCambio }) => {
 	return (
 		<>
 			{formulario}
-			<Box sx={{ border: `1px solid ${colores.linea}`, borderRadius: '4px', p: 3, mb: 4 }}>
+			<Box sx={{ border: `1px solid ${colores.linea}`, borderRadius: esquinas.tarjeta, p: 3, mb: 4 }}>
 				<Box sx={{ display: 'flex', gap: 1.5, alignItems: 'center', flexWrap: 'wrap', mb: 0.5 }}>
-					<Typography component="h2" sx={{ fontSize: 16, fontWeight: 500, color: colores.tinta, ...mono }}>{d.cuenta}</Typography>
+					<Typography component="h2" sx={{ fontSize: letra.destacado, fontWeight: 500, color: colores.tinta, ...mono }}>{d.cuenta}</Typography>
 					<ChipEstado tipo={est.tipo}>{est.texto}</ChipEstado>
 					{puede('operacion_fotos', 'read') && (
 						<Button size="small" sx={{ height: 32 }} onClick={() => navigate(`/operacion/fotos?cuenta=${encodeURIComponent(d.cuenta)}`)}>Ver visitas y fotos ›</Button>
 					)}
 				</Box>
-				<Typography sx={{ fontSize: 14, color: colores.texto2 }}>{d.domicilio || 'Sin domicilio en texto'}</Typography>
-				<Typography sx={{ fontSize: 13, color: colores.texto3, mt: 0.5 }}>
+				<Typography sx={{ fontSize: letra.cuerpo, color: colores.texto2 }}>{d.domicilio || 'Sin domicilio en texto'}</Typography>
+				<Typography sx={{ fontSize: letra.apoyo, color: colores.texto3, mt: 0.5 }}>
 					Posición actual: <Box component="span" sx={mono}>{coordenadas(d.posicion?.latitud, d.posicion?.longitud)}</Box>
 					{d.cuentas_en_el_punto >= 5 && ` · la comparten ${d.cuentas_en_el_punto} cuentas`}
 					{d.metros_al_centro !== null && ` · a ${metrosTexto(d.metros_al_centro)} del centro de la plaza`}
@@ -206,25 +206,25 @@ const BuscarCuenta = ({ contexto, motivos, puedeCorregir, onCambio }) => {
 							alto={340}
 							etiquetaMapa="Mapa de la posición del predio"
 						/>
-						<Typography sx={{ fontSize: 12, color: colores.texto3, mt: 1 }}>
+						<Typography sx={{ fontSize: letra.nota, color: colores.texto3, mt: 1 }}>
 							D = posición actual (la que ve la app) · S = posición sugerida · N = nueva.{puedeCorregir ? ' Haz clic en el mapa o arrastra N para marcar la nueva.' : ''}
 							{d.sugerencia?.texto_origen && <Box component="span" sx={{ display: 'block', color: colores.texto2 }}>S: {d.sugerencia.texto_origen}</Box>}
 						</Typography>
 					</Box>
 					<Box>
 						{d.sugerencia ? (
-							<Box sx={{ bgcolor: colores.banda, border: `1px solid ${colores.linea}`, borderRadius: '4px', p: 2, mb: 2 }}>
-								<Typography sx={{ fontSize: 12, color: colores.texto3, textTransform: 'uppercase', letterSpacing: '0.04em' }}>Posición sugerida</Typography>
-								<Typography sx={{ fontSize: 13, color: colores.tinta, mt: 0.5 }}>
+							<Box sx={{ bgcolor: colores.banda, border: `1px solid ${colores.linea}`, borderRadius: esquinas.tarjeta, p: 2, mb: 2 }}>
+								<Typography sx={{ fontSize: letra.nota, color: colores.texto3, textTransform: 'uppercase', letterSpacing: '0.04em' }}>Posición sugerida</Typography>
+								<Typography sx={{ fontSize: letra.apoyo, color: colores.tinta, mt: 0.5 }}>
 									<Box component="span" sx={mono}>{coordenadas(d.sugerencia.latitud, d.sugerencia.longitud)}</Box>
 								</Typography>
-								<Typography sx={{ fontSize: 13, color: colores.texto2 }}>
+								<Typography sx={{ fontSize: letra.apoyo, color: colores.texto2 }}>
 									{d.sugerencia.verificada ? 'Confiable' : 'De una visita: revisa el mapa antes de usarla'}
 									{d.sugerencia.metros !== null && ` · a ${metrosTexto(d.sugerencia.metros)} de la actual`}
 								</Typography>
-								{d.sugerencia.texto_origen && <Typography sx={{ fontSize: 13, color: colores.tinta, mt: 0.5 }}>{d.sugerencia.texto_origen}</Typography>}
-								{d.sugerencia.detalle_origen && <Typography sx={{ fontSize: 12, color: colores.texto2 }}>{d.sugerencia.detalle_origen}</Typography>}
-								<Typography sx={{ fontSize: 12, color: colores.texto3, mt: 0.5 }}>Dónde estaba el gestor cuando encontró el predio, en una visita completa con foto de fachada.</Typography>
+								{d.sugerencia.texto_origen && <Typography sx={{ fontSize: letra.apoyo, color: colores.tinta, mt: 0.5 }}>{d.sugerencia.texto_origen}</Typography>}
+								{d.sugerencia.detalle_origen && <Typography sx={{ fontSize: letra.nota, color: colores.texto2 }}>{d.sugerencia.detalle_origen}</Typography>}
+								<Typography sx={{ fontSize: letra.nota, color: colores.texto3, mt: 0.5 }}>Dónde estaba el gestor cuando encontró el predio, en una visita completa con foto de fachada.</Typography>
 								{puedeCorregir && (
 									<Button size="small" sx={{ mt: 1, height: 32, ml: -1 }} onClick={() => { setLat(String(d.sugerencia.latitud)); setLon(String(d.sugerencia.longitud)); if (!motivo) setMotivo('visitas_coinciden') }}>
 										Usar sugerencia
@@ -232,7 +232,7 @@ const BuscarCuenta = ({ contexto, motivos, puedeCorregir, onCambio }) => {
 								)}
 							</Box>
 						) : (
-							<Typography sx={{ fontSize: 13, color: colores.texto3, mb: 2 }}>Esta cuenta no tiene posición sugerida: ninguna visita completa encontró el predio.</Typography>
+							<Typography sx={{ fontSize: letra.apoyo, color: colores.texto3, mb: 2 }}>Esta cuenta no tiene posición sugerida: ninguna visita completa encontró el predio.</Typography>
 						)}
 						{puedeCorregir ? (
 							<>
@@ -263,10 +263,10 @@ const BuscarCuenta = ({ contexto, motivos, puedeCorregir, onCambio }) => {
 										<Button variant="outlined" onClick={() => { setLat(actual ? String(actual.lat) : ''); setLon(actual ? String(actual.lon) : '') }} disabled={guardando}>Descartar</Button>
 									)}
 								</Box>
-								<Typography sx={{ fontSize: 12, color: colores.texto3, mt: 1 }}>Se aplica al guardar y se puede deshacer. Solo cambia la latitud y la longitud de la cuenta.</Typography>
+								<Typography sx={{ fontSize: letra.nota, color: colores.texto3, mt: 1 }}>Se aplica al guardar y se puede deshacer. Solo cambia la latitud y la longitud de la cuenta.</Typography>
 							</>
 						) : (
-							<Typography sx={{ fontSize: 13, color: colores.texto3 }}>Para corregir posiciones pide el permiso “Operación › Posiciones de predios: corregir”.</Typography>
+							<Typography sx={{ fontSize: letra.apoyo, color: colores.texto3 }}>Para corregir posiciones pide el permiso “Operación › Posiciones de predios: corregir”.</Typography>
 						)}
 					</Box>
 				</Box>
@@ -274,9 +274,9 @@ const BuscarCuenta = ({ contexto, motivos, puedeCorregir, onCambio }) => {
 
 			<Typography variant="h2" component="h2" sx={{ color: colores.tinta, mb: 1.5 }}>Historial de la cuenta</Typography>
 			{d.historial.length === 0 ? (
-				<Typography sx={{ fontSize: 14, color: colores.texto2 }}>Sin cambios desde esta pantalla.</Typography>
+				<Typography sx={{ fontSize: letra.cuerpo, color: colores.texto2 }}>Sin cambios desde esta pantalla.</Typography>
 			) : (
-				<TableContainer sx={{ border: `1px solid ${colores.linea}`, borderRadius: '4px' }}>
+				<TableContainer sx={{ border: `1px solid ${colores.linea}`, borderRadius: esquinas.tarjeta }}>
 					<Table size="small" aria-label="Historial de la cuenta" sx={compacta}>
 						<TableHead>
 							<TableRow>
