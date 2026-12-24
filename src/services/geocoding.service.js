@@ -1,47 +1,30 @@
-import axios from 'axios';
+import { coordenadasRequest } from '../api/geocoding'
 
-const HEREDESERVER_URL = 'https://geocode.search.hereapi.com/v1/geocode'; // URL del proveedor Heredeveloper
-const HEREDESERVER_API_KEY = 'sRRMHvvqhOQ7NgaMOv1RZOxssenLUtDAF0xLzOcxO-I'; // Reemplaza con tu clave de API
+// La consulta a HERE la hace el backend: la llave nunca llega al navegador (docs/decisiones/seguridad-cuarta-historia.md).
+const pausa = (ms) => new Promise((resolve) => setTimeout(resolve, ms))
 
-export const getCoordinates = async (address) => {
-    try {
-        const response = await axios.get(HEREDESERVER_URL, {
-            params: {
-                q: address,
-                apiKey: HEREDESERVER_API_KEY,
-            },
-        });
-
-        const { items } = response.data;
-        if (items.length > 0) {
-            const { position } = items[0];
-            return {
-                latitude: position.lat,
-                longitude: position.lng,
-                observation: 'Posición encontrada satisfactoriamente',
-            };
-        }
-        return {
-            latitude: null,
-            longitude: null,
-            observation: 'Dirección no encontrada',
-        }; // Si no se encuentra la dirección
-    } catch (error) {
-        console.error('Error al obtener coordenadas:', error);
-        let observation = 'Error al obtener coordenadas';
-        if (error.response) {
-            if (error.response.status === 429) {
-                observation = 'La direccion tiene demasiados caracteres';
-            } else if (error.response.data) {
-                observation = error.response.data.message || observation;
-            } else if (error.response.status === 401) {
-                observation = 'Clave de API no válida o expirada.';
+// Devuelve { latitude, longitude, observation }. Si se llega al tope de consultas por minuto, avisa con alEsperar(true),
+// espera y vuelve a intentar sola; si mientras tanto cancelado() es true, devuelve null.
+export const getCoordinates = async (address, { cancelado = () => false, alEsperar = () => {} } = {}) => {
+    for (;;) {
+        try {
+            const { data } = await coordenadasRequest(address)
+            return data
+        } catch (error) {
+            const espera = error.response?.status === 429 ? Number(error.response.data?.espera) : 0
+            if (!espera) {
+                console.error('Error al obtener coordenadas:', error.response?.status ?? error.code)
+                return {
+                    latitude: 'Error',
+                    longitude: 'Error',
+                    observation: error.response?.data?.message || 'Error al obtener coordenadas',
+                }
             }
+            alEsperar(true)
+            const hasta = Date.now() + espera * 1000
+            while (Date.now() < hasta && !cancelado()) await pausa(250)
+            alEsperar(false)
+            if (cancelado()) return null
         }
-        return {
-            latitude: 'Error',
-            longitude: 'Error',
-            observation,
-        }; // Manejar el error devolviendo valores de error
     }
-};
+}

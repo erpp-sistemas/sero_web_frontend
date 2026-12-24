@@ -1,6 +1,9 @@
 
 import instance from './axios'
 
+// Pantalla actual de Geocodificación. El error se deja pasar: lo interpreta services/geocoding.service.js
+export const coordenadasRequest = (direccion) => instance.post('/geocodificacion/coordenadas', { direccion })
+
 export const subirCordenadas = async (data,plaza) => {
    
     try {

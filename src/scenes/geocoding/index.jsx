@@ -1,4 +1,4 @@
-import React, { useState, useRef } from "react";
+import { useState, useRef } from "react";
 import { Box, Button, Grid, Input, Typography, useTheme } from "@mui/material";
 import { DataGrid } from "@mui/x-data-grid";
 import { tokens } from "../../theme";
@@ -32,6 +32,7 @@ const Geocoding = () => {
   const [isProcessing, setIsProcessing] = useState(false);
   const [processedCount, setProcessedCount] = useState(0);
   const [observations, setObservations] = useState({});
+  const [enEspera, setEnEspera] = useState(false);
   const isPausedRef = useRef(false);
   const isCancelledRef = useRef(false);
   const [, forceRender] = useState();
@@ -169,7 +170,19 @@ const Geocoding = () => {
             r.id === row.id ? { ...r, progreso: "En Progreso" } : r
           )
         );
-        const coordinates = await getCoordinates(address);
+        const coordinates = await getCoordinates(address, {
+          cancelado: () => isCancelledRef.current,
+          alEsperar: setEnEspera,
+        });
+        if (!coordinates) {
+          // Se canceló mientras esperaba el tope por minuto: la fila no se consultó
+          setRows((prevRows) =>
+            prevRows.map((r) =>
+              r.id === row.id ? { ...r, progreso: "Pendiente" } : r
+            )
+          );
+          break;
+        }
         processedRows++;
         setProcessedCount(processedRows);
 
@@ -413,6 +426,12 @@ const Geocoding = () => {
         <Typography variant="body1">
           Progreso: {processedCount} de {rows.length} filas procesadas
         </Typography>
+        {enEspera && (
+          <Typography variant="body2" role="status">
+            Llegaste al tope de consultas por minuto. Continúa sola en unos
+            segundos.
+          </Typography>
+        )}
         <Box sx={{ marginTop: "10px" }}>
           {Object.entries(observations).map(([observation, count]) => (
             <Typography key={observation} variant="body2">
