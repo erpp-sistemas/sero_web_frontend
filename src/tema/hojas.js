@@ -8,10 +8,10 @@ import { useModo } from './modo'
 
 const PANTALLAS_SERO = [
 	'/operacion', '/tablero', '/pagos-validos-beta', '/usuarios', '/roles-y-permisos', '/plazas-servicios', '/configuracion',
-	'/administracion/auditoria-evidencia',
+	'/administracion/auditoria-evidencia', '/asistencia-beta', '/mi-asistencia',
 ]
 // Una pantalla entra aquí cuando pasa sus pruebas de contraste en oscuro. Quitarla la regresa a hoja clara.
-export const PANTALLAS_OSCURO = ['/operacion', '/tablero', '/pagos-validos-beta', '/usuarios', '/roles-y-permisos', '/plazas-servicios', '/configuracion', '/administracion/auditoria-evidencia']
+export const PANTALLAS_OSCURO = ['/operacion', '/tablero', '/pagos-validos-beta', '/usuarios', '/roles-y-permisos', '/plazas-servicios', '/configuracion', '/administracion/auditoria-evidencia', '/asistencia-beta', '/mi-asistencia']
 
 const esta = (lista, ruta) => lista.some((r) => ruta === r || ruta.startsWith(`${r}/`))
 

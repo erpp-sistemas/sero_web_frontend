@@ -10,7 +10,7 @@ const USAN_SELECTOR = [
 // Trabajan con todo el servicio y tienen su propio filtro de proceso.
 const SIN_PROCESO = ['/tablero/gerente']
 // Juntan todas las plazas asignadas: no hay nada que elegir.
-const TODAS_LAS_PLAZAS = ['/tablero/direccion']
+const TODAS_LAS_PLAZAS = ['/tablero/direccion', '/asistencia-beta', '/asistencia-beta/persona/']
 // Eligen la plaza dentro de la pantalla: las viejas (mostrarían otra plaza que la del selector) y las que llevan ahí el mismo selector.
 const SELECTOR_PROPIO = [
 	'/payment-validation', '/records', '/managements', '/photo-management', '/work-attendance', '/traffic-light', '/coordinator-monitor',

@@ -3,7 +3,7 @@
 import { useCallback, useEffect, useMemo, useState } from 'react'
 import PropTypes from 'prop-types'
 import { useSelector } from 'react-redux'
-import { useLocation } from 'react-router-dom'
+import { Navigate, useLocation } from 'react-router-dom'
 import { Box, useMediaQuery, useTheme } from '@mui/material'
 import TemaSero from '../../tema/TemaSero'
 import { seroTheme } from '../../tema/seroTheme'
@@ -22,6 +22,10 @@ import NavConfiguracion from '../configuracion/NavConfiguracion' // S07-e
 import { ContextoPantallas } from '../configuracion/contextoPantallas'
 import { ENTRADA_BUSCADOR, seccionesVisibles, totalPantallas } from '../configuracion/secciones'
 
+// S14-a1: quien solo tiene "Mi asistencia" (rol "Solo Mi asistencia") no ve nada más: ni los grupos fijos ni la portada. A los demás no les cambia nada.
+const MIA = '/mi-asistencia'
+const esSoloMia = (permisos) => permisos.size > 0 && [...permisos].every((p) => p.startsWith('mi_asistencia.'))
+
 const Armazon = ({ children }) => {
 	const location = useLocation()
 	const usuario = useSelector((state) => state.user)
@@ -36,7 +40,8 @@ const Armazon = ({ children }) => {
 	const esMovil = useMediaQuery(seroTheme.breakpoints.down('md'))
 
 	const { grupos, cargando, error } = useMenusUsuario(usuario.user_id)
-  const { puede, tiene, idRol, cargando: cargandoPermisos } = useMisPermisos()
+  const { puede, tiene, idRol, permisos, cargando: cargandoPermisos } = useMisPermisos()
+	const soloMia = esSoloMia(permisos)
 	useEffect(() => {
 		if (!cargandoPermisos && usuario.user_id) reconocer(usuario.user_id, puedeElegirTema(idRol))
 	}, [cargandoPermisos, idRol, usuario.user_id, reconocer])
@@ -73,6 +78,7 @@ const Armazon = ({ children }) => {
     if (sos) visibles.push({ id: 'sos', nombre: 'SOS', icono: 'Warning', items: [
       { id: 'alertas-sos', nombre: 'Alertas SOS', icono: 'Warning', ruta: '/sos', grupo: 'SOS' },
     ] })
+    if (soloMia) return visibles.filter((g) => g.items.length > 0)
     visibles.push({ id: 'ser0-space', nombre: 'Ser0 Space', icono: 'Map', items: [
       { id: 'ser0-space-mapas', nombre: 'Mapa de plazas', icono: 'Map', ruta: '/map-list', grupo: 'Ser0 Space' },
     ] })
@@ -80,7 +86,7 @@ const Armazon = ({ children }) => {
       { id: 'centro-soporte', nombre: 'Centro de soporte', icono: 'HelpOutline', ruta: '/soporte', grupo: 'Soporte' },
     ] })
     return visibles.filter((g) => g.items.length > 0)
-  }, [grupos, seguimiento, formularios, sos, publicServices, dispositivos])
+  }, [grupos, seguimiento, formularios, sos, publicServices, dispositivos, soloMia])
   const pantallasVisibles = useMemo(() => gruposVisibles.flatMap((g) => g.items), [gruposVisibles])
 	// S07-e: Configuración. Secciones que la persona ve (salen de su menú) y la barra interna si hay más de una pantalla.
 	const secciones = useMemo(() => seccionesVisibles(pantallasVisibles), [pantallasVisibles])
@@ -157,7 +163,7 @@ const Armazon = ({ children }) => {
 						<TemaSero>
 							<VolverTablero />
 						</TemaSero>
-						<ContextoPantallas.Provider value={contexto}>{children}</ContextoPantallas.Provider>
+						<ContextoPantallas.Provider value={contexto}>{soloMia && location.pathname !== MIA ? <Navigate to={MIA} replace /> : children}</ContextoPantallas.Provider>
 					</Hoja>
 				</Box>
 			</Box>
