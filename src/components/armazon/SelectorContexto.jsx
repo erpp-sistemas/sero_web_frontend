@@ -1,16 +1,21 @@
-// S02-H2.1: selector de contexto Plaza › Servicio › Proceso (docs/DESIGN.md › Barra superior).
+// S02-H2.1: selector de contexto Plaza › Servicio › Proceso (docs/DESIGN.md › Barra lateral y Barra superior).
+// S13-2b: el mismo selector en varios lugares; solo cambia el botón que lo abre (`variante`). Sin ella se ve y funciona como
+// siempre: así lo usan Dispositivos, Seguimiento y SOS dentro de su pantalla.
 // Opciones: lo asignado al usuario (user.place_service_process). La elección se guarda en Redux (persistente).
 // Las pantallas viejas todavía no lo usan; las rehechas lo leen con useContexto().
 import { useState } from 'react'
 import { useDispatch, useSelector } from 'react-redux'
-import { Box, ButtonBase, List, ListItemButton, Popover, Typography } from '@mui/material'
+import { Box, ButtonBase, List, ListItemButton, Popover, Tooltip, Typography } from '@mui/material'
+import PlaceOutlinedIcon from '@mui/icons-material/PlaceOutlined'
 import UnfoldMoreIcon from '@mui/icons-material/UnfoldMore'
 import ChevronRightIcon from '@mui/icons-material/ChevronRight'
 import PropTypes from 'prop-types'
 import { setContexto } from '../../features/contexto/contextoSlice'
 import useContexto from '../../hooks/useContexto'
 import useMisPermisos from '../../hooks/useMisPermisos'
-import { colores, esquinas, iconos, letra, sombras } from '../../tema/nombres'
+import { colores, esquinas, iconos, letra, medidas, sombras } from '../../tema/nombres'
+
+const recorte = { maxWidth: '100%', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }
 
 const Columna = ({ titulo, opciones, idSeleccionado, campoId, campoNombre, onElegir, vacio }) => (
 	<Box sx={{ minWidth: 200, flex: 1, borderRight: { sm: `1px solid ${colores.linea}` }, '&:last-of-type': { borderRight: 'none' } }}>
@@ -54,7 +59,7 @@ Columna.propTypes = {
 	vacio: PropTypes.string.isRequired,
 }
 
-const SelectorContexto = ({ soloPlaza = false, sinProceso = false }) => {
+const SelectorContexto = ({ soloPlaza = false, sinProceso = false, variante = 'campo' }) => {
 	const dispatch = useDispatch()
 	const asignado = useSelector((state) => state.user.place_service_process)
 	const { plaza, servicio, proceso } = useContexto()
@@ -85,14 +90,71 @@ const SelectorContexto = ({ soloPlaza = false, sinProceso = false }) => {
 		? [cargando ? 'Cargando plazas…' : error ? 'No se pudieron cargar las plazas' : sinAsignacion ? 'Sin plazas asignadas' : plazaVisible?.nombre_plaza || 'Selecciona una plaza']
 		: sinAsignacion ? ['Sin plazas asignadas'] : [plaza?.nombre_plaza, servicio?.nombre_servicio, sinProceso ? null : proceso?.nombre_proceso].filter(Boolean)
 
+	const accion = soloPlaza ? 'Cambiar plaza de seguimiento' : sinProceso ? 'Cambiar plaza y servicio' : 'Cambiar plaza, servicio y proceso'
+	const enBarra = variante === 'barra'
+	const compacta = variante === 'compacta'
+	const propsBoton = {
+		onClick: (e) => setAncla(e.currentTarget),
+		disabled: sinAsignacion || (soloPlaza && (cargando || error)),
+		'aria-haspopup': 'dialog',
+		// En el menú y en la barra, el nombre del botón dice también con qué se está trabajando.
+		'aria-label': variante === 'campo' ? accion : `${partes.join(', ')}. ${accion}`,
+	}
+
 	return (
 		<>
+			{variante === 'lateral' ? (
+				<ButtonBase
+					{...propsBoton}
+					title={partes.join(' · ')}
+					sx={{
+						width: '100%',
+						height: medidas.selectorLateral,
+						px: 1,
+						gap: 1.25,
+						justifyContent: 'flex-start',
+						borderRadius: esquinas.control,
+						border: `1px solid ${ancla ? colores.accion : colores.linea}`,
+						bgcolor: colores.tarjeta,
+						color: colores.tinta,
+						textAlign: 'left',
+						'&:hover': { borderColor: colores.borde },
+						'&.Mui-focusVisible': { outline: `2px solid ${colores.accion}`, outlineOffset: -2 },
+						'&.Mui-disabled': { color: colores.texto2 },
+					}}
+				>
+					<PlaceOutlinedIcon sx={{ fontSize: iconos.normal, color: colores.accion }} />
+					<Box component="span" sx={{ flex: 1, minWidth: 0, display: 'flex', flexDirection: 'column', lineHeight: 1.35 }}>
+						{partes.map((texto, i) => (
+							<Box component="span" key={`${i}-${texto}`} sx={{ ...recorte, fontSize: i === 0 ? letra.cuerpo : letra.nota, fontWeight: i === 0 ? 500 : 400, color: i === 0 ? 'inherit' : colores.texto2 }}>{texto}</Box>
+						))}
+					</Box>
+					{!sinAsignacion && <UnfoldMoreIcon sx={{ fontSize: iconos.chico, color: colores.texto3 }} />}
+				</ButtonBase>
+			) : compacta ? (
+				<Tooltip title={ancla ? '' : partes.join(' · ')} placement="right">
+					{/* Sin plazas no se apaga: un botón apagado no muestra su ayuda. */}
+					<ButtonBase
+						{...propsBoton}
+						disabled={false}
+						sx={{
+							width: 40,
+							height: 36,
+							borderRadius: esquinas.control,
+							border: `1px solid ${ancla ? colores.accion : colores.linea}`,
+							bgcolor: colores.tarjeta,
+							color: colores.accion,
+							'&:hover': { borderColor: colores.borde },
+							'&.Mui-focusVisible': { outline: `2px solid ${colores.accion}`, outlineOffset: -2 },
+						}}
+					>
+						<PlaceOutlinedIcon sx={{ fontSize: iconos.normal }} />
+					</ButtonBase>
+				</Tooltip>
+			) : (
 			<ButtonBase
-				onClick={(e) => setAncla(e.currentTarget)}
-				disabled={sinAsignacion || (soloPlaza && (cargando || error))}
-				aria-haspopup="dialog"
-				aria-label={soloPlaza ? 'Cambiar plaza de seguimiento' : sinProceso ? 'Cambiar plaza y servicio' : 'Cambiar plaza, servicio y proceso'}
-				title={partes.join(' › ')}
+				{...propsBoton}
+				title={partes.join(enBarra ? ' · ' : ' › ')}
 				sx={{
 					height: 36,
 					px: 1.5,
@@ -100,7 +162,8 @@ const SelectorContexto = ({ soloPlaza = false, sinProceso = false }) => {
 					maxWidth: '100%',
 					minWidth: 0,
 					borderRadius: esquinas.control,
-					border: `1px solid ${colores.linea}`,
+					border: `1px solid ${enBarra ? 'transparent' : colores.linea}`,
+					...(enBarra && { ml: -1.5 }), // sin marco: el texto queda alineado con el borde de la barra
 					color: colores.tinta,
 					fontSize: letra.cuerpo,
 					'&:hover': { backgroundColor: colores.banda },
@@ -121,7 +184,7 @@ const SelectorContexto = ({ soloPlaza = false, sinProceso = false }) => {
 							key={`${i}-${texto}`}
 							sx={{ display: 'flex', alignItems: 'center', minWidth: 0, flexShrink: i === 0 ? 0 : 1, maxWidth: i === 0 ? 180 : 'none' }}
 						>
-							{i > 0 && <ChevronRightIcon sx={{ fontSize: iconos.chico, color: colores.texto3, mx: 0.25 }} />}
+							{i > 0 && (enBarra ? <Box component="span" sx={{ color: colores.texto3, mx: 0.75 }}>·</Box> : <ChevronRightIcon sx={{ fontSize: iconos.chico, color: colores.texto3, mx: 0.25 }} />)}
 							<Box component="span" sx={{ whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis', fontWeight: i === 0 ? 500 : 400 }}>
 								{texto}
 							</Box>
@@ -130,14 +193,15 @@ const SelectorContexto = ({ soloPlaza = false, sinProceso = false }) => {
 				</Box>
 				{!sinAsignacion && <UnfoldMoreIcon sx={{ fontSize: iconos.chico, color: colores.texto3, ml: 0.5 }} />}
 			</ButtonBase>
+			)}
 
 			<Popover
 				open={Boolean(ancla)}
 				anchorEl={ancla}
 				onClose={() => setAncla(null)}
-				anchorOrigin={{ vertical: 'bottom', horizontal: 'left' }}
+				anchorOrigin={compacta ? { vertical: 'top', horizontal: 'right' } : { vertical: 'bottom', horizontal: 'left' }}
 				transformOrigin={{ vertical: 'top', horizontal: 'left' }}
-				slotProps={{ paper: { sx: { mt: 0.5, border: `1px solid ${colores.linea}`, boxShadow: sombras.menu, maxWidth: 'calc(100vw - 32px)' } } }}
+				slotProps={{ paper: { sx: { ...(compacta ? { ml: 1 } : { mt: 0.5 }), border: `1px solid ${colores.linea}`, boxShadow: sombras.menu, maxWidth: 'calc(100vw - 32px)' } } }}
 			>
 				<Box sx={{ display: 'flex', flexDirection: { xs: 'column', sm: 'row' } }}>
 					<Columna titulo="Plaza" opciones={plazas} idSeleccionado={plazaVisible?.id_plaza} campoId="id_plaza" campoNombre="nombre_plaza" onElegir={elegirPlaza} vacio="Sin plazas" />
@@ -150,6 +214,7 @@ const SelectorContexto = ({ soloPlaza = false, sinProceso = false }) => {
 }
 
 // sinProceso: pantallas que trabajan con todo el servicio y tienen su propio filtro de proceso (tablero de Gerente).
-SelectorContexto.propTypes = { soloPlaza: PropTypes.bool, sinProceso: PropTypes.bool }
+// variante: 'campo' (dentro de una pantalla), 'barra' (texto de la barra superior), 'lateral' y 'compacta' (menú lateral).
+SelectorContexto.propTypes = { soloPlaza: PropTypes.bool, sinProceso: PropTypes.bool, variante: PropTypes.oneOf(['campo', 'barra', 'lateral', 'compacta']) }
 
 export default SelectorContexto

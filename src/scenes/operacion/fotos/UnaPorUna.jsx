@@ -230,7 +230,7 @@ const UnaPorUna = ({ contexto, datosCargas, carga, cuenta, onCuenta, activa = tr
 						<EstadoPantalla
 							icono={SearchIcon}
 							titulo={datos.existe ? 'Esta cuenta no tiene visitas tuyas en este servicio' : 'No encontramos esa cuenta'}
-							descripcion={datos.existe ? 'Revisa el servicio elegido arriba. Las fotos solo se pueden agregar a una visita.' : 'Revisa la cuenta; escribe al menos 4 caracteres y elígela de la lista.'}
+							descripcion={datos.existe ? 'Revisa el servicio elegido en el selector. Las fotos solo se pueden agregar a una visita.' : 'Revisa la cuenta; escribe al menos 4 caracteres y elígela de la lista.'}
 						/>
 					) : (
 						<>

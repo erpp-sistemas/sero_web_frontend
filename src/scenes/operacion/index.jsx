@@ -318,7 +318,7 @@ const Operacion = () => {
 			</Box>
 		</Box>
 	) : (
-		'Gestores, visitas y alertas del día en el proceso que elijas arriba.'
+		'Gestores, visitas y alertas del día en el proceso que elijas en el selector.'
 	)
 
 	// Datos que necesitan las explicaciones de los chips y del orden (criterios que manda el backend).
@@ -347,7 +347,7 @@ const Operacion = () => {
 			<EstadoPantalla
 				icono={sinPlaza ? PlaceOutlinedIcon : error.status === 403 ? LockOutlinedIcon : ErrorOutlineIcon}
 				titulo={sinPlaza ? 'Operación aún no está disponible en esta plaza' : error.status === 403 ? 'No tienes acceso a este proceso' : 'No se pudo cargar la operación de hoy'}
-				descripcion={sinPlaza ? 'Por ahora solo funciona en Morelia. Elige otra plaza arriba.' : error.mensaje}
+				descripcion={sinPlaza ? 'Por ahora solo funciona en Morelia. Elige otra plaza en el selector.' : error.mensaje}
 				accion={!sinPlaza && error.status !== 403 ? <Button variant="outlined" onClick={() => { setError(null); cargar() }}>Reintentar</Button> : null}
 			/>
 		)

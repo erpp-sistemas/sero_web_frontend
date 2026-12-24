@@ -214,7 +214,7 @@ export const motivoSinPagos = (data, { periodo = 'este periodo' } = {}) => {
 	if (!data || Number(data.monto) > 0 || !data.motivo_vacio) return null
 	const ultimo = data.ultimo_pago ? `${data.ultimo_pago.slice(8, 10)}/${data.ultimo_pago.slice(5, 7)}/${data.ultimo_pago.slice(0, 4)}` : null
 	if (data.motivo_vacio === 'sin_pagos') return `Aún no hay pagos cargados de ${periodo}${ultimo ? ` · último pago cargado: ${ultimo}` : ''}`
-	if (data.motivo_vacio === 'sin_gestiones') return 'Este proceso no tiene visitas en el periodo; elige otro proceso arriba'
+	if (data.motivo_vacio === 'sin_gestiones') return 'Este proceso no tiene visitas en el periodo; elige otro proceso en el selector'
 	const n = Number(data.pagos_en_periodo) || 0
 	return `Hay ${new Intl.NumberFormat('es-MX').format(n)} ${n === 1 ? 'pago' : 'pagos'} en el periodo, pero ninguno con gestión válida`
 }

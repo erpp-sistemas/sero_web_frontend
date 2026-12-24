@@ -1,5 +1,5 @@
 // S02-H2.1: barra superior del diseño nuevo (docs/DESIGN.md › Barra superior).
-// Izquierda: selector de contexto (o el título del mapa en /map/:place_id). Derecha: buscador y campana (la persona, abajo en el menú lateral).
+// Izquierda: con qué se trabaja, "Plaza · Servicio · Proceso"; al tocarlo abre el mismo selector del menú lateral (S13-2b). En /map/:place_id, el título del mapa. Derecha: buscador y campana (la persona, abajo en el menú lateral).
 // Siempre visible: Armazon.jsx la deja fuera de la zona que se desplaza (2026-12-22).
 // Sigue el tema elegido (S13; en el mapa de una plaza, siempre claro). Campana autenticada para SOS y tickets según permisos vigentes.
 import PropTypes from 'prop-types'
@@ -12,21 +12,17 @@ import ArrowBackIcon from '@mui/icons-material/ArrowBack'
 import Profile from '../Topbar/Profile'
 import Notifications from '../notifications/Notifications'
 import SelectorContexto from './SelectorContexto'
+import { contextoDe } from './contextoPantalla'
 import BuscadorPantallas from './BuscadorPantallas'
 import { useHoja } from '../../tema/hojas'
 import { colores, fuentes, letra, medidas } from '../../tema/nombres'
-
-// Selector de contexto Plaza › Servicio › Proceso de la barra superior. Solo en las pantallas rehechas que lo usan:
-// las viejas tienen su propio selector y mostrarían valores distintos (regla en docs/DESIGN.md › Barra superior).
-// Al rehacer una pantalla, se le quita su selector y se agrega aquí su ruta.
-const RUTAS_CON_SELECTOR_CONTEXTO = ['/operacion', '/operacion/gestor/', '/operacion/descargas', '/operacion/desempeno', '/operacion/desempeno/gestor/', '/operacion/fotos', '/operacion/posiciones', '/administracion/auditoria-evidencia', '/pagos-validos-beta', '/tablero/gerente'] // S05-H5.1, H5.2 (por prefijo), H5.5, H5.6, H5.7, H5.9, H5.14, Auditoría de evidencia y S06 Pagos válidos (beta)
-const usaSelector = (ruta) => RUTAS_CON_SELECTOR_CONTEXTO.some((r) => (r.endsWith('/') ? ruta.startsWith(r) : ruta === r))
 
 const BarraSuperior = ({ pantallas, esMovil, onAbrirMenu }) => {
 	const location = useLocation()
 	const tema = useHoja()
 	const mapa = useSelector((state) => state.plaza_mapa)
 	const enMapa = location.pathname === `/map/${mapa.place_id}`
+	const { usa, sinProceso } = contextoDe(location.pathname) // en las demás pantallas no se muestra: dirían otra plaza
 
 	return (
 		<Box
@@ -75,7 +71,7 @@ const BarraSuperior = ({ pantallas, esMovil, onAbrirMenu }) => {
 						</Typography>
 					</Box>
 				) : (
-					usaSelector(location.pathname) && <SelectorContexto sinProceso={location.pathname === '/tablero/gerente'} />
+					usa && <SelectorContexto variante="barra" sinProceso={sinProceso} />
 				)}
 			</Box>
 

@@ -213,7 +213,7 @@ const DetalleGestor = () => {
 			<EstadoPantalla
 				icono={error.status === 404 ? PersonOffOutlinedIcon : error.status === 403 ? LockOutlinedIcon : ErrorOutlineIcon}
 				titulo={titulos[error.status] ?? 'No se pudo cargar el detalle del gestor'}
-				descripcion={error.status === 404 ? 'O no está a tu cargo. Revisa el proceso elegido arriba.' : error.mensaje}
+				descripcion={error.status === 404 ? 'O no está a tu cargo. Revisa el proceso elegido en el selector.' : error.mensaje}
 				accion={[0, 500].includes(error.status) || !titulos[error.status] ? <Button variant="outlined" onClick={() => { setError(null); cargar() }}>Reintentar</Button> : null}
 			/>
 		)

@@ -154,7 +154,7 @@ const TableroGerente = () => {
 		contenido = (
 			<EstadoPantalla icono={fallo.status === 409 ? PlaceOutlinedIcon : LockOutlinedIcon}
 				titulo={fallo.codigo === 'plaza_no_disponible' ? 'El tablero aún no está disponible en esta plaza' : fallo.codigo === 'sin_padron' ? 'Este servicio todavía no tiene cuentas' : 'No tienes acceso'}
-				descripcion={fallo.codigo ? `${fallo.mensaje} Elige otra plaza o servicio arriba.` : fallo.mensaje} />
+				descripcion={fallo.codigo ? `${fallo.mensaje} Elige otra plaza o servicio en el selector.` : fallo.mensaje} />
 		)
 	} else {
 		contenido = (

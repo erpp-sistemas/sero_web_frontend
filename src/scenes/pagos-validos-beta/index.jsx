@@ -380,7 +380,7 @@ const PagosValidosBeta = () => {
 					<EstadoPantalla
 						icono={error.status === 403 ? LockOutlinedIcon : ErrorOutlineIcon}
 						titulo={error.status === 409 ? 'Pagos válidos (beta) aún no está disponible en esta plaza' : 'No se pudo calcular'}
-						descripcion={error.status === 409 ? 'Por ahora funciona solo en las plazas donde ya está Operación. Elige otra plaza en el selector de arriba.' : error.mensaje}
+						descripcion={error.status === 409 ? 'Por ahora funciona solo en las plazas donde ya está Operación. Elige otra plaza en el selector.' : error.mensaje}
 						accion={error.status >= 500 || error.status === 0 ? <Button variant="outlined" onClick={() => { pedida.current = null; setError(null); setDatos(null) }}>Reintentar</Button> : null}
 					/>
 				)}

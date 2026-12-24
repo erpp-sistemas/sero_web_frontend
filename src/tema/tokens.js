@@ -318,4 +318,5 @@ export const medidas = {
 	menuAbierto: 232,
 	menuCerrado: 64,
 	barra: 56,
+	selectorLateral: 72, // tres renglones: plaza, servicio y proceso
 }

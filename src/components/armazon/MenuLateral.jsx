@@ -1,5 +1,5 @@
 // S02-H2.1 / S13-2a: menú lateral (docs/DESIGN.md › Menú lateral): ícono por sección, la sección de la pantalla actual marcada
-// aunque esté cerrada y la persona abajo. Solo cambia cómo se ve: orden, nombres, rutas y permisos llegan en `grupos`.
+// aunque esté cerrada y la persona abajo. S13-2b: arriba, el selector de plaza, servicio y proceso. Solo cambia cómo se ve: orden, nombres, rutas y permisos llegan en `grupos`.
 // Muestra los mismos menús que el menú anterior (/MenusUserId). 232px abierto, 64px cerrado; en celular, panel deslizable.
 import { useEffect, useMemo, useRef, useState } from 'react'
 import PropTypes from 'prop-types'
@@ -11,6 +11,7 @@ import KeyboardDoubleArrowRightIcon from '@mui/icons-material/KeyboardDoubleArro
 import ExpandMoreIcon from '@mui/icons-material/ExpandMore'
 import Profile from '../Topbar/Profile'
 import IconoMenu from './IconoMenu'
+import LugarContexto from './LugarContexto'
 import Logo from '../../tema/Logo' // S13
 import { useHoja } from '../../tema/hojas'
 import { colores, esquinas, fuentes, iconos, letra, medidas, sombras } from '../../tema/nombres'
@@ -116,6 +117,8 @@ const ContenidoMenu = ({ grupos, cargando, error, cerrado, onAlternar, onIr, esA
 					</Tooltip>
 				)}
 			</Box>
+
+			<LugarContexto compacto={cerrado} />
 
 			<Box
 				ref={nav}

@@ -269,7 +269,7 @@ const Desempeno = () => {
 			<EstadoPantalla
 				icono={sinPlaza ? PlaceOutlinedIcon : error.status === 403 ? LockOutlinedIcon : ErrorOutlineIcon}
 				titulo={sinPlaza ? 'Operación aún no está disponible en esta plaza' : error.status === 403 ? 'No tienes acceso a este proceso' : error.status === 400 ? 'Revisa el periodo' : 'No se pudo cargar el desempeño'}
-				descripcion={sinPlaza ? 'Por ahora solo funciona en Morelia. Elige otra plaza arriba.' : error.mensaje}
+				descripcion={sinPlaza ? 'Por ahora solo funciona en Morelia. Elige otra plaza en el selector.' : error.mensaje}
 				accion={!sinPlaza && error.status !== 403 && error.status !== 400 ? <Button variant="outlined" onClick={cargar}>Reintentar</Button> : null}
 			/>
 		)
