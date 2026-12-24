@@ -203,6 +203,7 @@ const PagosValidosBeta = () => {
 		eligio.current = false
 		const nueva = { plaza: plaza.id_plaza, servicio: servicio.id_servicio, desde, hasta, dias: diasElegidos, procesos: [...procesos].sort((a, b) => a - b).join(',') }
 		const clave = `${nueva.plaza}|${nueva.servicio}|${nueva.procesos}|${nueva.dias}|${nueva.desde}|${nueva.hasta}`
+		if (url.q) Object.assign(nueva, { foco: 'todos', q: url.q }) // S13-2b: se sigue buscando la misma cuenta al cambiar de mes
 		if (clave === datos?.clave) { setDatos(null); pedida.current = null } // "Calcular" otra vez: vuelve a pedir
 		setBusqueda(new URLSearchParams(Object.entries(nueva).map(([k, v]) => [k, String(v)])), { replace: false })
 	}
@@ -255,6 +256,7 @@ const PagosValidosBeta = () => {
 		return delFoco.filter((g) => (!url.falta || g.falta.includes(url.falta)) && (!rev || g.revision === rev)
 			&& (!q || g.cuenta.toUpperCase().includes(q) || String(g.propietario ?? '').toUpperCase().includes(q)))
 	}, [delFoco, url.falta, url.rev, url.q])
+	const sinEsaCuenta = Boolean(url.q.trim()) && foco === 'todos' && !url.falta && !url.rev && delFoco.length > 0
 	const pagina = Math.min(url.p, Math.max(0, Math.ceil(visibles.length / POR_PAGINA) - 1))
 	const paginaFilas = visibles.slice(pagina * POR_PAGINA, (pagina + 1) * POR_PAGINA)
 	const incompletos = focos.find((f) => f.clave === 'incompletos')?.n ?? 0
@@ -453,7 +455,7 @@ const PagosValidosBeta = () => {
 							{avisoCambios && <Alert severity="info" onClose={() => setAvisoCambios(null)} sx={{ mb: 1.5 }} role="status">{avisoCambios}</Alert>}
 
 							{visibles.length === 0 ? (
-								<EstadoPantalla dentro icono={PaidOutlinedIcon} titulo={delFoco.length ? 'Nada con ese filtro' : 'Nada en este foco'} descripcion={delFoco.length ? 'Quita la búsqueda o los filtros de lo que falta y de las fotos.' : 'No hay pagos en este estado para el periodo elegido.'} />
+								<EstadoPantalla dentro icono={PaidOutlinedIcon} titulo={sinEsaCuenta ? `Nada con “${url.q.trim()}” en este periodo` : delFoco.length ? 'Nada con ese filtro' : 'Nada en este foco'} descripcion={sinEsaCuenta ? 'No tiene pagos entre esas fechas. Elige otro mes y presiona Calcular: la búsqueda se conserva.' : delFoco.length ? 'Quita la búsqueda o los filtros de lo que falta y de las fotos.' : 'No hay pagos en este estado para el periodo elegido.'} />
 							) : (
 								<>
 								<TableContainer sx={visibles.length > POR_PAGINA ? tablaEnTarjeta : tablaAlFinal}>
