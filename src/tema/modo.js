@@ -2,9 +2,9 @@
 // El script de index.html lee CLAVE_ULTIMO para pintar el fondo antes de que cargue la web: si cambia la clave, cámbiala allá.
 import { createContext, useContext } from 'react'
 
-// Quién puede elegir tema: 'superadmin' hasta terminar la etapa 3 (decisión D5), luego 'todos'. 'nadie' lo apaga: el selector
-// desaparece y toda la web vuelve a claro.
-export const QUIEN_ELIGE_TEMA = 'superadmin'
+// Quién puede elegir tema: 'todos' desde que terminó la etapa 3 (decisión D5). 'superadmin' lo limita a ese rol y 'nadie' lo
+// apaga: el selector desaparece y toda la web vuelve a claro. En los dos casos se conserva lo que cada persona eligió.
+export const QUIEN_ELIGE_TEMA = 'todos'
 
 const ID_SUPERADMIN = 1
 export const puedeElegirTema = (idRol, quien = QUIEN_ELIGE_TEMA) => quien === 'todos' || (quien === 'superadmin' && Number(idRol) === ID_SUPERADMIN)
@@ -32,8 +32,8 @@ const escribir = (clave, valor) => {
 // La última que se usó en este navegador: la que se ve en el inicio de sesión y mientras se sabe quién entró.
 export const leerUltima = () => (QUIEN_ELIGE_TEMA === 'nadie' ? 'claro' : leer(CLAVE_ULTIMO) ?? 'claro')
 export const guardarUltima = (preferencia) => escribir(CLAVE_ULTIMO, preferencia)
-// Quien puede elegir y todavía no lo ha hecho, empieza en "Sistema".
-export const leerPreferencia = (idUsuario) => leer(claveDe(idUsuario)) ?? 'sistema'
+// Quien todavía no ha elegido empieza en Claro, aunque su computadora esté en oscuro (decisión del usuario, 2026-12-24).
+export const leerPreferencia = (idUsuario) => leer(claveDe(idUsuario)) ?? 'claro'
 export const guardarPreferencia = (idUsuario, preferencia) => escribir(claveDe(idUsuario), preferencia)
 
 export const modoDe = (preferencia, sistemaOscuro) => (preferencia === 'oscuro' || (preferencia === 'sistema' && sistemaOscuro) ? 'oscuro' : 'claro')

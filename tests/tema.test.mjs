@@ -3,7 +3,7 @@ import test from 'node:test'
 import assert from 'node:assert/strict'
 import fs from 'node:fs'
 import { temas } from '../src/tema/tokens.js'
-import { CLAVE_ULTIMO, modoDe, puedeElegirTema } from '../src/tema/modo.js'
+import { CLAVE_ULTIMO, guardarPreferencia, leerPreferencia, modoDe, puedeElegirTema } from '../src/tema/modo.js'
 
 const { claro, oscuro, anterior } = temas
 const leer = (ruta) => fs.readFileSync(new URL(`../${ruta}`, import.meta.url), 'utf8')
@@ -43,10 +43,25 @@ test('dorado y gris de las gráficas llegan a 3:1', () => {
 })
 
 test('quién puede elegir tema y qué tema toca', () => {
-	assert.equal(puedeElegirTema(1), true)
-	assert.equal(puedeElegirTema(3), false)
-	assert.equal(puedeElegirTema(null), false)
+	for (const rol of [1, 2, 3, 4, 5, null]) assert.equal(puedeElegirTema(rol), true)
+	assert.deepEqual([puedeElegirTema(1, 'superadmin'), puedeElegirTema(3, 'superadmin')], [true, false])
 	assert.equal(puedeElegirTema(1, 'nadie'), false)
-	assert.equal(puedeElegirTema(3, 'todos'), true)
 	assert.deepEqual([modoDe('claro', true), modoDe('oscuro', false), modoDe('sistema', true), modoDe('sistema', false)], ['claro', 'oscuro', 'oscuro', 'claro'])
+})
+
+test('quien no ha elegido empieza en claro y quien ya eligió conserva lo suyo', () => {
+	const guardado = new Map()
+	globalThis.localStorage = { getItem: (k) => guardado.get(k) ?? null, setItem: (k, v) => guardado.set(k, v) }
+	try {
+		guardado.set(CLAVE_ULTIMO, 'sistema') // lo último que se usó en el navegador no cuenta como elección de esta persona
+		assert.equal(leerPreferencia(329), 'claro')
+		for (const tema of ['oscuro', 'sistema', 'claro']) {
+			guardarPreferencia(329, tema)
+			assert.equal(leerPreferencia(329), tema)
+		}
+		guardarPreferencia(329, 'oscuro')
+		assert.equal(leerPreferencia(330), 'claro')
+	} finally {
+		delete globalThis.localStorage
+	}
 })

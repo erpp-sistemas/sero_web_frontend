@@ -38,8 +38,8 @@ const Armazon = ({ children }) => {
 	const { grupos, cargando, error } = useMenusUsuario(usuario.user_id)
   const { puede, tiene, idRol, cargando: cargandoPermisos } = useMisPermisos()
 	useEffect(() => {
-		if (idRol != null) reconocer(usuario.user_id, puedeElegirTema(idRol))
-	}, [idRol, usuario.user_id, reconocer])
+		if (!cargandoPermisos && usuario.user_id) reconocer(usuario.user_id, puedeElegirTema(idRol))
+	}, [cargandoPermisos, idRol, usuario.user_id, reconocer])
   const dispositivos = tiene('dispositivos.update') && [1, 4].includes(idRol)
   const seguimiento = puede('seguimiento', 'read')
   const sos = tiene('sos.read') && [1, 4].includes(idRol)
