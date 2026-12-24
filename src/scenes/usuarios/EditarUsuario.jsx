@@ -48,6 +48,8 @@ import {
 	cambiarAccesoAppRequest,
 	cambiarEstadoUsuarioRequest,
 	cambiarFotoUsuarioRequest,
+	capturarFechaBajaRequest,
+	corregirMovimientoRequest,
 	crearUsuarioRequest,
 	editarUsuarioRequest,
 	listarUsuariosRequest,
@@ -58,11 +60,14 @@ import {
 	sugerenciasUsuarioRequest,
 } from '../../api/usuariosAdmin'
 import { Campo, ChipEstado, EncabezadoPagina, EsqueletoCampos, EstadoPantalla } from './componentes/comunes'
-import { claveAlcance, estiloInput, focoVisible, nombreCompleto } from './componentes/utilidades'
+import { claveAlcance, estiloInput, fechaCorta, focoVisible, nombreCompleto } from './componentes/utilidades'
 import ArbolAlcance from './componentes/ArbolAlcance'
 import AsignacionesInexistentes from './componentes/AsignacionesInexistentes'
 import AvisoCambiosSinGuardar from './componentes/AvisoCambiosSinGuardar'
 import ExcepcionesPermisos from './componentes/ExcepcionesPermisos'
+import DialogoFecha from './componentes/DialogoFecha'
+import HistorialMovimientos from './componentes/HistorialMovimientos'
+import TipoCuenta from './componentes/TipoCuenta'
 
 // Superadmin (1) y Sistemas (9): solo un Superadmin los asigna o edita (el servidor responde 403).
 const ROLES_SOLO_SUPERADMIN = [1, 9]
@@ -214,7 +219,8 @@ const EditarUsuario = () => {
 	const [aviso, setAviso] = useState(null) // { tipo, texto }
 	const [fotoPrevia, setFotoPrevia] = useState(null)
 	const [subiendoFoto, setSubiendoFoto] = useState(false)
-	const [dialogo, setDialogo] = useState(null) // 'desactivar' | 'activar' | 'app' | 'quitar_app' | 'copiar'
+	const [dialogo, setDialogo] = useState(null) // 'desactivar' | 'activar' | 'fecha_baja' | 'corregir' | 'app' | 'quitar_app' | 'copiar'
+	const [porCorregir, setPorCorregir] = useState(null) // S07-f: renglón del historial
 	const [intento, setIntento] = useState(0)
 	const [sugerencia, setSugerencia] = useState(null) // { correo_sugerido, parecidos, parecidos_fuera_de_alcance }
 	const [generada, setGenerada] = useState(0) // cambia al generar una contraseña (vuelve a montar el campo, visible)
@@ -401,6 +407,12 @@ const EditarUsuario = () => {
 		...(form.foto ? { foto: form.foto } : {}),
 	})
 
+	// S07-g: solo se refresca el tipo, para no perder lo que se esté editando en la ficha.
+	const tipoGuardado = async (texto) => {
+		const { data } = await obtenerUsuarioRequest(idUsuario)
+		setOriginal((o) => (o ? { ...o, tipo_cuenta: data.tipo_cuenta } : o))
+		setAviso({ tipo: 'success', texto })
+	}
 	const recargar = async () => {
 		const { data } = await obtenerUsuarioRequest(idUsuario)
 		const alc = new Set(data.alcance.map((a) => claveAlcance(a.id_plaza, a.id_servicio, a.id_proceso)))
@@ -460,22 +472,33 @@ const EditarUsuario = () => {
 		if (texto) setAviso({ tipo: texto.includes('No se pudo') || texto.includes('no se sincroniza') ? 'warning' : 'success', texto, recienCreado: location.state?.recienCreado ?? null })
 	}, [location.state])
 
-	const cambiarEstado = async (activo) => {
+	// S07-f: los errores (p. ej. una fecha que no cuadra) se ven dentro del diálogo, que sigue abierto.
+	const cambiarEstado = async (activo, datos) => {
 		setGuardando(true)
 		try {
-			const { data } = await cambiarEstadoUsuarioRequest(idUsuario, activo)
+			const { data } = await cambiarEstadoUsuarioRequest(idUsuario, activo, datos)
 			await recargar()
 			const fallo = data.app?.estado === 'fallo'
 			setAviso({
 				tipo: fallo ? 'warning' : 'success',
-				texto: `${activo ? 'Usuario activado. Revisa su acceso a la web antes de avisarle.' : 'Usuario desactivado.'}${textoApp(data.app)}`,
+				texto: `${activo ? `Usuario activado, con reingreso el ${fechaCorta(data.fecha)}. Revisa su acceso a la web antes de avisarle.` : `Usuario desactivado, con baja el ${fechaCorta(data.fecha)}.`}${textoApp(data.app)}`,
 				reintentarApp: fallo,
 			})
-		} catch (error) {
-			setAviso({ tipo: 'error', texto: mensajeDeError(error) })
+			setDialogo(null)
 		} finally {
 			setGuardando(false)
+		}
+	}
+
+	const guardarFecha = async (pedir, texto) => {
+		setGuardando(true)
+		try {
+			await pedir()
+			await recargar()
+			setAviso({ tipo: 'success', texto })
 			setDialogo(null)
+		} finally {
+			setGuardando(false)
 		}
 	}
 
@@ -632,6 +655,9 @@ const EditarUsuario = () => {
 	const motivoWeb = motivoSoloLectura ?? (esPropio ? 'No puedes quitarte tu propio acceso a la web.' : null)
 	const motivoApp = motivoSoloLectura
 
+	// S07-f: capturar y corregir fechas pide lo mismo que desactivar.
+	const puedeFechar = !esNuevo && Boolean(original) && misPermisos.puede('usuarios', 'deactivate') && !fueraDeNivel
+
 	const acciones =
 		// S02-H2.6: activar y desactivar piden usuarios.deactivate (decisión 5; lo tiene quien tenía usuarios.update)
 		!esNuevo && original && misPermisos.puede('usuarios', 'deactivate') && !fueraDeNivel ? (
@@ -671,6 +697,7 @@ const EditarUsuario = () => {
 							<Box component="span" sx={{ display: 'inline-flex', gap: 1, alignItems: 'center', flexWrap: 'wrap' }}>
 								<ChipEstado tipo={original.activo ? 'exito' : 'neutro'}>{original.activo ? 'Activo' : 'Inactivo'}</ChipEstado>
 								<span>{original.usuario || 'Sin usuario de acceso'}</span>
+								{!original.activo && <span>{original.fecha_baja ? `Baja: ${fechaCorta(original.fecha_baja)}` : 'Sin fecha de baja'}</span>}
 								{soloLectura && <ChipEstado tipo="info">Solo lectura</ChipEstado>}
 							</Box>
 						) : null
@@ -703,8 +730,16 @@ const EditarUsuario = () => {
 				)}
 
 				{!estadoPantalla && desactivada && (
-					<Alert severity="warning" sx={{ mb: 2 }}>
-						Esta persona está desactivada. Actívala para hacer cambios.
+					<Alert
+						severity="warning"
+						sx={{ mb: 2, '& .MuiAlert-action': { alignItems: 'center' } }}
+						action={
+							!original.fecha_baja && puedeFechar ? (
+								<Button color="inherit" size="small" onClick={() => setDialogo('fecha_baja')}>Capturar fecha de baja</Button>
+							) : undefined
+						}
+					>
+						{original.fecha_baja ? `Dada de baja: su último día fue el ${fechaCorta(original.fecha_baja)}.` : 'Dada de baja sin fecha.'} Actívala para hacer cambios.
 					</Alert>
 				)}
 				{!estadoPantalla && !desactivada && fueraDeNivel && (
@@ -1034,6 +1069,13 @@ const EditarUsuario = () => {
 									<Typography sx={{ fontSize: letra.cuerpo, color: colores.texto2 }}>Elige un rol para ver sus permisos.</Typography>
 								)}
 							</Seccion>
+							{!esNuevo && original?.tipo_cuenta && (
+								<TipoCuenta key={original.id_usuario} idUsuario={original.id_usuario} cuenta={original.tipo_cuenta} onGuardado={tipoGuardado}
+									puedeCambiar={misPermisos.puede('tipo_cuenta', 'update') && (original.id_rol !== 1 || misPermisos.idRol === 1)} />
+							)}
+							{!esNuevo && original && (
+								<HistorialMovimientos persona={original} puedeCorregir={puedeFechar} onCorregir={(m2) => { setPorCorregir(m2); setDialogo('corregir') }} />
+							)}
 						</Box>
 
 						{/* Resumen lateral */}
@@ -1079,24 +1121,43 @@ const EditarUsuario = () => {
 				)}
 
 				<AvisoCambiosSinGuardar activo={hayCambios} salidaPermitida={salidaPermitida} />
-				<DialogoConfirmar
+				<DialogoFecha
 					abierto={dialogo === 'desactivar'}
 					titulo="¿Desactivar a esta persona?"
 					texto="Ya no podrá entrar a la web ni a la app móvil, y su sesión dejará de servir. No se borra nada: la puedes volver a activar."
+					etiqueta="Fecha de baja (último día)"
 					confirmar="Desactivar"
 					peligro
-					ocupado={guardando}
 					onCerrar={() => setDialogo(null)}
-					onConfirmar={() => cambiarEstado(false)}
+					onConfirmar={(datos) => cambiarEstado(false, datos)}
 				/>
-				<DialogoConfirmar
+				<DialogoFecha
 					abierto={dialogo === 'activar'}
 					titulo="¿Activar a esta persona?"
-					texto="Vuelve a aparecer como activa. Su acceso a la web y a la app se revisa aparte, en la sección 4."
+					texto={`Vuelve a aparecer como activa. Su acceso a la web y a la app se revisa aparte, en la sección 4.${original && !original.activo && !original.fecha_baja ? ' No tiene fecha de baja: si la sabes, cancela y captúrala primero.' : ''}`}
+					etiqueta="Fecha de reingreso (primer día)"
 					confirmar="Activar"
-					ocupado={guardando}
 					onCerrar={() => setDialogo(null)}
-					onConfirmar={() => cambiarEstado(true)}
+					onConfirmar={(datos) => cambiarEstado(true, datos)}
+				/>
+				<DialogoFecha
+					abierto={dialogo === 'fecha_baja'}
+					titulo="Capturar fecha de baja"
+					texto="Escribe el último día que esta persona estuvo en la empresa. Queda anotado quién la capturó."
+					etiqueta="Fecha de baja (último día)"
+					confirmar="Guardar fecha"
+					onCerrar={() => setDialogo(null)}
+					onConfirmar={(datos) => guardarFecha(() => capturarFechaBajaRequest(idUsuario, datos), `Fecha de baja guardada: ${fechaCorta(datos.fecha)}.`)}
+				/>
+				<DialogoFecha
+					abierto={dialogo === 'corregir'}
+					titulo={porCorregir?.tipo === 'reingreso' ? 'Corregir fecha de reingreso' : 'Corregir fecha de baja'}
+					texto="La fecha anterior no se borra: queda en el historial como lo que decía antes."
+					etiqueta={porCorregir?.tipo === 'reingreso' ? 'Fecha de reingreso (primer día)' : 'Fecha de baja (último día)'}
+					inicial={porCorregir?.fecha}
+					confirmar="Guardar fecha"
+					onCerrar={() => setDialogo(null)}
+					onConfirmar={(datos) => guardarFecha(() => corregirMovimientoRequest(idUsuario, porCorregir.id_movimiento, datos), `Fecha corregida: ${fechaCorta(datos.fecha)}.`)}
 				/>
 				<DialogoConfirmar
 					abierto={dialogo === 'quitar_app'}

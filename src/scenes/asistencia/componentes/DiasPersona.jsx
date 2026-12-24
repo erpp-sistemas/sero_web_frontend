@@ -8,6 +8,7 @@ import LockOutlinedIcon from '@mui/icons-material/LockOutlined'
 import { Cifra, Tarjeta } from '../../../components/piezas'
 import { mensajeDeError } from '../../../api/usuariosAdmin'
 import { EsqueletoTabla, EstadoPantalla } from '../../usuarios/componentes/comunes'
+import { textoVigencia } from '../../usuarios/componentes/utilidades'
 import Correccion from './Correccion'
 import DialogoPedir from './DialogoPedir'
 import PanelDia from './PanelDia'
@@ -48,6 +49,12 @@ const DiasPersona = ({ periodo, onPeriodo, pedirPersona, pedirDia, pedirCorrecci
 			<Box sx={{ mb: 2 }}><Periodo {...periodo} onCambiar={onPeriodo} /></Box>
 			{aviso && <Alert severity="success" role="status" sx={{ mb: 2 }} onClose={() => setAviso('')}>{aviso}</Alert>}
 			{pendientes.size > 0 && propia && <Alert severity="info" sx={{ mb: 2 }}>{pendientes.size === 1 ? 'Tienes 1 corrección en espera' : `Tienes ${pendientes.size} correcciones en espera`} en este periodo. {d.quien_decide}.</Alert>}
+			{d?.persona.sin_jornada.map((v) => (
+				<Alert key={v.desde} severity="info" sx={{ mb: 2 }}>
+					{propia ? 'No llevas' : 'No lleva'} registro de jornada {textoVigencia(v)}: {v.motivo}. En esas fechas no se marcan faltas; lo que se haya checado se muestra igual.
+				</Alert>
+			))}
+			{d && d.persona.tipo !== 'persona' && <Alert severity="info" sx={{ mb: 2 }}>Cuenta de {d.persona.tipo === 'prueba' ? 'prueba' : 'sistema o integración'}: no se cuenta en Asistencia ni entra en su reporte.</Alert>}
 			{error ? (
 				<EstadoPantalla icono={error.status === 403 ? LockOutlinedIcon : ErrorOutlineIcon} titulo={error.status === 403 ? 'No puedes ver a esta persona' : 'No se pudo cargar'} descripcion={error.mensaje} accion={error.status === 403 ? null : <Button variant="outlined" onClick={cargar}>Reintentar</Button>} />
 			) : (

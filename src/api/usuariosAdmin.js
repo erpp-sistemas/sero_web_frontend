@@ -8,7 +8,7 @@ export const obtenerMiMenuRequest = () => axios.get('/me/menu')
 
 export const obtenerCatalogosUsuariosRequest = () => axios.get('/admin/usuarios/catalogos')
 
-export const listarUsuariosRequest = ({ buscar, idRol, idPlaza, estado, sinApp, sinPlazas } = {}) =>
+export const listarUsuariosRequest = ({ buscar, idRol, idPlaza, estado, sinApp, sinPlazas, sinFecha, tipo } = {}) =>
 	axios.get('/admin/usuarios', {
 		params: {
 			...(buscar ? { buscar } : {}),
@@ -16,6 +16,8 @@ export const listarUsuariosRequest = ({ buscar, idRol, idPlaza, estado, sinApp, 
 			...(idPlaza ? { id_plaza: idPlaza } : {}),
 			...(sinApp ? { sin_app: '1' } : {}),
 			...(sinPlazas ? { sin_plazas: '1' } : {}),
+			...(sinFecha ? { sin_fecha: '1' } : {}),
+			...(tipo ? { tipo } : {}),
 			estado: estado || 'activo',
 		},
 	})
@@ -26,7 +28,17 @@ export const crearUsuarioRequest = (datos) => axios.post('/admin/usuarios', dato
 
 export const editarUsuarioRequest = (id, datos) => axios.put(`/admin/usuarios/${id}`, datos)
 
-export const cambiarEstadoUsuarioRequest = (id, activo) => axios.patch(`/admin/usuarios/${id}/estado`, { activo })
+// S07-f: { fecha, comentario } de la baja o del reingreso.
+export const cambiarEstadoUsuarioRequest = (id, activo, datos = {}) => axios.patch(`/admin/usuarios/${id}/estado`, { activo, ...datos })
+// Capturar (o corregir) la fecha de baja de una cuenta apagada, y corregir un renglón del historial.
+export const capturarFechaBajaRequest = (id, datos) => axios.put(`/admin/usuarios/${id}/fecha-baja`, datos)
+export const corregirMovimientoRequest = (id, idMovimiento, datos) => axios.put(`/admin/usuarios/${id}/movimientos/${idMovimiento}`, datos)
+
+// S07-g: tipo de cuenta { tipo } y vigencias de "No lleva registro de jornada" { desde, hasta, motivo }.
+export const guardarTipoCuentaRequest = (id, datos) => axios.put(`/admin/usuarios/${id}/tipo-cuenta`, datos)
+export const crearVigenciaRequest = (id, datos) => axios.post(`/admin/usuarios/${id}/sin-jornada`, datos)
+export const cambiarVigenciaRequest = (id, idVigencia, datos) => axios.put(`/admin/usuarios/${id}/sin-jornada/${idVigencia}`, datos)
+export const anularVigenciaRequest = (id, idVigencia) => axios.post(`/admin/usuarios/${id}/sin-jornada/${idVigencia}/anular`, {})
 
 // La foto de una persona que ya existe se guarda sola, al subirla (docs/decisiones/usuarios-foto-y-asignaciones-inexistentes.md).
 export const cambiarFotoUsuarioRequest = (id, foto) => axios.put(`/admin/usuarios/${id}/foto`, { foto })

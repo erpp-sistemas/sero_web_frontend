@@ -25,3 +25,9 @@ export const nombreCompleto = (u) =>
 	[u?.nombre, u?.apellido_paterno, u?.apellido_materno].map((p) => (p ?? '').trim()).filter(Boolean).join(' ')
 
 export const claveAlcance = (p, s, pr) => `${p}-${s}-${pr}`
+
+// S07-f: fechas 'AAAA-MM-DD'. "Hoy" es el de México (regla 11).
+export const hoyMx = () => new Intl.DateTimeFormat('en-CA', { timeZone: 'America/Mexico_City' }).format(new Date())
+export const fechaCorta = (f) => (f ? `${f.slice(8, 10)}/${f.slice(5, 7)}/${f.slice(0, 4)}` : '')
+// S07-g: una vigencia { desde, hasta } en palabras.
+export const textoVigencia = ({ desde, hasta }) => (hasta ? `del ${fechaCorta(desde)} al ${fechaCorta(hasta)}` : `desde el ${fechaCorta(desde)}`)

@@ -1,0 +1,82 @@
+// S07-f: pedir la fecha de baja o de reingreso (hoy por defecto, editable, nunca futura) con un comentario opcional.
+// El error del servidor se muestra dentro del diálogo, sin perder lo escrito.
+import { useEffect, useState } from 'react'
+import PropTypes from 'prop-types'
+import { Alert, Button, Dialog, DialogActions, DialogContent, DialogTitle, TextField, Typography } from '@mui/material'
+import { colores, letra } from '../../../tema/nombres'
+import { mensajeDeError } from '../../../api/usuariosAdmin'
+import { hoyMx } from './utilidades'
+
+const DialogoFecha = ({ abierto, titulo, texto, etiqueta, inicial, confirmar, peligro, onCerrar, onConfirmar }) => {
+	const [fecha, setFecha] = useState('')
+	const [comentario, setComentario] = useState('')
+	const [ocupado, setOcupado] = useState(false)
+	const [error, setError] = useState('')
+	useEffect(() => {
+		if (!abierto) return
+		setFecha(inicial ?? hoyMx())
+		setComentario('')
+		setError('')
+		setOcupado(false)
+	}, [abierto, inicial])
+
+	const hoy = hoyMx()
+	const futura = fecha > hoy
+	const enviar = async () => {
+		setOcupado(true)
+		setError('')
+		try {
+			await onConfirmar({ fecha, comentario: comentario.trim() || null })
+		} catch (e) {
+			setError(mensajeDeError(e))
+			setOcupado(false)
+		}
+	}
+
+	return (
+		<Dialog open={abierto} onClose={ocupado ? undefined : onCerrar} maxWidth="xs" fullWidth aria-labelledby="fecha-titulo">
+			<DialogTitle id="fecha-titulo" sx={{ fontSize: letra.subtitulo, fontWeight: 500 }}>{titulo}</DialogTitle>
+			<DialogContent sx={{ display: 'grid', gap: 2 }}>
+				<Typography sx={{ fontSize: letra.cuerpo, color: colores.texto2 }}>{texto}</Typography>
+				<TextField
+					type="date"
+					size="small"
+					label={etiqueta}
+					value={fecha}
+					onChange={(e) => setFecha(e.target.value)}
+					InputLabelProps={{ shrink: true }}
+					inputProps={{ max: hoy }}
+					error={futura}
+					helperText={futura ? 'No puede ser en el futuro.' : ' '}
+				/>
+				<TextField size="small" label="Comentario (opcional)" value={comentario} onChange={(e) => setComentario(e.target.value)} inputProps={{ maxLength: 300 }} multiline minRows={2} />
+				{error && <Alert severity="error">{error}</Alert>}
+			</DialogContent>
+			<DialogActions sx={{ px: 3, pb: 2 }}>
+				<Button variant="outlined" onClick={onCerrar} disabled={ocupado}>Cancelar</Button>
+				<Button
+					variant="contained"
+					onClick={enviar}
+					disabled={ocupado || !fecha || futura}
+					sx={peligro ? { bgcolor: colores.errorRelleno, color: colores.sobreAccion, '&:hover': { bgcolor: colores.errorHover } } : undefined}
+				>
+					{ocupado ? 'Un momento…' : confirmar}
+				</Button>
+			</DialogActions>
+		</Dialog>
+	)
+}
+
+DialogoFecha.propTypes = {
+	abierto: PropTypes.bool.isRequired,
+	titulo: PropTypes.string,
+	texto: PropTypes.string,
+	etiqueta: PropTypes.string,
+	inicial: PropTypes.string,
+	confirmar: PropTypes.string,
+	peligro: PropTypes.bool,
+	onCerrar: PropTypes.func.isRequired,
+	onConfirmar: PropTypes.func.isRequired,
+}
+
+export default DialogoFecha

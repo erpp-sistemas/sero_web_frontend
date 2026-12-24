@@ -41,9 +41,11 @@ import { altos, colores, esquinas, estiloPagina, letra } from '../../tema/nombre
 import { Pill, SelectorVista, Tarjeta } from '../../components/piezas'
 import { filaSolida, tablaEnTarjeta } from '../../components/piezas/estilos'
 import useMisPermisos from '../../hooks/useMisPermisos'
-import { listarUsuariosRequest, loteUsuariosRequest, obtenerCatalogosUsuariosRequest, mensajeDeError } from '../../api/usuariosAdmin'
+import { capturarFechaBajaRequest, listarUsuariosRequest, loteUsuariosRequest, obtenerCatalogosUsuariosRequest, mensajeDeError } from '../../api/usuariosAdmin'
 import { ChipEstado, EncabezadoPagina, EsqueletoTabla, EstadoPantalla } from './componentes/comunes'
-import { focoVisible, nombreCompleto } from './componentes/utilidades'
+import DialogoFecha from './componentes/DialogoFecha'
+import { TIPOS_CUENTA, textoTipo } from './componentes/TipoCuenta'
+import { fechaCorta, focoVisible, hoyMx, nombreCompleto } from './componentes/utilidades'
 
 const ESTADOS_FILTRO = [
 	{ valor: 'activo', texto: 'Activos' },
@@ -68,10 +70,10 @@ const celdaCasilla = { '&&.MuiTableCell-paddingCheckbox': { width: { xs: 50, md:
 const BOM = String.fromCharCode(0xfeff)
 
 const exportarCsv = (usuarios) => {
-	const columnas = ['Nombre', 'Correo', 'Rol', 'Plazas', 'Web', 'App', 'Estado', 'Excepciones']
+	const columnas = ['Nombre', 'Correo', 'Rol', 'Plazas', 'Web', 'App', 'Estado', 'Fecha de baja', 'Excepciones', 'Tipo de cuenta', 'Lleva registro de jornada']
 	const celda = (v) => `"${String(v ?? '').replace(/"/g, '""')}"`
 	const filas = usuarios.map((u) =>
-		[nombreCompleto(u), u.usuario, u.rol, u.plazas, u.acceso_web ? 'Sí' : 'No', u.acceso_app ? 'Sí' : 'No', u.activo ? 'Activo' : 'Inactivo', u.excepciones]
+		[nombreCompleto(u), u.usuario, u.rol, u.plazas, u.acceso_web ? 'Sí' : 'No', u.acceso_app ? 'Sí' : 'No', u.activo ? 'Activo' : 'Inactivo', u.activo ? '' : u.fecha_baja ?? 'Sin fecha', u.excepciones, textoTipo(u.tipo_cuenta), u.tipo_cuenta !== 'persona' ? '' : u.sin_jornada_desde ? `No (desde el ${fechaCorta(u.sin_jornada_desde)})` : 'Sí']
 			.map(celda)
 			.join(','),
 	)
@@ -109,6 +111,8 @@ const TEXTO_RESULTADO = { ok: 'Cambia', sin_cambios: 'Sin cambios', error: 'No s
 // Acciones en grupo: elegir los datos → vista previa (no cambia nada) → aplicar → resultado por persona.
 const DialogoLote = ({ accion, ids, catalogos, onCerrar, onHecho }) => {
 	const [jefe, setJefe] = useState(null)
+	const [fecha, setFecha] = useState(hoyMx) // S07-f: baja o reingreso de todas
+	const [comentario, setComentario] = useState('')
 	const [procesos, setProcesos] = useState([])
 	const [fase, setFase] = useState('datos') // datos | vista | hecho
 	const [respuesta, setRespuesta] = useState(null)
@@ -119,14 +123,20 @@ const DialogoLote = ({ accion, ids, catalogos, onCerrar, onHecho }) => {
 	})))), [catalogos])
 	const def = ACCIONES_LOTE[accion]
 	const conProcesos = ['agregar_alcance', 'quitar_alcance'].includes(accion)
+	const conFecha = ['activar', 'desactivar'].includes(accion)
 	const cuerpo = (aplicar) => ({
 		accion, ids, aplicar,
+		...(conFecha ? { fecha, comentario: comentario.trim() || null } : {}),
 		...(accion === 'cambiar_jefe' ? { id_supervisor: jefe?.id_usuario ?? null } : {}),
 		...(conProcesos ? { alcance: procesos.map(({ id_plaza, id_servicio, id_proceso }) => ({ id_plaza, id_servicio, id_proceso })) } : {}),
 	})
 	const pedir = async (aplicar) => {
 		if (conProcesos && !procesos.length) {
 			setError('Elige al menos un proceso.')
+			return
+		}
+		if (conFecha && (!fecha || fecha > hoyMx())) {
+			setError('Escribe una fecha que no sea futura.')
 			return
 		}
 		setOcupado(true)
@@ -148,6 +158,12 @@ const DialogoLote = ({ accion, ids, catalogos, onCerrar, onHecho }) => {
 			<DialogTitle id="lote-titulo" sx={{ fontSize: letra.subtitulo, fontWeight: 500 }}>{def.texto} · {ids.length} {ids.length === 1 ? 'persona' : 'personas'}</DialogTitle>
 			<DialogContent sx={{ display: 'grid', gap: 2 }}>
 				<Typography sx={{ fontSize: letra.cuerpo, color: colores.texto2 }}>{def.explica}</Typography>
+				{fase === 'datos' && conFecha && (
+					<Box sx={{ display: 'grid', gridTemplateColumns: { xs: '1fr', sm: '220px 1fr' }, gap: 2 }}>
+						<TextField type="date" size="small" label={accion === 'activar' ? 'Fecha de reingreso (primer día)' : 'Fecha de baja (último día)'} value={fecha} onChange={(e) => setFecha(e.target.value)} InputLabelProps={{ shrink: true }} inputProps={{ max: hoyMx() }} />
+						<TextField size="small" label="Comentario (opcional)" value={comentario} onChange={(e) => setComentario(e.target.value)} inputProps={{ maxLength: 300 }} />
+					</Box>
+				)}
 				{fase === 'datos' && accion === 'cambiar_jefe' && (
 					<Autocomplete
 						options={catalogos?.jefes ?? []}
@@ -249,6 +265,9 @@ const Usuarios = () => {
 	const [estado, setEstado] = useState('activo')
 	const [sinApp, setSinApp] = useState(false)
 	const [sinPlazas, setSinPlazas] = useState(false)
+	const [sinFecha, setSinFecha] = useState(false) // S07-f: dadas de baja sin fecha
+	const [capturar, setCapturar] = useState(null)
+	const [tipo, setTipo] = useState('') // S07-g
 	const [seleccion, setSeleccion] = useState(new Set())
 	const [accionLote, setAccionLote] = useState(null)
 	const [datos, setDatos] = useState({ cargando: true, error: null, sinPermiso: false, usuarios: [] })
@@ -277,10 +296,11 @@ const Usuarios = () => {
 		if (misPermisos.cargando || !puedeLeer) return undefined
 		let vigente = true
 		setDatos((d) => ({ ...d, cargando: true, error: null }))
-		listarUsuariosRequest({ buscar, idRol, idPlaza, estado, sinApp, sinPlazas })
+		listarUsuariosRequest({ buscar, idRol, idPlaza, estado, sinApp, sinPlazas, sinFecha, tipo })
 			.then(({ data }) => {
 				if (!vigente) return
-				setDatos({ cargando: false, error: null, sinPermiso: false, usuarios: data.usuarios })
+				setDatos({ cargando: false, error: null, sinPermiso: false, usuarios: data.usuarios, sinFechaBaja: data.sin_fecha_baja })
+				if (!data.sin_fecha_baja) setSinFecha(false)
 				setPagina(0)
 				// La selección se queda solo con quien sigue en la lista
 				setSeleccion((sel) => new Set(data.usuarios.filter((u) => sel.has(u.id_usuario)).map((u) => u.id_usuario)))
@@ -293,7 +313,7 @@ const Usuarios = () => {
 		return () => {
 			vigente = false
 		}
-	}, [buscar, idRol, idPlaza, estado, sinApp, sinPlazas, misPermisos.cargando, puedeLeer, intento])
+	}, [buscar, idRol, idPlaza, estado, sinApp, sinPlazas, sinFecha, tipo, misPermisos.cargando, puedeLeer, intento])
 
 	const cambiarDensidad = (valor) => {
 		setDensidad(valor)
@@ -305,7 +325,19 @@ const Usuarios = () => {
 	}
 
 	const visibles = useMemo(() => datos.usuarios.slice(pagina * porPagina, pagina * porPagina + porPagina), [datos.usuarios, pagina, porPagina])
-	const hayFiltros = Boolean(buscar || idRol || idPlaza || estado !== 'activo' || sinApp || sinPlazas)
+	const hayFiltros = Boolean(buscar || idRol || idPlaza || estado !== 'activo' || sinApp || sinPlazas || sinFecha || tipo)
+	const puedeFechar = misPermisos.tiene('usuarios.deactivate')
+	// El aviso lleva a esas personas (todas, sin los demás filtros) para capturarles la fecha.
+	const verSinFecha = (ver) => {
+		setBuscarTexto('')
+		setBuscar('')
+		setIdRol('')
+		setIdPlaza('')
+		setSinApp(false)
+		setSinPlazas(false)
+		setSinFecha(ver)
+		setEstado(ver ? 'inactivo' : 'activo')
+	}
 	const compacta = densidad === 'compacta'
 	const accionesLote = Object.entries(ACCIONES_LOTE).filter(([, a]) => misPermisos.tiene(a.permiso))
 	const puedeSeleccionar = accionesLote.length > 0
@@ -350,6 +382,16 @@ const Usuarios = () => {
 		)
 	} else {
 		contenido = (
+			<>
+			{datos.sinFechaBaja > 0 && (
+				<Alert
+					severity="warning"
+					sx={{ mb: 2, '& .MuiAlert-action': { alignItems: 'center' } }}
+					action={<Button color="inherit" size="small" onClick={() => verSinFecha(!sinFecha)}>{sinFecha ? 'Volver a la lista' : puedeFechar ? 'Ver y capturar' : 'Ver quiénes'}</Button>}
+				>
+					{datos.sinFechaBaja === 1 ? '1 persona dada de baja sin fecha.' : `${datos.sinFechaBaja} personas dadas de baja sin fecha.`} Sin ella no se sabe desde cuándo dejaron de venir.
+				</Alert>
+			)}
 			<Tarjeta aria-label="Lista de usuarios">
 				{/* Filtros */}
 				<Box sx={{ display: 'flex', flexWrap: 'wrap', columnGap: 1.5, rowGap: 1, alignItems: 'center', mb: 2 }}>
@@ -394,9 +436,15 @@ const Usuarios = () => {
 							</MenuItem>
 						))}
 					</Select>
+					<Select value={tipo} onChange={(e) => setTipo(e.target.value)} displayEmpty inputProps={{ 'aria-label': 'Filtrar por tipo de cuenta' }} sx={estiloSelect}>
+						<MenuItem value="">Todos los tipos</MenuItem>
+						{TIPOS_CUENTA.map((t) => (
+							<MenuItem key={t.valor} value={t.valor}>{t.texto}</MenuItem>
+						))}
+					</Select>
 					<Box role="group" aria-label="Estado" sx={{ display: 'flex', gap: 0.5 }}>
 						{ESTADOS_FILTRO.map((e) => (
-							<Pill key={e.valor} activo={estado === e.valor} onClick={() => setEstado(e.valor)} texto={e.texto} />
+							<Pill key={e.valor} activo={estado === e.valor} onClick={() => { setEstado(e.valor); setSinFecha(false) }} texto={e.texto} />
 						))}
 					</Box>
 					<Box role="group" aria-label="Solo quienes" sx={{ display: 'flex', gap: 0.5 }}>
@@ -435,6 +483,7 @@ const Usuarios = () => {
 										setEstado('activo')
 										setSinApp(false)
 										setSinPlazas(false)
+										setSinFecha(false)
 									}}
 								>
 									Quitar filtros
@@ -519,6 +568,11 @@ const Usuarios = () => {
 														>
 															{nombreCompleto(u) || 'Sin nombre'}
 														</Box>
+														{u.tipo_cuenta !== 'persona' && (
+															<Box component="span" sx={{ display: 'inline-block', mt: 0.25, px: 0.75, border: `1px solid ${colores.linea}`, borderRadius: esquinas.minima, fontSize: letra.nota, color: colores.texto2, whiteSpace: 'nowrap' }}>
+																{u.tipo_cuenta === 'prueba' ? 'Prueba' : 'Sistema'}
+															</Box>
+														)}
 														<Typography sx={{ fontSize: letra.nota, color: colores.texto3, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
 															{u.usuario || 'Sin usuario de acceso'}
 														</Typography>
@@ -560,6 +614,16 @@ const Usuarios = () => {
 													</TableCell>
 													<TableCell>
 														<ChipEstado tipo={u.activo ? 'exito' : 'neutro'}>{u.activo ? 'Activo' : 'Inactivo'}</ChipEstado>
+														{!u.activo && (
+															<Typography sx={{ fontSize: letra.nota, mt: 0.25, color: u.fecha_baja ? colores.texto2 : colores.texto3, fontFeatureSettings: '"tnum"' }}>
+																{u.fecha_baja ? `Baja ${fechaCorta(u.fecha_baja)}` : 'Sin fecha de baja'}
+															</Typography>
+														)}
+														{sinFecha && puedeFechar && !u.activo && !u.fecha_baja && (
+															<Button size="small" onClick={(e) => { e.stopPropagation(); setCapturar(u) }} aria-label={`Capturar la fecha de baja de ${nombreCompleto(u) || 'esta persona'}`} sx={{ display: 'block', mt: 0.5, px: 0, minWidth: 0, whiteSpace: 'nowrap', ...focoVisible }}>
+																Capturar fecha
+															</Button>
+														)}
 														{puedeCrear && (
 															<Box
 																component={RouterLink}
@@ -597,12 +661,26 @@ const Usuarios = () => {
 					</>
 				)}
 			</Tarjeta>
+			</>
 		)
 	}
 
 	return (
 		<TemaSero>
 			<Box sx={estiloPagina}>
+				<DialogoFecha
+					abierto={Boolean(capturar)}
+					titulo="Capturar fecha de baja"
+					texto={capturar ? `Último día en la empresa de ${nombreCompleto(capturar) || 'esta persona'}. Queda anotado quién la capturó.` : ''}
+					etiqueta="Fecha de baja (último día)"
+					confirmar="Guardar fecha"
+					onCerrar={() => setCapturar(null)}
+					onConfirmar={async (nuevos) => {
+						await capturarFechaBajaRequest(capturar.id_usuario, nuevos)
+						setCapturar(null)
+						setIntento((n) => n + 1)
+					}}
+				/>
 				<EncabezadoPagina
 					eyebrow="Configuración"
 					titulo="Usuarios"

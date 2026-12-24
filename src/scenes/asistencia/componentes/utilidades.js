@@ -2,7 +2,7 @@
 export const CAMPOS = [
 	{ clave: 'entrada', texto: 'Entrada' }, { clave: 'comida_inicio', texto: 'Salida a comer' }, { clave: 'comida_fin', texto: 'Regreso de comer' }, { clave: 'salida', texto: 'Salida' },
 ]
-export const TIPO_ESTADO = { completo: 'exito', en_curso: 'info', sin_salida: 'advertencia', sin_entrada: 'advertencia', sin_registro: 'advertencia', revisar: 'error', descanso: 'neutro', feriado: 'neutro', fuera: 'neutro' }
+export const TIPO_ESTADO = { completo: 'exito', en_curso: 'info', sin_salida: 'advertencia', sin_entrada: 'advertencia', sin_registro: 'advertencia', revisar: 'error', descanso: 'neutro', feriado: 'neutro', fuera: 'neutro', baja: 'neutro', sin_jornada: 'neutro', no_cuenta: 'neutro' }
 export const TIPO_CORRECCION = { pendiente: 'advertencia', aprobada: 'exito', rechazada: 'error', cancelada: 'neutro', anulada: 'neutro' }
 export const tnum = { fontVariantNumeric: 'tabular-nums' }
 

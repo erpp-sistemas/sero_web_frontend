@@ -14,7 +14,7 @@ import useMisPermisos from '../../hooks/useMisPermisos'
 import { mensajeDeError } from '../../api/usuariosAdmin'
 import { asistenciaListaRequest } from '../../api/asistencia'
 import { EncabezadoPagina, EsqueletoTabla, EstadoPantalla } from '../usuarios/componentes/comunes'
-import { estiloInput } from '../usuarios/componentes/utilidades'
+import { estiloInput, textoVigencia } from '../usuarios/componentes/utilidades'
 import CambiosFuera from './componentes/CambiosFuera'
 import Periodo from './componentes/Periodo'
 import PorAprobar from './componentes/PorAprobar'
@@ -22,7 +22,7 @@ import Reporte from './componentes/Reporte'
 import { horas, numero, periodoDe, tnum } from './componentes/utilidades'
 
 const LISTAS = [
-	{ clave: '', texto: 'Todas', si: () => true, explica: 'Personas activas y quien tenga registro en el periodo.' },
+	{ clave: '', texto: 'Todas', si: () => true, explica: 'Personas activas y quien tenga registro en el periodo. Solo cuentas de tipo Persona.' },
 	{ clave: 'sin_salida', texto: 'Sin entrada o salida', si: (p) => p.sin_salida > 0, explica: 'Tienen al menos un día al que le falta la entrada o la salida. Esos días no suman horas.' },
 	{ clave: 'sin_registro', texto: 'Sin registro', si: (p) => p.sin_registro > 0, explica: 'Tienen al menos un día sin nada registrado que no es feriado ni descanso.' },
 	{ clave: 'revisar', texto: 'Por revisar', si: (p) => p.revisar > 0, explica: 'Tienen horas que no cuadran: la salida es antes de la entrada, pasaron más de 16 horas o la entrada es de otro día.' },
@@ -72,6 +72,9 @@ const Asistencia = () => {
 	const lista = LISTAS.find((l) => l.clave === f.lista) ?? LISTAS[0]
 	const visibles = base.filter(lista.si)
 	const conPeriodo = `desde=${periodo.desde}&hasta=${periodo.hasta}`
+	// S07-g: las cuentas de prueba o sistema no cuentan; se ven aparte.
+	const ocultas = d?.ocultas ?? []
+	const verOcultas = busqueda.get('ocultas') === '1'
 
 	const vistas = [
 		{ clave: 'personas', texto: 'Personas' }, { clave: 'aprobar', texto: `Por aprobar${avisos ? ` (${avisos.por_decidir + avisos.esperan_a_otros + avisos.mias})` : ''}` },
@@ -90,6 +93,35 @@ const Asistencia = () => {
 
 	const personas = error ? <EstadoPantalla icono={ErrorOutlineIcon} titulo="No se pudo cargar" descripcion={error} accion={<Button variant="outlined" onClick={cargar}>Reintentar</Button>} /> : (
 		<>
+			{d && ocultas.length > 0 && (
+				<Typography sx={{ fontSize: letra.cuerpo, color: colores.texto2, mb: 1.5 }}>
+					Mostrando {numero(visibles.length)} {visibles.length === 1 ? 'persona' : 'personas'} · {numero(ocultas.length)} {ocultas.length === 1 ? 'cuenta de prueba o sistema oculta' : 'cuentas de prueba o sistema ocultas'} ·{' '}
+					<Link component="button" type="button" aria-expanded={verOcultas} onClick={() => cambiar({ ocultas: verOcultas ? '' : '1' })} sx={{ verticalAlign: 'baseline', color: colores.accion, fontWeight: 500 }}>{verOcultas ? 'Ocultar' : 'Ver'}</Link>
+				</Typography>
+			)}
+			{verOcultas && ocultas.length > 0 && (
+				<Tarjeta id="ocultas" titulo="Cuentas de prueba y de sistema" descripcion="No son personas de la nómina: no suman en las cifras, no tienen faltas y no entran en el reporte." sx={{ mb: 2 }}>
+					<TableContainer sx={{ ...tablaAlFinal, ...compacta }}>
+						<Table size="small" aria-label="Cuentas de prueba y de sistema" sx={tnum}>
+							<TableHead>
+								<TableRow><TableCell>Cuenta</TableCell><TableCell>Tipo</TableCell><TableCell align="right">Días con registro</TableCell><TableCell align="right">Horas</TableCell></TableRow>
+							</TableHead>
+							<TableBody>
+								{ocultas.map((p) => (
+									<TableRow key={p.id} hover sx={filaSolida}>
+										<TableCell>
+											<Link component={RouterLink} to={`/asistencia-beta/persona/${p.id}?${conPeriodo}`} underline="hover" sx={{ color: colores.tinta, fontWeight: 500 }}>{p.nombre}</Link>
+											<Box sx={{ fontSize: letra.nota, color: colores.texto2 }}>{[p.puesto ?? p.rol, p.activo ? null : 'Inactiva'].filter(Boolean).join(' · ')}</Box>
+										</TableCell>
+										<TableCell>{p.tipo_texto}</TableCell>
+										<TableCell align="right">{numero(p.dias)}</TableCell><TableCell align="right" sx={{ whiteSpace: 'nowrap' }}>{p.dias_con_horas ? horas(p.minutos) : '—'}</TableCell>
+									</TableRow>
+								))}
+							</TableBody>
+						</Table>
+					</TableContainer>
+				</Tarjeta>
+			)}
 			<Box sx={{ display: 'grid', gridTemplateColumns: { xs: '1fr 1fr', md: 'repeat(4, 1fr)' }, gap: 2, mb: 2 }}>
 				{!d ? [1, 2, 3, 4].map((n) => <Skeleton key={n} variant="rounded" height={118} />) : (
 					<>
@@ -126,11 +158,12 @@ const Asistencia = () => {
 										<TableCell sx={{ ...fijaIzquierda, maxWidth: { xs: 170, sm: 280 } }}>
 											<Link component={RouterLink} to={`/asistencia-beta/persona/${p.id}?${conPeriodo}`} underline="hover" sx={{ color: colores.tinta, fontWeight: 500 }}>{p.nombre}</Link>
 											<Box sx={{ fontSize: letra.nota, color: colores.texto2 }}>{[p.puesto ?? p.rol, p.activo ? null : 'Inactiva'].filter(Boolean).join(' · ')}{p.por_aprobar > 0 ? ` · ${p.por_aprobar} por aprobar` : ''}</Box>
+											{p.sin_jornada.map((v) => <Box key={v.desde} sx={{ fontSize: letra.nota, color: colores.texto2, overflowWrap: 'anywhere' }}>No lleva registro de jornada {textoVigencia(v)}: {v.motivo}</Box>)}
 											<Typography sx={{ display: { lg: 'none' }, fontSize: letra.nota, color: colores.texto2 }}>{p.jefe ? `Encargado: ${p.jefe}` : 'Sin jefe capturado'}</Typography>
 										</TableCell>
 										<TableCell sx={{ ...soloAncha, color: p.jefe ? colores.tinta : colores.texto3 }}>{p.jefe ?? 'Sin jefe capturado'}</TableCell>
 										<TableCell align="right">{numero(p.dias)}</TableCell><TableCell align="right" sx={{ whiteSpace: 'nowrap' }}>{p.dias_con_horas ? horas(p.minutos) : '—'}</TableCell>
-										<TableCell align="right">{numero(p.sin_salida)}</TableCell><TableCell align="right">{numero(p.sin_registro)}</TableCell><TableCell align="right">{numero(p.revisar)}</TableCell><TableCell align="right">{numero(p.corregidos)}</TableCell>
+										<TableCell align="right">{p.exento_todo ? '—' : numero(p.sin_salida)}</TableCell><TableCell align="right">{p.exento_todo ? '—' : numero(p.sin_registro)}</TableCell><TableCell align="right">{p.exento_todo ? '—' : numero(p.revisar)}</TableCell><TableCell align="right">{numero(p.corregidos)}</TableCell>
 									</TableRow>
 								))}
 							</TableBody>
