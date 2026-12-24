@@ -6,6 +6,9 @@ import { colores, letra, pesoLetra } from '../../../tema/nombres'
 import { nombrePeriodo, numero, pct, plural, tnum } from './comun'
 import { Accion, Cambio, Cifra, Seccion } from './piezas'
 
+// La cifra ya está dentro de la tarjeta de la sección.
+const SIN_TARJETA = { bgcolor: 'transparent', border: 0, boxShadow: 'none', p: 0 }
+
 const Fila = ({ n, titulo, detalle, accion }) => (
 	<Box component="li" sx={{ display: 'grid', gridTemplateColumns: { xs: '64px minmax(0, 1fr)', md: '72px minmax(0, 1fr) auto' }, columnGap: 2, alignItems: 'center', py: 1.25, borderTop: `1px solid ${colores.linea}` }}>
 		<Typography sx={{ fontSize: letra.subtitulo, fontWeight: pesoLetra.titulo, textAlign: 'right', color: n ? colores.tinta : colores.texto3, ...tnum }}>{numero(n)}</Typography>
@@ -25,7 +28,7 @@ const Evidencia = ({ d, enlaces, contra, verVisitas }) => {
 		<Seccion id="evidencia" titulo="Calidad de evidencia" descripcion="Una visita completa lleva foto de evidencia y ubicación; si el predio se localizó, también foto de fachada. Sin eso no hay ficha."
 			acciones={enlaces.descargas ? <Button variant="outlined" startIcon={<FileDownloadOutlinedIcon />} onClick={enlaces.descargas}>Descargar gestiones</Button> : null}>
 			<Box sx={{ display: 'grid', gridTemplateColumns: { xs: 'minmax(0, 1fr)', lg: '240px minmax(0, 1fr)' }, gap: 4, alignItems: 'start' }}>
-				<Cifra valor={pct(d.pct_completas)} etiqueta="Visitas completas"
+				<Cifra sx={SIN_TARJETA} valor={pct(d.pct_completas)} etiqueta="Visitas completas"
 					detalle={d.visitas ? <>{numero(d.completas)} de {numero(d.completas + d.incompletas)} ya revisadas<br /><Cambio actual={d.pct_completas} anterior={d.anterior.pct_completas} contra={contra} puntos sinAntes="Sin visitas en el periodo anterior" /></> : `Sin visitas en ${nombrePeriodo(d.periodo)}`} />
 				<Box component="ul" sx={{ m: 0, p: 0, listStyle: 'none', '& > li:first-of-type': { borderTop: { lg: 'none' } } }}>
 					<Fila n={d.incompletas} titulo="Visitas incompletas"

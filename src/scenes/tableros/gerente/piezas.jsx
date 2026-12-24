@@ -1,23 +1,17 @@
 // S08-b Tablero de Gerente: piezas que comparten sus secciones.
 import PropTypes from 'prop-types'
 import { Alert, Box, Button, ButtonBase, Skeleton, Typography } from '@mui/material'
-import { colores, esquinas, letra, pesoLetra } from '../../../tema/nombres'
-import { ALTO_INDICE, SEMAFORO, numero, pct, pesos, tnum } from './comun'
+import { colores, esquinas, letra } from '../../../tema/nombres'
+import { Cifra, Pill as PillComun, Tarjeta } from '../../../components/piezas'
+import { MARGEN_SECCION, SEMAFORO, numero, pct, pesos, tnum } from './comun'
+
+export { Cifra }
 
 export const Punto = ({ color, lado = 10 }) => <Box component="span" aria-hidden sx={{ display: 'inline-block', width: lado, height: lado, borderRadius: '50%', bgcolor: SEMAFORO[color].hex, border: `1px solid ${colores.aroSemaforo}`, flexShrink: 0 }} />
 Punto.propTypes = { color: PropTypes.string.isRequired, lado: PropTypes.number }
 
-export const Pill = ({ activo, onClick, children, disabled }) => (
-	<ButtonBase onClick={onClick} aria-pressed={activo} disabled={disabled}
-		sx={{
-			height: 32, px: 1.5, gap: 0.75, borderRadius: esquinas.pildora, fontSize: letra.apoyo, border: `1px solid ${activo ? colores.marino : colores.borde}`, ...tnum,
-			bgcolor: activo ? colores.seleccion : colores.tarjeta, color: activo ? colores.tinta : colores.texto2, '&:hover': { bgcolor: activo ? colores.seleccion : colores.banda },
-			'&.Mui-disabled': { color: colores.texto3, bgcolor: colores.banda },
-		}}>
-		{children}
-	</ButtonBase>
-)
-Pill.propTypes = { activo: PropTypes.bool, onClick: PropTypes.func, children: PropTypes.node, disabled: PropTypes.bool }
+export const Pill = ({ children, ...resto }) => <PillComun texto={children} {...resto} />
+Pill.propTypes = { children: PropTypes.node }
 
 // Enlace-botón de texto: acciones secundarias dentro de una sección.
 export const Accion = ({ onClick, children, sx, ...resto }) => (
@@ -42,28 +36,17 @@ export const Paginas = ({ pagina, porPagina, total, onPagina, que, cargando = fa
 }
 Paginas.propTypes = { pagina: PropTypes.number.isRequired, porPagina: PropTypes.number.isRequired, total: PropTypes.number.isRequired, onPagina: PropTypes.func.isRequired, que: PropTypes.string.isRequired, cargando: PropTypes.bool }
 
-export const Cifra = ({ valor, etiqueta, detalle, sx }) => (
-	<Box sx={{ minWidth: 0, ...sx }}>
-		<Typography sx={{ fontSize: { xs: letra.cifra, md: letra.cifraGrande }, fontWeight: pesoLetra.titulo, lineHeight: 1.05, letterSpacing: '-0.02em', color: colores.tinta, ...tnum }}>{valor}</Typography>
-		<Typography sx={{ color: colores.texto2, mt: 1 }}>{etiqueta}</Typography>
-		{detalle && <Typography component="div" sx={{ fontSize: letra.apoyo, color: colores.texto3, mt: 0.25, ...tnum }}>{detalle}</Typography>}
-	</Box>
+// Una sección del tablero: una tarjeta con su título, a la que llegan el índice y los enlaces de Dirección (`id`).
+export const Seccion = ({ id, titulo, descripcion, sx, ...resto }) => (
+	<Tarjeta ancla={id} id={`${id}-titulo`} titulo={titulo} descripcion={descripcion && <Box component="span" sx={{ display: 'block', maxWidth: 820, ...tnum }}>{descripcion}</Box>}
+		sx={{ mt: 2, scrollMarginTop: `${MARGEN_SECCION}px`, ...sx }} {...resto} />
 )
-Cifra.propTypes = { valor: PropTypes.node, etiqueta: PropTypes.node, detalle: PropTypes.node, sx: PropTypes.object }
+Seccion.propTypes = { id: PropTypes.string.isRequired, titulo: PropTypes.string.isRequired, descripcion: PropTypes.node, sx: PropTypes.object }
 
-export const Seccion = ({ id, titulo, descripcion, acciones, children, sx }) => (
-	<Box component="section" id={id} aria-labelledby={`${id}-titulo`} sx={{ pt: 4, mt: 4, borderTop: `1px solid ${colores.linea}`, minWidth: 0, scrollMarginTop: `${ALTO_INDICE}px`, ...sx }}>
-		<Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-end', gap: 2, mb: 2, flexWrap: 'wrap' }}>
-			<Box sx={{ minWidth: 0, maxWidth: 820 }}>
-				<Typography id={`${id}-titulo`} variant="h2" component="h2" sx={{ color: colores.tinta }}>{titulo}</Typography>
-				{descripcion && <Typography sx={{ color: colores.texto2, mt: 0.5 }}>{descripcion}</Typography>}
-			</Box>
-			{acciones}
-		</Box>
-		{children}
-	</Box>
-)
-Seccion.propTypes = { id: PropTypes.string.isRequired, titulo: PropTypes.string.isRequired, descripcion: PropTypes.node, acciones: PropTypes.node, children: PropTypes.node, sx: PropTypes.object }
+// Mientras llega una sección o las cifras.
+export const EsqueletoFilas = ({ filas = 6 }) => <Box sx={{ display: 'grid', gap: 1 }}>{Array.from({ length: filas }).map((_, i) => <Skeleton key={i} variant="rounded" height={40} />)}</Box>
+EsqueletoFilas.propTypes = { filas: PropTypes.number }
+export const EsqueletoCifra = () => <Tarjeta><Skeleton height={36} width="70%" /><Skeleton width="60%" /><Skeleton width="85%" /></Tarjeta>
 
 // Cambio contra el periodo anterior, en puntos o en %. Sin datos antes no se inventa un porcentaje.
 export const Cambio = ({ actual, anterior, contra, puntos = false, dinero = false, sinAntes = 'Sin datos en el periodo anterior' }) => {

@@ -5,9 +5,10 @@ import { Box, Button, ButtonBase, Typography } from '@mui/material'
 import { altos, colores, esquinas, letra, pesoLetra } from '../../tema/nombres'
 import { RELLENO, estiloTarjeta } from './estilos'
 
-// Tarjeta con título (h2), frase y acciones a la derecha. `id` es el del título: la sección queda nombrada por él.
-export const Tarjeta = ({ id, titulo, descripcion, acciones, children, sx, ...resto }) => (
-	<Box component="section" aria-labelledby={titulo && id ? id : undefined} sx={{ ...estiloTarjeta, p: RELLENO, minWidth: 0, ...sx }} {...resto}>
+// Tarjeta con título (h2), frase y acciones a la derecha. `id` es el del título: la sección queda nombrada por él; `ancla`, el de la
+// sección, para llegar a ella con un enlace o un índice.
+export const Tarjeta = ({ id, ancla, titulo, descripcion, acciones, children, sx, ...resto }) => (
+	<Box component="section" id={ancla} aria-labelledby={titulo && id ? id : undefined} sx={{ ...estiloTarjeta, p: RELLENO, minWidth: 0, ...sx }} {...resto}>
 		{(titulo || acciones) && (
 			<Box sx={{ display: 'flex', flexWrap: 'wrap', alignItems: 'flex-start', justifyContent: 'space-between', columnGap: 2, rowGap: 1, mb: 1.5 }}>
 				<Box sx={{ minWidth: 0, flex: '1 1 260px' }}>
@@ -20,7 +21,7 @@ export const Tarjeta = ({ id, titulo, descripcion, acciones, children, sx, ...re
 		{children}
 	</Box>
 )
-Tarjeta.propTypes = { id: PropTypes.string, titulo: PropTypes.node, descripcion: PropTypes.node, acciones: PropTypes.node, children: PropTypes.node, sx: PropTypes.object }
+Tarjeta.propTypes = { id: PropTypes.string, ancla: PropTypes.string, titulo: PropTypes.node, descripcion: PropTypes.node, acciones: PropTypes.node, children: PropTypes.node, sx: PropTypes.object }
 
 // Cifra en su tarjeta: número, etiqueta debajo y una o dos líneas de apoyo. Con `onValor`, el número también es un botón.
 export const Cifra = ({ valor, etiqueta, detalle, extra, onValor, etiquetaValor, children, sx }) => (

@@ -4,7 +4,8 @@ import PropTypes from 'prop-types'
 import { Box, Table, TableBody, TableCell, TableContainer, TableHead, TableRow, Typography } from '@mui/material'
 import ChevronRightIcon from '@mui/icons-material/ChevronRight'
 import ExpandMoreIcon from '@mui/icons-material/ExpandMore'
-import { colores, esquinas, iconos, letra } from '../../../tema/nombres'
+import { fijaIzquierda, fijaIzquierdaEncabezado, filaSolida, tablaAlFinal, tablaEnTarjeta } from '../../../components/piezas/estilos'
+import { colores, iconos, letra } from '../../../tema/nombres'
 import { ChipEstado } from '../../usuarios/componentes/comunes'
 import { celda, fecha, numero, pct, pesos, plural, rangoTexto } from './comun'
 import { Accion, Pill, Seccion } from './piezas'
@@ -19,7 +20,7 @@ const FILAS = 10
 const chico = { display: 'block', fontSize: letra.nota, color: colores.texto3, whiteSpace: 'normal' }
 // Encabezado que dice qué es el dato y con qué se compara; la celda repite sus propias cifras.
 const Titulo = ({ children, que, equipo, antes }) => (
-	<TableCell sx={{ ...celda, whiteSpace: 'normal', minWidth: 120, verticalAlign: 'top' }}>
+	<TableCell sx={{ ...celda, whiteSpace: 'normal', minWidth: 104, verticalAlign: 'top' }}>
 		{children}
 		<Box component="span" sx={{ ...chico, mt: 0.25, fontWeight: 400, letterSpacing: 0, textTransform: 'none', lineHeight: 1.35 }}>{que}{equipo && <Box component="span" sx={{ display: 'block', color: colores.texto2 }}>{equipo}</Box>}{antes && <Box component="span" sx={{ display: 'block', color: colores.texto2 }}>{antes}</Box>}</Box>
 	</TableCell>
@@ -37,6 +38,7 @@ const Gente = ({ d, filtro, onFiltro, todos, onTodos, inactivos, onInactivos, ve
 	const antes = d.periodo.anterior
 	const huboAntes = d.gestores.some((g) => g.por_jornada_antes) // si nadie visitó, se dice una vez abajo y no en cada renglón
 	const equipo = (v, texto) => (v === null || v === undefined ? '' : `La mitad del equipo: ${texto} o más`)
+	const hayDebajo = conVisitas.length > FILAS || sinVisitas.length > 0 || d.otros_pagos.n > 0
 	const conPagos = d.gestores.some((g) => g.pagos_validos > 0)
 	return (
 		<Seccion id="gente" titulo="Gente" descripcion={`Con quién hablar y a quién apoyar${d.dia_cierre ? `, según sus días terminados (hasta el ${fecha(d.dia_cierre)})` : ''}. Toca un nombre para ver sus días.`}>
@@ -49,11 +51,11 @@ const Gente = ({ d, filtro, onFiltro, todos, onTodos, inactivos, onInactivos, ve
 					<Typography role="status" sx={{ fontSize: letra.apoyo, color: colores.texto2, mt: 1.5, mb: grupo ? 1.5 : 0, maxWidth: 900 }}>{grupo?.explica(d.umbrales)}</Typography>
 					{lista.length === 0 && <Typography sx={{ color: colores.texto2 }}>Nadie en este grupo.</Typography>}
 					{conVisitas.length > 0 && (
-						<TableContainer sx={{ border: `1px solid ${colores.linea}`, borderRadius: esquinas.tarjeta, overflowX: 'auto' }}>
+						<TableContainer sx={hayDebajo ? tablaEnTarjeta : tablaAlFinal}>
 							<Table size="small" aria-label="Gestores" sx={{ minWidth: 680, '& td, & th': { fontSize: letra.apoyo, px: '8px', py: '8px', verticalAlign: 'top' }, '& th': { whiteSpace: 'normal' } }}>
 								<TableHead>
 									<TableRow>
-										<TableCell>Gestor</TableCell><TableCell>Qué pasa</TableCell>
+										<TableCell sx={fijaIzquierdaEncabezado}>Gestor</TableCell><TableCell>Qué pasa</TableCell>
 										<Titulo que="Promedio por día trabajado" equipo={equipo(d.equipo.por_jornada, numero(d.equipo.por_jornada))} antes={`${huboAntes ? 'Antes' : 'Sin visitas antes'}: ${rangoTexto(antes.desde, antes.hasta)}`}>Visitas por día</Titulo>
 										<Titulo que="Con las fotos y la ubicación" equipo={equipo(d.equipo.pct_completas, pct(d.equipo.pct_completas))}>Visitas completas</Titulo>
 										<Titulo que="Encontró el predio" equipo={equipo(d.equipo.pct_localizados, pct(d.equipo.pct_localizados))}>Localizados</Titulo>
@@ -65,12 +67,12 @@ const Gente = ({ d, filtro, onFiltro, todos, onTodos, inactivos, onInactivos, ve
 										const def = GRUPOS.find((x) => x.clave === g.grupo)
 										const motivos = [...g.atencion, ...g.apoyo]
 										return (
-											<TableRow key={g.id_usuario} hover>
-												<TableCell sx={{ minWidth: 130, maxWidth: 200 }}>
+											<TableRow key={g.id_usuario} hover sx={filaSolida}>
+												<TableCell sx={{ ...fijaIzquierda, minWidth: 116, maxWidth: { xs: 140, sm: 200 } }}>
 													<Accion onClick={() => verGestor(g.id_usuario)} sx={{ minHeight: 24 }}>{g.nombre}</Accion>
 													{(g.coordinador || !g.asignado) && <Typography sx={{ fontSize: letra.nota, color: colores.texto3 }}>{g.coordinador ? `Coordinación: ${g.coordinador}` : 'Ya no está asignado'}</Typography>}
 												</TableCell>
-												<TableCell sx={{ minWidth: 190 }}>
+												<TableCell sx={{ minWidth: { xs: 190, md: 170 } }}>
 													<ChipEstado tipo={def.chip[0]}>{def.chip[1]}</ChipEstado>
 													{motivos.length > 0 && <Box component="ul" sx={{ m: 0, mt: 0.5, p: 0, listStyle: 'none', color: colores.texto2 }}>{motivos.map((m) => <li key={m}>{m}</li>)}</Box>}
 												</TableCell>
@@ -91,7 +93,7 @@ const Gente = ({ d, filtro, onFiltro, todos, onTodos, inactivos, onInactivos, ve
 							</Table>
 						</TableContainer>
 					)}
-					{conVisitas.length > FILAS && <Accion onClick={() => onTodos(!todos)} sx={{ mt: 1, mx: 0 }}>{todos ? `Ver solo los primeros ${FILAS}` : `Ver los ${numero(conVisitas.length)}`} ›</Accion>}
+					{conVisitas.length > FILAS && <Accion onClick={() => onTodos(!todos)} sx={{ mt: 1 }}>{todos ? `Ver solo los primeros ${FILAS}` : `Ver los ${numero(conVisitas.length)}`} ›</Accion>}
 					{sinVisitas.length > 0 && (
 						<Box sx={{ mt: 1.5 }}>
 							<Box sx={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', columnGap: 1 }}>

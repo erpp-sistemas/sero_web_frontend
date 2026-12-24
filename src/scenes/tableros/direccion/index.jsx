@@ -6,7 +6,7 @@ import { useCallback, useEffect, useMemo, useState } from 'react'
 import PropTypes from 'prop-types'
 import { useDispatch, useSelector } from 'react-redux'
 import { useLocation, useNavigate, useSearchParams } from 'react-router-dom'
-import { Alert, Box, Button, MenuItem, Skeleton, TextField, Typography } from '@mui/material'
+import { Alert, Box, Button, MenuItem, TextField, Typography } from '@mui/material'
 import ErrorOutlineIcon from '@mui/icons-material/ErrorOutline'
 import FileDownloadOutlinedIcon from '@mui/icons-material/FileDownloadOutlined'
 import LockOutlinedIcon from '@mui/icons-material/LockOutlined'
@@ -19,10 +19,11 @@ import useDiasPagos from '../../../hooks/useDiasPagos'
 import useMisPermisos from '../../../hooks/useMisPermisos'
 import { areaDePagina, guardarVolver } from '../../../hooks/volverTablero'
 import SelectorDias from '../../../components/pagos/SelectorDias'
-import { EncabezadoPagina, EstadoPantalla, EsqueletoTabla } from '../../usuarios/componentes/comunes'
+import { Tarjeta } from '../../../components/piezas'
+import { EncabezadoPagina, EstadoPantalla } from '../../usuarios/componentes/comunes'
 import { errorDescarga, fecha, guardarArchivo, mayuscula, moverMes, nombreMes, nombrePeriodo, numero, pct, pesos, plural, textoAdeudo } from '../gerente/comun'
 import IndiceSecciones from '../gerente/IndiceSecciones'
-import { Accion, Cambio, Cifra, Pill, Seccion } from '../gerente/piezas'
+import { Accion, Cambio, Cifra, EsqueletoCifra, EsqueletoFilas, Pill, Seccion } from '../gerente/piezas'
 import useRegresarA from '../useRegresarA'
 import { Capturar } from './Comision'
 import Focos from './Focos'
@@ -169,23 +170,31 @@ const TableroDireccion = () => {
 					acciones={puede('tablero_direccion', 'export') && listas.length > 0 ? <Button variant="outlined" startIcon={<FileDownloadOutlinedIcon />} onClick={descargar} disabled={bajando || !t.actual}>{bajando ? 'Preparando…' : 'Descargar'}</Button> : null} />
 				{errorExcel && <Alert severity="error" sx={{ mb: 2 }} onClose={() => setErrorExcel('')}>{errorExcel}</Alert>}
 				{puedeVer && !dias.error && (
-					<Box sx={{ mb: 4, display: 'grid', gap: 2 }}>
+					<Tarjeta sx={{ mb: 2, py: { xs: 1.5, md: 1.75 }, display: 'grid', gap: 2 }}>
 						<Box role="group" aria-label="Periodo" sx={{ display: 'flex', flexWrap: 'wrap', gap: 1, alignItems: 'center' }}>
 							{atajos.map((a) => <Pill key={a.clave} activo={atajo === a.clave && !eligiendo} onClick={() => { setEligiendo(false); cambiar({ desde: a.desde, hasta: a.hasta }) }}>{a.texto}</Pill>)}
 							<Pill activo={elegirMeses} onClick={() => setEligiendo(true)}>Elegir meses</Pill>
 							{elegirMeses && [['Desde', desde || mesHoy, (v) => ponerMeses(v, hasta || mesHoy)], ['Hasta', hasta || mesHoy, (v) => ponerMeses(desde || mesHoy, v)]].map(([texto, valor, poner]) => (
 								<TextField key={texto} select size="small" label={texto} value={valor} onChange={(e) => poner(e.target.value)} sx={{ minWidth: 170 }}>{[...new Set([...meses, valor])].map((m) => <MenuItem key={m} value={m}>{nombreMes(m, true)}</MenuItem>)}</TextField>
 							))}
-							{d && t.actual && <Typography component="span" sx={{ fontSize: letra.apoyo, color: colores.texto3, ml: 1 }}>{fecha(d.periodo.desde)} – {fecha(d.periodo.hasta)}</Typography>}
+							{d && t.actual && <Typography component="span" sx={{ fontSize: letra.apoyo, color: colores.texto3 }}>{fecha(d.periodo.desde)} – {fecha(d.periodo.hasta)}</Typography>}
 						</Box>
 						<SelectorDias preferencia={dias} valor={dias.dias} onCambio={dias.elegir} conBoton etiqueta="Días válidos después de la visita (todas las plazas)" />
-					</Box>
+					</Tarjeta>
 				)}
 				{contenido}
 			</Box>
 		</TemaSero>
 	)
 }
+
+// Cinco cifras: en pantalla ancha, dos arriba y tres abajo; en mediana, de dos en dos y la última a todo lo ancho. Sin la comisión, cuatro.
+const CIFRAS = { display: 'grid', gap: 2, gridTemplateColumns: { xs: 'minmax(0, 1fr)', sm: 'repeat(2, minmax(0, 1fr))' } }
+const CINCO_CIFRAS = {
+	...CIFRAS, '& > :last-child': { gridColumn: { sm: 'span 2' } },
+	'@media (min-width: 1240px)': { gridTemplateColumns: 'repeat(6, minmax(0, 1fr))', '& > *': { gridColumn: 'span 2' }, '& > :nth-of-type(-n + 2)': { gridColumn: 'span 3' } },
+}
+const CUATRO_CIFRAS = { ...CIFRAS, '@media (min-width: 1440px)': { gridTemplateColumns: 'repeat(4, minmax(0, 1fr))' } }
 
 // Nunca un $0.00 por falta de pagos: el servidor manda el último mes que sí tiene y aquí se dice de cuál es.
 const Cifras = ({ d, contra, onCapturar, verComision, verSemaforo }) => {
@@ -199,7 +208,7 @@ const Cifras = ({ d, contra, onCapturar, verComision, verSemaforo }) => {
 	const falta = listas.find((p) => !p.comision)
 	return (
 		<Box component="section" aria-label="Cifras principales">
-			<Box sx={{ display: 'grid', gridTemplateColumns: { xs: 'minmax(0, 1fr)', sm: 'repeat(2, minmax(0, 1fr))' }, '@media (min-width: 1440px)': { gridTemplateColumns: `repeat(${d.ve_comision ? 3 : 4}, minmax(0, 1fr))` }, columnGap: 4, rowGap: 3 }}>
+			<Box sx={d.ve_comision ? CINCO_CIFRAS : CUATRO_CIFRAS}>
 				<Cifra valor={hay ? pesos(s.monto) : 'Sin pagos'} etiqueta={`Pagos válidos${mes}`}
 					detalle={hay ? <>{pagos.otro_mes && <>{mayuscula(nombrePeriodo(d.periodo))} aún sin pagos cargados<br /></>}{plural(s.validos, 'pago', 'pagos')} de {numero(s.pagos)} cargados<br /><Cambio actual={s.monto} anterior={s.anterior.monto} contra={contra} dinero sinAntes="Sin pagos en el periodo anterior" /></> : `No hay pagos cargados de ${nombrePeriodo(d.periodo)} ni antes`} />
 				{d.ve_comision && (
@@ -220,17 +229,17 @@ Cifras.propTypes = { d: PropTypes.object.isRequired, contra: PropTypes.string, o
 
 const Actualizado = ({ plazas }) => {
 	const hace = plazas.map((p) => p.actualizado_hace_min).filter((n) => n !== null && n !== undefined)
-	return hace.length ? <Typography sx={{ fontSize: letra.apoyo, color: colores.texto3, mt: 4 }}>Actualizado hace {plural(Math.max(...hace), 'minuto', 'minutos')}.</Typography> : null
+	return hace.length ? <Typography sx={{ fontSize: letra.apoyo, color: colores.texto3, mt: 2 }}>Actualizado hace {plural(Math.max(...hace), 'minuto', 'minutos')}.</Typography> : null
 }
 Actualizado.propTypes = { plazas: PropTypes.array.isRequired }
 
 const Esqueleto = () => (
 	<Box aria-busy="true" aria-label="Cargando el tablero">
-		<Box sx={{ display: 'grid', gridTemplateColumns: { xs: 'minmax(0, 1fr)', sm: 'repeat(2, minmax(0, 1fr))' }, '@media (min-width: 1440px)': { gridTemplateColumns: 'repeat(3, minmax(0, 1fr))' }, gap: 4 }}>
-			{[0, 1, 2, 3, 4].map((i) => <Box key={i}><Skeleton height={48} width="75%" /><Skeleton width="60%" /><Skeleton width="85%" /></Box>)}
+		<Box sx={CINCO_CIFRAS}>
+			{[0, 1, 2, 3, 4].map((i) => <EsqueletoCifra key={i} />)}
 		</Box>
-		<Seccion id="focos" titulo="Focos rojos"><Box sx={{ display: 'grid', gap: 1 }}>{[0, 1, 2].map((i) => <Skeleton key={i} variant="rounded" height={52} />)}</Box></Seccion>
-		<Seccion id="plazas" titulo="Plazas"><EsqueletoTabla columnas={7} filas={3} /></Seccion>
+		<Seccion id="focos" titulo="Focos rojos"><EsqueletoFilas filas={3} /></Seccion>
+		<Seccion id="plazas" titulo="Plazas"><EsqueletoFilas filas={3} /></Seccion>
 	</Box>
 )
 

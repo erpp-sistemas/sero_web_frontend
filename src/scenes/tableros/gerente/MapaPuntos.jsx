@@ -63,6 +63,7 @@ const MapaPuntos = ({ ctx, filtro, clave }) => {
 	const [falla, setFalla] = useState(MAPBOX_TOKEN ? null : 'token')
 	const [intento, setIntento] = useState(0)
 	const contenedor = useRef(null)
+	const camara = useRef(null) // S13-3: al cambiar de tema el mapa se vuelve a crear donde estaba
 	const c = useColores()
 	useEffect(() => {
 		let vivo = true
@@ -80,7 +81,9 @@ const MapaPuntos = ({ ctx, filtro, clave }) => {
 	useEffect(() => {
 		if (!conMapa || !contenedor.current) return undefined
 		mapboxgl.accessToken = MAPBOX_TOKEN
-		const m = crearMapa({ container: contenedor.current, style: c.mapa, center: datos.features[0].geometry.coordinates, zoom: 13, cooperativeGestures: true, locale: { 'ScrollZoomBlocker.CtrlMessage': 'Usa Ctrl + rueda para acercar el mapa', 'ScrollZoomBlocker.CmdMessage': 'Usa ⌘ + rueda para acercar el mapa', 'TouchPanBlocker.Message': 'Usa dos dedos para mover el mapa' } }, { onFalla: setFalla })
+		const antes = camara.current?.datos === datos ? camara.current : null
+		let cargado = false
+		const m = crearMapa({ container: contenedor.current, style: c.mapa, center: antes?.center ?? datos.features[0].geometry.coordinates, zoom: antes?.zoom ?? 13, cooperativeGestures: true, locale: { 'ScrollZoomBlocker.CtrlMessage': 'Usa Ctrl + rueda para acercar el mapa', 'ScrollZoomBlocker.CmdMessage': 'Usa ⌘ + rueda para acercar el mapa', 'TouchPanBlocker.Message': 'Usa dos dedos para mover el mapa' } }, { onFalla: setFalla })
 		if (!m) return undefined
 		const aviso = new mapboxgl.Popup({ closeButton: false, closeOnClick: false, offset: 8 })
 		m.addControl(new mapboxgl.NavigationControl({ showCompass: false }), 'top-right')
@@ -109,9 +112,13 @@ const MapaPuntos = ({ ctx, filtro, clave }) => {
 				if (!f.properties.cluster_id) { aviso.setLngLat(f.geometry.coordinates).setDOMContent(etiqueta(f.properties, c)).addTo(m); return }
 				m.getSource(FUENTE).getClusterExpansionZoom(f.properties.cluster_id, (err, zoom) => { if (!err) m.easeTo({ center: f.geometry.coordinates, zoom: Math.min(zoom, 18) }) })
 			})
-			if (marco.limites) m.fitBounds(marco.limites, { padding: 32, maxZoom: 17, duration: 0 })
+			cargado = true
+			if (marco.limites && !antes) m.fitBounds(marco.limites, { padding: 32, maxZoom: 17, duration: 0 })
 		})
-		return () => quitarMapa(m)
+		return () => {
+			if (cargado) camara.current = { datos, center: m.getCenter(), zoom: m.getZoom() }
+			quitarMapa(m)
+		}
 	}, [datos, marco, conMapa, intento, c])
 
 	if (error) return <Alert severity="error" sx={{ mb: 2 }} action={<Button color="inherit" size="small" onClick={() => { setEstado({}); setPedido((p) => p + 1) }}>Reintentar</Button>}>{error}</Alert>
@@ -122,7 +129,7 @@ const MapaPuntos = ({ ctx, filtro, clave }) => {
 		<Box sx={{ mb: 2 }}>
 			{falla === 'token' ? <AvisoMapa alto={ALTO} titulo="Mapa no disponible" detalle="Las mismas cuentas están en la tabla." />
 				: falla ? <AvisoMapa alto={ALTO} titulo={falla === 'perdido' ? 'El mapa dejó de responder' : 'No se pudo cargar el mapa en este navegador'} detalle={DETALLE_WEBGL} onReintentar={() => { setFalla(null); setIntento((i) => i + 1) }} />
-					: <Box ref={contenedor} role="region" aria-label="Mapa de las cuentas de la colonia. Las mismas cuentas están en la tabla." sx={{ height: ALTO, border: `1px solid ${colores.linea}`, borderRadius: esquinas.tarjeta, overflow: 'hidden' }} />}
+					: <Box ref={contenedor} role="region" aria-label="Mapa de las cuentas de la colonia. Las mismas cuentas están en la tabla." sx={{ height: ALTO, border: `1px solid ${colores.linea}`, borderRadius: esquinas.control, overflow: 'hidden' }} />}
 			<Typography sx={{ fontSize: letra.nota, color: colores.texto3, mt: 0.5 }}>
 				{d.agrupado ? `Son muchas cuentas: el mapa las junta por zonas de unos ${numero(d.metros)} m.` : 'Donde hay varias juntas, el número dice cuántas; clic para acercar.'} El color es el que más se repite.
 				{sin > 0 && ` ${numero(sin)} no ${sin === 1 ? 'aparece porque no tiene' : 'aparecen porque no tienen'} posición.`}

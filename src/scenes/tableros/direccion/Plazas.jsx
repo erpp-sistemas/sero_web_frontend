@@ -1,6 +1,7 @@
 // S08-e Comparación de plazas: una fila por plaza y servicio ("Morelia · Predial"), con su semáforo debajo. En pantallas angostas, una ficha por plaza.
 import PropTypes from 'prop-types'
 import { Box, ButtonBase, Table, TableBody, TableCell, TableContainer, TableHead, TableRow, Typography, useMediaQuery } from '@mui/material'
+import { tablaAlFinal, tablaEnTarjeta } from '../../../components/piezas/estilos'
 import { colores, esquinas, letra } from '../../../tema/nombres'
 import { ORDEN_SEMAFORO, SEMAFORO, celda, fecha, nombreMes, nombrePeriodo, numero, pct, pesos, plural, tnum } from '../gerente/comun'
 import { Accion, Punto, Seccion } from '../gerente/piezas'
@@ -61,17 +62,17 @@ SinDatos.propTypes = { p: PropTypes.object.isRequired, onReintentar: PropTypes.f
 
 const claveDe = (p) => `${p.id_plaza}-${p.id_servicio ?? 0}`
 
-const Tabla = ({ d, contra, compara, abrirGerente, verSemaforo, onCapturar, onReintentar }) => {
+const Tabla = ({ d, contra, compara, conNota, abrirGerente, verSemaforo, onCapturar, onReintentar }) => {
 	const c = d.ve_comision
 	const columnas = 7 + (compara ? 1 : 0) + (c ? 1 : 0)
 	const t = d.total
 	const total = { pagos: { pagos: t.pagos, validos: t.validos, monto: t.monto, anterior: t.anterior } }
 	return (
-		<TableContainer sx={{ border: `1px solid ${colores.linea}`, borderRadius: esquinas.tarjeta }}>
-			<Table size="small" aria-label="Comparación de plazas" sx={{ '& td, & th': { fontSize: letra.apoyo, px: '6px', py: '8px', verticalAlign: 'top' }, '& th': { verticalAlign: 'bottom', lineHeight: 1.25, whiteSpace: 'normal' }, minWidth: c ? 700 : 600 }}>
+		<TableContainer sx={conNota ? tablaEnTarjeta : tablaAlFinal}>
+			<Table size="small" aria-label="Comparación de plazas" sx={{ '& td, & th': { fontSize: letra.apoyo, px: { xs: '4px', lg: '6px' }, py: '8px', verticalAlign: 'top' }, '& th': { verticalAlign: 'bottom', lineHeight: 1.25, whiteSpace: 'normal' }, minWidth: c ? 700 : 600 }}>
 				<TableHead>
 					<TableRow>
-						<TableCell>Plaza</TableCell><TableCell sx={celda}>Días</TableCell><TableCell sx={celda}>Pagos válidos</TableCell>{compara && <TableCell sx={celda}>Contra el periodo anterior<Box component="span" sx={{ display: 'block', fontWeight: 400, fontSize: letra.nota, color: colores.texto3, textTransform: 'none', letterSpacing: 0 }}>{contra}</Box></TableCell>}{c && <TableCell sx={celda}>Comisión estimada</TableCell>}
+						<TableCell>Plaza</TableCell><TableCell sx={celda}>Días</TableCell><TableCell sx={celda}>Pagos válidos</TableCell>{compara && <TableCell sx={celda}>Contra el periodo anterior<Box component="span" sx={{ display: 'block', fontWeight: 400, fontSize: letra.nota, color: colores.texto3 }}>{contra}</Box></TableCell>}{c && <TableCell sx={celda}>Comisión estimada</TableCell>}
 						<TableCell sx={celda}>% válido</TableCell><TableCell sx={celda}>Gestores en campo</TableCell><TableCell sx={celda}>Visitas por gestor al día</TableCell><TableCell sx={celda}>Cartera vigente</TableCell>
 					</TableRow>
 				</TableHead>
@@ -106,7 +107,7 @@ const Tabla = ({ d, contra, compara, abrirGerente, verSemaforo, onCapturar, onRe
 		</TableContainer>
 	)
 }
-Tabla.propTypes = { d: PropTypes.object.isRequired, contra: PropTypes.string, compara: PropTypes.bool, onCapturar: PropTypes.func, abrirGerente: PropTypes.func.isRequired, verSemaforo: PropTypes.func.isRequired, onReintentar: PropTypes.func.isRequired }
+Tabla.propTypes = { d: PropTypes.object.isRequired, contra: PropTypes.string, compara: PropTypes.bool, conNota: PropTypes.bool, onCapturar: PropTypes.func, abrirGerente: PropTypes.func.isRequired, verSemaforo: PropTypes.func.isRequired, onReintentar: PropTypes.func.isRequired }
 
 const Pie = ({ p }) => <Typography component="span" sx={{ fontSize: letra.apoyo, color: p.focos.length ? colores.error : colores.texto2 }}>{p.focos.length ? plural(p.focos.length, 'foco rojo', 'focos rojos') : 'Sin focos rojos'}</Typography>
 Pie.propTypes = { p: PropTypes.object.isRequired }
@@ -128,9 +129,9 @@ const Dato = ({ nombre, children }) => (
 Dato.propTypes = { nombre: PropTypes.string.isRequired, children: PropTypes.node }
 
 const Fichas = ({ d, contra, compara, abrirGerente, verSemaforo, onCapturar, onReintentar }) => (
-	<Box component="ul" sx={{ m: 0, p: 0, listStyle: 'none', display: 'grid', gap: 2 }}>
-		{d.plazas.map((p) => (
-			<Box component="li" key={claveDe(p)} sx={{ border: `1px solid ${colores.linea}`, borderRadius: esquinas.tarjeta, bgcolor: colores.tarjeta, p: 2 }}>
+	<Box component="ul" sx={{ m: 0, p: 0, listStyle: 'none' }}>
+		{d.plazas.map((p, i) => (
+			<Box component="li" key={claveDe(p)} sx={{ py: 2, '&:first-of-type': { pt: 0.5 }, '&:last-of-type': { pb: 0 }, borderTop: i ? `1px solid ${colores.linea}` : 'none' }}>
 				<Nombre p={p} abrir={p.estado === 'ok' ? abrirGerente(p) : null} />
 				{p.estado !== 'ok' ? <Box sx={{ mt: 0.5 }}><SinDatos p={p} onReintentar={onReintentar} /></Box> : (
 					<>
@@ -160,7 +161,7 @@ const Plazas = (props) => {
 	const hayPagos = d.plazas.some((p) => p.estado === 'ok' && p.pagos.pagos)
 	return (
 		<Seccion id="plazas" titulo="Plazas" descripcion={`${d.pagos.otro_mes ? `Pagos de ${nombrePeriodo(d.pagos.periodo)}; visitas y gestores de ${nombrePeriodo(d.periodo)}` : `Pagos, visitas y gestores de ${nombrePeriodo(d.periodo)}`}; cartera y semáforo, de hoy. Cartera vigente: si la cuenta paga hoy, el pago es válido. Gestores: promedio por día hábil, personas distintas en el periodo (aunque ya no estén asignadas) y asignados hoy.`}>
-			{d.plazas.length > 0 && <Vista {...props} compara={compara} />}
+			{d.plazas.length > 0 && <Vista {...props} compara={compara} conNota={(hayPagos && !compara) || d.sin_conectar.length > 0} />}
 			{hayPagos && !compara && <Typography sx={{ fontSize: letra.apoyo, color: colores.texto2, mt: 1.5 }}>Sin comparación con el periodo anterior ({contra}): no tiene pagos válidos cargados.</Typography>}
 			{d.sin_conectar.length > 0 && <Typography sx={{ fontSize: letra.apoyo, color: colores.texto2, mt: d.plazas.length ? 1.5 : 0 }}>Sin conectar ({numero(d.sin_conectar.length)}): {d.sin_conectar.join(', ')}. Todavía no mandan datos a este tablero.</Typography>}
 		</Seccion>

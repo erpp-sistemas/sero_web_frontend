@@ -10,7 +10,7 @@ import { Seccion } from '../gerente/piezas'
 
 const Foco = ({ f, plaza, onAbrir }) => (
 	<Box component={onAbrir ? ButtonBase : 'div'} {...(onAbrir ? { onClick: onAbrir, 'aria-label': `${plaza}: ${f.titulo}${f.monto === null ? '' : `, ${pesos(f.monto)} ${f.monto_de}`}. Abrir su Tablero de Gerente` } : {})}
-		sx={{ width: '100%', display: 'grid', gridTemplateColumns: { xs: '20px minmax(0, 1fr)', sm: '20px minmax(0, 1fr) auto' }, columnGap: 1.5, rowGap: 0.25, alignItems: 'start', textAlign: 'left', py: 1.25, px: 1, mx: -1, borderRadius: esquinas.control, ...(onAbrir ? { '&:hover': { bgcolor: colores.banda }, '&.Mui-focusVisible': { boxShadow: `inset 0 0 0 2px ${colores.marino}` } } : {}) }}>
+		sx={{ width: 'calc(100% + 16px)', display: 'grid', gridTemplateColumns: { xs: '20px minmax(0, 1fr)', sm: '20px minmax(0, 1fr) auto' }, columnGap: 1.5, rowGap: 0.25, alignItems: 'start', textAlign: 'left', py: 1.25, px: 1, mx: -1, borderRadius: esquinas.control, ...(onAbrir ? { '&:hover': { bgcolor: colores.banda }, '&.Mui-focusVisible': { boxShadow: `inset 0 0 0 2px ${colores.marino}` } } : {}) }}>
 		<ErrorOutlineIcon aria-hidden sx={{ fontSize: iconos.normal, color: colores.error }} />
 		<Box sx={{ minWidth: 0 }}>
 			<Typography component="span" sx={{ display: 'block', fontWeight: 500, color: colores.tinta }}>{f.titulo}{onAbrir && <Box component="span" aria-hidden sx={{ color: colores.accion }}> ›</Box>}</Typography>

@@ -50,7 +50,7 @@ export const PanelComision = ({ d, plazas, onCapturar, onCerrar }) => {
 			<>
 				<Typography sx={{ color: colores.texto2, mb: 2 }}>Pagos válidos de cada mes por el porcentaje capturado para ese mes. Es una estimación: la comisión real sale de las fichas que se entregan.</Typography>
 				{con.length > 0 && (
-					<TableContainer>
+					<TableContainer sx={{ bgcolor: 'transparent' }}>
 						<Table size="small" aria-label="Comisión por plaza" sx={{ ...tabla, minWidth: 480 }}>
 							<TableHead><TableRow><TableCell>Plaza</TableCell><TableCell sx={celda}>Válidos</TableCell><TableCell sx={celda}>%</TableCell><TableCell sx={celda}>Comisión</TableCell><TableCell sx={celda}>IVA aparte</TableCell></TableRow></TableHead>
 							<TableBody>

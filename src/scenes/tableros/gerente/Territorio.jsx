@@ -5,6 +5,7 @@ import PropTypes from 'prop-types'
 import { Alert, Box, ButtonBase, MenuItem, Skeleton, Table, TableBody, TableCell, TableContainer, TableHead, TableRow, TextField, Tooltip, Typography } from '@mui/material'
 import LimiteMapa from '../../../components/mapa/LimiteMapa'
 import { enDias } from '../../../hooks/useDiasPagos'
+import { fijaIzquierda, fijaIzquierdaEncabezado, filaSolida, tablaAlFinal, tablaEnTarjeta } from '../../../components/piezas/estilos'
 import { colores, esquinas, letra, pesoLetra } from '../../../tema/nombres'
 import MapaColonias from './MapaColonias'
 import { ORDEN_SEMAFORO, SEMAFORO, celda, fecha, nombreMes, numero, pct, pctDe, pesos, plural, textoAdeudo, tnum } from './comun'
@@ -44,6 +45,8 @@ const FechaReferencia = ({ valor, hoy, minimo, onFecha }) => {
 }
 FechaReferencia.propTypes = { valor: PropTypes.string.isRequired, hoy: PropTypes.string.isRequired, minimo: PropTypes.string, onFecha: PropTypes.func.isRequired }
 
+const CON_ARO = ['negro', 'blanco'] // su franja se confunde con la tarjeta (el negro en oscuro, el blanco en claro): lleva el aro del semáforo
+
 // Una tarjeta: blanca como todo el sistema; el color del semáforo va en su franja y en su punto (el nombre y el número nunca dependen de él).
 // Clic = filtrar; sus acciones van aparte, abajo.
 const Tarjeta = ({ k, d, dinero, activa, onClick, onVer, onBajar, bajando, sinDescarga }) => {
@@ -51,7 +54,7 @@ const Tarjeta = ({ k, d, dinero, activa, onClick, onVer, onBajar, bajando, sinDe
 	const n = d.total[k]
 	return (
 		<Box sx={{ display: 'flex', flexDirection: 'column', minWidth: 0, borderRadius: esquinas.tarjeta, border: `1px solid ${activa ? colores.marino : colores.linea}`, boxShadow: activa ? `0 0 0 1px ${colores.marino}` : 'none', bgcolor: activa ? colores.seleccion : colores.tarjeta, overflow: 'hidden' }}>
-			<Box aria-hidden sx={{ height: 4, bgcolor: s.hex, borderBottom: k === 'blanco' ? `1px solid ${colores.borde}` : 0, boxSizing: 'content-box' }} />
+			<Box aria-hidden sx={{ height: 4, bgcolor: s.hex, borderBottom: CON_ARO.includes(k) ? `1px solid ${colores.aroSemaforo}` : 0, boxSizing: 'content-box' }} />
 			<ButtonBase aria-pressed={activa} onClick={onClick}
 				sx={{ flex: 1, display: 'flex', flexDirection: 'column', alignItems: 'stretch', justifyContent: 'flex-start', textAlign: 'left', px: 2, pt: 1.5, pb: 1, color: colores.tinta, '&:hover': { bgcolor: activa ? colores.accionSuaveHover : colores.banda }, '&:focus-visible': { boxShadow: `inset 0 0 0 2px ${colores.marino}` } }}>
 				<Box sx={{ display: 'flex', alignItems: 'baseline', gap: 0.75, fontSize: letra.cuerpo }}>
@@ -132,11 +135,11 @@ const Contenido = ({ d, ctx, color, onColor, colonia, abrirLista, verFuera, clav
 				{deChicas.length > 0 && !texto && <Pill activo={chicas} onClick={() => onVista({ chicas: !chicas, pagina: 1 })}>Colonias con menos de {d.colonia_chica} cuentas · {numero(deChicas.length)}</Pill>}
 			</Box>
 			{filas.length === 0 ? <Typography sx={{ color: colores.texto2 }}>{texto ? `Ninguna colonia coincide con “${busca.trim()}”.` : 'Ninguna colonia tiene cuentas de este color.'}</Typography> : (
-				<TableContainer sx={{ border: `1px solid ${colores.linea}`, borderRadius: esquinas.tarjeta, overflowX: 'auto' }}>
-					<Table size="small" aria-label="Colonias" sx={{ '& td, & th': { fontSize: letra.apoyo, px: '4px', py: '6px' }, '& th': { fontSize: letra.chicaMas, letterSpacing: 0, textTransform: 'none' }, '& td:first-of-type, & th:first-of-type': { pl: '12px', position: 'sticky', left: 0, zIndex: 1, bgcolor: colores.tarjeta }, '& th:first-of-type': { bgcolor: colores.banda }, '& tr.Mui-selected td:first-of-type': { bgcolor: colores.seleccion }, '& td:last-of-type, & th:last-of-type': { pr: '12px' } }}>
+				<TableContainer sx={filas.length > FILAS ? tablaEnTarjeta : tablaAlFinal}>
+					<Table size="small" aria-label="Colonias" sx={{ '& td, & th': { fontSize: letra.apoyo, px: '3px', py: '6px' }, '& th': { fontSize: letra.chicaMas, letterSpacing: 0 } }}>
 						<TableHead>
 							<TableRow>
-								<TableCell>Colonia</TableCell><TableCell sx={celda}>Cuentas</TableCell>
+								<TableCell sx={fijaIzquierdaEncabezado}>Colonia</TableCell><TableCell sx={celda}>Cuentas</TableCell>
 								{ORDEN_SEMAFORO.map((k) => (
 									<TableCell key={k} aria-label={`${SEMAFORO[k].texto} (${SEMAFORO[k].nombre})`} sx={{ ...celda, whiteSpace: 'normal', lineHeight: 1.2, verticalAlign: 'bottom', minWidth: 42, bgcolor: color === k ? colores.seleccion : undefined, fontWeight: color === k ? 500 : undefined }}>
 										<Box component="span" sx={{ display: 'flex', flexDirection: 'column', alignItems: 'flex-end', gap: 0.5 }}><Punto color={k} />{SEMAFORO[k].texto}</Box>
@@ -148,8 +151,8 @@ const Contenido = ({ d, ctx, color, onColor, colonia, abrirLista, verFuera, clav
 						</TableHead>
 						<TableBody>
 							{visibles.map((c) => (
-								<TableRow key={c.colonia} hover selected={c.colonia === colonia}>
-									<TableCell sx={{ minWidth: 104, maxWidth: 240 }}><Accion onClick={() => abrirLista({ colonia: c.colonia, ...(color ? { color } : {}) })} sx={{ minHeight: 24 }}>{c.colonia}</Accion></TableCell>
+								<TableRow key={c.colonia} hover selected={c.colonia === colonia} sx={filaSolida}>
+									<TableCell sx={{ ...fijaIzquierda, minWidth: 104, maxWidth: { xs: 140, sm: 240 } }}><Accion onClick={() => abrirLista({ colonia: c.colonia, ...(color ? { color } : {}) })} sx={{ minHeight: 24 }}>{c.colonia}</Accion></TableCell>
 									<TableCell sx={celda}>{numero(c.cuentas)}</TableCell>
 									{ORDEN_SEMAFORO.map((k) => <TableCell key={k} sx={{ ...celda, color: c[k] ? colores.tinta : colores.texto3, bgcolor: color === k ? colores.seleccion : undefined, fontWeight: color === k ? 500 : 400 }}>{numero(c[k])}</TableCell>)}
 									<TableCell sx={celda}>{pct(pctDe(c.visitadas, c.cuentas))}</TableCell>

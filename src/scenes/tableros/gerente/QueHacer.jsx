@@ -18,7 +18,7 @@ const QueHacer = ({ tareas, cargando, conError }) => (
 				)}
 				<Box component="ol" sx={{ m: 0, p: 0, listStyle: 'none' }}>
 					{tareas.map((t, i) => (
-						<Box component="li" key={t.clave} sx={{ display: 'grid', gridTemplateColumns: { xs: '24px minmax(0, 1fr)', md: '24px minmax(0, 1fr) auto' }, columnGap: 1.5, rowGap: 0.5, alignItems: 'start', py: 1.5, borderTop: i ? `1px solid ${colores.linea}` : 'none' }}>
+						<Box component="li" key={t.clave} sx={{ display: 'grid', gridTemplateColumns: { xs: '24px minmax(0, 1fr)', md: '24px minmax(0, 1fr) auto' }, columnGap: 1.5, rowGap: 0.5, alignItems: 'start', py: 1.25, '&:last-of-type': { pb: 0 }, borderTop: i ? `1px solid ${colores.linea}` : 'none' }}>
 							<Typography aria-hidden sx={{ color: colores.texto3, ...tnum }}>{i + 1}</Typography>
 							<Box sx={{ minWidth: 0 }}>
 								<Typography component="h3" sx={{ fontWeight: 500, color: colores.tinta }}>{t.titulo}</Typography>

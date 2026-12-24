@@ -3,7 +3,9 @@ import { useEffect, useRef } from 'react'
 import PropTypes from 'prop-types'
 import { Box, Table, TableBody, TableCell, TableContainer, TableHead, TableRow, Typography } from '@mui/material'
 import * as echarts from 'echarts'
-import { colores, esquinas, letra } from '../../../tema/nombres'
+import { ayudaDeGrafica } from '../../../components/piezas/graficas'
+import { tablaAlLado } from '../../../components/piezas/estilos'
+import { colores, letra } from '../../../tema/nombres'
 import useColores from '../../../tema/useColores'
 import { enDias } from '../../../hooks/useDiasPagos'
 import { celda, mesCorto, nombreMes, nombrePeriodo, numero, pesos, plural, tnum } from './comun'
@@ -43,16 +45,17 @@ const Grafica = ({ meses, dinero, onMes }) => {
 	}, [])
 	useEffect(() => {
 		const formato = dinero ? pesos : numero
-		grafica.current?.setOption({
+		const g = grafica.current
+		g?.setOption({
 			animation: false,
 			textStyle: { fontFamily: c.fuente, color: c.texto3 },
-			grid: { left: 8, right: 8, top: 36, bottom: 4, containLabel: true },
+			grid: { left: 8, right: 8, top: g.getWidth() < 380 ? 56 : 36, bottom: 4, containLabel: true },
 			legend: { top: 0, left: 0, itemWidth: 12, itemHeight: 12, textStyle: { color: c.texto2, fontSize: c.letra.nota } },
-			tooltip: { trigger: 'axis', axisPointer: { type: 'shadow' }, valueFormatter: formato },
+			tooltip: { ...ayudaDeGrafica(c), trigger: 'axis', axisPointer: { type: 'shadow' }, valueFormatter: formato },
 			xAxis: { type: 'category', data: meses.map((m) => mesCorto(m.mes)), axisLabel: { color: c.texto3, fontSize: c.letra.nota }, axisLine: { lineStyle: { color: c.linea } }, axisTick: { show: false } },
 			yAxis: { type: 'value', minInterval: 1, splitNumber: 4, axisLabel: { color: c.texto3, fontSize: c.letra.nota, formatter: formato }, splitLine: { lineStyle: { color: c.linea } } },
-			// La línea del color del fondo entre segmentos los separa sin depender del color.
-			series: SERIES.map((s) => ({ name: s.texto, type: 'bar', stack: 'pagos', barMaxWidth: 24, itemStyle: { color: c[s.color], borderColor: c.lienzo, borderWidth: 1, borderRadius: c.esquinas.minima }, data: meses.map((m) => valorDe(m, s.clave, dinero) || null) })),
+			// La línea del color de la tarjeta entre segmentos los separa sin depender del color.
+			series: SERIES.map((s) => ({ name: s.texto, type: 'bar', stack: 'pagos', barMaxWidth: 24, itemStyle: { color: c[s.color], borderColor: c.tarjeta, borderWidth: 1, borderRadius: c.esquinas.minima }, data: meses.map((m) => valorDe(m, s.clave, dinero) || null) })),
 		}, true)
 	}, [meses, dinero, c])
 	return <Box ref={nodo} role="img" aria-label="Pagos por mes: listos para ficha, válidos incompletos y no válidos. Las cifras están en la tabla de al lado." sx={{ width: '100%', height: 280, cursor: onMes ? 'pointer' : 'default' }} />
@@ -68,13 +71,13 @@ const PagosPorMes = ({ d, enlaces }) => {
 			descripcion={`Válido: se pagó dentro de los ${enDias(d.dias)} siguientes a una visita. Cuentan todos los procesos del servicio.`}>
 			<Box sx={{ display: 'grid', gridTemplateColumns: { xs: 'minmax(0, 1fr)', lg: 'minmax(0, 1fr) minmax(0, 1fr)' }, gap: 4, alignItems: 'start' }}>
 				<Grafica meses={d.por_mes} dinero={dinero} onMes={enlaces.beta ? (i) => enlaces.beta(d.por_mes[i].mes) : undefined} />
-				<TableContainer sx={{ border: `1px solid ${colores.linea}`, borderRadius: esquinas.tarjeta }}>
+				<TableContainer sx={tablaAlLado}>
 					<Table size="small" aria-label="Pagos por mes" sx={{ '& td, & th': { fontSize: letra.apoyo, px: '10px', py: '6px' }, minWidth: 420 }}>
 						<TableHead><TableRow><TableCell>Mes</TableCell><TableCell sx={celda}>Válidos</TableCell>{dinero && <TableCell sx={celda}>Monto válido</TableCell>}<TableCell sx={celda}>Incompletos</TableCell><TableCell sx={celda}>No válidos</TableCell></TableRow></TableHead>
 						<TableBody>
 							{[...d.por_mes].reverse().map((m) => (
 								<TableRow key={m.mes} hover>
-									<TableCell>{enlaces.beta && m.pagos ? <Accion onClick={() => enlaces.beta(m.mes)} aria-label={`Ver los pagos de ${nombreMes(m.mes, true)}`}>{nombreMes(m.mes)} ›</Accion> : nombreMes(m.mes)}</TableCell>
+									<TableCell sx={{ whiteSpace: 'nowrap' }}>{enlaces.beta && m.pagos ? <Accion onClick={() => enlaces.beta(m.mes)} aria-label={`Ver los pagos de ${nombreMes(m.mes, true)}`}>{nombreMes(m.mes)} ›</Accion> : nombreMes(m.mes)}</TableCell>
 									{m.pagos ? (
 										<>
 											<TableCell sx={celda}>{numero(m.validos)}</TableCell>

@@ -4,7 +4,9 @@ import { useEffect, useRef } from 'react'
 import PropTypes from 'prop-types'
 import { Box, Table, TableBody, TableCell, TableContainer, TableHead, TableRow } from '@mui/material'
 import * as echarts from 'echarts'
-import { colores, esquinas, letra } from '../../../tema/nombres'
+import { ayudaDeGrafica } from '../../../components/piezas/graficas'
+import { tablaAlLado } from '../../../components/piezas/estilos'
+import { colores, letra } from '../../../tema/nombres'
 import useColores from '../../../tema/useColores'
 import { enDias } from '../../../hooks/useDiasPagos'
 import { celda, mesCorto, nombreMes, pct, pctDe, pesos } from '../gerente/comun'
@@ -37,11 +39,11 @@ const Grafica = ({ meses, conComision }) => {
 			textStyle: { fontFamily: c.fuente, color: c.texto3 },
 			grid: { left: 8, right: 12, top: 56, bottom: 4, containLabel: true },
 			legend: { top: 0, left: 0, itemWidth: 16, itemHeight: 10, textStyle: { color: c.texto2, fontSize: c.letra.nota } },
-			tooltip: { trigger: 'axis', axisPointer: { type: 'line' }, formatter: (l) => globo(meses[l[0].dataIndex], conComision, c) },
+			tooltip: { ...ayudaDeGrafica(c), trigger: 'axis', axisPointer: { type: 'line' }, formatter: (l) => globo(meses[l[0].dataIndex], conComision, c) },
 			xAxis: { type: 'category', data: meses.map((m) => mesCorto(m.mes)), axisLabel: { color: c.texto3, fontSize: c.letra.nota, hideOverlap: true }, axisLine: { lineStyle: { color: c.linea } }, axisTick: { show: false } },
 			yAxis: { type: 'value', splitNumber: 4, axisLabel: { color: c.texto3, fontSize: c.letra.nota, formatter: pesos }, splitLine: { lineStyle: { color: c.linea } } },
 			series: series(conComision, c).map((s) => ({
-				name: s.name, type: s.type, data: meses.map((m) => m[s.campo]), itemStyle: { color: s.color, ...(s.type === 'bar' ? { borderRadius: [c.esquinas.marca, c.esquinas.marca, 0, 0] } : { borderColor: c.lienzo, borderWidth: 2 }) },
+				name: s.name, type: s.type, data: meses.map((m) => m[s.campo]), itemStyle: { color: s.color, ...(s.type === 'bar' ? { borderRadius: [c.esquinas.marca, c.esquinas.marca, 0, 0] } : { borderColor: c.tarjeta, borderWidth: 2 }) },
 				...(s.type === 'line' ? { lineStyle: { width: 2, color: s.color }, symbol: s.symbol, symbolSize: 10, connectNulls: false, z: 3 } : { barMaxWidth: 20 }),
 			})),
 		}, true)
@@ -60,9 +62,9 @@ const Tendencia = ({ d }) => {
 	const suma = (k) => conPagos.reduce((s, m) => s + (m[k] ?? 0), 0)
 	return (
 		<Seccion id="tendencia" titulo="Tendencia de 12 meses" descripcion={`Lo que reportaron las plazas y lo que fue válido, con ${enDias(d.dias)} después de la visita.${nota}`}>
-			<Box sx={{ display: 'grid', gridTemplateColumns: { xs: 'minmax(0, 1fr)', lg: 'minmax(0, 1fr) 512px' }, gap: 3, alignItems: 'start' }}>
+			<Box sx={{ display: 'grid', gridTemplateColumns: { xs: 'minmax(0, 1fr)', lg: 'minmax(0, 1fr) 480px' }, gap: 2.5, alignItems: 'start' }}>
 				<Grafica meses={d.por_mes} conComision={c} />
-				<TableContainer sx={{ border: `1px solid ${colores.linea}`, borderRadius: esquinas.tarjeta }}>
+				<TableContainer sx={tablaAlLado}>
 					<Table size="small" aria-label="Tendencia por mes" sx={{ '& td, & th': { fontSize: letra.apoyo, px: '10px', py: '6px' }, minWidth: 440 }}>
 						<TableHead><TableRow><TableCell>Mes</TableCell><TableCell sx={celda}>Reportada</TableCell><TableCell sx={celda}>Válidos</TableCell><TableCell sx={celda}>% válido</TableCell>{c && <TableCell sx={celda}>Comisión</TableCell>}</TableRow></TableHead>
 						<TableBody>

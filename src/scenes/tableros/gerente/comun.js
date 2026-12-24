@@ -6,7 +6,8 @@ export { pesos }
 export const numero = (n) => (n === null || n === undefined ? '—' : new Intl.NumberFormat('es-MX', { maximumFractionDigits: 1 }).format(n))
 export const plural = (n, uno, varios) => `${numero(n)} ${n === 1 ? uno : varios}`
 export const pct = (v) => (v === null || v === undefined ? '—' : `${numero(v)}%`)
-export const ALTO_INDICE = 44 // índice fijo de secciones; las secciones dejan ese margen al llevar a ellas
+export const ALTO_INDICE = 44 // índice fijo de secciones
+export const MARGEN_SECCION = ALTO_INDICE + 12 // lo que queda arriba de una sección al llegar a ella: el índice y un respiro
 export const irASeccion = (id) => document.getElementById(id)?.scrollIntoView({ block: 'start', behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' })
 export const mayuscula = (t) => t.charAt(0).toUpperCase() + t.slice(1)
 export const pctDe = (parte, total) => (total ? Math.round((parte / total) * 1000) / 10 : null)

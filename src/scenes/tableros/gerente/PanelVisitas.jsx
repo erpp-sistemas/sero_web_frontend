@@ -2,7 +2,7 @@
 // Desde Gente se abre directo en los días de la persona. que = incompletas | esperan | gestor. El detalle completo sigue en Operación.
 import { useEffect, useRef, useState } from 'react'
 import PropTypes from 'prop-types'
-import { Alert, Box, Button, Skeleton, Table, TableBody, TableCell, TableHead, TableRow, Typography } from '@mui/material'
+import { Alert, Box, Button, Skeleton, Table, TableBody, TableCell, TableContainer, TableHead, TableRow, Typography } from '@mui/material'
 import { tableroDiasGestorRequest, tableroVisitasDiaRequest, tableroVisitasPorGestorRequest } from '../../../api/tableroGerente'
 import { mensajeDeError } from '../../../api/usuariosAdmin'
 import { colores, letra } from '../../../tema/nombres'
@@ -67,7 +67,7 @@ const Dias = ({ d, q, todos, onTodos, abrir }) => {
 				</Box>
 			)}
 			{lista.length === 0 ? <Typography sx={{ color: colores.texto2 }}>{d.dias.length ? 'Ningún día con esto.' : 'Sin visitas en el periodo.'}</Typography> : (
-				<Table size="small" aria-label="Días" sx={tabla}>
+				<TableContainer sx={{ bgcolor: 'transparent' }}><Table size="small" aria-label="Días" sx={tabla}>
 					<TableHead><TableRow><TableCell>Día</TableCell><TableCell sx={celda}>Visitas</TableCell><TableCell sx={celda}>Completas</TableCell><TableCell sx={celda}>Incompletas</TableCell><TableCell sx={celda}>Esperan fotos</TableCell></TableRow></TableHead>
 					<TableBody>
 						{lista.map((x) => (
@@ -83,7 +83,7 @@ const Dias = ({ d, q, todos, onTodos, abrir }) => {
 							</TableRow>
 						))}
 					</TableBody>
-				</Table>
+				</Table></TableContainer>
 			)}
 		</>
 	)

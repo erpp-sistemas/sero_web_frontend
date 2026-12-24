@@ -47,6 +47,7 @@ const MapaColonias = ({ colonias, color, elegida, onColonia, claveEncuadre }) =>
 	const mapa = useRef(null)
 	const listo = useRef(false)
 	const encuadre = useRef(null)
+	const camara = useRef(null) // S13-3: al cambiar de tema el mapa se vuelve a crear donde estaba
 	const datos = useMemo(() => geojson(colonias, color, elegida), [colonias, color, elegida])
 	const datosRef = useRef(datos)
 	datosRef.current = datos
@@ -61,7 +62,7 @@ const MapaColonias = ({ colonias, color, elegida, onColonia, claveEncuadre }) =>
 	useEffect(() => {
 		if (!MAPBOX_TOKEN || !contenedor.current) return undefined
 		mapboxgl.accessToken = MAPBOX_TOKEN
-		const m = crearMapa({ container: contenedor.current, style: c.mapa, center: [-101.19, 19.7], zoom: 11, cooperativeGestures: true, locale: { 'ScrollZoomBlocker.CtrlMessage': 'Usa Ctrl + rueda para acercar el mapa', 'ScrollZoomBlocker.CmdMessage': 'Usa ⌘ + rueda para acercar el mapa', 'TouchPanBlocker.Message': 'Usa dos dedos para mover el mapa' } }, { onFalla: setFalla })
+		const m = crearMapa({ container: contenedor.current, style: c.mapa, center: camara.current?.center ?? [-101.19, 19.7], zoom: camara.current?.zoom ?? 11, cooperativeGestures: true, locale: { 'ScrollZoomBlocker.CtrlMessage': 'Usa Ctrl + rueda para acercar el mapa', 'ScrollZoomBlocker.CmdMessage': 'Usa ⌘ + rueda para acercar el mapa', 'TouchPanBlocker.Message': 'Usa dos dedos para mover el mapa' } }, { onFalla: setFalla })
 		if (!m) return undefined
 		mapa.current = m
 		const aviso = new mapboxgl.Popup({ closeButton: false, closeOnClick: false, offset: 8 })
@@ -96,15 +97,21 @@ const MapaColonias = ({ colonias, color, elegida, onColonia, claveEncuadre }) =>
 				m.on('mouseleave', FUENTE, () => { m.getCanvas().style.cursor = ''; aviso.remove() })
 				m.on('click', FUENTE, (e) => { const colonia = e.features?.[0]?.properties?.colonia; if (colonia) clic.current(colonia) })
 				listo.current = true
+				if (!camara.current || encuadre.current !== claveRef.current) encuadrar(m, datosRef.current)
 				encuadre.current = claveRef.current
-				encuadrar(m, datosRef.current)
+				camara.current = null
 			})
 		} catch (error) {
 			quitarMapa(m)
 			mapa.current = null
 			throw error
 		}
-		return () => { listo.current = false; quitarMapa(m); mapa.current = null }
+		return () => {
+			if (listo.current) camara.current = { center: m.getCenter(), zoom: m.getZoom() }
+			listo.current = false
+			quitarMapa(m)
+			mapa.current = null
+		}
 	}, [intento, c])
 	useEffect(() => {
 		if (!falla || !mapa.current) return
@@ -123,7 +130,7 @@ const MapaColonias = ({ colonias, color, elegida, onColonia, claveEncuadre }) =>
 		<Box sx={{ minWidth: 0 }}>
 			{falla === 'token' ? <AvisoMapa alto={ALTO} titulo="Mapa no disponible" detalle="Las mismas colonias están en la tabla." />
 				: falla ? <AvisoMapa alto={ALTO} titulo={falla === 'perdido' ? 'El mapa dejó de responder' : 'No se pudo cargar el mapa en este navegador'} detalle={DETALLE_WEBGL} onReintentar={() => { setFalla(null); setIntento((i) => i + 1) }} />
-					: <Box ref={contenedor} role="region" aria-label="Mapa de colonias. Las mismas colonias están en la tabla." sx={{ height: ALTO, border: `1px solid ${colores.linea}`, borderRadius: esquinas.tarjeta, overflow: 'hidden' }} />}
+					: <Box ref={contenedor} role="region" aria-label="Mapa de colonias. Las mismas colonias están en la tabla." sx={{ height: ALTO, border: `1px solid ${colores.linea}`, borderRadius: esquinas.control, overflow: 'hidden' }} />}
 			<Box sx={{ display: 'flex', flexWrap: 'wrap', columnGap: 2, rowGap: 0.5, mt: 1, fontSize: letra.nota, color: colores.texto2 }}>
 				{(color ? [color] : ORDEN_SEMAFORO).map((k) => <Box key={k} component="span" sx={{ display: 'inline-flex', alignItems: 'center', gap: 0.75 }}><Punto color={k} /> {SEMAFORO[k].texto}</Box>)}
 				<span>{color ? `Más grande = más cuentas ${SEMAFORO[color].frase}.` : 'Más grande = más cuentas. El color es el que más cuentas tiene en la colonia; para ver dónde están las de otro color, elige su tarjeta.'}{sinPunto > 0 && ` ${numero(sinPunto)} ${sinPunto === 1 ? 'colonia no aparece' : 'colonias no aparecen'}: sus cuentas no tienen posición.`}</span>
