@@ -13,6 +13,7 @@ import { Tarjeta } from '../../../components/piezas'
 import useColores from '../../../tema/useColores'
 import { DETALLE_WEBGL, crearMapa, quitarMapa } from '../../../utils/mapaSeguro'
 import { AvisoMapa } from '../../../components/mapa/LimiteMapa'
+import { TEXTOS_MAPA, controlesVisibles } from '../../../components/mapa/controles'
 
 const COLOR_VISITA = { completa: 'exito', incompleta: 'aviso', por_sincronizar: 'puntoEspera' } // nombres de tema/tokens.js
 
@@ -76,7 +77,7 @@ const RutaVisitas = ({ visitas, seleccionada, onElegir, clave, resaltadas = null
 	useEffect(() => {
 		if (!MAPBOX_TOKEN || !contenedor.current) return undefined
 		mapboxgl.accessToken = MAPBOX_TOKEN
-		const m = crearMapa({ container: contenedor.current, style: c.mapa, center: camara.current?.center ?? [-101.19, 19.7], zoom: camara.current?.zoom ?? 12 }, { onFalla: setFalla })
+		const m = crearMapa({ container: contenedor.current, style: c.mapa, locale: TEXTOS_MAPA, center: camara.current?.center ?? [-101.19, 19.7], zoom: camara.current?.zoom ?? 12 }, { onFalla: setFalla })
 		if (!m) return undefined
 		mapa.current = m
 		// Si algo falla al prepararlo, se quita aquí (React no corre la limpieza de un efecto que falló).
@@ -184,7 +185,7 @@ const RutaVisitas = ({ visitas, seleccionada, onElegir, clave, resaltadas = null
 					onReintentar={() => { setFalla(null); setIntento((i) => i + 1) }}
 				/>
 			) : (
-				<Box ref={contenedor} role="region" aria-label="Mapa de la ruta de visitas del día" sx={{ height: 420, border: `1px solid ${colores.linea}`, borderRadius: esquinas.control, overflow: 'hidden' }} />
+				<Box ref={contenedor} role="region" aria-label="Mapa de la ruta de visitas del día" sx={{ height: 420, border: `1px solid ${colores.linea}`, borderRadius: esquinas.control, overflow: 'hidden', ...controlesVisibles }} />
 			)}
 			<Box sx={{ display: 'flex', flexWrap: 'wrap', gap: 2, mt: 1.5, fontSize: letra.nota, color: colores.texto2 }}>
 				{[['completa', 'Completa'], ['incompleta', 'Incompleta'], ['por_sincronizar', 'Espera sus fotos']].map(([k, t]) => (

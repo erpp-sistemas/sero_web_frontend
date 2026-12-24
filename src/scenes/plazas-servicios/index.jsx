@@ -201,7 +201,7 @@ const PlazasServicios = () => {
 		contenido = vacio ? (
 			<EstadoPantalla icono={AccountTreeOutlinedIcon} titulo="Todavía no hay plazas, servicios ni procesos" descripcion="Crea el primero con los botones de arriba." />
 		) : (
-			<Box sx={{ display: 'grid', gridTemplateColumns: { xs: '1fr', md: '360px minmax(0, 1fr)' }, gap: 4, alignItems: 'start' }}>
+			<Box sx={{ display: 'grid', gridTemplateColumns: { xs: '1fr', md: '340px minmax(0, 1fr)' }, gap: 2, alignItems: 'start' }}>
 				{(!celular || !seleccion) && (
 					<Box component="nav" aria-label="Catálogo" sx={{ position: { md: 'sticky' }, top: { md: 16 } }}>
 						<ArbolCatalogo

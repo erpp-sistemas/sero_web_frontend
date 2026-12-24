@@ -15,7 +15,8 @@ import AddIcon from '@mui/icons-material/Add'
 import LockOutlinedIcon from '@mui/icons-material/LockOutlined'
 import ErrorOutlineIcon from '@mui/icons-material/ErrorOutline'
 import TemaSero from '../../tema/TemaSero'
-import { colores, esquinas, iconos, letra } from '../../tema/nombres'
+import { colores, esquinas, estiloPagina, iconos, letra } from '../../tema/nombres'
+import { RELLENO } from '../../components/piezas/estilos'
 import useMisPermisos from '../../hooks/useMisPermisos'
 import { mensajeDeError } from '../../api/usuariosAdmin'
 import {
@@ -59,7 +60,7 @@ const GruposFijos = ({ fijas, secciones, roles }) => {
 		g.items.push(f)
 	}
 	return (
-		<Box component="section" aria-label="Opciones fijas" sx={{ border: `1px dashed ${colores.borde}`, borderRadius: esquinas.tarjeta, bgcolor: colores.banda, p: 1.5, mt: 2 }}>
+		<Box component="section" aria-label="Opciones fijas" sx={{ border: `1px dashed ${colores.borde}`, borderRadius: esquinas.tarjeta, bgcolor: colores.banda, p: RELLENO, mt: 2 }}>
 			<Box sx={{ display: 'flex', gap: 1, alignItems: 'center' }}>
 				<LockOutlinedIcon sx={{ fontSize: iconos.medio, color: colores.texto3 }} />
 				<Typography component="h2" sx={{ fontSize: letra.lectura, fontWeight: 600, color: colores.tinta }}>Fijas: las agrega el código del menú</Typography>
@@ -211,7 +212,7 @@ const ConfiguracionMenu = () => {
 	let contenido
 	if (carga.cargando || misPermisos.cargando) {
 		contenido = (
-			<Box sx={{ display: 'grid', gap: 2, gridTemplateColumns: { xs: '1fr', lg: 'minmax(0, 1fr) 300px' } }}>
+			<Box sx={{ display: 'grid', gap: 2, gridTemplateColumns: { xs: 'minmax(0, 1fr)', lg: 'minmax(0, 1fr) 300px' } }}>
 				<EsqueletoTabla columnas={3} filas={12} />
 				<EsqueletoTabla columnas={1} filas={10} />
 			</Box>
@@ -228,7 +229,7 @@ const ConfiguracionMenu = () => {
 					<Tab value="historial" label="Historial" />
 				</Tabs>
 				{pestana === 'secciones' ? (
-					<Box sx={{ display: 'grid', gap: 2, gridTemplateColumns: { xs: '1fr', lg: 'minmax(0, 1fr) 300px' }, alignItems: 'start' }}>
+					<Box sx={{ display: 'grid', gap: 2, gridTemplateColumns: { xs: 'minmax(0, 1fr)', lg: 'minmax(0, 1fr) 300px' }, alignItems: 'start' }}>
 						<Box>
 							<Typography sx={{ fontSize: letra.apoyo, color: colores.texto2, mb: 1.5 }}>
 								Aquí decides dónde y cómo se ve cada pantalla. Quién la ve lo deciden sus permisos en{' '}
@@ -276,7 +277,7 @@ const ConfiguracionMenu = () => {
 
 	return (
 		<TemaSero>
-			<Box sx={{ p: { xs: 2, md: 3 }, maxWidth: 1280 }}>
+			<Box sx={estiloPagina}>
 				<EncabezadoPagina
 					eyebrow="Configuración"
 					titulo="Menú"

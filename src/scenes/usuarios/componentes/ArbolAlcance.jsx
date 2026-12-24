@@ -126,7 +126,7 @@ const ArbolAlcance = ({ arbol, seleccion, onCambiar, deshabilitado, permitidas =
 				}
 				sx={{ height: altos.control, fontSize: letra.cuerpo, width: '100%', mb: 1 }}
 			/>
-			<Box sx={{ border: `1px solid ${colores.linea}`, borderRadius: esquinas.tarjeta, bgcolor: colores.tarjeta, maxHeight: 360, overflowY: 'auto', py: 0.5 }}>
+			<Box sx={{ border: `1px solid ${colores.linea}`, borderRadius: esquinas.control, bgcolor: colores.tarjeta, maxHeight: 360, overflowY: 'auto', py: 0.5 }}>
 				{arbolVisible.length === 0 && (
 					<Typography sx={{ p: 2, color: colores.texto2, fontSize: letra.cuerpo }}>{arbol.length ? 'Nada coincide con la búsqueda.' : 'No hay plazas activas con servicios y procesos.'}</Typography>
 				)}

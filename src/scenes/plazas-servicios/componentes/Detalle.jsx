@@ -25,7 +25,9 @@ import {
 } from '@mui/material'
 import AddIcon from '@mui/icons-material/Add'
 import ArrowBackIcon from '@mui/icons-material/ArrowBack'
-import { altos, colores, esquinas, fuentes, letra, pesoLetra } from '../../../tema/nombres'
+import { altos, colores, fuentes, letra, pesoLetra } from '../../../tema/nombres'
+import { Tarjeta } from '../../../components/piezas'
+import { tablaAlFinal, tablaEnTarjeta } from '../../../components/piezas/estilos'
 import { ChipEstado, Campo } from '../../usuarios/componentes/comunes'
 import { estiloInput } from '../../usuarios/componentes/utilidades'
 import { mensajeDeError } from '../../../api/usuariosAdmin'
@@ -102,23 +104,19 @@ const SoloLectura = ({ etiqueta, valor }) => (
 SoloLectura.propTypes = { etiqueta: PropTypes.string, valor: PropTypes.node }
 
 const Seccion = ({ titulo, accion, children }) => (
-	<Box component="section" sx={{ mt: 4, pt: 3, borderTop: `1px solid ${colores.linea}` }}>
-		<Box sx={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 2, mb: 1.5, flexWrap: 'wrap' }}>
-			<Typography component="h3" sx={{ fontSize: letra.destacado, fontWeight: 500, color: colores.tinta }}>
-				{titulo}
-			</Typography>
-			{accion}
-		</Box>
+	<Tarjeta id={`pl-${titulo.toLowerCase().replace(/ /g, '-')}`} titulo={titulo} acciones={accion || undefined} sx={{ mt: 2 }}>
 		{children}
-	</Box>
+	</Tarjeta>
 )
 Seccion.propTypes = { titulo: PropTypes.string, accion: PropTypes.node, children: PropTypes.node }
 
-const TablaSimple = ({ etiqueta, columnas, filas, vacio }) =>
+const enlaceCelda = { p: 0, minWidth: 0, height: 'auto', fontWeight: 400, color: colores.marino, textAlign: 'left' }
+
+const TablaSimple = ({ etiqueta, columnas, filas, vacio, alFinal = true }) =>
 	filas.length === 0 ? (
 		<Typography sx={{ fontSize: letra.cuerpo, color: colores.texto2 }}>{vacio}</Typography>
 	) : (
-		<Box sx={{ border: `1px solid ${colores.linea}`, borderRadius: esquinas.tarjeta, bgcolor: colores.tarjeta, overflowX: 'auto' }}>
+		<Box sx={alFinal ? tablaAlFinal : tablaEnTarjeta}>
 			<Table size="small" aria-label={etiqueta}>
 				<TableHead>
 					<TableRow>
@@ -133,7 +131,7 @@ const TablaSimple = ({ etiqueta, columnas, filas, vacio }) =>
 			</Table>
 		</Box>
 	)
-TablaSimple.propTypes = { etiqueta: PropTypes.string, columnas: PropTypes.array, filas: PropTypes.array, vacio: PropTypes.string }
+TablaSimple.propTypes = { etiqueta: PropTypes.string, columnas: PropTypes.array, filas: PropTypes.array, vacio: PropTypes.string, alFinal: PropTypes.bool }
 
 const Estado = ({ activo }) => <ChipEstado tipo={activo ? 'exito' : 'neutro'}>{activo ? 'Activo' : 'Inactivo'}</ChipEstado>
 Estado.propTypes = { activo: PropTypes.bool }
@@ -324,8 +322,8 @@ const Detalle = ({ tipo, elemento, nuevo, catalogo, idPlazaContexto, puede, pued
 		}
 	}
 
-	const entrada = (campo, etiqueta, props = {}) => (
-		<Campo id={`campo-${campo}`} etiqueta={etiqueta} obligatorio={props.obligatorio} error={errores[campo]} ayuda={props.ayuda} sx={props.sx}>
+	const entrada = (campo, etiqueta, { obligatorio, ayuda, sx, max, numerico } = {}) => (
+		<Campo id={`campo-${campo}`} etiqueta={etiqueta} obligatorio={obligatorio} error={errores[campo]} ayuda={ayuda} sx={sx}>
 			<OutlinedInput
 				id={`campo-${campo}`}
 				value={form[campo]}
@@ -333,12 +331,12 @@ const Detalle = ({ tipo, elemento, nuevo, catalogo, idPlazaContexto, puede, pued
 				fullWidth
 				readOnly={lectura}
 				inputProps={{
-					maxLength: props.max ?? 100,
-					inputMode: props.numerico ? 'decimal' : undefined,
+					maxLength: max ?? 100,
+					inputMode: numerico ? 'decimal' : undefined,
 					'aria-invalid': Boolean(errores[campo]),
-					'aria-describedby': errores[campo] ? `campo-${campo}-error` : props.ayuda ? `campo-${campo}-ayuda` : undefined,
+					'aria-describedby': errores[campo] ? `campo-${campo}-error` : ayuda ? `campo-${campo}-ayuda` : undefined,
 				}}
-				sx={{ ...estiloInput, ...(lectura ? { color: colores.texto2, bgcolor: colores.banda } : {}), ...(props.numerico ? { '& input': { ...estiloInput['& input'], fontVariantNumeric: 'tabular-nums' } } : {}) }}
+				sx={{ ...estiloInput, ...(lectura ? { color: colores.texto2, bgcolor: colores.banda } : {}), ...(numerico ? { '& input': { ...estiloInput['& input'], fontVariantNumeric: 'tabular-nums' } } : {}) }}
 			/>
 		</Campo>
 	)
@@ -365,121 +363,123 @@ const Detalle = ({ tipo, elemento, nuevo, catalogo, idPlazaContexto, puede, pued
 					Plazas y servicios
 				</Button>
 			)}
-			<Box sx={{ display: 'flex', alignItems: 'flex-start', justifyContent: 'space-between', gap: 2, flexWrap: 'wrap' }}>
-				<Box sx={{ minWidth: 0 }}>
-					<Typography variant="overline" component="p" sx={{ display: 'block' }}>
-						{t.nombre}
-						{plazaContexto && !nuevo ? ` · en ${plazaContexto.nombre}` : ''}
-					</Typography>
-					<Typography component="h2" sx={{ fontSize: letra.seccionGrande, fontWeight: pesoLetra.titulo, letterSpacing: '-0.01em', color: colores.tinta, overflowWrap: 'anywhere' }}>
-						{titulo}
-					</Typography>
-				</Box>
-				{!nuevo && (
-					<Box sx={{ display: 'flex', alignItems: 'center', gap: 1.5, flexWrap: 'wrap' }}>
-						<Estado activo={elemento.activo} />
-						{puedeEstado && (
-							<Button
-								variant="outlined"
-								onClick={() => onEstado(tipo, elemento, !elemento.activo)}
-								sx={elemento.activo ? { color: colores.error, bgcolor: colores.errorFondo, '&:hover': { bgcolor: colores.errorFondo, borderColor: colores.errorLinea }, height: altos.control } : { height: altos.control }}
-							>
-								{elemento.activo ? 'Desactivar' : 'Activar'}
-							</Button>
-						)}
+			<Tarjeta aria-label={titulo}>
+				<Box sx={{ display: 'flex', alignItems: 'flex-start', justifyContent: 'space-between', gap: 2, flexWrap: 'wrap' }}>
+					<Box sx={{ minWidth: 0 }}>
+						<Typography variant="overline" component="p" sx={{ display: 'block' }}>
+							{t.nombre}
+							{plazaContexto && !nuevo ? ` · en ${plazaContexto.nombre}` : ''}
+						</Typography>
+						<Typography component="h2" sx={{ fontSize: letra.seccionGrande, fontWeight: pesoLetra.titulo, letterSpacing: '-0.01em', color: colores.tinta, overflowWrap: 'anywhere' }}>
+							{titulo}
+						</Typography>
 					</Box>
-				)}
-			</Box>
-
-			{nuevo && tipo === 'plaza' && (
-				<Alert severity="info" sx={{ mt: 2 }}>
-					La base de la plaza la crea Sistemas. Hasta entonces la plaza existe en el catálogo, pero no tendrá padrón, asignaciones ni gestiones.
-				</Alert>
-			)}
-			{!nuevo && (tipo === 'servicio' || tipo === 'proceso') && usos.length > 1 && (
-				<Typography sx={{ fontSize: letra.apoyo, color: colores.texto2, mt: 1 }}>
-					Se usa en {plural(new Set(usos.map((u) => u.plaza.id_plaza)).size, 'plaza', 'plazas')}: los cambios se ven en todas.
-				</Typography>
-			)}
-			{lectura && (
-				<Typography sx={{ fontSize: letra.apoyo, color: colores.texto2, mt: 1 }}>Solo lectura: no tienes permiso para {nuevo ? 'crear' : 'editar'} {t.nombre === 'plaza' ? 'plazas' : `${t.nombre}s`}.</Typography>
-			)}
-
-			<Box component="form" onSubmit={guardar} noValidate sx={{ mt: 3 }}>
-				<Box sx={{ display: 'grid', gridTemplateColumns: { xs: '1fr', sm: '1fr 1fr' }, gap: 2 }}>
-					{entrada('nombre', 'Nombre', { obligatorio: true, sx: { gridColumn: { sm: '1 / -1' } } })}
-					{tipo === 'plaza' && (
-						<>
-							{entrada('estado_republica', 'Estado de la República')}
-							<Campo id="campo-id_horario" etiqueta="Horario">
-								<Select
-									id="campo-id_horario"
-									value={form.id_horario}
-									onChange={cambiar('id_horario')}
-									displayEmpty
-									fullWidth
-									size="small"
-									readOnly={lectura}
-									sx={{ height: altos.control, ...(lectura ? { bgcolor: colores.banda } : {}) }}
+					{!nuevo && (
+						<Box sx={{ display: 'flex', alignItems: 'center', gap: 1.5, flexWrap: 'wrap' }}>
+							<Estado activo={elemento.activo} />
+							{puedeEstado && (
+								<Button
+									variant="outlined"
+									onClick={() => onEstado(tipo, elemento, !elemento.activo)}
+									sx={elemento.activo ? { color: colores.error, bgcolor: colores.errorFondo, '&:hover': { bgcolor: colores.errorFondo, borderColor: colores.errorLinea }, height: altos.control } : { height: altos.control }}
 								>
-									<MenuItem value="">Sin horario</MenuItem>
-									{catalogo.horarios.map((h) => (
-										<MenuItem key={h.id_horario} value={String(h.id_horario)}>
-											{textoHorario(h)}
-										</MenuItem>
-									))}
-								</Select>
-							</Campo>
-							{entrada('latitud', 'Latitud', { numerico: true, max: 20 })}
-							{entrada('longitud', 'Longitud', { numerico: true, max: 20 })}
-							{entrada('radius', 'Radio (metros)', { numerico: true, max: 10 })}
-							{entrada('orden', 'Orden', { numerico: true, max: 6 })}
-							<FormControlLabel
-								sx={{ gridColumn: { sm: '1 / -1' }, ml: 0 }}
-								control={<Checkbox checked={form.have_service_public} onChange={cambiar('have_service_public')} disabled={lectura} />}
-								label={<Typography sx={{ fontSize: letra.cuerpo, color: colores.tinta }}>La app ofrece servicios públicos en esta plaza</Typography>}
-							/>
-						</>
-					)}
-					{tipo === 'servicio' && (
-						<>
-							{entrada('icono_app_movil', 'Ícono en la app', { ayuda: 'Nombre del ícono que muestra la app (p. ej. home, water).' })}
-							{entrada('orden', 'Orden', { numerico: true, max: 6 })}
-						</>
-					)}
-					{tipo === 'proceso' && (
-						<>
-							{entrada('url_aplicacion_movil', 'Pantalla en la app', { ayuda: 'Nombre de la pantalla de la app para este proceso.', sx: { gridColumn: { sm: '1 / -1' } } })}
-							{!nuevo && (
-								<>
-									<SoloLectura etiqueta="Tabla de gestión" valor={elemento.tabla_gestion} />
-									<SoloLectura etiqueta="Procedimiento del reporte" valor={elemento.procedimiento_almacenado_gestion} />
-								</>
+									{elemento.activo ? 'Desactivar' : 'Activar'}
+								</Button>
 							)}
-						</>
+						</Box>
 					)}
 				</Box>
-				{(tipo === 'proceso' || tipo === 'servicio' || tipo === 'plaza') && !nuevo && (
-					<Typography sx={{ fontSize: letra.nota, color: colores.texto3, mt: 2 }}>La imagen se cambia más adelante (pendiente H0.7).</Typography>
-				)}
-				{error && (
-					<Alert severity="error" sx={{ mt: 2 }} role="alert">
-						{error}
+
+				{nuevo && tipo === 'plaza' && (
+					<Alert severity="info" sx={{ mt: 2 }}>
+						La base de la plaza la crea Sistemas. Hasta entonces la plaza existe en el catálogo, pero no tendrá padrón, asignaciones ni gestiones.
 					</Alert>
 				)}
-				{puedeGuardar && (
-					<Box sx={{ display: 'flex', gap: 1, mt: 3, flexWrap: 'wrap' }}>
-						<Button type="submit" variant="contained" disabled={guardando || (!nuevo && !cambios)}>
-							{guardando ? 'Guardando…' : nuevo ? `Crear ${t.nombre}` : 'Guardar cambios'}
-						</Button>
-						{(cambios || nuevo) && (
-							<Button variant="outlined" onClick={nuevo ? onCancelarNuevo : () => setForm(original)} disabled={guardando}>
-								{nuevo ? 'Cancelar' : 'Descartar cambios'}
-							</Button>
+				{!nuevo && (tipo === 'servicio' || tipo === 'proceso') && usos.length > 1 && (
+					<Typography sx={{ fontSize: letra.apoyo, color: colores.texto2, mt: 1 }}>
+						Se usa en {plural(new Set(usos.map((u) => u.plaza.id_plaza)).size, 'plaza', 'plazas')}: los cambios se ven en todas.
+					</Typography>
+				)}
+				{lectura && (
+					<Typography sx={{ fontSize: letra.apoyo, color: colores.texto2, mt: 1 }}>Solo lectura: no tienes permiso para {nuevo ? 'crear' : 'editar'} {t.nombre === 'plaza' ? 'plazas' : `${t.nombre}s`}.</Typography>
+				)}
+
+				<Box component="form" onSubmit={guardar} noValidate sx={{ mt: 3 }}>
+					<Box sx={{ display: 'grid', gridTemplateColumns: { xs: '1fr', sm: '1fr 1fr' }, gap: 2 }}>
+						{entrada('nombre', 'Nombre', { obligatorio: true, sx: { gridColumn: { sm: '1 / -1' } } })}
+						{tipo === 'plaza' && (
+							<>
+								{entrada('estado_republica', 'Estado de la República')}
+								<Campo id="campo-id_horario" etiqueta="Horario">
+									<Select
+										id="campo-id_horario"
+										value={form.id_horario}
+										onChange={cambiar('id_horario')}
+										displayEmpty
+										fullWidth
+										size="small"
+										readOnly={lectura}
+										sx={{ height: altos.control, ...(lectura ? { bgcolor: colores.banda } : {}) }}
+									>
+										<MenuItem value="">Sin horario</MenuItem>
+										{catalogo.horarios.map((h) => (
+											<MenuItem key={h.id_horario} value={String(h.id_horario)}>
+												{textoHorario(h)}
+											</MenuItem>
+										))}
+									</Select>
+								</Campo>
+								{entrada('latitud', 'Latitud', { numerico: true, max: 20 })}
+								{entrada('longitud', 'Longitud', { numerico: true, max: 20 })}
+								{entrada('radius', 'Radio (metros)', { numerico: true, max: 10 })}
+								{entrada('orden', 'Orden', { numerico: true, max: 6 })}
+								<FormControlLabel
+									sx={{ gridColumn: { sm: '1 / -1' }, ml: 0 }}
+									control={<Checkbox checked={form.have_service_public} onChange={cambiar('have_service_public')} disabled={lectura} />}
+									label={<Typography sx={{ fontSize: letra.cuerpo, color: colores.tinta }}>La app ofrece servicios públicos en esta plaza</Typography>}
+								/>
+							</>
+						)}
+						{tipo === 'servicio' && (
+							<>
+								{entrada('icono_app_movil', 'Ícono en la app', { ayuda: 'Nombre del ícono que muestra la app (p. ej. home, water).' })}
+								{entrada('orden', 'Orden', { numerico: true, max: 6 })}
+							</>
+						)}
+						{tipo === 'proceso' && (
+							<>
+								{entrada('url_aplicacion_movil', 'Pantalla en la app', { ayuda: 'Nombre de la pantalla de la app para este proceso.', sx: { gridColumn: { sm: '1 / -1' } } })}
+								{!nuevo && (
+									<>
+										<SoloLectura etiqueta="Tabla de gestión" valor={elemento.tabla_gestion} />
+										<SoloLectura etiqueta="Procedimiento del reporte" valor={elemento.procedimiento_almacenado_gestion} />
+									</>
+								)}
+							</>
 						)}
 					</Box>
-				)}
-			</Box>
+					{(tipo === 'proceso' || tipo === 'servicio' || tipo === 'plaza') && !nuevo && (
+						<Typography sx={{ fontSize: letra.nota, color: colores.texto3, mt: 2 }}>La imagen se cambia más adelante (pendiente H0.7).</Typography>
+					)}
+					{error && (
+						<Alert severity="error" sx={{ mt: 2 }} role="alert">
+							{error}
+						</Alert>
+					)}
+					{puedeGuardar && (
+						<Box sx={{ display: 'flex', gap: 1, mt: 3, flexWrap: 'wrap' }}>
+							<Button type="submit" variant="contained" disabled={guardando || (!nuevo && !cambios)}>
+								{guardando ? 'Guardando…' : nuevo ? `Crear ${t.nombre}` : 'Guardar cambios'}
+							</Button>
+							{(cambios || nuevo) && (
+								<Button variant="outlined" onClick={nuevo ? onCancelarNuevo : () => setForm(original)} disabled={guardando}>
+									{nuevo ? 'Cancelar' : 'Descartar cambios'}
+								</Button>
+							)}
+						</Box>
+					)}
+				</Box>
+			</Tarjeta>
 
 			{!nuevo && tipo === 'plaza' && (
 				<Seccion
@@ -493,6 +493,7 @@ const Detalle = ({ tipo, elemento, nuevo, catalogo, idPlazaContexto, puede, pued
 					}
 				>
 					<TablaSimple
+						alFinal={false}
 						etiqueta={`Servicios y procesos de ${elemento.nombre}`}
 						columnas={[{ titulo: 'Servicio' }, { titulo: 'Proceso' }, { titulo: 'Personas', derecha: true }]}
 						vacio="Esta plaza todavía no tiene servicios ni procesos."
@@ -502,13 +503,13 @@ const Detalle = ({ tipo, elemento, nuevo, catalogo, idPlazaContexto, puede, pued
 							.map(({ c, s, p }) => (
 								<TableRow key={c.id_plaza_servicio_proceso} hover>
 									<TableCell>
-										<Button variant="text" onClick={() => onSeleccionar({ tipo: 'servicio', id: c.id_servicio, idPlaza: elemento.id_plaza })} sx={{ p: 0, minWidth: 0, height: 'auto', fontWeight: 400, color: colores.marino }}>
+										<Button variant="text" onClick={() => onSeleccionar({ tipo: 'servicio', id: c.id_servicio, idPlaza: elemento.id_plaza })} sx={enlaceCelda}>
 											{s?.nombre}
 										</Button>
 										{s && !s.activo && <Box component="span" sx={{ ml: 1 }}><Estado activo={false} /></Box>}
 									</TableCell>
 									<TableCell>
-										<Button variant="text" onClick={() => onSeleccionar({ tipo: 'proceso', id: c.id_proceso, idPlaza: elemento.id_plaza })} sx={{ p: 0, minWidth: 0, height: 'auto', fontWeight: 400, color: colores.marino }}>
+										<Button variant="text" onClick={() => onSeleccionar({ tipo: 'proceso', id: c.id_proceso, idPlaza: elemento.id_plaza })} sx={enlaceCelda}>
 											{p?.nombre}
 										</Button>
 										{p && !p.activo && <Box component="span" sx={{ ml: 1 }}><Estado activo={false} /></Box>}
@@ -538,7 +539,7 @@ const Detalle = ({ tipo, elemento, nuevo, catalogo, idPlazaContexto, puede, pued
 						filas={usos.map((u) => (
 							<TableRow key={u.clave} hover>
 								<TableCell>
-									<Button variant="text" onClick={() => onSeleccionar({ tipo: 'plaza', id: u.plaza.id_plaza })} sx={{ p: 0, minWidth: 0, height: 'auto', fontWeight: 400, color: colores.marino }}>
+									<Button variant="text" onClick={() => onSeleccionar({ tipo: 'plaza', id: u.plaza.id_plaza })} sx={enlaceCelda}>
 										{u.plaza.nombre}
 									</Button>
 								</TableCell>

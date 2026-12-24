@@ -11,7 +11,9 @@ import {
 } from '@mui/material'
 import ErrorOutlineIcon from '@mui/icons-material/ErrorOutline'
 import CheckCircleOutlineIcon from '@mui/icons-material/CheckCircleOutline'
-import { colores, esquinas, letra } from '../../../tema/nombres'
+import { colores, letra } from '../../../tema/nombres'
+import { Tarjeta } from '../../../components/piezas'
+import { ORILLA, RELLENO, tablaAlFinal } from '../../../components/piezas/estilos'
 import { mensajeDeError } from '../../../api/usuariosAdmin'
 import { posicionesFueraDeLaWebRequest, posicionesRegistrarExternosRequest } from '../../../api/posiciones'
 import { Campo, EsqueletoTabla, EstadoPantalla } from '../../usuarios/componentes/comunes'
@@ -112,10 +114,10 @@ const FueraDeLaWeb = ({ contexto, motivos, puedeCorregir, onCambio, version = 0 
 			{datos.filas.length === 0 ? (
 				<EstadoPantalla icono={CheckCircleOutlineIcon} titulo="Sin cambios fuera de la web" descripcion="Todas las posiciones coinciden con su historial." />
 			) : (
-				<>
+				<Tarjeta aria-label="Posiciones por revisar">
 					{/* Revisión UX 2026-12 (regla b): barra de selección arriba de la tabla */}
 					{puedeCorregir && seleccion.size > 0 ? (
-						<Box role="region" aria-label="Posiciones seleccionadas" sx={{ display: 'flex', gap: 1.5, alignItems: 'center', flexWrap: 'wrap', mb: 1.5, px: 2, py: 1, bgcolor: colores.seleccion, border: `1px solid ${colores.borde}`, borderRadius: esquinas.tarjeta }}>
+						<Box role="region" aria-label="Posiciones seleccionadas" sx={{ display: 'flex', gap: 1.5, alignItems: 'center', flexWrap: 'wrap', mx: ORILLA, px: RELLENO, py: 1, bgcolor: colores.seleccion, borderTop: `1px solid ${colores.linea}` }}>
 							<Typography sx={{ fontSize: letra.cuerpo, color: colores.tinta, fontWeight: 500 }}>{seleccion.size} {seleccion.size === 1 ? 'seleccionada' : 'seleccionadas'}</Typography>
 							<Button size="small" onClick={() => setSeleccion(new Set())} sx={{ height: 32 }}>Quitar selección</Button>
 							<Box sx={{ flex: 1 }} />
@@ -124,7 +126,7 @@ const FueraDeLaWeb = ({ contexto, motivos, puedeCorregir, onCambio, version = 0 
 					) : (
 						<Typography sx={{ fontSize: letra.apoyo, color: colores.texto2, mb: 1.5 }}>{datos.total} {datos.total === 1 ? 'posición' : 'posiciones'} por revisar</Typography>
 					)}
-					<TableContainer sx={{ border: `1px solid ${colores.linea}`, borderRadius: esquinas.tarjeta, maxHeight: 600 }}>
+					<TableContainer sx={{ ...tablaAlFinal, maxHeight: 600 }}>
 						<Table size="small" stickyHeader aria-label="Cambios fuera de la web" sx={compacta}>
 							<TableHead>
 								<TableRow>
@@ -160,7 +162,7 @@ const FueraDeLaWeb = ({ contexto, motivos, puedeCorregir, onCambio, version = 0 
 							</TableBody>
 						</Table>
 					</TableContainer>
-				</>
+				</Tarjeta>
 			)}
 			<DialogoRegistrar
 				filas={dialogo}

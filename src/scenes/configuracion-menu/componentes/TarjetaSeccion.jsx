@@ -8,6 +8,7 @@ import ArrowDownwardIcon from '@mui/icons-material/ArrowDownward'
 import ExpandMoreIcon from '@mui/icons-material/ExpandMore'
 import AddIcon from '@mui/icons-material/Add'
 import { colores, esquinas, iconos, letra } from '../../../tema/nombres'
+import { estiloTarjeta } from '../../../components/piezas/estilos'
 import { ChipEstado } from '../../usuarios/componentes/comunes'
 import { IconoMenu } from './comunes'
 import { CHIP_AVISO, textoRoles } from './utilidades'
@@ -88,6 +89,9 @@ const Avisos = ({ avisos }) =>
 	) : null
 Avisos.propTypes = { avisos: PropTypes.array.isRequired }
 
+// En teléfono, el nombre ocupa su renglón y las acciones van debajo, a la derecha.
+const RENGLON = { display: 'flex', flexWrap: { xs: 'wrap', sm: 'nowrap' }, justifyContent: 'flex-end', alignItems: 'flex-start', columnGap: 1, px: { xs: 1.5, md: 2 } }
+
 const TarjetaSeccion = ({ seccion, indice, total, roles, puedeEditar, puedeCrear, ocupado, alSeccion, alOpcion }) => {
 	const n = seccion.opciones.length
 	const esEditor = (o) => o.recurso === 'menus'
@@ -96,12 +100,12 @@ const TarjetaSeccion = ({ seccion, indice, total, roles, puedeEditar, puedeCrear
 		<Box
 			component="section"
 			aria-label={`Sección ${seccion.nombre}`}
-			sx={{ border: `1px solid ${colores.linea}`, borderRadius: esquinas.tarjeta, bgcolor: colores.tarjeta, mb: 1.5 }}
+			sx={{ ...estiloTarjeta, mb: 2 }}
 		>
 			{/* Encabezado de la sección */}
-			<Box sx={{ display: 'flex', alignItems: 'flex-start', gap: 1, px: 1.5, py: 1.25, bgcolor: colores.banda, borderBottom: `1px solid ${colores.linea}`, borderRadius: `${esquinas.tarjeta} ${esquinas.tarjeta} 0 0` }}>
+			<Box sx={{ ...RENGLON, py: 1.25, bgcolor: colores.banda, borderBottom: `1px solid ${colores.linea}`, borderRadius: `${esquinas.tarjeta} ${esquinas.tarjeta} 0 0` }}>
 				<IconoMenu nombre={seccion.icono} recurso={seccion.recurso} sx={{ color: colores.marino, mt: '6px' }} />
-				<Box sx={{ minWidth: 0, flex: 1 }}>
+				<Box sx={{ minWidth: 0, flex: { xs: '1 1 calc(100% - 64px)', sm: 1 } }}>
 					<Typography component="h2" sx={{ fontSize: letra.lectura, fontWeight: 600, color: seccion.activo ? colores.tinta : colores.texto2, lineHeight: '32px' }}>
 						{seccion.nombre}
 						<Typography component="span" sx={{ fontSize: letra.nota, fontWeight: 400, color: colores.texto3, ml: 1 }}>
@@ -145,10 +149,10 @@ const TarjetaSeccion = ({ seccion, indice, total, roles, puedeEditar, puedeCrear
 						<Box
 							component="li"
 							key={o.id_sub_menu}
-							sx={{ display: 'flex', alignItems: 'flex-start', gap: 1, px: 1.5, py: 1, borderTop: i ? `1px solid ${colores.linea}` : 'none' }}
+							sx={{ ...RENGLON, py: 1, borderTop: i ? `1px solid ${colores.linea}` : 'none' }}
 						>
 							<IconoMenu nombre={o.icono} sx={{ color: colores.texto2, mt: '6px', ml: 2 }} />
-							<Box sx={{ minWidth: 0, flex: 1 }}>
+							<Box sx={{ minWidth: 0, flex: { xs: '1 1 calc(100% - 64px)', sm: 1 } }}>
 								<Typography sx={{ fontSize: letra.cuerpo, color: o.activo && seccion.activo ? colores.tinta : colores.texto2, lineHeight: '32px' }}>
 									{o.nombre}
 									<Typography component="span" sx={{ fontSize: letra.nota, color: colores.texto3, ml: 1 }}>{o.ruta}</Typography>

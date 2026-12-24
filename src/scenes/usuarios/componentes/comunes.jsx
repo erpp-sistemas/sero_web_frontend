@@ -2,6 +2,7 @@
 import PropTypes from 'prop-types'
 import { Box, Skeleton, Typography } from '@mui/material'
 import { colores, esquinas, iconos, letra } from '../../../tema/nombres'
+import { ORILLA } from '../../../components/piezas/estilos'
 import { ESTADOS } from './utilidades'
 
 // Encabezado igual en todas: eyebrow → título 30/300 → frase → acciones a la derecha.
@@ -42,7 +43,8 @@ EncabezadoPagina.propTypes = {
 }
 
 // Estado vacío / error / sin permiso: ícono de línea 32px, título 16/500, una frase, una acción.
-export const EstadoPantalla = ({ icono: Icono, titulo, descripcion, accion }) => (
+// `dentro`: va dentro de una tarjeta, sin su propio marco.
+export const EstadoPantalla = ({ icono: Icono, titulo, descripcion, accion, dentro = false }) => (
 	<Box
 		role="status"
 		sx={{
@@ -52,9 +54,7 @@ export const EstadoPantalla = ({ icono: Icono, titulo, descripcion, accion }) =>
 			textAlign: 'center',
 			py: 6,
 			px: 2,
-			border: `1px solid ${colores.linea}`,
-			borderRadius: esquinas.tarjeta,
-			bgcolor: colores.tarjeta,
+			...(dentro ? {} : { border: `1px solid ${colores.linea}`, borderRadius: esquinas.tarjeta, bgcolor: colores.tarjeta }),
 		}}
 	>
 		{Icono && <Icono sx={{ fontSize: iconos.aviso, color: colores.texto3 }} />}
@@ -69,6 +69,7 @@ EstadoPantalla.propTypes = {
 	titulo: PropTypes.string.isRequired,
 	descripcion: PropTypes.node,
 	accion: PropTypes.node,
+	dentro: PropTypes.bool,
 }
 
 // Chip de estado: pill 12px con punto de 6px (nunca solo color: siempre lleva texto).
@@ -138,8 +139,9 @@ Campo.propTypes = {
 
 // Revisión UX 2026-12 (regla c de DESIGN.md): mientras carga una tabla, su forma (encabezado y filas), nunca un bloque
 // en blanco ni un spinner.
-export const EsqueletoTabla = ({ columnas = 4, filas = 8 }) => (
-	<Box aria-busy="true" aria-label="Cargando la tabla" sx={{ border: `1px solid ${colores.linea}`, borderRadius: esquinas.tarjeta, bgcolor: colores.tarjeta, overflow: 'hidden' }}>
+// `dentro`: va dentro de una tarjeta y llega a sus orillas, como la tabla que espera.
+export const EsqueletoTabla = ({ columnas = 4, filas = 8, dentro = false }) => (
+	<Box aria-busy="true" aria-label="Cargando la tabla" sx={{ ...(dentro ? { mx: ORILLA, borderTop: `1px solid ${colores.linea}` } : { border: `1px solid ${colores.linea}`, borderRadius: esquinas.tarjeta, bgcolor: colores.tarjeta }), overflow: 'hidden' }}>
 		<Box sx={{ display: 'grid', gridTemplateColumns: `repeat(${columnas}, minmax(0, 1fr))`, gap: 2, px: 2, py: 1.25, bgcolor: colores.banda, borderBottom: `1px solid ${colores.linea}` }}>
 			{Array.from({ length: columnas }).map((_, i) => <Skeleton key={i} width="50%" sx={{ fontSize: letra.nota }} />)}
 		</Box>
@@ -151,7 +153,7 @@ export const EsqueletoTabla = ({ columnas = 4, filas = 8 }) => (
 	</Box>
 )
 
-EsqueletoTabla.propTypes = { columnas: PropTypes.number, filas: PropTypes.number }
+EsqueletoTabla.propTypes = { columnas: PropTypes.number, filas: PropTypes.number, dentro: PropTypes.bool }
 
 // Regla c: mientras carga un formulario, sus etiquetas y campos.
 export const EsqueletoCampos = ({ campos = 6, columnas = 2 }) => (

@@ -19,7 +19,9 @@ import LockOutlinedIcon from '@mui/icons-material/LockOutlined'
 import ErrorOutlineIcon from '@mui/icons-material/ErrorOutline'
 import ShieldOutlinedIcon from '@mui/icons-material/ShieldOutlined'
 import TemaSero from '../../tema/TemaSero'
-import { altos, colores, esquinas, letra, pesoLetra } from '../../tema/nombres'
+import { altos, colores, esquinas, estiloPagina, letra } from '../../tema/nombres'
+import { Tarjeta } from '../../components/piezas'
+import { ORILLA, RELLENO, estiloTarjeta } from '../../components/piezas/estilos'
 import useMisPermisos from '../../hooks/useMisPermisos'
 import { mensajeDeError } from '../../api/usuariosAdmin'
 import {
@@ -288,7 +290,7 @@ const RolesPermisos = () => {
 	let contenido
 	if (misPermisos.cargando || (puedeLeer && carga.cargando)) {
 		contenido = (
-			<Box sx={{ display: 'grid', gridTemplateColumns: { xs: '1fr', md: '280px 1fr' }, gap: 3 }}>
+			<Box sx={{ display: 'grid', gridTemplateColumns: { xs: '1fr', lg: '260px 1fr' }, gap: 2 }}>
 				<EsqueletoTabla columnas={1} filas={9} />
 				<EsqueletoTabla columnas={6} filas={10} />
 			</Box>
@@ -306,9 +308,9 @@ const RolesPermisos = () => {
 	} else {
 		contenido = (
 			// Revisión UX 2026-12 (#4): la lista de roles al lado solo desde 1200 px; antes, un selector arriba y la matriz a todo lo ancho.
-			<Box sx={{ display: 'grid', gridTemplateColumns: { xs: 'minmax(0, 1fr)', lg: '260px minmax(0, 1fr)' }, gap: 3, alignItems: 'start' }}>
+			<Box sx={{ display: 'grid', gridTemplateColumns: { xs: 'minmax(0, 1fr)', lg: '260px minmax(0, 1fr)' }, gap: 2, alignItems: 'start' }}>
 				{/* Lista de roles (en pantallas angostas, un selector) */}
-				<Box sx={{ display: { xs: 'none', lg: 'block' }, border: `1px solid ${colores.linea}`, borderRadius: esquinas.tarjeta, overflow: 'hidden', bgcolor: colores.tarjeta }}>
+				<Box sx={{ ...estiloTarjeta, display: { xs: 'none', lg: 'block' }, overflow: 'hidden' }}>
 					<Typography sx={{ fontSize: letra.nota, fontWeight: 500, color: colores.texto3, px: 2, py: 1, bgcolor: colores.banda, borderBottom: `1px solid ${colores.linea}` }}>
 						Roles
 					</Typography>
@@ -336,39 +338,37 @@ const RolesPermisos = () => {
 					{!rol || cargandoRol ? (
 						<EsqueletoTabla columnas={6} filas={12} />
 					) : (
-						<>
-							<Box sx={{ display: 'flex', alignItems: 'flex-start', justifyContent: 'space-between', gap: 2, flexWrap: 'wrap', mb: 2 }}>
-								<Box sx={{ minWidth: 0 }}>
-									<Typography component="h2" sx={{ fontSize: letra.seccionGrande, fontWeight: pesoLetra.titulo, letterSpacing: '-0.01em', color: colores.tinta }}>
-										{rol.nombre}
-									</Typography>
-									<Typography sx={{ fontSize: letra.cuerpo, color: colores.texto2, mt: 0.5 }}>
-										{rol.es_personalizado
-											? `Rol personalizado sobre ${rol.rol_base}: cambia solo los permisos web; para reportes y la app sigue siendo ${rol.rol_base}.`
-											: rol.descripcion || 'Rol de siempre.'}
-									</Typography>
-								</Box>
-								{editable && (
-									<Box sx={{ display: 'flex', gap: 1, flexWrap: 'wrap' }}>
-										<Button variant="outlined" size="small" onClick={() => setDialogo('copiar')} sx={{ height: 32, ...focoVisible }}>
-											Copiar de otro rol
-										</Button>
-										<Button variant="outlined" size="small" onClick={() => setDialogo('renombrar')} sx={{ height: 32, ...focoVisible }}>
-											Cambiar nombre
-										</Button>
-										{rol.es_personalizado && puedeDesactivar && (
-											<Button variant="outlined" size="small" color="error" onClick={() => setDialogo('desactivar')} sx={{ height: 32, ...focoVisible }}>
-												Desactivar
+						<Tarjeta
+							id="rol-elegido"
+							titulo={rol.nombre}
+							descripcion={rol.es_personalizado
+								? `Rol personalizado sobre ${rol.rol_base}: cambia solo los permisos web; para reportes y la app sigue siendo ${rol.rol_base}.`
+								: rol.descripcion || 'Rol de siempre.'}
+							acciones={(
+								<>
+									{editable && (
+										<Box sx={{ display: 'flex', gap: 1, flexWrap: 'wrap' }}>
+											<Button variant="outlined" size="small" onClick={() => setDialogo('copiar')} sx={{ height: 32, ...focoVisible }}>
+												Copiar de otro rol
 											</Button>
-										)}
-									</Box>
-								)}
-								{rol.es_personalizado && !rol.activo && rol.puede_editar && puedeDesactivar && (
-									<Button variant="outlined" size="small" onClick={() => setDialogo('activar')} sx={{ height: 32, ...focoVisible }}>
-										Activar
-									</Button>
-								)}
-							</Box>
+											<Button variant="outlined" size="small" onClick={() => setDialogo('renombrar')} sx={{ height: 32, ...focoVisible }}>
+												Cambiar nombre
+											</Button>
+											{rol.es_personalizado && puedeDesactivar && (
+												<Button variant="outlined" size="small" color="error" onClick={() => setDialogo('desactivar')} sx={{ height: 32, ...focoVisible }}>
+													Desactivar
+												</Button>
+											)}
+										</Box>
+									)}
+									{rol.es_personalizado && !rol.activo && rol.puede_editar && puedeDesactivar && (
+										<Button variant="outlined" size="small" onClick={() => setDialogo('activar')} sx={{ height: 32, ...focoVisible }}>
+											Activar
+										</Button>
+									)}
+								</>
+							)}
+						>
 
 							{motivoSoloLectura && (
 								<Alert severity="info" sx={{ mb: 2 }}>
@@ -394,7 +394,7 @@ const RolesPermisos = () => {
 							/>
 
 							{editable && (
-								<Box sx={{ position: 'sticky', bottom: 0, mt: 2, py: 2, bgcolor: colores.lienzo, borderTop: `1px solid ${colores.linea}`, display: 'flex', gap: 1, alignItems: 'center', justifyContent: 'flex-end', flexWrap: 'wrap', zIndex: 3 }}>
+								<Box sx={{ position: 'sticky', bottom: 0, mt: 2, mx: ORILLA, mb: ORILLA, px: RELLENO, py: 1.5, bgcolor: colores.tarjeta, borderBottomLeftRadius: esquinas.tarjeta, borderBottomRightRadius: esquinas.tarjeta, borderTop: `1px solid ${colores.linea}`, display: 'flex', gap: 1, alignItems: 'center', justifyContent: 'flex-end', flexWrap: 'wrap', zIndex: 3 }}>
 									<Typography role="status" sx={{ fontSize: letra.cuerpo, color: colores.texto2, mr: 'auto' }}>
 										{hayCambios ? `${agregados.length} por agregar y ${quitados.length} por quitar` : 'Sin cambios'}
 									</Typography>
@@ -406,7 +406,7 @@ const RolesPermisos = () => {
 									</Button>
 								</Box>
 							)}
-						</>
+						</Tarjeta>
 					)}
 				</Box>
 			</Box>
@@ -415,7 +415,7 @@ const RolesPermisos = () => {
 
 	return (
 		<TemaSero>
-			<Box sx={{ maxWidth: 1320, mx: 'auto', p: { xs: 2, sm: 3, md: 4 } }}>
+			<Box sx={estiloPagina}>
 				<EncabezadoPagina
 					eyebrow="Configuración"
 					titulo="Roles y permisos"

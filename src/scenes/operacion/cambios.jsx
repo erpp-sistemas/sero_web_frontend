@@ -6,13 +6,15 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import PropTypes from 'prop-types'
 import { Navigate, useNavigate, useSearchParams } from 'react-router-dom'
-import { Box, Button, ButtonBase, MenuItem, Table, TableBody, TableCell, TableContainer, TableHead, TableRow, TextField, Tooltip, Typography } from '@mui/material'
+import { Box, Button, MenuItem, Table, TableBody, TableCell, TableContainer, TableHead, TableRow, TextField, Tooltip, Typography } from '@mui/material'
 import FileDownloadOutlinedIcon from '@mui/icons-material/FileDownloadOutlined'
 import ErrorOutlineIcon from '@mui/icons-material/ErrorOutline'
 import LockOutlinedIcon from '@mui/icons-material/LockOutlined'
 import PlaceOutlinedIcon from '@mui/icons-material/PlaceOutlined'
 import HistoryOutlinedIcon from '@mui/icons-material/HistoryOutlined'
-import { colores, esquinas, fuentes, letra } from '../../tema/nombres'
+import { colores, fuentes, letra } from '../../tema/nombres'
+import { Pill, Tarjeta } from '../../components/piezas'
+import { compacta, filaSolida, tablaAlFinal } from '../../components/piezas/estilos'
 import useMisPermisos from '../../hooks/useMisPermisos'
 import useContexto from '../../hooks/useContexto'
 import { mensajeDeError } from '../../api/usuariosAdmin'
@@ -38,7 +40,6 @@ const AYUDA_TIPOS = 'La ubicación de la visita es dónde estaba el gestor al re
 const ORIGENES = [{ clave: '', texto: 'Todos' }, { clave: 'individual', texto: 'Individual' }, { clave: 'carga', texto: 'Carga masiva' }, { clave: 'copia', texto: 'Fachada de otra visita' }, { clave: 'deshacer', texto: 'Deshacer' }, { clave: 'sugerencia', texto: 'Sugerencia', tipo: 'posicion' }, { clave: 'visita', texto: 'Desde una visita', tipo: 'posicion' }, { clave: 'externo', texto: 'Fuera de la web', tipo: 'posicion' }]
 const TEXTO_ORIGEN = { individual: 'Individual', carga: 'Carga masiva', copia: 'Fachada de otra visita', deshacer: 'Deshacer', sugerencia: 'Posición sugerida', visita: 'Desde una visita', externo: 'Fuera de la web' }
 const mono = { fontFamily: fuentes.mono, fontSize: letra.nota }
-const compacta = { '& td, & th': { height: 32, py: '6px', px: '12px', fontSize: letra.apoyo } }
 
 const estadoDe = (c) => {
 	if (c.deshecho) return { tipo: 'neutro', texto: 'Deshecho' }
@@ -47,13 +48,6 @@ const estadoDe = (c) => {
 	if (c.estado === 'descartada') return { tipo: 'neutro', texto: 'Descartado' }
 	return { tipo: 'error', texto: 'Rechazado' }
 }
-
-const Pill = ({ activo, texto, onClick }) => (
-	<ButtonBase onClick={onClick} aria-pressed={activo} sx={{ height: 32, px: 1.5, borderRadius: esquinas.pildora, fontSize: letra.apoyo, border: `1px solid ${activo ? colores.marino : colores.borde}`, bgcolor: activo ? colores.seleccion : colores.tarjeta, color: activo ? colores.tinta : colores.texto2 }}>
-		{texto}
-	</ButtonBase>
-)
-Pill.propTypes = { activo: PropTypes.bool, texto: PropTypes.string, onClick: PropTypes.func }
 
 const Grupo = ({ etiqueta, children }) => (
 	<Box role="group" aria-label={etiqueta} sx={{ display: 'flex', gap: 1, alignItems: 'center', flexWrap: 'wrap' }}>
@@ -155,7 +149,7 @@ export const PanelCambios = () => {
 
 	const atajo = accesos.find((a) => a.desde === filtros.desde && a.hasta === filtros.hasta)?.clave ?? null
 	const barraFiltros = (
-		<Box sx={{ display: 'flex', flexDirection: 'column', gap: 1.5, mb: 3 }}>
+		<Box sx={{ display: 'flex', flexDirection: 'column', gap: 1.5, mb: 2 }}>
 			<Box sx={{ display: 'flex', gap: 2, flexWrap: 'wrap', alignItems: 'center' }}>
 				<Grupo etiqueta="Fechas">
 					{accesos.map((a) => <Pill key={a.clave} activo={atajo === a.clave} texto={a.texto} onClick={() => cambiar({ desde: a.desde, hasta: a.hasta })} />)}
@@ -188,33 +182,34 @@ export const PanelCambios = () => {
 	else if (!contexto) contenido = <EstadoPantalla icono={PlaceOutlinedIcon} titulo="Elige plaza, servicio y proceso" descripcion="Usa el selector de la barra superior." />
 	else if (error) {
 		contenido = (
-			<>
+			<Tarjeta aria-label="Lista de cambios">
 				{barraFiltros}
 				<EstadoPantalla
+					dentro
 					icono={error.status === 403 ? LockOutlinedIcon : ErrorOutlineIcon}
 					titulo={error.status === 409 ? 'Operación aún no está disponible en esta plaza' : error.status === 400 ? 'Revisa las fechas' : 'No se pudieron cargar los cambios'}
 					descripcion={error.mensaje}
 					accion={error.status >= 500 || error.status === 0 ? <Button variant="outlined" onClick={cargar}>Reintentar</Button> : null}
 				/>
-			</>
+			</Tarjeta>
 		)
-	} else if (!d) contenido = <>{barraFiltros}<EsqueletoTabla columnas={5} /></>
+	} else if (!d) contenido = <Tarjeta aria-label="Lista de cambios">{barraFiltros}<EsqueletoTabla dentro columnas={5} /></Tarjeta>
 	else if (d.cambios.length === 0) {
 		contenido = (
-			<>
+			<Tarjeta aria-label="Lista de cambios">
 				{barraFiltros}
-				<EstadoPantalla icono={HistoryOutlinedIcon} titulo={filtros.revisar ? 'Nada para revisar' : 'No hay cambios en estas fechas'} descripcion={filtros.revisar ? 'Ningún cambio tiene marcas en este filtro.' : 'Cuando alguien cambie una foto, una ubicación o la posición de un predio, aparecerá aquí.'} />
-			</>
+				<EstadoPantalla dentro icono={HistoryOutlinedIcon} titulo={filtros.revisar ? 'Nada para revisar' : 'No hay cambios en estas fechas'} descripcion={filtros.revisar ? 'Ningún cambio tiene marcas en este filtro.' : 'Cuando alguien cambie una foto, una ubicación o la posición de un predio, aparecerá aquí.'} />
+			</Tarjeta>
 		)
 	} else {
 		contenido = (
-			<>
+			<Tarjeta aria-label="Lista de cambios">
 				{barraFiltros}
-				<Typography sx={{ fontSize: letra.apoyo, color: colores.texto2, mb: 1 }}>
+				<Typography sx={{ fontSize: letra.apoyo, color: colores.texto2, mb: 1.5 }}>
 					{numero(d.total)} {d.total === 1 ? 'cambio' : 'cambios'} · {numero(d.para_revisar)} para revisar{d.truncado ? ' · se muestran los 2,000 más recientes: acota las fechas' : ''}.
 					{' '}Marcas: movida más de {numero(d.umbrales.metros)} m, más de {numero(d.umbrales.cambios_dia)} cambios de una persona en un día, hecho más de {numero(d.umbrales.dias)} días después de la visita. No bloquean.
 				</Typography>
-				<TableContainer sx={{ border: `1px solid ${colores.linea}`, borderRadius: esquinas.tarjeta, overflowX: 'auto', maxHeight: '70vh' }}>
+				<TableContainer sx={{ ...tablaAlFinal, maxHeight: '70vh' }}>
 					{/* Revisión UX 2026-12 (#4): 5 columnas (dos datos en cada una) para que quepa a 1024 px sin desplazar de lado. */}
 					<Table size="small" stickyHeader aria-label="Cambios recientes" sx={{ minWidth: 680, ...compacta }}>
 						<TableHead>
@@ -230,7 +225,7 @@ export const PanelCambios = () => {
 									<TableRow
 										key={`${c.tipo}-${c.id}`}
 										hover
-										sx={{ cursor: 'pointer' }}
+										sx={{ ...filaSolida, cursor: 'pointer' }}
 										onClick={() => navigate(c.tipo === 'posicion'
 											? `/operacion/posiciones?vista=buscar&cuenta=${encodeURIComponent(c.cuenta)}`
 											: `/operacion/gestor/${c.id_gestor}?fecha=${c.fecha_gestion.slice(0, 10)}`)}
@@ -269,7 +264,7 @@ export const PanelCambios = () => {
 						</TableBody>
 					</Table>
 				</TableContainer>
-			</>
+			</Tarjeta>
 		)
 	}
 

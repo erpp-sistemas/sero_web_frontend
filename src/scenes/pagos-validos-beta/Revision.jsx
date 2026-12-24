@@ -20,6 +20,8 @@ import ChevronRightIcon from '@mui/icons-material/ChevronRight'
 import AddPhotoAlternateOutlinedIcon from '@mui/icons-material/AddPhotoAlternateOutlined'
 import ZoomInOutlinedIcon from '@mui/icons-material/ZoomInOutlined'
 import { altos, colores, esquinas, letra, sombras } from '../../tema/nombres'
+import { Tarjeta } from '../../components/piezas'
+import { RELLENO, estiloTarjeta } from '../../components/piezas/estilos'
 import { enDias } from '../../hooks/useDiasPagos'
 import { mensajeDeError } from '../../api/usuariosAdmin'
 import { pagosBetaCopiarFachadaRequest, pagosBetaMarcaRequest, pagosBetaRevisionRequest, pagosBetaUsarPrincipalRequest } from '../../api/pagosValidosBeta'
@@ -171,7 +173,7 @@ const DialogoUsarPrincipal = ({ pedido, onCerrar, onConfirmar }) => {
 		<Dialog open onClose={enviando ? undefined : onCerrar} maxWidth="sm" fullWidth aria-labelledby="pv-usar-titulo">
 			<DialogTitle id="pv-usar-titulo">Usar esta {TITULO[pedido.foto.clase]?.toLowerCase()} como principal</DialogTitle>
 			<DialogContent>
-				<Box sx={{ display: 'flex', gap: 2, alignItems: 'flex-start' }}>
+				<Box sx={{ display: 'flex', flexDirection: { xs: 'column', sm: 'row' }, gap: 2, alignItems: 'flex-start' }}>
 					{pedido.foto.mini ? <Miniatura token={pedido.foto.mini} alt={`${TITULO[pedido.foto.clase]} de las ${horaCorta(pedido.foto)}`} ancho={160} alto={120} />
 						: <Box component="img" src={pedido.foto.url} alt="" sx={{ width: 160, height: 120, objectFit: 'cover', borderRadius: esquinas.miniatura }} />}
 					<Box sx={{ flex: 1 }}>
@@ -183,9 +185,9 @@ const DialogoUsarPrincipal = ({ pedido, onCerrar, onConfirmar }) => {
 				{pedido.pideComentario && <TextField sx={{ mt: 2 }} fullWidth size="small" multiline minRows={2} required label="Comentario (visita de hace más de 90 días)" value={comentario} onChange={(e) => setComentario(e.target.value)} inputProps={{ maxLength: 200 }} />}
 				{error && <Alert severity="error" sx={{ mt: 1.5 }}>{error}</Alert>}
 			</DialogContent>
-			<DialogActions sx={{ px: 3, pb: 2 }}>
+			<DialogActions sx={{ px: 3, pb: 2, flexWrap: 'wrap', rowGap: 1 }}>
 				<Button variant="outlined" onClick={onCerrar} disabled={enviando}>Cancelar</Button>
-				<Button variant="contained" onClick={confirmar} disabled={enviando || !plan || plan.ya_es || faltaComentario}>{enviando ? 'Guardando…' : 'Usar esta como principal'}</Button>
+				<Button variant="contained" onClick={confirmar} disabled={enviando || !plan || plan.ya_es || faltaComentario} sx={{ whiteSpace: 'nowrap', flexShrink: 0 }}>{enviando ? 'Guardando…' : 'Usar esta como principal'}</Button>
 			</DialogActions>
 		</Dialog>
 	)
@@ -409,9 +411,9 @@ const Revision = ({ filtros, fila, focos, focoLista, fotoInicial, posicion, onAn
 				onDragOver={(e) => { if (puedeEditar || puedeAgregar) { e.preventDefault(); setSoltando(tipo) } }}
 				onDragLeave={() => setSoltando('')}
 				onDrop={soltarEn(tipo)}
-				sx={{ border: `${activa ? 2 : 1}px solid ${activa ? colores.marino : soltando === tipo ? colores.marino : colores.linea}`, borderRadius: esquinas.tarjeta, p: activa ? '11px' : 1.5, bgcolor: soltando === tipo ? colores.seleccion : colores.tarjeta, display: 'flex', flexDirection: 'column', gap: 1 }}>
-				<Box sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
-					<Typography component="h3" sx={{ fontSize: letra.lectura, fontWeight: 500, color: colores.tinta }}>{TITULO[tipo]} {foto ? '(principal)' : ''}</Typography>
+				sx={{ ...estiloTarjeta, height: '100%', p: RELLENO, borderColor: activa || soltando === tipo ? colores.marino : colores.linea, boxShadow: activa ? `inset 0 0 0 1px ${colores.marino}` : sombras.tarjeta, bgcolor: soltando === tipo ? colores.seleccion : colores.tarjeta, display: 'flex', flexDirection: 'column', gap: 1 }}>
+				<Box sx={{ display: 'flex', alignItems: 'center', columnGap: 1, rowGap: 0.5, flexWrap: 'wrap', minHeight: 26 }}>
+					<Typography component="h3" sx={{ fontSize: letra.destacado, fontWeight: 500, color: colores.tinta }}>{TITULO[tipo]} {foto ? '(principal)' : ''}</Typography>
 					{rev?.estado === 'sirve' && <ChipEstado tipo="exito">Revisada, sirve</ChipEstado>}
 					{rev?.regresada && <ChipEstado tipo="advertencia">Se regresó: revísala de nuevo</ChipEstado>}
 					{foto && !rev?.estado && !rev?.regresada && <ChipEstado tipo="neutro">Sin revisar</ChipEstado>}
@@ -423,8 +425,8 @@ const Revision = ({ filtros, fila, focos, focoLista, fotoInicial, posicion, onAn
 						</ButtonBase>
 						<Typography sx={{ fontSize: letra.nota, color: colores.texto3, ...tnum }}>{textoHoraFoto(foto)} · {origenFoto(foto)}</Typography>
 						{rev?.estado === 'sirve' && <Typography sx={{ fontSize: letra.nota, color: colores.texto3 }}>Revisada por {rev.por ?? '—'} · {fechaHora(rev.cuando)}</Typography>}
-						<Box sx={{ display: 'flex', gap: 0.5, flexWrap: 'wrap' }}>
-							{datos?.puede?.marcar && <Button size="small" onClick={() => { setEnfocada(i); marcar(foto, 'sirve') }} disabled={ocupado || rev?.estado === 'sirve'}>Revisada, sirve (S)</Button>}
+						<Box sx={{ display: 'flex', gap: 0.5, flexWrap: 'wrap', '& .MuiButton-root': { px: 1.25 } }}>
+							{datos?.puede?.marcar && <Button size="small" variant="outlined" onClick={() => { setEnfocada(i); marcar(foto, 'sirve') }} disabled={ocupado || rev?.estado === 'sirve'}>Revisada, sirve (S)</Button>}
 							{datos?.puede?.marcar && puedeQuitar && <Button size="small" onClick={() => { setEnfocada(i); setNoSirve(foto) }} disabled={ocupado}>No sirve (N)</Button>}
 							<Button size="small" startIcon={<ZoomInOutlinedIcon />} onClick={() => setVisor({ indice: visibles.indexOf(foto) })}>Ampliar</Button>
 							{puedeEditar && <Button size="small" onClick={(e) => setMenu({ ancla: e.currentTarget, foto })}>Cambiar…</Button>}
@@ -433,7 +435,7 @@ const Revision = ({ filtros, fila, focos, focoLista, fotoInicial, posicion, onAn
 				) : noPide ? (
 					<Box sx={{ height: ALTO_FOTO, display: 'flex', alignItems: 'center', justifyContent: 'center' }}><Typography sx={{ fontSize: letra.apoyo, color: colores.texto3, textAlign: 'center' }}>No se pide fachada: el predio no se localizó.</Typography></Box>
 				) : (
-					<Box sx={{ border: `1px dashed ${colores.borde}`, borderRadius: esquinas.tarjeta, height: ALTO_FOTO, display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', gap: 1, p: 2, textAlign: 'center' }}>
+					<Box sx={{ border: `1px dashed ${colores.borde}`, borderRadius: esquinas.control, height: ALTO_FOTO, display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', gap: 1, p: 2, textAlign: 'center' }}>
 						<Typography sx={{ fontSize: letra.lectura, color: colores.aviso }}>Falta {TITULO[tipo].toLowerCase()}</Typography>
 						<Typography sx={{ fontSize: letra.apoyo, color: colores.texto2 }}>Arrastra aquí una foto del día (de abajo) o desde tu equipo.</Typography>
 						{puedeAgregar && <Button variant="outlined" size="small" startIcon={<AddPhotoAlternateOutlinedIcon />} onClick={() => setAjuste({ accion: 'agregar', visita: v, tipoSugerido: tipo })}>Subir foto</Button>}
@@ -455,8 +457,8 @@ const Revision = ({ filtros, fila, focos, focoLista, fotoInicial, posicion, onAn
 				<Button endIcon={<ChevronRightIcon />} onClick={onSiguiente} disabled={!onSiguiente}>Siguiente</Button>
 			</Box>
 
-			<Box sx={{ mb: 2 }}>
-				<Typography component="h2" sx={{ ...mono, fontSize: letra.subtitulo, color: colores.tinta }}>{cuenta}</Typography>
+			<Tarjeta aria-label="Datos de la cuenta" sx={{ mb: 2 }}>
+				<Typography component="h2" sx={{ ...mono, fontSize: letra.subtitulo, fontWeight: 500, color: colores.tinta, lineHeight: 1.4 }}>{cuenta}</Typography>
 				<Typography sx={{ fontSize: letra.cuerpo, color: colores.texto2 }}>{fila.propietario}{fila.domicilio ? ` · ${fila.domicilio}` : ''}</Typography>
 				<Typography sx={{ fontSize: letra.cuerpo, color: colores.tinta, mt: 0.75, ...tnum }}>
 					{fila.fecha_gestion ? `Gestión ${fechaHora(fila.fecha_gestion)} · ${fila.gestor} · ${fila.tarea} · ${fila.estatus_predio ?? 'sin estatus'}` : 'Sin gestión'}
@@ -470,7 +472,7 @@ const Revision = ({ filtros, fila, focos, focoLista, fotoInicial, posicion, onAn
 						Lo que necesita: {pide}. {avisoFila ? <Box component="span" sx={{ color: colores.aviso }}>{avisoFila}.</Box> : <Box component="span" sx={{ color: colores.exito }}>Completa.</Box>}
 					</Typography>
 				)}
-			</Box>
+			</Tarjeta>
 
 			{aviso && (
 				<Alert severity={aviso.tipo} onClose={() => setAviso(null)} sx={{ mb: 2 }}
@@ -489,7 +491,7 @@ const Revision = ({ filtros, fila, focos, focoLista, fotoInicial, posicion, onAn
 			)}
 			{cargando && (
 				<Box aria-busy="true" aria-label="Cargando la revisión" sx={{ display: 'grid', gridTemplateColumns: { xs: '1fr', md: '1fr 1fr' }, gap: 2 }}>
-					<Skeleton variant="rounded" height={320} /><Skeleton variant="rounded" height={320} />
+					{TIPOS.map((t) => <Tarjeta key={t}><Skeleton width="40%" /><Skeleton variant="rounded" height={320} sx={{ mt: 1 }} /></Tarjeta>)}
 				</Box>
 			)}
 			{!cargando && error && (
@@ -506,8 +508,8 @@ const Revision = ({ filtros, fila, focos, focoLista, fotoInicial, posicion, onAn
 				<>
 					{!enFecha && <Alert severity="info" sx={{ mb: 2 }}>{v.puede_fecha?.mensaje}</Alert>}
 					{v.comparten_fotos > 0 && <Alert severity="info" icon={false} sx={{ mb: 2 }}>Esta cuenta tiene {v.comparten_fotos} visitas ese día: comparten las mismas fotos (la ficha toma las fotos por cuenta y día).</Alert>}
-					<Box sx={{ display: 'grid', gridTemplateColumns: { xs: '1fr', md: '1fr 1fr' }, gap: 2, mb: 1 }}>
-						{TIPOS.map((t, k) => <Box key={t}>{tarjeta(t, principales[k])}</Box>)}
+					<Box sx={{ display: 'grid', gridTemplateColumns: { xs: '1fr', md: '1fr 1fr' }, gap: 2, mb: 1.5 }}>
+						{TIPOS.map((t, k) => <Box key={t} sx={{ minWidth: 0 }}>{tarjeta(t, principales[k])}</Box>)}
 					</Box>
 					{datos.puede?.marcar && revisables.length > 0 && (
 						<Box sx={{ mb: 2 }}>
@@ -520,9 +522,8 @@ const Revision = ({ filtros, fila, focos, focoLista, fotoInicial, posicion, onAn
 
 					{/* D6: fachada de una visita pasada (solo fachada, predio localizado, hasta 12 meses). */}
 					{datos.fachadas_pasadas.length > 0 && datos.puede?.copiar_fachada && enFecha && (
-						<Box component="section" aria-labelledby="pv-pasadas" sx={{ border: `1px solid ${colores.linea}`, borderRadius: esquinas.tarjeta, bgcolor: colores.tarjeta, p: 1.5, mb: 2 }}>
-							<Typography id="pv-pasadas" component="h3" sx={{ fontSize: letra.cuerpo, fontWeight: 500, color: colores.tinta }}>Fachadas de visitas pasadas de esta cuenta ({datos.fachadas_pasadas.length})</Typography>
-							<Typography sx={{ fontSize: letra.nota, color: colores.texto3, mb: 1 }}>Solo la fachada se puede reutilizar (el predio no cambia); la evidencia nunca, porque prueba lo que se hizo ese día. Predio localizado, hasta {datos.meses_fachada} meses antes.</Typography>
+						<Tarjeta id="pv-pasadas" sx={{ mb: 2 }} titulo={`Fachadas de visitas pasadas de esta cuenta (${datos.fachadas_pasadas.length})`}
+							descripcion={`Solo la fachada se puede reutilizar (el predio no cambia); la evidencia nunca, porque prueba lo que se hizo ese día. Predio localizado, hasta ${datos.meses_fachada} meses antes.`}>
 							<Box sx={{ display: 'flex', gap: 1.5, flexWrap: 'wrap' }}>
 								{datos.fachadas_pasadas.map((f) => (
 									<Box key={f.id} sx={{ width: 150 }}>
@@ -530,81 +531,78 @@ const Revision = ({ filtros, fila, focos, focoLista, fotoInicial, posicion, onAn
 											? <Miniatura token={f.mini} alt={`Fachada del ${fechaLarga(f.dia)}`} ancho={150} alto={112} />
 											: <Box component="img" src={f.url} alt={`Fachada del ${fechaLarga(f.dia)}`} sx={{ width: '100%', height: 112, objectFit: 'cover', borderRadius: esquinas.miniatura, border: `1px solid ${colores.linea}` }} />}
 										<Typography sx={{ fontSize: letra.nota, color: colores.texto2, ...tnum }}>Visita del {fechaLarga(f.dia)}</Typography>
-										<Button size="small" sx={{ ml: -1 }} onClick={() => setCopiar({ foto: f, dia: v.dia, pideComentario: Boolean(v.puede_fecha?.pide_comentario) })}>Usar como fachada ›</Button>
+										<Button size="small" sx={{ ml: -2 }} onClick={() => setCopiar({ foto: f, dia: v.dia, pideComentario: Boolean(v.puede_fecha?.pide_comentario) })}>Usar como fachada ›</Button>
 									</Box>
 								))}
 							</Box>
-						</Box>
+						</Tarjeta>
 					)}
 
-					<Box component="section" aria-labelledby="pv-otras" sx={{ mb: 2 }}>
-						<Typography id="pv-otras" component="h3" sx={{ fontSize: letra.cuerpo, fontWeight: 500, color: colores.tinta, mb: 0.5 }}>Otras fotos de ese día ({otras.length})</Typography>
-						{otras.length === 0 ? <Typography sx={{ fontSize: letra.apoyo, color: colores.texto3 }}>No hay más fotos de la cuenta ese día.</Typography> : (
-							<>
-								<Typography sx={{ fontSize: letra.notaMas, color: colores.texto2, mb: 1 }}>{textoOtras}</Typography>
-								<Box sx={{ display: 'flex', gap: 1.5, flexWrap: 'wrap' }}>
-									{otras.map((f) => {
-										const sePuede = sePuedeHacerPrincipal(f, visibles)
-										const deTipo = TIPOS.includes(f.clase)
-										const quita = deTipo && !sePuede ? bloqueadoras(f, visibles) : []
-										const accion = !puedeEditar || !deTipo ? null : sePuede ? 'hacer' : puedeQuitar ? 'usar' : null
-										return (
-											<Box key={f.id} draggable={puedeEditar} onDragStart={(e) => { e.dataTransfer.setData(MIME_FOTO, f.id); e.dataTransfer.effectAllowed = 'move' }} sx={{ width: 150, cursor: puedeEditar ? 'grab' : 'default' }}>
-												<Box sx={{ position: 'relative' }}>
-													<ButtonBase onClick={() => setVisor({ indice: visibles.indexOf(f) })} aria-label={`Ampliar ${TITULO[f.clase]?.toLowerCase() ?? 'foto'} de las ${textoHoraFoto(f)}`} sx={{ display: 'block', width: '100%', borderRadius: esquinas.control }}>
-														{f.mini
-															? <Miniatura token={f.mini} alt="" ancho={150} alto={112} />
-															: <Box component="img" src={f.url} alt="" draggable={false} sx={{ width: '100%', height: 112, objectFit: 'cover', borderRadius: esquinas.miniatura, border: `1px solid ${colores.linea}` }} />}
-													</ButtonBase>
-													{accion && (
-														<Button size="small" variant="contained" disabled={ocupado}
-															onClick={() => (accion === 'hacer' ? hacerPrincipal(f) : pedirUsar(f))}
-															aria-label={`${accion === 'hacer' ? 'Hacer principal' : 'Usar como principal'} la ${TITULO[f.clase].toLowerCase()} de las ${textoHoraFoto(f)}`}
-															sx={{ position: 'absolute', left: 6, right: 6, bottom: 6, minHeight: 28, py: 0.25, px: 0.5, fontSize: letra.nota, whiteSpace: 'nowrap', boxShadow: sombras.foto }}>
-															{accion === 'hacer' ? 'Hacer principal' : 'Usar como principal'}
-														</Button>
-													)}
-												</Box>
-												<Typography sx={{ fontSize: letra.nota, color: colores.tinta, mt: 0.5 }}>{TITULO[f.clase] ?? f.tipo}</Typography>
-												<Typography sx={{ fontSize: letra.chica, color: colores.texto3, ...tnum }}>{textoHoraFoto(f)}</Typography>
-												{quita.length > 0 && (
-													<Typography sx={{ fontSize: letra.chica, color: colores.texto3 }}>
-														{puedeQuitar ? `Para usarla se quita la de las ${quita.map(horaCorta).join(' y ')}` : `Para usarla hay que quitar la de las ${quita.map(horaCorta).join(' y ')} (necesitas permiso para quitar fotos)`}
-													</Typography>
+					<Tarjeta id="pv-otras" sx={{ mb: 2 }} titulo={`Otras fotos de ese día (${otras.length})`} descripcion={otras.length ? textoOtras : undefined}>
+						{otras.length === 0 ? <Typography sx={{ fontSize: letra.apoyo, color: colores.texto3, mt: -1 }}>No hay más fotos de la cuenta ese día.</Typography> : (
+							<Box sx={{ display: 'flex', gap: 1.5, flexWrap: 'wrap' }}>
+								{otras.map((f) => {
+									const sePuede = sePuedeHacerPrincipal(f, visibles)
+									const deTipo = TIPOS.includes(f.clase)
+									const quita = deTipo && !sePuede ? bloqueadoras(f, visibles) : []
+									const accion = !puedeEditar || !deTipo ? null : sePuede ? 'hacer' : puedeQuitar ? 'usar' : null
+									return (
+										<Box key={f.id} draggable={puedeEditar} onDragStart={(e) => { e.dataTransfer.setData(MIME_FOTO, f.id); e.dataTransfer.effectAllowed = 'move' }} sx={{ width: 150, cursor: puedeEditar ? 'grab' : 'default' }}>
+											<Box sx={{ position: 'relative' }}>
+												<ButtonBase onClick={() => setVisor({ indice: visibles.indexOf(f) })} aria-label={`Ampliar ${TITULO[f.clase]?.toLowerCase() ?? 'foto'} de las ${textoHoraFoto(f)}`} sx={{ display: 'block', width: '100%', borderRadius: esquinas.control }}>
+													{f.mini
+														? <Miniatura token={f.mini} alt="" ancho={150} alto={112} />
+														: <Box component="img" src={f.url} alt="" draggable={false} sx={{ width: '100%', height: 112, objectFit: 'cover', borderRadius: esquinas.miniatura, border: `1px solid ${colores.linea}` }} />}
+												</ButtonBase>
+												{accion && (
+													<Button size="small" variant="outlined" disabled={ocupado}
+														onClick={() => (accion === 'hacer' ? hacerPrincipal(f) : pedirUsar(f))}
+														aria-label={`${accion === 'hacer' ? 'Hacer principal' : 'Usar como principal'} la ${TITULO[f.clase].toLowerCase()} de las ${textoHoraFoto(f)}`}
+														sx={{ position: 'absolute', left: 6, right: 6, bottom: 6, minHeight: 28, py: 0.25, px: 0.5, fontSize: letra.nota, whiteSpace: 'nowrap', bgcolor: colores.tarjeta, border: `1px solid ${colores.borde}`, boxShadow: sombras.foto, '&:hover': { bgcolor: colores.seleccion, borderColor: colores.marino, boxShadow: sombras.foto }, '&.Mui-disabled': { bgcolor: colores.tarjeta } }}>
+														{accion === 'hacer' ? 'Hacer principal' : 'Usar como principal'}
+													</Button>
 												)}
 											</Box>
-										)
-									})}
-								</Box>
-							</>
+											<Typography sx={{ fontSize: letra.nota, color: colores.tinta, mt: 0.5 }}>{TITULO[f.clase] ?? f.tipo}</Typography>
+											<Typography sx={{ fontSize: letra.chica, color: colores.texto3, ...tnum }}>{textoHoraFoto(f)}</Typography>
+											{quita.length > 0 && (
+												<Typography sx={{ fontSize: letra.chica, color: colores.texto3 }}>
+													{puedeQuitar ? `Para usarla se quita la de las ${quita.map(horaCorta).join(' y ')}` : `Para usarla hay que quitar la de las ${quita.map(horaCorta).join(' y ')} (necesitas permiso para quitar fotos)`}
+												</Typography>
+											)}
+										</Box>
+									)
+								})}
+							</Box>
 						)}
-					</Box>
+					</Tarjeta>
 				</>
 			)}
 
 			{/* Ubicación de la visita y posición del predio (la que usa la ficha), con su corrección sin salir del módulo. */}
 			{!cargando && datos?.gestion && (
-				<Box component="section" aria-labelledby="pv-ubicacion" sx={{ display: 'grid', gridTemplateColumns: { xs: '1fr', md: 'minmax(0, 1.3fr) minmax(0, 1fr)' }, gap: 2, border: `1px solid ${colores.linea}`, borderRadius: esquinas.tarjeta, bgcolor: colores.tarjeta, p: 1.5, mb: 2 }}>
-					<LimiteMapa alto={240}>
-						<MapaPunto actual={ubic} domicilio={dom} alto={240} etiquetaMapa={`Mapa de la visita y del predio de la cuenta ${cuenta}`} />
-					</LimiteMapa>
-					<Box sx={{ display: 'flex', flexDirection: 'column', gap: 1 }}>
-						<Typography id="pv-ubicacion" component="h3" sx={{ fontSize: letra.cuerpo, fontWeight: 500, color: colores.tinta }}>Ubicación</Typography>
-						<Typography sx={{ fontSize: letra.apoyo, color: colores.texto2 }}>
-							V = la visita: {ubic ? coordenadas(ubic.lat, ubic.lon) : 'sin ubicación'}{ubic && dom ? ` · a ${metrosTexto(metrosEntre(ubic, dom))} del predio` : ''}
-						</Typography>
-						{datos.puede?.corregir_ubicacion && v && <Button size="small" sx={{ alignSelf: 'flex-start', ml: -1 }} onClick={() => setUbicacion({ visita: v, accion: 'corregir' })}>Corregir ubicación de la visita ›</Button>}
-						<Typography sx={{ fontSize: letra.apoyo, color: colores.texto2, mt: 1 }}>D = posición del predio (la que usa la ficha): {dom ? coordenadas(dom.lat, dom.lon) : 'sin posición'}</Typography>
-						{predio?.sugerencia?.texto_origen && <Typography sx={{ fontSize: letra.nota, color: colores.texto3 }}>Sugerida: {coordenadas(predio.sugerencia.latitud, predio.sugerencia.longitud)} · {predio.sugerencia.texto_origen}</Typography>}
-						{datos.puede?.corregir_posicion && predio && <Button size="small" sx={{ alignSelf: 'flex-start', ml: -1 }} onClick={() => setVerPosicion(true)}>Corregir posición del predio ›</Button>}
+				<Tarjeta id="pv-ubicacion" titulo="Ubicación" sx={{ mb: 2 }}>
+					<Box sx={{ display: 'grid', gridTemplateColumns: { xs: 'minmax(0, 1fr)', md: 'minmax(0, 1.3fr) minmax(0, 1fr)' }, gap: 2 }}>
+						<LimiteMapa alto={240}>
+							<MapaPunto actual={ubic} domicilio={dom} alto={240} etiquetaMapa={`Mapa de la visita y del predio de la cuenta ${cuenta}`} />
+						</LimiteMapa>
+						<Box sx={{ display: 'flex', flexDirection: 'column', gap: 1 }}>
+							<Typography sx={{ fontSize: letra.apoyo, color: colores.texto2 }}>
+								V = la visita: {ubic ? coordenadas(ubic.lat, ubic.lon) : 'sin ubicación'}{ubic && dom ? ` · a ${metrosTexto(metrosEntre(ubic, dom))} del predio` : ''}
+							</Typography>
+							{datos.puede?.corregir_ubicacion && v && <Button size="small" sx={{ alignSelf: 'flex-start', ml: -2 }} onClick={() => setUbicacion({ visita: v, accion: 'corregir' })}>Corregir ubicación de la visita ›</Button>}
+							<Typography sx={{ fontSize: letra.apoyo, color: colores.texto2, mt: 1 }}>D = posición del predio (la que usa la ficha): {dom ? coordenadas(dom.lat, dom.lon) : 'sin posición'}</Typography>
+							{predio?.sugerencia?.texto_origen && <Typography sx={{ fontSize: letra.nota, color: colores.texto3 }}>Sugerida: {coordenadas(predio.sugerencia.latitud, predio.sugerencia.longitud)} · {predio.sugerencia.texto_origen}</Typography>}
+							{datos.puede?.corregir_posicion && predio && <Button size="small" sx={{ alignSelf: 'flex-start', ml: -2 }} onClick={() => setVerPosicion(true)}>Corregir posición del predio ›</Button>}
+						</Box>
 					</Box>
-				</Box>
+				</Tarjeta>
 			)}
 
-			{!cargando && v && (
-				<Box component="section" aria-label="Cambios de la visita">
+			{!cargando && v?.cambios?.length > 0 && (
+				<Tarjeta aria-label="Cambios de la visita" sx={{ pt: 1.25 }}>
 					<HistorialCambios cambios={v.cambios} abiertoInicial onDeshacer={(c) => setDeshacer({ cambio: c, cuenta: v.cuenta, visita: v })} />
-				</Box>
+				</Tarjeta>
 			)}
 
 			<Menu anchorEl={menu?.ancla} open={Boolean(menu)} onClose={() => setMenu(null)}>

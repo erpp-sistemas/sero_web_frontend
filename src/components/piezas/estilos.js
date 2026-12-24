@@ -4,15 +4,16 @@ import { colores, esquinas, letra, sombras } from '../../tema/nombres'
 // Aspecto de toda tarjeta sobre el lienzo.
 export const estiloTarjeta = { bgcolor: colores.tarjeta, border: `1px solid ${colores.linea}`, borderRadius: esquinas.tarjeta, boxShadow: sombras.tarjeta }
 export const RELLENO = { xs: 2, md: 2.5 }
-const A_LA_ORILLA = { xs: -2, md: -2.5 }
+// Márgenes negativos: para que algo dentro de la tarjeta llegue a sus orillas.
+export const ORILLA = { xs: -2, md: -2.5 }
 
 // --- Tablas dentro de una Tarjeta: llegan a sus orillas y solo las separa una línea. Cada celda pinta su propia línea
 // (`separate`): con las líneas compartidas, una columna fija tapa las de algunas filas.
-export const tablaEnTarjeta = { mx: A_LA_ORILLA, width: 'auto', borderTop: `1px solid ${colores.linea}`, borderBottom: `1px solid ${colores.linea}`, overflowX: 'auto', borderRadius: 0, '& table': { borderCollapse: 'separate', borderSpacing: 0 }, '& tr > :first-of-type': { pl: RELLENO }, '& tr > :last-child': { pr: RELLENO }, '& tbody tr:last-of-type > td': { borderBottom: 'none' } }
+export const tablaEnTarjeta = { mx: ORILLA, width: 'auto', borderTop: `1px solid ${colores.linea}`, borderBottom: `1px solid ${colores.linea}`, overflowX: 'auto', borderRadius: 0, '& table': { borderCollapse: 'separate', borderSpacing: 0 }, '& tr > :first-of-type': { pl: RELLENO }, '& tr > :last-child': { pr: RELLENO }, '& tbody tr:last-of-type > td': { borderBottom: 'none' } }
 // Al lado de otra cosa (una gráfica) queda dentro del margen de la tarjeta; debajo de ella (pantallas angostas), llega a sus orillas.
-export const tablaAlLado = { ...tablaEnTarjeta, mx: { ...A_LA_ORILLA, lg: 0 }, '& tr > :first-of-type': { pl: { ...RELLENO, lg: 1.25 } }, '& tr > :last-child': { pr: { ...RELLENO, lg: 1.25 } } }
+export const tablaAlLado = { ...tablaEnTarjeta, mx: { ...ORILLA, lg: 0 }, '& tr > :first-of-type': { pl: { ...RELLENO, lg: 1.25 } }, '& tr > :last-child': { pr: { ...RELLENO, lg: 1.25 } } }
 // Si es lo último de la tarjeta, sigue su esquina.
-export const tablaAlFinal = { ...tablaEnTarjeta, mb: A_LA_ORILLA, borderBottom: 'none', borderBottomLeftRadius: esquinas.tarjeta, borderBottomRightRadius: esquinas.tarjeta }
+export const tablaAlFinal = { ...tablaEnTarjeta, mb: ORILLA, borderBottom: 'none', borderBottomLeftRadius: esquinas.tarjeta, borderBottomRightRadius: esquinas.tarjeta }
 
 // Densidad compacta (fila de 32 px, 13 px); encabezado de 12 px.
 export const compacta = { '& td, & th': { height: 32, py: '6px', px: '12px' }, '& th': { fontSize: letra.nota }, '& tbody tr:last-of-type > td': { borderBottom: 'none' } }

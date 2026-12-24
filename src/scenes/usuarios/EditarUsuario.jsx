@@ -39,7 +39,9 @@ import ErrorOutlineIcon from '@mui/icons-material/ErrorOutline'
 import LockOutlinedIcon from '@mui/icons-material/LockOutlined'
 import PersonOffOutlinedIcon from '@mui/icons-material/PersonOffOutlined'
 import TemaSero from '../../tema/TemaSero'
-import { altos, colores, esquinas, letra, pesoLetra, sombras } from '../../tema/nombres'
+import { altos, colores, esquinas, estiloPagina, letra, sombras } from '../../tema/nombres'
+import { Tarjeta } from '../../components/piezas'
+import { RELLENO, estiloTarjeta } from '../../components/piezas/estilos'
 import useMisPermisos from '../../hooks/useMisPermisos'
 import { subirArchivo } from '../../api/uploads'
 import {
@@ -105,21 +107,20 @@ const desdeUsuario = (u) => ({
 })
 
 const Seccion = ({ numero, titulo, descripcion, children, accion }) => (
-	<Box component="section" aria-labelledby={`seccion-${numero}`} sx={{ py: 4, borderTop: `1px solid ${colores.linea}`, '&:first-of-type': { borderTop: 0, pt: 0 } }}>
-		<Box sx={{ display: 'flex', alignItems: 'flex-start', justifyContent: 'space-between', gap: 2, mb: 2.5, flexWrap: 'wrap' }}>
-			<Box>
-				<Typography id={`seccion-${numero}`} component="h2" sx={{ fontSize: letra.seccion, fontWeight: pesoLetra.titulo, letterSpacing: '-0.01em', color: colores.tinta }}>
-					<Box component="span" sx={{ color: colores.texto3, mr: 1.5, fontFeatureSettings: '"tnum"' }}>
-						{numero}
-					</Box>
-					{titulo}
-				</Typography>
-				{descripcion && <Typography sx={{ fontSize: letra.cuerpo, color: colores.texto2, mt: 0.5 }}>{descripcion}</Typography>}
-			</Box>
-			{accion}
-		</Box>
+	<Tarjeta
+		id={`seccion-${numero}`}
+		titulo={(
+			<>
+				<Box component="span" sx={{ color: colores.texto3, mr: 1.25, fontFeatureSettings: '"tnum"' }}>{numero}</Box>
+				{titulo}
+			</>
+		)}
+		descripcion={descripcion}
+		acciones={accion}
+		sx={{ mb: 2, scrollMarginTop: '16px' }}
+	>
 		{children}
-	</Box>
+	</Tarjeta>
 )
 
 const CampoContrasena = ({ id, valor, onCambiar, error, deshabilitado, autoComplete = 'new-password', verInicial = false }) => {
@@ -652,11 +653,7 @@ const EditarUsuario = () => {
 				noValidate
 				onSubmit={guardar}
 				sx={{
-					px: { xs: 2, md: 4 },
-					py: { xs: 3, md: 4 },
-					maxWidth: 1320,
-					mx: 'auto',
-					bgcolor: colores.lienzo,
+					...estiloPagina,
 					// Solo lectura: los datos se leen bien (no en el gris de deshabilitado, que no llega a 3:1)
 					'& .MuiInputBase-input.Mui-disabled, & .MuiSelect-select.Mui-disabled': { WebkitTextFillColor: colores.texto2, color: colores.texto2 },
 				}}
@@ -717,16 +714,16 @@ const EditarUsuario = () => {
 				)}
 
 				{estadoPantalla ?? (
-					<Box sx={{ display: 'grid', gridTemplateColumns: { xs: 'minmax(0,1fr)', lg: 'minmax(0,1fr) 300px' }, gap: { xs: 2, lg: 5 }, alignItems: 'start' }}>
+					<Box sx={{ display: 'grid', gridTemplateColumns: { xs: 'minmax(0,1fr)', lg: 'minmax(0,1fr) 300px' }, gap: 2, alignItems: 'start' }}>
 						<Box>
 							{/* S07-b: alta rápida: empezar copiando los accesos de alguien parecido */}
 							{esNuevo && !soloLectura && (
-								<Box sx={{ display: 'flex', alignItems: 'center', gap: 2, flexWrap: 'wrap', border: `1px solid ${colores.linea}`, bgcolor: colores.banda, borderRadius: esquinas.tarjeta, p: 2, mb: 3 }}>
+								<Box sx={{ ...estiloTarjeta, p: RELLENO, display: 'flex', alignItems: 'center', gap: 2, flexWrap: 'wrap', mb: 2 }}>
 									<Box sx={{ flex: 1, minWidth: 240 }}>
 										<Typography sx={{ fontSize: letra.lectura, fontWeight: 500, color: colores.tinta }}>¿Es parecida a alguien que ya existe?</Typography>
 										<Typography sx={{ fontSize: letra.apoyo, color: colores.texto2 }}>Copia su rol, jefe, plazas, procesos y accesos; tú solo escribes nombre, correo y contraseña.</Typography>
 									</Box>
-									<Button variant="outlined" startIcon={<ContentCopyOutlinedIcon />} onClick={() => setDialogo('copiar')} sx={{ height: altos.control, bgcolor: colores.tarjeta, ...focoVisible }}>
+									<Button variant="outlined" startIcon={<ContentCopyOutlinedIcon />} onClick={() => setDialogo('copiar')} sx={{ height: altos.control, ...focoVisible }}>
 										Copiar de otra persona
 									</Button>
 								</Box>
@@ -867,7 +864,7 @@ const EditarUsuario = () => {
 													p: 1.5,
 													border: `1px solid ${elegido ? colores.marino : colores.linea}`,
 													bgcolor: elegido ? colores.seleccion : colores.tarjeta,
-													borderRadius: esquinas.tarjeta,
+													borderRadius: esquinas.control,
 													cursor: soloLectura ? 'default' : 'pointer',
 													'&:focus-within': { outline: `2px solid ${colores.marino}`, outlineOffset: 2 },
 												}}
@@ -977,12 +974,12 @@ const EditarUsuario = () => {
 								{soloAppConWeb && (
 									<Alert
 										severity="warning"
-										sx={{ mb: 2 }}
+										sx={{ mb: 2, flexWrap: { xs: 'wrap', sm: 'nowrap' }, '& .MuiAlert-message': { flex: '1 1 200px' } }}
 										action={
 											!soloLectura && (
 												<Box sx={{ display: 'flex', gap: 1, flexWrap: 'wrap', alignItems: 'center' }}>
 													{!esPropio && (
-														<Button size="small" variant="outlined" onClick={() => poner('acceso_web')(false)} sx={{ height: 30, bgcolor: colores.tarjeta }}>
+														<Button size="small" variant="outlined" onClick={() => poner('acceso_web')(false)} sx={{ height: 32, bgcolor: colores.tarjeta, whiteSpace: 'nowrap' }}>
 															Quitar acceso a la web
 														</Button>
 													)}
@@ -993,7 +990,7 @@ const EditarUsuario = () => {
 															document.getElementById('seccion-2')?.scrollIntoView({ behavior: 'smooth', block: 'start' })
 															document.querySelector('#usuario-id_rol input[type=radio]:checked')?.focus()
 														}}
-														sx={{ height: 30, bgcolor: colores.tarjeta }}
+														sx={{ height: 32, bgcolor: colores.tarjeta, whiteSpace: 'nowrap' }}
 													>
 														Cambiar el rol
 													</Button>
@@ -1040,7 +1037,7 @@ const EditarUsuario = () => {
 						</Box>
 
 						{/* Resumen lateral */}
-						<Box component="aside" aria-label="Resumen" sx={{ position: { lg: 'sticky' }, top: { lg: 24 }, border: `1px solid ${colores.linea}`, borderRadius: esquinas.tarjeta, p: 3, bgcolor: colores.banda }}>
+						<Box component="aside" aria-label="Resumen" sx={{ position: { lg: 'sticky' }, top: { lg: 24 }, ...estiloTarjeta, p: RELLENO }}>
 							<Typography sx={{ fontSize: letra.nota, fontWeight: 500, color: colores.texto3, mb: 1.5 }}>Resumen</Typography>
 							<Box component="ul" sx={{ m: 0, pl: 2.5, display: 'grid', gap: 1, fontSize: letra.cuerpo, color: colores.tinta, '& li::marker': { color: colores.texto3 } }}>
 								<li>{form.nombre.trim() ? `${nombreCompleto(form)}` : 'Sin nombre todavía'}{!esNuevo && original && !original.activo ? ' (desactivado)' : ''}.</li>
@@ -1062,7 +1059,7 @@ const EditarUsuario = () => {
 
 				{/* Barra de guardar */}
 				{!estadoPantalla && !soloLectura && (
-					<Box sx={{ position: 'sticky', bottom: 0, mt: 3, py: 2, bgcolor: colores.lienzo, borderTop: `1px solid ${colores.linea}`, display: 'flex', gap: 1, justifyContent: 'flex-end', zIndex: 2 }}>
+					<Box sx={{ position: 'sticky', bottom: 0, mt: 1, py: 2, bgcolor: colores.lienzo, borderTop: `1px solid ${colores.linea}`, display: 'flex', gap: 1, justifyContent: 'flex-end', zIndex: 2 }}>
 						<Button variant="outlined" onClick={() => navigate('/usuarios')} disabled={guardando} sx={focoVisible}>
 							Cancelar
 						</Button>
@@ -1120,7 +1117,7 @@ const EditarUsuario = () => {
 
 // Fila con apagador (acceso web / app). Si está desactivado a propósito, dice por qué.
 const FilaApagador = ({ id, titulo, descripcion, encendido, motivo, ocupado, onCambiar }) => (
-	<Box sx={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 2, p: 1.5, border: `1px solid ${colores.linea}`, borderRadius: esquinas.tarjeta, bgcolor: colores.tarjeta }}>
+	<Box sx={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 2, p: 1.5, border: `1px solid ${colores.linea}`, borderRadius: esquinas.control, bgcolor: colores.tarjeta }}>
 		<Box sx={{ minWidth: 0 }}>
 			<Typography component="label" htmlFor={id} sx={{ fontSize: letra.cuerpo, fontWeight: 500, color: colores.tinta }}>
 				{titulo}

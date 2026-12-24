@@ -67,8 +67,8 @@ export const Pill = ({ activo = false, texto, conteo, onClick, alto = 32, ...res
 Pill.propTypes = { activo: PropTypes.bool, texto: PropTypes.node, conteo: PropTypes.node, onClick: PropTypes.func, alto: PropTypes.number }
 
 // Selector entre dos o más vistas de la misma información: [{ clave, texto, onClick }].
-export const SelectorVista = ({ vistas, actual }) => (
-	<Box role="group" aria-label="Vista" sx={{ display: 'flex', gap: '2px', p: '2px', border: `1px solid ${colores.borde}`, borderRadius: esquinas.control, bgcolor: colores.tarjeta, height: altos.control }}>
+export const SelectorVista = ({ vistas, actual, etiqueta = 'Vista' }) => (
+	<Box role="group" aria-label={etiqueta} sx={{ display: 'flex', gap: '2px', p: '2px', border: `1px solid ${colores.borde}`, borderRadius: esquinas.control, bgcolor: colores.tarjeta, height: altos.control }}>
 		{vistas.map((v) => {
 			const activa = v.clave === actual
 			return (
@@ -84,4 +84,4 @@ export const SelectorVista = ({ vistas, actual }) => (
 		})}
 	</Box>
 )
-SelectorVista.propTypes = { vistas: PropTypes.arrayOf(PropTypes.shape({ clave: PropTypes.string, texto: PropTypes.string, onClick: PropTypes.func })).isRequired, actual: PropTypes.string.isRequired }
+SelectorVista.propTypes = { vistas: PropTypes.arrayOf(PropTypes.shape({ clave: PropTypes.string, texto: PropTypes.string, onClick: PropTypes.func })).isRequired, actual: PropTypes.string.isRequired, etiqueta: PropTypes.string }

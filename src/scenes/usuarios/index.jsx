@@ -10,7 +10,6 @@ import {
 	Autocomplete,
 	Box,
 	Button,
-	ButtonBase,
 	Checkbox,
 	Dialog,
 	DialogActions,
@@ -38,7 +37,9 @@ import GroupOutlinedIcon from '@mui/icons-material/GroupOutlined'
 import ErrorOutlineIcon from '@mui/icons-material/ErrorOutline'
 import LockOutlinedIcon from '@mui/icons-material/LockOutlined'
 import TemaSero from '../../tema/TemaSero'
-import { colores, esquinas, estiloPagina, letra } from '../../tema/nombres'
+import { altos, colores, esquinas, estiloPagina, letra } from '../../tema/nombres'
+import { Pill, SelectorVista, Tarjeta } from '../../components/piezas'
+import { filaSolida, tablaEnTarjeta } from '../../components/piezas/estilos'
 import useMisPermisos from '../../hooks/useMisPermisos'
 import { listarUsuariosRequest, loteUsuariosRequest, obtenerCatalogosUsuariosRequest, mensajeDeError } from '../../api/usuariosAdmin'
 import { ChipEstado, EncabezadoPagina, EsqueletoTabla, EstadoPantalla } from './componentes/comunes'
@@ -59,29 +60,9 @@ const leerDensidad = () => {
 	}
 }
 
-const Pill = ({ activo, onClick, children }) => (
-	<ButtonBase
-		onClick={onClick}
-		aria-pressed={activo}
-		sx={{
-			height: 32,
-			px: 1.5,
-			borderRadius: esquinas.pildora,
-			fontSize: letra.apoyo,
-			border: `1px solid ${activo ? colores.marino : colores.borde}`,
-			bgcolor: activo ? colores.seleccion : colores.tarjeta,
-			color: activo ? colores.tinta : colores.texto2,
-			fontWeight: activo ? 500 : 400,
-			...focoVisible,
-		}}
-	>
-		{children}
-	</ButtonBase>
-)
-
-Pill.propTypes = { activo: PropTypes.bool, onClick: PropTypes.func, children: PropTypes.node }
-
-const estiloSelect = { height: 32, fontSize: letra.apoyo, minWidth: 160, bgcolor: colores.tarjeta, borderRadius: esquinas.pildora, '& .MuiSelect-select': { py: 0, pl: 1.5 } }
+const estiloSelect = { height: altos.control, minWidth: 160, flex: { xs: '1 1 140px', sm: '0 0 auto' }, bgcolor: colores.tarjeta, '& .MuiSelect-select': { py: 0, pl: 1.5 } }
+// La casilla ocupa toda su celda; el margen de la tarjeta va a su izquierda.
+const celdaCasilla = { '&&.MuiTableCell-paddingCheckbox': { width: { xs: 50, md: 56 }, pl: { xs: 1, md: 1.5 }, pr: 0 } }
 
 // Marca de orden de bytes: Excel abre el CSV con acentos correctos
 const BOM = String.fromCharCode(0xfeff)
@@ -204,7 +185,7 @@ const DialogoLote = ({ accion, ids, catalogos, onCerrar, onHecho }) => {
 							{r.sin_cambios ? ` · ${r.sin_cambios} ya estaban así` : ''}
 							{r.errores ? ` · ${r.errores} no se ${r.errores === 1 ? 'puede' : 'pueden'} (abajo dice por qué)` : ''}.
 						</Alert>
-						<TableContainer sx={{ maxHeight: 320, border: `1px solid ${colores.linea}`, borderRadius: esquinas.tarjeta }}>
+						<TableContainer sx={{ maxHeight: 320, border: `1px solid ${colores.linea}`, borderRadius: esquinas.control }}>
 							<Table size="small" stickyHeader aria-label="Resultado por persona">
 								<TableHead>
 									<TableRow>
@@ -369,9 +350,9 @@ const Usuarios = () => {
 		)
 	} else {
 		contenido = (
-			<>
+			<Tarjeta aria-label="Lista de usuarios">
 				{/* Filtros */}
-				<Box sx={{ display: 'flex', flexWrap: 'wrap', gap: 1, alignItems: 'center', mb: 2 }}>
+				<Box sx={{ display: 'flex', flexWrap: 'wrap', columnGap: 1.5, rowGap: 1, alignItems: 'center', mb: 2 }}>
 					<OutlinedInput
 						value={buscarTexto}
 						onChange={(e) => setBuscarTexto(e.target.value)}
@@ -382,7 +363,7 @@ const Usuarios = () => {
 								<SearchIcon fontSize="small" sx={{ color: colores.texto3 }} />
 							</InputAdornment>
 						}
-						sx={{ height: 32, fontSize: letra.apoyo, width: { xs: '100%', sm: 280 }, bgcolor: colores.tarjeta, borderRadius: esquinas.pildora }}
+						sx={{ height: altos.control, width: { xs: '100%', sm: 280 }, bgcolor: colores.tarjeta }}
 					/>
 					<Select
 						value={idRol}
@@ -415,28 +396,23 @@ const Usuarios = () => {
 					</Select>
 					<Box role="group" aria-label="Estado" sx={{ display: 'flex', gap: 0.5 }}>
 						{ESTADOS_FILTRO.map((e) => (
-							<Pill key={e.valor} activo={estado === e.valor} onClick={() => setEstado(e.valor)}>
-								{e.texto}
-							</Pill>
+							<Pill key={e.valor} activo={estado === e.valor} onClick={() => setEstado(e.valor)} texto={e.texto} />
 						))}
 					</Box>
 					<Box role="group" aria-label="Solo quienes" sx={{ display: 'flex', gap: 0.5 }}>
-						<Pill activo={sinApp} onClick={() => setSinApp((v) => !v)}>Sin app</Pill>
-						<Pill activo={sinPlazas} onClick={() => setSinPlazas((v) => !v)}>Sin plazas</Pill>
+						<Pill activo={sinApp} onClick={() => setSinApp((v) => !v)} texto="Sin app" />
+						<Pill activo={sinPlazas} onClick={() => setSinPlazas((v) => !v)} texto="Sin plazas" />
 					</Box>
 					<Box sx={{ flex: 1 }} />
-					<Box role="group" aria-label="Densidad de la tabla" sx={{ display: 'flex', gap: 0.5 }}>
-						<Pill activo={compacta} onClick={() => cambiarDensidad('compacta')}>
-							Compacta
-						</Pill>
-						<Pill activo={!compacta} onClick={() => cambiarDensidad('comoda')}>
-							Cómoda
-						</Pill>
-					</Box>
+					<SelectorVista etiqueta="Densidad de la tabla" actual={densidad} vistas={[
+						{ clave: 'compacta', texto: 'Compacta', onClick: () => cambiarDensidad('compacta') },
+						{ clave: 'comoda', texto: 'Cómoda', onClick: () => cambiarDensidad('comoda') },
+					]} />
 				</Box>
 
 				{datos.error ? (
 					<EstadoPantalla
+						dentro
 						icono={ErrorOutlineIcon}
 						titulo="No se pudo cargar la lista"
 						descripcion={datos.error}
@@ -444,6 +420,7 @@ const Usuarios = () => {
 					/>
 				) : !datos.cargando && datos.usuarios.length === 0 ? (
 					<EstadoPantalla
+						dentro
 						icono={GroupOutlinedIcon}
 						titulo={hayFiltros ? 'Nadie coincide con los filtros' : 'Todavía no hay usuarios'}
 						descripcion={hayFiltros ? 'Cambia la búsqueda o quita algún filtro.' : 'Da de alta a la primera persona.'}
@@ -466,14 +443,14 @@ const Usuarios = () => {
 						}
 					/>
 				) : (
-					<Box sx={{ border: `1px solid ${colores.linea}`, borderRadius: esquinas.tarjeta, bgcolor: colores.tarjeta, overflow: 'hidden' }}>
+					<>
 						{seleccion.size > 0 && (
-							<Box role="region" aria-label="Acciones con las personas seleccionadas" sx={{ display: 'flex', alignItems: 'center', gap: 1, flexWrap: 'wrap', px: 2, py: 1, bgcolor: colores.seleccion, borderBottom: `1px solid ${colores.linea}` }}>
+							<Box role="region" aria-label="Acciones con las personas seleccionadas" sx={{ display: 'flex', alignItems: 'center', gap: 1, flexWrap: 'wrap', mx: { xs: -2, md: -2.5 }, px: { xs: 2, md: 2.5 }, py: 1, bgcolor: colores.seleccion, borderTop: `1px solid ${colores.linea}` }}>
 								<Typography sx={{ fontSize: letra.cuerpo, fontWeight: 500, color: colores.tinta, mr: 1, fontFeatureSettings: '"tnum"' }}>
 									{seleccion.size} {seleccion.size === 1 ? 'seleccionada' : 'seleccionadas'}
 								</Typography>
 								{accionesLote.map(([clave, a]) => (
-									<Button key={clave} size="small" variant="outlined" onClick={() => setAccionLote(clave)} sx={{ height: 30, bgcolor: colores.tarjeta, ...(clave === 'desactivar' ? { color: colores.error, borderColor: colores.errorLinea } : {}), ...focoVisible }}>
+									<Button key={clave} size="small" variant="outlined" onClick={() => setAccionLote(clave)} sx={{ height: 32, bgcolor: colores.tarjeta, ...(clave === 'desactivar' ? { color: colores.error, '&:hover': { bgcolor: colores.errorFondo } } : {}), ...focoVisible }}>
 										{a.texto}
 									</Button>
 								))}
@@ -481,23 +458,23 @@ const Usuarios = () => {
 								<Button size="small" onClick={() => setSeleccion(new Set())} sx={focoVisible}>Quitar selección</Button>
 							</Box>
 						)}
-						<TableContainer sx={{ maxHeight: { xs: 'none', md: 'calc(100vh - 330px - var(--sero-nav-config, 0px))' } }}>
+						<TableContainer sx={{ ...tablaEnTarjeta, maxHeight: { xs: 'none', md: 'max(420px, calc(100vh - 372px - var(--sero-nav-config, 0px)))' } }}>
 							<Table stickyHeader size={compacta ? 'small' : 'medium'} aria-label="Usuarios" aria-busy={datos.cargando} sx={{ tableLayout: 'fixed', width: '100%' }}>
 								<TableHead>
 									<TableRow>
 										{puedeSeleccionar && (
-											<TableCell padding="checkbox" sx={{ '&.MuiTableCell-paddingCheckbox': { width: 52, px: '6px' } }}>
+											<TableCell padding="checkbox" sx={celdaCasilla}>
 												<Checkbox size="small" checked={todosVisibles} indeterminate={algunoVisible && !todosVisibles} onChange={alternarVisibles} inputProps={{ 'aria-label': todosVisibles ? 'Quitar la selección de esta página' : 'Seleccionar a todos los de esta página' }} />
 											</TableCell>
 										)}
 										<TableCell sx={{ width: { xs: '62%', sm: '27%' } }}>Persona</TableCell>
-										<TableCell sx={{ display: { xs: 'none', sm: 'table-cell' }, width: 150 }}>Rol</TableCell>
+										<TableCell sx={{ display: { xs: 'none', sm: 'table-cell' }, width: { sm: 116, lg: 150 } }}>Rol</TableCell>
 										<TableCell sx={{ display: { xs: 'none', md: 'table-cell' } }}>Plazas</TableCell>
-										<TableCell sx={{ display: { xs: 'none', sm: 'table-cell' }, width: 130 }}>Acceso</TableCell>
-										<TableCell sx={{ display: { xs: 'none', lg: 'table-cell' }, width: 120 }} align="right">
+										<TableCell sx={{ display: { xs: 'none', sm: 'table-cell' }, width: { sm: 140, lg: 144 } }}>Acceso</TableCell>
+										<TableCell sx={{ display: { xs: 'none', lg: 'table-cell' }, width: 112 }} align="right">
 											Excepciones
 										</TableCell>
-										<TableCell sx={{ width: { xs: '32%', sm: 110 } }}>Estado</TableCell>
+										<TableCell sx={{ width: { xs: '32%', sm: 120, lg: 128 } }}>Estado</TableCell>
 									</TableRow>
 								</TableHead>
 								<TableBody>
@@ -517,10 +494,10 @@ const Usuarios = () => {
 													hover
 													onClick={() => navigate(`/usuarios/${u.id_usuario}`)}
 													selected={seleccion.has(u.id_usuario)}
-													sx={{ cursor: 'pointer', '&:hover': { bgcolor: `${colores.banda} !important` } }}
+													sx={{ ...filaSolida, cursor: 'pointer', '&:hover': { bgcolor: `${colores.banda} !important` } }}
 												>
 													{puedeSeleccionar && (
-														<TableCell padding="checkbox" onClick={(e) => e.stopPropagation()} sx={{ '&.MuiTableCell-paddingCheckbox': { px: '6px' } }}>
+														<TableCell padding="checkbox" onClick={(e) => e.stopPropagation()} sx={celdaCasilla}>
 															<Checkbox size="small" checked={seleccion.has(u.id_usuario)} onChange={() => alternar(u.id_usuario)} inputProps={{ 'aria-label': `Seleccionar a ${nombreCompleto(u) || 'esta persona'}` }} />
 														</TableCell>
 													)}
@@ -614,12 +591,12 @@ const Usuarios = () => {
 								rowsPerPageOptions={[25, 50, 100]}
 								labelRowsPerPage="Filas por página"
 								labelDisplayedRows={({ from, to, count }) => `${from}–${to} de ${count}`}
-								sx={{ borderTop: `1px solid ${colores.linea}`, color: colores.texto2 }}
+								sx={{ mb: -1.5, color: colores.texto2 }}
 							/>
 						)}
-					</Box>
+					</>
 				)}
-			</>
+			</Tarjeta>
 		)
 	}
 

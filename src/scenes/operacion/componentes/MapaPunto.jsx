@@ -11,6 +11,7 @@ import { colores, esquinas } from '../../../tema/nombres'
 import useColores from '../../../tema/useColores'
 import { DETALLE_WEBGL, crearMapa, quitarMapa } from '../../../utils/mapaSeguro'
 import { AvisoMapa } from '../../../components/mapa/LimiteMapa'
+import { TEXTOS_MAPA, controlesVisibles } from '../../../components/mapa/controles'
 
 const marca = (texto, { fondo, borde, color, forma }, c) => {
 	const el = document.createElement('div')
@@ -39,7 +40,7 @@ const MapaPunto = ({ original, actual, domicilio, sugerencia, nuevo, alHacerClic
 		if (!MAPBOX_TOKEN || !contenedor.current) return undefined
 		mapboxgl.accessToken = MAPBOX_TOKEN
 		const centro = nuevo ?? actual ?? original ?? domicilio ?? sugerencia ?? { lat: 19.7, lon: -101.19 }
-		const m = crearMapa({ container: contenedor.current, style: c.mapa, center: camara.current?.center ?? [centro.lon, centro.lat], zoom: camara.current?.zoom ?? 16 }, { onFalla: setFalla })
+		const m = crearMapa({ container: contenedor.current, style: c.mapa, locale: TEXTOS_MAPA, center: camara.current?.center ?? [centro.lon, centro.lat], zoom: camara.current?.zoom ?? 16 }, { onFalla: setFalla })
 		if (!m) return undefined
 		mapa.current = m
 		m.addControl(new mapboxgl.NavigationControl({ showCompass: false }), 'top-right')
@@ -103,7 +104,7 @@ const MapaPunto = ({ original, actual, domicilio, sugerencia, nuevo, alHacerClic
 			/>
 		)
 	}
-	return <Box ref={contenedor} role="application" aria-label={etiquetaMapa} sx={{ width: '100%', height: alto, borderRadius: esquinas.tarjeta, border: `1px solid ${colores.linea}`, overflow: 'hidden' }} />
+	return <Box ref={contenedor} role="application" aria-label={etiquetaMapa} sx={{ width: '100%', height: alto, borderRadius: esquinas.tarjeta, border: `1px solid ${colores.linea}`, overflow: 'hidden', ...controlesVisibles }} />
 }
 
 const puntoProp = PropTypes.shape({ lat: PropTypes.number, lon: PropTypes.number })

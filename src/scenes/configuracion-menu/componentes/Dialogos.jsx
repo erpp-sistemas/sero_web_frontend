@@ -271,14 +271,14 @@ export const DialogoAgregar = ({ abierto, seccion, pantallas, onCerrar, onGuarda
 								key={p.recurso}
 								component="label"
 								sx={{
-									display: 'flex', alignItems: 'center', gap: 1.5, px: 1.5, py: 1, borderBottom: `1px solid ${colores.linea}`,
+									display: 'flex', alignItems: 'center', flexWrap: { xs: 'wrap', sm: 'nowrap' }, columnGap: 1.5, rowGap: 0.5, px: 1.5, py: 1, borderBottom: `1px solid ${colores.linea}`,
 									cursor: p.se_puede_agregar ? 'pointer' : 'default',
 									bgcolor: elegida === p.recurso ? colores.accionSuave : 'transparent',
 								}}
 							>
 								<Radio checked={elegida === p.recurso} onChange={() => setElegida(p.recurso)} disabled={!p.se_puede_agregar} inputProps={{ 'aria-label': p.nombre }} size="small" />
 								<IconoMenu nombre={p.icono} sx={{ color: colores.texto2 }} />
-								<Box sx={{ minWidth: 0, flex: 1 }}>
+								<Box sx={{ minWidth: 0, flex: { xs: '1 1 calc(100% - 100px)', sm: 1 } }}>
 									<Typography sx={{ fontSize: letra.cuerpo, color: p.se_puede_agregar ? colores.tinta : colores.texto2 }}>{p.nombre_actual ?? p.nombre}</Typography>
 									<Typography sx={{ fontSize: letra.nota, color: colores.texto3 }}>{p.ruta}</Typography>
 								</Box>

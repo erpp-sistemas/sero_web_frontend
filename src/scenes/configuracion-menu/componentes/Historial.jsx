@@ -4,6 +4,8 @@ import PropTypes from 'prop-types'
 import { Box, Button, Table, TableBody, TableCell, TableContainer, TableHead, TableRow, Typography } from '@mui/material'
 import UndoIcon from '@mui/icons-material/Undo'
 import { colores, esquinas, letra } from '../../../tema/nombres'
+import { Tarjeta } from '../../../components/piezas'
+import { filaSolida, tablaAlFinal } from '../../../components/piezas/estilos'
 import { ChipEstado, EsqueletoTabla, EstadoPantalla } from '../../usuarios/componentes/comunes'
 
 const fecha = (iso) => {
@@ -17,8 +19,9 @@ const Historial = ({ cambios, cargando, error, puedeEditar, ocupado, onDeshacer,
 	if (error) return <EstadoPantalla titulo="No se pudo cargar el historial" descripcion={error} accion={<Button variant="outlined" onClick={onReintentar}>Reintentar</Button>} />
 	if (!cambios.length) return <EstadoPantalla titulo="Todavía no hay cambios" descripcion="Aquí aparecerá cada cambio que se haga al menú, con quién lo hizo y la opción de deshacerlo." />
 	return (
-		<TableContainer sx={{ border: `1px solid ${colores.linea}`, borderRadius: esquinas.tarjeta, bgcolor: colores.tarjeta }}>
-			<Table size="small" aria-label="Historial de cambios del menú">
+		<Tarjeta aria-label="Historial del menú" sx={{ pt: 0 }}>
+		<TableContainer sx={{ ...tablaAlFinal, borderTop: 'none', borderTopLeftRadius: esquinas.tarjeta, borderTopRightRadius: esquinas.tarjeta }}>
+			<Table size="small" aria-label="Historial de cambios del menú" sx={{ minWidth: 640 }}>
 				<TableHead>
 					<TableRow>
 						<TableCell sx={{ width: 150 }}>Cuándo</TableCell>
@@ -29,7 +32,7 @@ const Historial = ({ cambios, cargando, error, puedeEditar, ocupado, onDeshacer,
 				</TableHead>
 				<TableBody>
 					{cambios.map((c) => (
-						<TableRow key={c.id_cambio}>
+						<TableRow key={c.id_cambio} sx={filaSolida}>
 							<TableCell sx={{ fontSize: letra.apoyo, color: colores.texto2, whiteSpace: 'nowrap', fontFeatureSettings: '"tnum"' }}>{fecha(c.fecha)}</TableCell>
 							<TableCell sx={{ fontSize: letra.apoyo }}>{c.actor}</TableCell>
 							<TableCell sx={{ fontSize: letra.apoyo }}>
@@ -53,6 +56,7 @@ const Historial = ({ cambios, cargando, error, puedeEditar, ocupado, onDeshacer,
 				</TableBody>
 			</Table>
 		</TableContainer>
+		</Tarjeta>
 	)
 }
 

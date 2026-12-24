@@ -8,6 +8,7 @@ import 'mapbox-gl/dist/mapbox-gl.css'
 import { tableroPuntosRequest } from '../../../api/tableroGerente'
 import { mensajeDeError } from '../../../api/usuariosAdmin'
 import { AvisoMapa } from '../../../components/mapa/LimiteMapa'
+import { TEXTOS_MAPA, controlesVisibles } from '../../../components/mapa/controles'
 import { MAPBOX_TOKEN } from '../../../config/mapbox'
 import { colores, esquinas, letra } from '../../../tema/nombres'
 import useColores from '../../../tema/useColores'
@@ -83,7 +84,7 @@ const MapaPuntos = ({ ctx, filtro, clave }) => {
 		mapboxgl.accessToken = MAPBOX_TOKEN
 		const antes = camara.current?.datos === datos ? camara.current : null
 		let cargado = false
-		const m = crearMapa({ container: contenedor.current, style: c.mapa, center: antes?.center ?? datos.features[0].geometry.coordinates, zoom: antes?.zoom ?? 13, cooperativeGestures: true, locale: { 'ScrollZoomBlocker.CtrlMessage': 'Usa Ctrl + rueda para acercar el mapa', 'ScrollZoomBlocker.CmdMessage': 'Usa ⌘ + rueda para acercar el mapa', 'TouchPanBlocker.Message': 'Usa dos dedos para mover el mapa' } }, { onFalla: setFalla })
+		const m = crearMapa({ container: contenedor.current, style: c.mapa, center: antes?.center ?? datos.features[0].geometry.coordinates, zoom: antes?.zoom ?? 13, cooperativeGestures: true, locale: TEXTOS_MAPA }, { onFalla: setFalla })
 		if (!m) return undefined
 		const aviso = new mapboxgl.Popup({ closeButton: false, closeOnClick: false, offset: 8 })
 		m.addControl(new mapboxgl.NavigationControl({ showCompass: false }), 'top-right')
@@ -129,7 +130,7 @@ const MapaPuntos = ({ ctx, filtro, clave }) => {
 		<Box sx={{ mb: 2 }}>
 			{falla === 'token' ? <AvisoMapa alto={ALTO} titulo="Mapa no disponible" detalle="Las mismas cuentas están en la tabla." />
 				: falla ? <AvisoMapa alto={ALTO} titulo={falla === 'perdido' ? 'El mapa dejó de responder' : 'No se pudo cargar el mapa en este navegador'} detalle={DETALLE_WEBGL} onReintentar={() => { setFalla(null); setIntento((i) => i + 1) }} />
-					: <Box ref={contenedor} role="region" aria-label="Mapa de las cuentas de la colonia. Las mismas cuentas están en la tabla." sx={{ height: ALTO, border: `1px solid ${colores.linea}`, borderRadius: esquinas.control, overflow: 'hidden' }} />}
+					: <Box ref={contenedor} role="region" aria-label="Mapa de las cuentas de la colonia. Las mismas cuentas están en la tabla." sx={{ height: ALTO, border: `1px solid ${colores.linea}`, borderRadius: esquinas.control, overflow: 'hidden', ...controlesVisibles }} />}
 			<Typography sx={{ fontSize: letra.nota, color: colores.texto3, mt: 0.5 }}>
 				{d.agrupado ? `Son muchas cuentas: el mapa las junta por zonas de unos ${numero(d.metros)} m.` : 'Donde hay varias juntas, el número dice cuántas; clic para acercar.'} El color es el que más se repite.
 				{sin > 0 && ` ${numero(sin)} no ${sin === 1 ? 'aparece porque no tiene' : 'aparecen porque no tienen'} posición.`}

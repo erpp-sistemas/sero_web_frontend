@@ -1,12 +1,14 @@
 // S02-H2.6: cuadrícula de permisos: grupos y pantallas en filas, acciones en columnas.
 // La usan la matriz de roles (/roles-y-permisos) y las excepciones de cada persona (/usuarios/:id).
 // Tabla compacta (DESIGN.md: tablas operativas grandes): encabezado fijo, casillas reales con etiqueta accesible.
+// Va siempre dentro de una Tarjeta: la tabla llega a sus orillas; la columna de la pantalla queda fija al desplazar de lado.
 // marca(codigo) → 'agregado' | 'quitado' | null: la celda lleva fondo y un signo (+ / −), nunca solo color.
 import { useMemo, useState } from 'react'
 import PropTypes from 'prop-types'
 import { Box, Checkbox, InputAdornment, OutlinedInput, Tooltip, Typography } from '@mui/material'
 import SearchIcon from '@mui/icons-material/Search'
 import { altos, colores, esquinas, letra } from '../../tema/nombres'
+import { RELLENO, fijaIzquierda, tablaEnTarjeta } from '../piezas/estilos'
 import { columnasUsadas, ACCIONES, accionPropia, nombrePropio } from './arbolPermisos'
 
 const MARCAS = {
@@ -86,6 +88,10 @@ Leyenda.propTypes = {
 	textos: PropTypes.shape({ agregado: PropTypes.string, quitado: PropTypes.string, sinColor: PropTypes.string }).isRequired,
 }
 
+// tablaEnTarjeta sin sus márgenes de la primera celda: aquí la sangría distingue el grupo de sus pantallas.
+const marcoTabla = { ...tablaEnTarjeta, '& tr > :first-of-type': {}, '& tr > :last-child': { pr: 1.5 } }
+const SANGRIA = { xs: 3.5, md: 4.5 }
+
 const visuallyHidden = { position: 'absolute', width: 1, height: 1, overflow: 'hidden', clip: 'rect(0 0 0 0)', whiteSpace: 'nowrap' }
 
 const CuadriculaPermisos = ({ grupos, acciones = ACCIONES, valor, onCambiar, marca, bloqueo, deshabilitado, alto = 520, idTabla = 'cuadricula-permisos', leyenda }) => {
@@ -134,11 +140,11 @@ const CuadriculaPermisos = ({ grupos, acciones = ACCIONES, valor, onCambiar, mar
 				sx={{ mb: 1.5, width: { xs: '100%', sm: 320 }, height: altos.control, bgcolor: colores.tarjeta }}
 			/>
 			{leyenda && <Leyenda textos={leyenda} />}
-			<Box sx={{ border: `1px solid ${colores.linea}`, borderRadius: esquinas.tarjeta, maxHeight: alto, overflow: 'auto', bgcolor: colores.tarjeta }}>
+			<Box sx={{ ...marcoTabla, maxHeight: alto, overflow: 'auto', bgcolor: colores.tarjeta }}>
 				<Box component="table" id={idTabla} sx={{ borderCollapse: 'separate', borderSpacing: 0, width: '100%', minWidth: 150 + columnas.length * 80, fontSize: letra.apoyo }}>
 					<Box component="thead">
 						<Box component="tr">
-							<Box component="th" scope="col" sx={{ ...encabezado, textAlign: 'left', left: 0, zIndex: 2, minWidth: 150, px: 2 }}>
+							<Box component="th" scope="col" sx={{ ...encabezado, ...fijaIzquierda, bgcolor: colores.banda, textAlign: 'left', zIndex: 3, minWidth: 150, px: RELLENO }}>
 								Pantalla
 							</Box>
 							{columnas.map((c) => (
@@ -163,15 +169,15 @@ const CuadriculaPermisos = ({ grupos, acciones = ACCIONES, valor, onCambiar, mar
 						)}
 						{visibles.map((g) => [
 							<Box component="tr" key={g.codigo} sx={{ bgcolor: colores.banda }}>
-								<Box component="th" scope="row" sx={{ textAlign: 'left', px: 2, py: 0.5, borderBottom: `1px solid ${colores.linea}`, fontSize: letra.nota, fontWeight: 500, color: colores.texto3 }}>
+								<Box component="th" scope="row" sx={{ ...fijaIzquierda, textAlign: 'left', px: RELLENO, py: 0.5, borderBottom: `1px solid ${colores.linea}`, fontSize: letra.nota, fontWeight: 500, color: colores.texto3 }}>
 									{g.nombre}
 									<Box component="span" sx={visuallyHidden}> (grupo del menú)</Box>
 								</Box>
 								{celdas(g, `grupo ${g.nombre}`)}
 							</Box>,
 							...g.pantallas.map((p) => (
-								<Box component="tr" key={p.codigo} sx={{ '&:hover': { bgcolor: colores.banda } }}>
-									<Box component="th" scope="row" sx={{ textAlign: 'left', pl: 5, pr: 1, py: 0.25, borderBottom: `1px solid ${colores.linea}`, fontWeight: 400, color: colores.tinta, fontSize: letra.apoyo }}>
+								<Box component="tr" key={p.codigo} sx={{ bgcolor: colores.tarjeta, '&:hover': { bgcolor: colores.banda } }}>
+									<Box component="th" scope="row" sx={{ ...fijaIzquierda, textAlign: 'left', pl: SANGRIA, pr: 1, py: 0.25, borderBottom: `1px solid ${colores.linea}`, fontWeight: 400, color: colores.tinta, fontSize: letra.apoyo }}>
 										{p.nombre}
 										{/* Qué significa cada columna genérica en esta pantalla ("Editar: Corregir") */}
 										{(() => {

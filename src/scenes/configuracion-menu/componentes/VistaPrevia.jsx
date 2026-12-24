@@ -5,7 +5,8 @@ import { useMemo } from 'react'
 import PropTypes from 'prop-types'
 import { Box, MenuItem, Select, Typography } from '@mui/material'
 import LockOutlinedIcon from '@mui/icons-material/LockOutlined'
-import { colores, esquinas, iconos, letra } from '../../../tema/nombres'
+import { colores, iconos, letra } from '../../../tema/nombres'
+import { estiloTarjeta } from '../../../components/piezas/estilos'
 import { estiloInput } from '../../usuarios/componentes/utilidades'
 import { IconoMenu } from './comunes'
 import { menuDeRol } from './utilidades'
@@ -15,9 +16,9 @@ const VistaPrevia = ({ estado, idRol, onCambiarRol }) => {
 	const opciones = grupos.reduce((n, g) => n + g.items.length, 0)
 	const rol = estado.roles.find((r) => r.id_rol === idRol)
 	return (
-		<Box component="aside" aria-label="Vista previa del menú por rol" sx={{ border: `1px solid ${colores.linea}`, borderRadius: esquinas.tarjeta, bgcolor: colores.tarjeta }}>
-			<Box sx={{ px: 1.5, py: 1.25, borderBottom: `1px solid ${colores.linea}` }}>
-				<Typography component="h2" sx={{ fontSize: letra.lectura, fontWeight: 600, color: colores.tinta }}>Así lo ve un rol</Typography>
+		<Box component="aside" aria-label="Vista previa del menú por rol" sx={estiloTarjeta}>
+			<Box sx={{ px: 2, py: 2, borderBottom: `1px solid ${colores.linea}` }}>
+				<Typography variant="h2" component="h2" sx={{ color: colores.tinta }}>Así lo ve un rol</Typography>
 				<Typography component="label" htmlFor="vista-previa-rol" sx={{ fontSize: letra.nota, color: colores.texto2, display: 'block', mt: 1, mb: 0.5 }}>Rol</Typography>
 				<Select id="vista-previa-rol" value={idRol ?? ''} onChange={(e) => onCambiarRol(Number(e.target.value))} fullWidth sx={estiloInput}>
 					{estado.roles.map((r) => (
@@ -34,15 +35,15 @@ const VistaPrevia = ({ estado, idRol, onCambiarRol }) => {
 				</Typography>
 			</Box>
 			<Box component="nav" aria-label={`Menú de ${rol?.nombre ?? 'este rol'}`} sx={{ py: 1, maxHeight: { lg: 'calc(100vh - 260px)' }, overflow: 'auto' }}>
-				{grupos.length === 0 && <Typography sx={{ px: 1.5, py: 1, fontSize: letra.apoyo, color: colores.texto3 }}>Este rol no ve ninguna opción.</Typography>}
+				{grupos.length === 0 && <Typography sx={{ px: 2, py: 1, fontSize: letra.apoyo, color: colores.texto3 }}>Este rol no ve ninguna opción.</Typography>}
 				{grupos.map((g) => (
 					<Box key={g.id} sx={{ mb: 0.5 }}>
-						<Box sx={{ display: 'flex', alignItems: 'center', gap: 1, px: 1.5, py: 0.5 }}>
+						<Box sx={{ display: 'flex', alignItems: 'center', gap: 1, px: 2, py: 0.5 }}>
 							<IconoMenu nombre={g.icono} recurso={g.recurso} sx={{ fontSize: iconos.medio, color: colores.marino }} />
 							<Typography sx={{ fontSize: letra.nota, fontWeight: 600, color: colores.texto2 }}>{g.nombre}</Typography>
 						</Box>
 						{g.items.map((it) => (
-							<Box key={it.id} sx={{ display: 'flex', alignItems: 'center', gap: 1, pl: 4, pr: 1.5, py: 0.25 }}>
+							<Box key={it.id} sx={{ display: 'flex', alignItems: 'center', gap: 1, pl: 4.5, pr: 2, py: 0.25 }}>
 								<IconoMenu nombre={it.icono} sx={{ fontSize: iconos.chico, color: colores.texto3 }} />
 								<Typography sx={{ fontSize: letra.apoyo, color: colores.tinta, flex: 1, minWidth: 0 }}>{it.nombre}</Typography>
 								{it.fija && <LockOutlinedIcon titleAccess="Fija: la agrega el código" sx={{ fontSize: iconos.mini, color: colores.texto3 }} />}

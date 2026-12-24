@@ -7,12 +7,14 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import PropTypes from 'prop-types'
 import { Navigate, useNavigate, useSearchParams } from 'react-router-dom'
-import { Alert, Box, Button, ButtonBase, Skeleton, Table, TableBody, TableCell, TableContainer, TableHead, TableRow, Typography } from '@mui/material'
+import { Alert, Box, Button, Skeleton, Table, TableBody, TableCell, TableContainer, TableHead, TableRow, Typography } from '@mui/material'
 import FileDownloadOutlinedIcon from '@mui/icons-material/FileDownloadOutlined'
 import ErrorOutlineIcon from '@mui/icons-material/ErrorOutline'
 import LockOutlinedIcon from '@mui/icons-material/LockOutlined'
 import PlaceOutlinedIcon from '@mui/icons-material/PlaceOutlined'
-import { colores, esquinas, fuentes, letra, pesoLetra } from '../../tema/nombres'
+import { colores, fuentes, letra } from '../../tema/nombres'
+import { Cifra, Pill, Tarjeta } from '../../components/piezas'
+import { compacta, filaSolida, tablaAlFinal } from '../../components/piezas/estilos'
 import useMisPermisos from '../../hooks/useMisPermisos'
 import useContexto from '../../hooks/useContexto'
 import { mensajeDeError } from '../../api/usuariosAdmin'
@@ -40,21 +42,12 @@ const estadoDe = (c) => {
 }
 const punto = (lat, lon) => (lat && lon ? `${lat.toFixed(6)}, ${lon.toFixed(6)}` : 'sin ubicación')
 const celdaNumero = { textAlign: 'right', fontFeatureSettings: '"tnum"', whiteSpace: 'nowrap' }
-const compacta = { '& td, & th': { height: 32, py: '6px', px: '12px', fontSize: letra.apoyo } }
 const mono = { fontFamily: fuentes.mono, fontSize: letra.nota }
 
-const Pill = ({ activo, texto, onClick }) => (
-	<ButtonBase onClick={onClick} aria-pressed={activo} sx={{ height: 32, px: 1.5, borderRadius: esquinas.pildora, fontSize: letra.apoyo, border: `1px solid ${activo ? colores.marino : colores.borde}`, bgcolor: activo ? colores.seleccion : colores.tarjeta, color: activo ? colores.tinta : colores.texto2 }}>
-		{texto}
-	</ButtonBase>
-)
-Pill.propTypes = { activo: PropTypes.bool, texto: PropTypes.string, onClick: PropTypes.func }
-
 const TablaGrupo = ({ titulo, filas, conVisitas = false }) => (
-	<Box component="section" sx={{ minWidth: 0 }}>
-		<Typography variant="h3" component="h3" sx={{ color: colores.tinta, mb: 1 }}>{titulo}</Typography>
+	<Tarjeta id={`ub-${titulo.toLowerCase().replace(/ /g, '-')}`} titulo={titulo}>
 		{filas.length === 0 ? <Typography sx={{ fontSize: letra.apoyo, color: colores.texto3 }}>Sin correcciones.</Typography> : (
-			<TableContainer sx={{ border: `1px solid ${colores.linea}`, borderRadius: esquinas.tarjeta, overflowX: 'auto' }}>
+			<TableContainer sx={tablaAlFinal}>
 				<Table size="small" aria-label={titulo} sx={compacta}>
 					<TableHead>
 						<TableRow>
@@ -85,7 +78,7 @@ const TablaGrupo = ({ titulo, filas, conVisitas = false }) => (
 				</Table>
 			</TableContainer>
 		)}
-	</Box>
+	</Tarjeta>
 )
 TablaGrupo.propTypes = { titulo: PropTypes.string.isRequired, filas: PropTypes.array.isRequired, conVisitas: PropTypes.bool }
 
@@ -176,8 +169,8 @@ export const PanelUbicaciones = () => {
 	} else if (!d) {
 		contenido = (
 			<>
-				<Box sx={{ display: 'grid', gridTemplateColumns: { xs: '1fr 1fr', md: 'repeat(4, minmax(0, 1fr))' }, gap: 4, mb: 4 }}>
-					{[0, 1, 2, 3].map((i) => <Box key={i}><Skeleton width={90} sx={{ fontSize: letra.cifraMayor }} /><Skeleton width="70%" /></Box>)}
+				<Box sx={{ display: 'grid', gridTemplateColumns: { xs: '1fr 1fr', md: 'repeat(4, minmax(0, 1fr))' }, gap: 2, mb: 2 }}>
+					{[0, 1, 2, 3].map((i) => <Tarjeta key={i}><Skeleton width={90} sx={{ fontSize: letra.cifraMedia }} /><Skeleton width="70%" /></Tarjeta>)}
 				</Box>
 				<EsqueletoTabla columnas={7} />
 			</>
@@ -189,35 +182,27 @@ export const PanelUbicaciones = () => {
 		const t = d.totales
 		contenido = (
 			<>
-				<Box sx={{ display: 'grid', gridTemplateColumns: { xs: '1fr 1fr', md: 'repeat(4, minmax(0, 1fr))' }, gap: 4, mb: 4 }}>
+				<Box sx={{ display: 'grid', gridTemplateColumns: { xs: '1fr 1fr', md: 'repeat(4, minmax(0, 1fr))' }, gap: 2, mb: 2 }}>
 					{[
 						[numero(t.correcciones), 'Correcciones', `${numero(t.aplicadas)} aplicadas · ${numero(t.deshechas)} deshechas`],
 						[numero(t.restauradas), 'Vueltas a la original', 'aplicadas'],
 						[t.mediana_metros === null ? '—' : distanciaTexto(t.mediana_metros).replace('≈ ', ''), 'Movimiento típico', 'mediana entre la original y la nueva'],
 						[t.maximo_metros === null ? '—' : distanciaTexto(t.maximo_metros).replace('≈ ', ''), 'Movimiento máximo', ''],
-					].map(([v, e, x]) => (
-						<Box key={e}>
-							<Typography sx={{ fontSize: letra.cifraMayor, fontWeight: pesoLetra.titulo, lineHeight: 1.03, letterSpacing: '-0.02em', color: colores.tinta, fontFeatureSettings: '"tnum"' }}>{v}</Typography>
-							<Typography sx={{ color: colores.texto2, mt: 1 }}>{e}</Typography>
-							{x && <Typography sx={{ fontSize: letra.apoyo, color: colores.texto3 }}>{x}</Typography>}
-						</Box>
-					))}
+					].map(([v, e, x]) => <Cifra key={e} valor={v} etiqueta={e} detalle={x || undefined} />)}
 				</Box>
-				<Box component="section" aria-labelledby="titulo-alertas" sx={{ mb: 4 }}>
-					<Typography id="titulo-alertas" variant="h2" component="h2" sx={{ color: colores.tinta, mb: 1.5 }}>Para revisar</Typography>
+				<Tarjeta id="titulo-alertas" titulo="Para revisar" sx={{ mb: 2 }}>
 					{d.alertas.length === 0 ? <Typography sx={{ color: colores.texto2 }}>Nada fuera de lo normal en este periodo.</Typography> : d.alertas.map((a) => (
-						<Alert key={a.texto} severity="warning" sx={{ mb: 1 }}>{a.texto}</Alert>
+						<Alert key={a.texto} severity="warning" sx={{ mb: 1, '&:last-of-type': { mb: 0 } }}>{a.texto}</Alert>
 					))}
-				</Box>
-				<Box sx={{ display: 'grid', gridTemplateColumns: { xs: '1fr', lg: 'repeat(2, minmax(0, 1fr))' }, gap: 4, mb: 4 }}>
-					<Box sx={{ gridColumn: { lg: '1 / -1' } }}><TablaGrupo titulo="Por gestor" filas={d.por_gestor} conVisitas /></Box>
+				</Tarjeta>
+				<Box sx={{ display: 'grid', gridTemplateColumns: { xs: 'minmax(0, 1fr)', xl: 'repeat(2, minmax(0, 1fr))' }, gap: 2, mb: 2, alignItems: 'start' }}>
+					<Box sx={{ gridColumn: { xl: '1 / -1' }, minWidth: 0 }}><TablaGrupo titulo="Por gestor" filas={d.por_gestor} conVisitas /></Box>
 					<TablaGrupo titulo="Por motivo" filas={d.por_motivo} />
 					<TablaGrupo titulo="Por fuente" filas={d.por_fuente} />
 					<TablaGrupo titulo="Por quien la hizo" filas={d.por_quien_pidio} />
 				</Box>
-				<Box component="section" aria-labelledby="titulo-detalle">
-					<Typography id="titulo-detalle" variant="h2" component="h2" sx={{ color: colores.tinta, mb: 1.5 }}>Correcciones</Typography>
-					<TableContainer sx={{ border: `1px solid ${colores.linea}`, borderRadius: esquinas.tarjeta, overflowX: 'auto' }}>
+				<Tarjeta id="titulo-detalle" titulo="Correcciones">
+					<TableContainer sx={tablaAlFinal}>
 						<Table size="small" aria-label="Correcciones del periodo" sx={{ minWidth: 680, ...compacta }}>
 							<TableHead>
 								<TableRow>
@@ -227,7 +212,7 @@ export const PanelUbicaciones = () => {
 							</TableHead>
 							<TableBody>
 								{d.detalle.map((c) => (
-									<TableRow key={c.id} hover sx={{ cursor: 'pointer' }} onClick={() => navigate(`/operacion/gestor/${c.id_gestor}?fecha=${c.fecha_gestion.slice(0, 10)}`)}>
+									<TableRow key={c.id} hover sx={{ ...filaSolida, cursor: 'pointer' }} onClick={() => navigate(`/operacion/gestor/${c.id_gestor}?fecha=${c.fecha_gestion.slice(0, 10)}`)}>
 										<TableCell sx={{ whiteSpace: 'nowrap', fontFeatureSettings: '"tnum"' }}>{fechaCompleta(c.fecha_gestion)} {c.fecha_gestion.slice(11, 16)}</TableCell>
 										<TableCell sx={{ ...mono, whiteSpace: 'nowrap' }}>{c.cuenta}</TableCell>
 										<TableCell>{c.gestor ?? '—'}</TableCell>
@@ -245,7 +230,7 @@ export const PanelUbicaciones = () => {
 							</TableBody>
 						</Table>
 					</TableContainer>
-				</Box>
+				</Tarjeta>
 			</>
 		)
 	}
@@ -256,7 +241,7 @@ export const PanelUbicaciones = () => {
 				Quién corrige la ubicación de las visitas, de quién, por qué y cuánto la mueve. Sirve para detectar abusos.
 			</Typography>
 			{puedeVer && contexto && (
-				<Box role="group" aria-label="Periodo" sx={{ display: 'flex', gap: 1, alignItems: 'center', flexWrap: 'wrap', mb: 4 }}>
+				<Box role="group" aria-label="Periodo" sx={{ display: 'flex', gap: 1, alignItems: 'center', flexWrap: 'wrap', mb: 2 }}>
 					{accesos.map((a) => <Pill key={a.clave} activo={a.desde === desde && a.hasta === hasta} texto={a.texto} onClick={() => setBusqueda({ vista: 'ubicaciones', desde: a.desde, hasta: a.hasta }, { replace: true })} />)}
 					<Typography component="span" sx={{ fontSize: letra.apoyo, color: colores.texto3, ml: 1, flex: 1 }}>{fechaCompleta(desde)} – {fechaCompleta(hasta)} · por fecha de la visita</Typography>
 					{acciones}

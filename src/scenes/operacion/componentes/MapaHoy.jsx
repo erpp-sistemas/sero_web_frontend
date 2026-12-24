@@ -14,6 +14,7 @@ import { Tarjeta } from '../../../components/piezas'
 import useColores from '../../../tema/useColores'
 import { DETALLE_WEBGL, crearMapa, quitarMapa } from '../../../utils/mapaSeguro'
 import { AvisoMapa } from '../../../components/mapa/LimiteMapa'
+import { TEXTOS_MAPA, controlesVisibles } from '../../../components/mapa/controles'
 import { estiloPor, hora, textoEstado } from './utilidades'
 
 const FUENTE = 'ultimas-visitas'
@@ -76,7 +77,7 @@ const MapaHoy = ({ puntos, claveEncuadre, subtitulo = 'Cada punto es dónde regi
 		mapboxgl.accessToken = MAPBOX_TOKEN
 		const m = crearMapa({
 			container: contenedor.current,
-			style: c.mapa,
+			style: c.mapa, locale: TEXTOS_MAPA,
 			center: camara.current?.center ?? [-101.19, 19.70],
 			zoom: camara.current?.zoom ?? 11,
 			attributionControl: true,
@@ -169,7 +170,7 @@ const MapaHoy = ({ puntos, claveEncuadre, subtitulo = 'Cada punto es dónde regi
 					onReintentar={() => { setFalla(null); setIntento((i) => i + 1) }}
 				/>
 			) : (
-				<Box ref={contenedor} role="region" aria-label="Mapa de la última visita de cada gestor" sx={{ height: 360, border: `1px solid ${colores.linea}`, borderRadius: esquinas.control, overflow: 'hidden' }} />
+				<Box ref={contenedor} role="region" aria-label="Mapa de la última visita de cada gestor" sx={{ height: 360, border: `1px solid ${colores.linea}`, borderRadius: esquinas.control, overflow: 'hidden', ...controlesVisibles }} />
 			)}
 			<Box sx={{ display: 'flex', flexWrap: 'wrap', gap: 2, mt: 1.5 }}>
 				<Leyenda estado="trabajando" texto="Trabajando" />

@@ -96,7 +96,7 @@ const DialogoComision = ({ que, idPlaza, plaza, limites, onCerrar, onHecho }) =>
 						</Box>
 					)}
 					{clave && (
-						<Box role="status" aria-live="polite" sx={{ mt: 2, p: 2, borderRadius: esquinas.tarjeta, bgcolor: colores.banda, border: `1px solid ${colores.linea}` }}>
+						<Box role="status" aria-live="polite" sx={{ mt: 2, p: 2, borderRadius: esquinas.control, bgcolor: colores.banda, border: `1px solid ${colores.linea}` }}>
 							<Typography sx={{ fontWeight: 500, color: colores.tinta, mb: 0.5 }}>Qué va a cambiar</Typography>
 							{!lista ? <Skeleton width="80%" aria-label="Calculando" /> : lista.error ? <Typography sx={{ color: colores.error }}>{lista.error}</Typography> : <Cambia v={lista.data} />}
 						</Box>
@@ -197,15 +197,15 @@ const ComisionPlaza = ({ idPlaza, plaza, servicioInicial }) => {
 			<Typography sx={{ color: colores.texto2, mb: 2 }}>Cuánto cobra la empresa de cada pago válido, según el contrato. Cada mes usa el porcentaje que tenía vigente: cambiarlo no mueve los meses anteriores. Con él se estima la comisión en el Tablero de Dirección.</Typography>
 			{aviso && <Alert severity="success" role="status" onClose={() => setAviso('')} sx={{ mb: 2 }}>{aviso}</Alert>}
 			{datos.servicios.length === 0 && <Typography sx={{ color: colores.texto2 }}>Esta plaza todavía no tiene servicios. Agrega uno arriba.</Typography>}
-			<Box component="ul" sx={{ m: 0, p: 0, listStyle: 'none', display: 'grid', gridTemplateColumns: 'minmax(0, 1fr)', gap: 2 }}>
+			<Box component="ul" sx={{ m: 0, p: 0, listStyle: 'none' }}>
 				{datos.servicios.map((s) => {
 					const abrir = (modo, vigencia) => { setAviso(''); setDialogo({ modo, servicio: s, vigencia }) }
 					const hay = s.vigencias.some((v) => !v.anulado_en)
 					return (
-						<Box component="li" key={s.id_servicio} sx={{ border: `1px solid ${colores.linea}`, borderRadius: esquinas.tarjeta, bgcolor: colores.tarjeta, p: 2 }}>
+						<Box component="li" key={s.id_servicio} sx={{ borderTop: `1px solid ${colores.linea}`, py: 2, '&:last-of-type': { pb: 0 } }}>
 							<Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', gap: 2, flexWrap: 'wrap' }}>
 								<Box sx={{ minWidth: 0 }}>
-									<Typography component="h4" sx={{ fontWeight: 500, color: colores.tinta }}>{s.nombre}</Typography>
+									<Typography component="h3" sx={{ fontWeight: 500, color: colores.tinta }}>{s.nombre}</Typography>
 									<Typography sx={{ color: s.actual ? colores.tinta : colores.texto2, ...tnum }}>{s.actual ? `${porciento(s.actual.porcentaje)} desde ${nombreMes(s.actual.desde)}` : 'Sin porcentaje capturado'}</Typography>
 									{s.proxima && <Typography sx={{ fontSize: letra.apoyo, color: colores.texto2, ...tnum }}>{s.actual ? 'Cambia a' : 'Empieza con'} {porciento(s.proxima.porcentaje)} en {nombreMes(s.proxima.desde)}</Typography>}
 								</Box>

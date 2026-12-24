@@ -10,6 +10,7 @@ import { colores, esquinas, letra } from '../../../tema/nombres'
 import useColores from '../../../tema/useColores'
 import { DETALLE_WEBGL, crearMapa, quitarMapa } from '../../../utils/mapaSeguro'
 import { AvisoMapa } from '../../../components/mapa/LimiteMapa'
+import { TEXTOS_MAPA, controlesVisibles } from '../../../components/mapa/controles'
 import { ORDEN_SEMAFORO, SEMAFORO, colorDominante, numero } from './comun'
 import { Punto } from './piezas'
 
@@ -62,7 +63,7 @@ const MapaColonias = ({ colonias, color, elegida, onColonia, claveEncuadre }) =>
 	useEffect(() => {
 		if (!MAPBOX_TOKEN || !contenedor.current) return undefined
 		mapboxgl.accessToken = MAPBOX_TOKEN
-		const m = crearMapa({ container: contenedor.current, style: c.mapa, center: camara.current?.center ?? [-101.19, 19.7], zoom: camara.current?.zoom ?? 11, cooperativeGestures: true, locale: { 'ScrollZoomBlocker.CtrlMessage': 'Usa Ctrl + rueda para acercar el mapa', 'ScrollZoomBlocker.CmdMessage': 'Usa ⌘ + rueda para acercar el mapa', 'TouchPanBlocker.Message': 'Usa dos dedos para mover el mapa' } }, { onFalla: setFalla })
+		const m = crearMapa({ container: contenedor.current, style: c.mapa, center: camara.current?.center ?? [-101.19, 19.7], zoom: camara.current?.zoom ?? 11, cooperativeGestures: true, locale: TEXTOS_MAPA }, { onFalla: setFalla })
 		if (!m) return undefined
 		mapa.current = m
 		const aviso = new mapboxgl.Popup({ closeButton: false, closeOnClick: false, offset: 8 })
@@ -130,7 +131,7 @@ const MapaColonias = ({ colonias, color, elegida, onColonia, claveEncuadre }) =>
 		<Box sx={{ minWidth: 0 }}>
 			{falla === 'token' ? <AvisoMapa alto={ALTO} titulo="Mapa no disponible" detalle="Las mismas colonias están en la tabla." />
 				: falla ? <AvisoMapa alto={ALTO} titulo={falla === 'perdido' ? 'El mapa dejó de responder' : 'No se pudo cargar el mapa en este navegador'} detalle={DETALLE_WEBGL} onReintentar={() => { setFalla(null); setIntento((i) => i + 1) }} />
-					: <Box ref={contenedor} role="region" aria-label="Mapa de colonias. Las mismas colonias están en la tabla." sx={{ height: ALTO, border: `1px solid ${colores.linea}`, borderRadius: esquinas.control, overflow: 'hidden' }} />}
+					: <Box ref={contenedor} role="region" aria-label="Mapa de colonias. Las mismas colonias están en la tabla." sx={{ height: ALTO, border: `1px solid ${colores.linea}`, borderRadius: esquinas.control, overflow: 'hidden', ...controlesVisibles }} />}
 			<Box sx={{ display: 'flex', flexWrap: 'wrap', columnGap: 2, rowGap: 0.5, mt: 1, fontSize: letra.nota, color: colores.texto2 }}>
 				{(color ? [color] : ORDEN_SEMAFORO).map((k) => <Box key={k} component="span" sx={{ display: 'inline-flex', alignItems: 'center', gap: 0.75 }}><Punto color={k} /> {SEMAFORO[k].texto}</Box>)}
 				<span>{color ? `Más grande = más cuentas ${SEMAFORO[color].frase}.` : 'Más grande = más cuentas. El color es el que más cuentas tiene en la colonia; para ver dónde están las de otro color, elige su tarjeta.'}{sinPunto > 0 && ` ${numero(sinPunto)} ${sinPunto === 1 ? 'colonia no aparece' : 'colonias no aparecen'}: sus cuentas no tienen posición.`}</span>

@@ -28,7 +28,7 @@ const AsignacionesInexistentes = ({ lista, seleccion, deshabilitado = false, onC
 	const devolver = (clave) => onCambiar(new Set([...seleccion, clave]))
 	const quedan = lista.filter((a) => seleccion.has(claveAlcance(a.id_plaza, a.id_servicio, a.id_proceso))).length
 	return (
-		<Box component="section" aria-labelledby="titulo-inexistentes" sx={{ mb: 2, p: 2, border: `1px solid ${colores.avisoLinea}`, bgcolor: colores.avisoFondo, borderRadius: esquinas.tarjeta }}>
+		<Box component="section" aria-labelledby="titulo-inexistentes" sx={{ mb: 2, p: 2, border: `1px solid ${colores.avisoLinea}`, bgcolor: colores.avisoFondo, borderRadius: esquinas.control }}>
 			<Box sx={{ display: 'flex', gap: 1, alignItems: 'center' }}>
 				<WarningAmberOutlinedIcon sx={{ fontSize: iconos.medio, color: colores.aviso }} aria-hidden />
 				<Typography id="titulo-inexistentes" sx={{ fontSize: letra.cuerpo, fontWeight: 500, color: colores.tinta }}>

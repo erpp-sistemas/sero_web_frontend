@@ -7,14 +7,14 @@ import LockOutlinedIcon from '@mui/icons-material/LockOutlined'
 import ErrorOutlineIcon from '@mui/icons-material/ErrorOutline'
 import ChevronRightIcon from '@mui/icons-material/ChevronRight'
 import TemaSero from '../../tema/TemaSero'
-import { colores, esquinas, iconos, letra } from '../../tema/nombres'
+import { colores, esquinas, estiloPagina, iconos, letra } from '../../tema/nombres'
+import { Tarjeta } from '../../components/piezas'
 import { EncabezadoPagina, EstadoPantalla } from '../usuarios/componentes/comunes'
 import { ContextoPantallas } from '../../components/configuracion/contextoPantallas'
 import { seccionesVisibles } from '../../components/configuracion/secciones'
 import { IconoMenu } from '../configuracion-menu/componentes/comunes'
 
 const rejilla = { display: 'grid', gap: 2, gridTemplateColumns: { xs: '1fr', md: 'repeat(2, minmax(0, 1fr))' } }
-const tarjeta = { border: `1px solid ${colores.linea}`, borderRadius: esquinas.tarjeta, bgcolor: colores.tarjeta }
 
 const Configuracion = () => {
 	const { pantallas, cargando, error } = useContext(ContextoPantallas)
@@ -25,11 +25,11 @@ const Configuracion = () => {
 		contenido = (
 			<Box sx={rejilla} aria-busy="true">
 				{[0, 1, 2, 3].map((i) => (
-					<Box key={i} sx={{ ...tarjeta, p: 2 }}>
+					<Tarjeta key={i}>
 						<Skeleton width="40%" />
 						<Skeleton width="80%" />
 						<Skeleton height={44} />
-					</Box>
+					</Tarjeta>
 				))}
 			</Box>
 		)
@@ -41,18 +41,14 @@ const Configuracion = () => {
 		contenido = (
 			<Box sx={rejilla}>
 				{secciones.map((s) => (
-					<Box component="section" key={s.clave} aria-label={s.nombre} sx={{ ...tarjeta, display: 'flex', flexDirection: 'column' }}>
-						<Box sx={{ px: 2, py: 1.5, borderBottom: `1px solid ${colores.linea}` }}>
-							<Typography component="h2" sx={{ fontSize: letra.lectura, fontWeight: 600, color: colores.tinta }}>{s.nombre}</Typography>
-							<Typography sx={{ fontSize: letra.apoyo, color: colores.texto2 }}>{s.descripcion}</Typography>
-						</Box>
-						<Box component="ul" sx={{ listStyle: 'none', m: 0, p: 0.5 }}>
+					<Tarjeta key={s.clave} id={`cfg-${s.clave}`} titulo={s.nombre} descripcion={s.descripcion}>
+						<Box component="ul" sx={{ listStyle: 'none', m: 0, mx: -1.5, mb: -1, p: 0 }}>
 							{s.pantallas.map((p) => (
 								<li key={p.ruta}>
 									<ButtonBase
 										component={RouterLink}
 										to={p.ruta}
-										sx={{ display: 'flex', width: '100%', gap: 1.5, px: 1.5, py: 1, textAlign: 'left', borderRadius: esquinas.control, '&:hover': { bgcolor: colores.accionSuave }, '&.Mui-focusVisible': { outline: `2px solid ${colores.accion}`, outlineOffset: -2 } }}
+										sx={{ display: 'flex', width: '100%', gap: 1.5, px: 1.5, py: 1, textAlign: 'left', borderRadius: esquinas.control, '&:hover': { bgcolor: colores.banda }, '&.Mui-focusVisible': { outline: `2px solid ${colores.accion}`, outlineOffset: -2 } }}
 									>
 										<IconoMenu nombre={p.icono} sx={{ color: colores.texto2 }} />
 										<Box sx={{ flex: 1, minWidth: 0 }}>
@@ -64,7 +60,7 @@ const Configuracion = () => {
 								</li>
 							))}
 						</Box>
-					</Box>
+					</Tarjeta>
 				))}
 			</Box>
 		)
@@ -72,7 +68,7 @@ const Configuracion = () => {
 
 	return (
 		<TemaSero>
-			<Box sx={{ p: { xs: 2, md: 3 }, maxWidth: 1100 }}>
+			<Box sx={estiloPagina}>
 				<EncabezadoPagina titulo="Configuración" descripcion="Personas, plazas, menú, formularios de la app, dispositivos y sistema. Solo ves lo que tu rol permite." />
 				{contenido}
 			</Box>

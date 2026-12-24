@@ -23,6 +23,8 @@ import FileDownloadOutlinedIcon from '@mui/icons-material/FileDownloadOutlined'
 import ExpandMoreIcon from '@mui/icons-material/ExpandMore'
 import TemaSero from '../../tema/TemaSero'
 import { colores, esquinas, estiloPagina, iconos, letra, pesoLetra } from '../../tema/nombres'
+import { Pill, Tarjeta } from '../../components/piezas'
+import { estiloTarjeta, fijaDerecha, fijaDerechaEncabezado, fijaIzquierda, fijaIzquierdaEncabezado, filaSolida, tablaAlFinal, tablaEnTarjeta } from '../../components/piezas/estilos'
 import useMisPermisos from '../../hooks/useMisPermisos'
 import { diasDeTexto, diasValidos, enDias, usePreferenciaDias } from '../../hooks/useDiasPagos'
 import SelectorDias from '../../components/pagos/SelectorDias'
@@ -312,6 +314,7 @@ const PagosValidosBeta = () => {
 	const irA = (g) => cambiarUrl({ cuenta: g.cuenta, g: g.fecha_gestion ?? '', foto: null })
 	const focoDeRecorrido = recorrido?.clave === claveUrl ? recorrido.foco : foco
 
+	const conExcel = puedeExportar && listo && !cargando && focos[0].n > 0
 	let contenido
 	if (cargandoPermisos) contenido = <EsqueletoTabla columnas={5} />
 	else if (errorPermisos) contenido = <EstadoPantalla icono={ErrorOutlineIcon} titulo="No se pudieron revisar tus permisos" descripcion="Vuelve a cargar la página." />
@@ -344,8 +347,9 @@ const PagosValidosBeta = () => {
 	} else {
 		contenido = (
 			<>
-				{/* Filtros: periodo (un mes), días válidos y procesos. "Calcular" es la acción de esta sección. */}
-				<Box component="section" aria-label="Qué calcular" sx={{ border: `1px solid ${colores.linea}`, borderRadius: esquinas.tarjeta, bgcolor: colores.tarjeta, p: 2.5, mb: 3, display: 'flex', flexDirection: 'column', gap: 2 }}>
+				{/* Filtros: periodo (un mes), días válidos y procesos. "Calcular" es la acción principal hasta que hay pagos: entonces lo es el
+				    Excel del encabezado (una sola por pantalla). */}
+				<Tarjeta aria-label="Qué calcular" sx={{ mb: 2, display: 'flex', flexDirection: 'column', gap: 2 }}>
 					<Box sx={{ display: 'flex', gap: 3, flexWrap: 'wrap', alignItems: 'flex-end' }}>
 						<Box sx={{ display: 'flex', gap: 1.5, alignItems: 'flex-end', flexWrap: 'wrap' }}>
 							<TextField id="pv-desde" type="date" size="small" label="Pagos desde" value={desde} onChange={(e) => setDesde(e.target.value)} InputLabelProps={{ shrink: true }} sx={{ width: 170 }} />
@@ -363,11 +367,11 @@ const PagosValidosBeta = () => {
 						</Box>
 					</Box>
 					<Box sx={{ display: 'flex', gap: 2, alignItems: 'center', flexWrap: 'wrap' }}>
-						<Button variant="contained" onClick={calcular} disabled={cargando || !preferencia.pref || Boolean(errorFiltros)}>{cargando ? 'Calculando…' : 'Calcular'}</Button>
+						<Button variant={conExcel ? 'outlined' : 'contained'} onClick={calcular} disabled={cargando || !preferencia.pref || Boolean(errorFiltros)}>{cargando ? 'Calculando…' : 'Calcular'}</Button>
 						{errorFiltros && <Typography sx={{ fontSize: letra.apoyo, color: colores.aviso }}>{errorFiltros}</Typography>}
 						{listo && !cargando && <Typography sx={{ fontSize: letra.nota, color: colores.texto3, ...tnum }}>Calculado con {enDias(datos.parametros.dias)} en {(datos.ms / 1000).toLocaleString('es-MX', { maximumFractionDigits: 1 })} s</Typography>}
 					</Box>
-				</Box>
+				</Tarjeta>
 
 				{cargando && <EsqueletoTabla columnas={5} filas={6} />}
 				{!cargando && error && (
@@ -387,147 +391,147 @@ const PagosValidosBeta = () => {
 				{!cargando && listo && focos[0].n > 0 && (
 					<>
 						{/* Focos: botones con contador y monto completo (reglas e y f). */}
-						<Box role="group" aria-label="Focos" sx={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(190px, 1fr))', gap: 1.5, mb: 1.5 }}>
+						<Box role="group" aria-label="Focos" sx={{ display: 'grid', gridTemplateColumns: { xs: '1fr 1fr', sm: 'repeat(auto-fill, minmax(190px, 1fr))' }, gap: { xs: 1, sm: 1.5 }, mb: 2 }}>
 							{focos.filter((f) => f.clave !== 'periodo_no_valido' || f.n > 0).map((f) => {
 								const activo = foco === f.clave
 								return (
 									<ButtonBase key={f.clave} aria-pressed={activo} onClick={() => cambiarUrl({ foco: f.clave, falta: null, p: null })}
-										sx={{ display: 'block', textAlign: 'left', p: 1.5, borderRadius: esquinas.tarjeta, border: `1px solid ${activo ? colores.marino : colores.linea}`, bgcolor: activo ? colores.seleccion : colores.tarjeta, '&:hover': { borderColor: colores.borde } }}>
-										<Typography sx={{ fontSize: letra.notaMas, color: colores.texto2, minHeight: 34, lineHeight: 1.35 }}>{f.texto}</Typography>
-										<Typography sx={{ fontSize: letra.seccionGrande, fontWeight: pesoLetra.titulo, color: colores.tinta, ...tnum }}>{numero(f.n)}</Typography>
-										<Typography sx={{ fontSize: letra.apoyo, color: colores.texto2, ...tnum }}>{pesos(f.monto)}</Typography>
+										sx={{ ...estiloTarjeta, display: 'flex', flexDirection: 'column', alignItems: 'flex-start', justifyContent: 'flex-start', textAlign: 'left', minWidth: 0, p: { xs: 1.5, sm: 2 }, borderColor: activo ? colores.marino : colores.linea, bgcolor: activo ? colores.seleccion : colores.tarjeta, '&:hover': { borderColor: activo ? colores.marino : colores.borde } }}>
+										<Typography component="span" sx={{ fontSize: letra.cifraChica, fontWeight: pesoLetra.titulo, lineHeight: 1.1, letterSpacing: '-0.02em', color: colores.tinta, ...tnum }}>{numero(f.n)}</Typography>
+										<Typography component="span" sx={{ color: colores.texto2, mt: 0.75 }}>{f.texto}</Typography>
+										<Typography component="span" sx={{ fontSize: letra.apoyo, color: colores.texto2, mt: 'auto', pt: 0.25, ...tnum }}>{pesos(f.monto)}</Typography>
 									</ButtonBase>
 								)
 							})}
 						</Box>
-						<Typography sx={{ fontSize: letra.apoyo, color: colores.texto2, mb: 0.5 }}>{focoActual?.explica}</Typography>
-						<Typography sx={{ fontSize: letra.apoyo, color: colores.texto2 }}>
-							Completa = predio localizado: fachada + evidencia + ubicación de la visita · otro estatus: evidencia + ubicación.{' '}
-							<Link component="button" type="button" onClick={() => setAyuda((v) => !v)} sx={{ fontSize: letra.apoyo, verticalAlign: 'baseline' }}>
-								¿Cómo se calcula?<ExpandMoreIcon sx={{ fontSize: iconos.chico, verticalAlign: 'middle', transform: ayuda ? 'rotate(180deg)' : 'none' }} />
-							</Link>
-						</Typography>
-						<Collapse in={ayuda}>
-							<Box sx={{ bgcolor: colores.banda, border: `1px solid ${colores.linea}`, borderRadius: esquinas.tarjeta, p: 2, mt: 1, fontSize: letra.apoyo, color: colores.texto2, '& p': { m: 0, mb: 0.75 } }}>
-								<p><b>Pago válido:</b> la cuenta tuvo una visita de los procesos elegidos en los {datos.parametros.dias} días anteriores al pago. Se toma la visita más cercana antes del pago; si la más cercana es de hace más días, el pago queda “fuera de rango”.</p>
-								<p><b>Gestión posterior:</b> la cuenta no tiene visitas antes del pago, solo después. <b>Nunca gestionados:</b> no tiene visitas de esos procesos.</p>
-								<p><b>Fotos:</b> las de la cuenta del día de la visita; de cada tipo, la de hora más reciente (las mismas que usa la ficha). <b>Ubicación:</b> la de la visita, sin vacíos ni ceros.</p>
-								<p>Es el mismo cálculo de Reportes › Pagos válidos. Un válido incompleto sale en el Excel igual que hoy, sin lo que le falta.</p>
-							</Box>
-						</Collapse>
-
-						<Box sx={{ display: 'flex', gap: 1.5, alignItems: 'center', flexWrap: 'wrap', mt: 2.5, mb: 1.5 }}>
-							<Typography variant="h2" component="h2" sx={{ color: colores.tinta, mr: 1 }}>{focoActual?.texto} ({numero(delFoco.length)})</Typography>
-							{['incompletos', 'listos', 'todos'].includes(foco) && Object.values(conteoFalta).some(Boolean) && (
-								<Box role="group" aria-label="Qué falta" sx={{ display: 'flex', gap: 1, alignItems: 'center', flexWrap: 'wrap' }}>
-									<Typography sx={{ fontSize: letra.apoyo, color: colores.texto2 }}>Falta:</Typography>
-									{Object.entries(FALTA_TEXTO).filter(([k]) => conteoFalta[k] > 0).map(([k, t]) => (
-										<ButtonBase key={k} aria-pressed={url.falta === k} onClick={() => cambiarUrl({ falta: url.falta === k ? null : k, p: null })}
-											sx={{ height: 28, px: 1.25, borderRadius: esquinas.pildora, fontSize: letra.apoyo, border: `1px solid ${url.falta === k ? colores.marino : colores.borde}`, bgcolor: url.falta === k ? colores.seleccion : colores.tarjeta, color: url.falta === k ? colores.tinta : colores.texto2, ...tnum }}>
-											{t.replace('Falta ', '').replace(/^./, (c) => c.toUpperCase())} ({numero(conteoFalta[k])})
-										</ButtonBase>
-									))}
-								</Box>
-							)}
-							{(conteoRevision.sin > 0 || conteoRevision.si > 0) && (
-								<Box role="group" aria-label="Revisión de fotos" sx={{ display: 'flex', gap: 1, alignItems: 'center', flexWrap: 'wrap' }}>
-									<Typography sx={{ fontSize: letra.apoyo, color: colores.texto2 }}>Fotos:</Typography>
-									{[['sin', 'Sin revisar'], ['si', 'Revisadas']].filter(([k]) => conteoRevision[k] > 0).map(([k, t]) => (
-										<ButtonBase key={k} aria-pressed={url.rev === k} onClick={() => cambiarUrl({ rev: url.rev === k ? null : k, p: null })}
-											sx={{ height: 28, px: 1.25, borderRadius: esquinas.pildora, fontSize: letra.apoyo, border: `1px solid ${url.rev === k ? colores.marino : colores.borde}`, bgcolor: url.rev === k ? colores.seleccion : colores.tarjeta, color: url.rev === k ? colores.tinta : colores.texto2, ...tnum }}>
-											{t} ({numero(conteoRevision[k])})
-										</ButtonBase>
-									))}
-								</Box>
-							)}
-							<Box sx={{ flex: 1 }} />
-							<TextField size="small" placeholder="Buscar cuenta o propietario" value={url.q} onChange={(e) => cambiarUrl({ q: e.target.value, p: null })} inputProps={{ 'aria-label': 'Buscar cuenta o propietario' }} sx={{ width: 240 }} />
-							{puedeExportar && (
+						<Tarjeta
+							id="pv-lista"
+							titulo={`${focoActual?.texto} (${numero(delFoco.length)})`}
+							descripcion={focoActual?.explica}
+							acciones={puedeExportar && (
 								<Button variant="outlined" startIcon={<FileDownloadOutlinedIcon />} disabled={descarga?.estado === 'bajando' || !delFoco.length} onClick={() => bajar('foco', foco)}>
 									{descarga?.estado === 'bajando' && descarga.tipo === 'foco' ? 'Descargando…' : 'Descargar esta lista'}
 								</Button>
 							)}
-						</Box>
-						{descarga?.estado === 'error' && <Alert severity="error" onClose={() => setDescarga(null)} sx={{ mb: 1.5 }}>{descarga.texto}</Alert>}
-						{avisoCambios && <Alert severity="info" onClose={() => setAvisoCambios(null)} sx={{ mb: 1.5 }} role="status">{avisoCambios}</Alert>}
+						>
+							<Typography sx={{ fontSize: letra.apoyo, color: colores.texto2, mt: -1 }}>
+								Completa = predio localizado: fachada + evidencia + ubicación de la visita · otro estatus: evidencia + ubicación.{' '}
+								<Link component="button" type="button" onClick={() => setAyuda((v) => !v)} sx={{ fontSize: letra.apoyo, verticalAlign: 'baseline' }}>
+									¿Cómo se calcula?<ExpandMoreIcon sx={{ fontSize: iconos.chico, verticalAlign: 'middle', transform: ayuda ? 'rotate(180deg)' : 'none' }} />
+								</Link>
+							</Typography>
+							<Collapse in={ayuda}>
+								<Box sx={{ bgcolor: colores.banda, border: `1px solid ${colores.linea}`, borderRadius: esquinas.control, p: 2, mt: 1, fontSize: letra.apoyo, color: colores.texto2, '& p': { m: 0, mb: 0.75 } }}>
+									<p><b>Pago válido:</b> la cuenta tuvo una visita de los procesos elegidos en los {datos.parametros.dias} días anteriores al pago. Se toma la visita más cercana antes del pago; si la más cercana es de hace más días, el pago queda “fuera de rango”.</p>
+									<p><b>Gestión posterior:</b> la cuenta no tiene visitas antes del pago, solo después. <b>Nunca gestionados:</b> no tiene visitas de esos procesos.</p>
+									<p><b>Fotos:</b> las de la cuenta del día de la visita; de cada tipo, la de hora más reciente (las mismas que usa la ficha). <b>Ubicación:</b> la de la visita, sin vacíos ni ceros.</p>
+									<p>Es el mismo cálculo de Reportes › Pagos válidos. Un válido incompleto sale en el Excel igual que hoy, sin lo que le falta.</p>
+								</Box>
+							</Collapse>
 
-						{visibles.length === 0 ? (
-							<EstadoPantalla icono={PaidOutlinedIcon} titulo={delFoco.length ? 'Nada con ese filtro' : 'Nada en este foco'} descripcion={delFoco.length ? 'Quita la búsqueda o los filtros de lo que falta y de las fotos.' : 'No hay pagos en este estado para el periodo elegido.'} />
-						) : (
-							<TableContainer sx={{ border: `1px solid ${colores.linea}`, borderRadius: esquinas.tarjeta, overflowX: 'auto' }}>
-								<Table size="small" aria-label={focoActual?.texto} sx={{ minWidth: 1040, '& td, & th': { py: '8px', px: '12px', fontSize: letra.apoyo, verticalAlign: 'top' } }}>
-									<TableHead>
-										<TableRow>
-											<TableCell>Cuenta</TableCell>
-											<TableCell>Fotos de la ficha</TableCell>
-											<TableCell>Gestión</TableCell>
-											<TableCell align="right">Pagos</TableCell>
-											<TableCell>Estatus del predio</TableCell>
-											<TableCell>Estado</TableCell>
-											<TableCell />
-										</TableRow>
-									</TableHead>
-									<TableBody>
-										{paginaFilas.map((g) => {
-											const [tono, texto] = ESTADO_FOCO[g.foco] ?? ['neutro', g.estatus]
-											return (
-												<TableRow key={g.clave} hover>
-													<TableCell>
-														<Typography sx={{ ...mono, color: colores.tinta }}>{g.cuenta}</Typography>
-														<Typography sx={{ fontSize: letra.nota, color: colores.texto3, maxWidth: 240 }}>{g.propietario}</Typography>
-													</TableCell>
-													<TableCell sx={{ py: '6px !important' }}>
-														{g.fecha_gestion ? (
-															<Box sx={{ display: 'flex', gap: 0.75 }}>
-																{[['fachada', 'Fachada'], ['evidencia', 'Evidencia']].map(([t, nombre]) => {
-																	const f = g.fotos?.[t]
-																	const noPide = t === 'fachada' && g.estatus_predio !== 'Predio localizado' && !f
-																	return (
-																		<Miniatura key={t} token={f?.mini} revisada={Boolean(f?.revisada)} alt={`${nombre} de la cuenta ${g.cuenta}`}
-																			etiqueta={f ? `Revisar la ${nombre.toLowerCase()} de la cuenta ${g.cuenta}` : `Revisar la cuenta ${g.cuenta}: falta ${nombre.toLowerCase()}`}
-																			falta={noPide ? { texto: 'No se pide fachada', tono: 'neutro' } : { texto: `Falta ${nombre.toLowerCase()}` }}
-																			onClick={noPide ? undefined : () => abrir(g, t)} />
-																	)
-																})}
-															</Box>
-														) : <Typography sx={{ fontSize: letra.apoyo, color: colores.texto3 }}>—</Typography>}
-													</TableCell>
-													<TableCell>
-														{g.fecha_gestion ? (
-															<>
-																<Typography sx={{ fontSize: letra.apoyo, ...tnum }}>{fechaHora(g.fecha_gestion)} · {g.gestor}</Typography>
-																<Typography sx={{ fontSize: letra.nota, color: colores.texto3 }}>{g.tarea}</Typography>
-															</>
-														) : <Typography sx={{ fontSize: letra.apoyo, color: colores.texto3 }}>Sin gestión</Typography>}
-													</TableCell>
-													<TableCell align="right" sx={{ whiteSpace: 'nowrap', ...tnum }}>
-														<Typography sx={{ fontSize: letra.apoyo }}>{g.pagos.length === 1 ? pesos(g.monto) : `${numero(g.pagos.length)} pagos · ${pesos(g.monto)}`}</Typography>
-														<Typography sx={{ fontSize: letra.nota, color: colores.texto3 }}>{g.pagos.length === 1 ? `${fechaCorta(g.pagos[0].fecha)} · recibo ${g.pagos[0].recibo}` : `del ${fechaCorta(g.pagos[0].fecha)} al ${fechaCorta(g.pagos.at(-1).fecha)}`}</Typography>
-													</TableCell>
-													<TableCell>{g.estatus_predio ?? '—'}</TableCell>
-													<TableCell>
-														<Box sx={{ display: 'flex', gap: 0.5, flexWrap: 'wrap' }}>
-															{g.foco === 'incompletos'
-																? g.falta.map((k) => <ChipEstado key={k} tipo="advertencia">{FALTA_TEXTO[k]}</ChipEstado>)
-																: <ChipEstado tipo={tono}>{texto}</ChipEstado>}
-														</Box>
-														{g.foco === 'fuera_de_rango' && g.entraria_con !== undefined && <Typography sx={{ fontSize: letra.nota, color: colores.texto3, mt: 0.25, ...tnum }}>La visita fue {numero(g.entraria_con)} días antes del pago</Typography>}
-														{g.foco === 'posterior' && <Typography sx={{ fontSize: letra.nota, color: colores.texto3, mt: 0.25 }}>La visita fue después del pago</Typography>}
-													</TableCell>
-													<TableCell align="right" sx={{ whiteSpace: 'nowrap' }}>
-														{g.fecha_gestion && <Link component="button" type="button" onClick={() => abrir(g)} sx={{ fontSize: letra.apoyo }}>{g.foco === 'incompletos' ? 'Revisar ›' : 'Ver fotos ›'}</Link>}
-													</TableCell>
-												</TableRow>
-											)
-										})}
-									</TableBody>
-								</Table>
-								{visibles.length > POR_PAGINA && (
-									<TablePagination component="div" count={visibles.length} page={pagina} rowsPerPage={POR_PAGINA} rowsPerPageOptions={[POR_PAGINA]} onPageChange={(_, p) => cambiarUrl({ p })}
-										labelDisplayedRows={({ from, to, count }) => `${numero(from)}–${numero(to)} de ${numero(count)}`} />
+							<Box sx={{ display: 'flex', columnGap: 2, rowGap: 1, alignItems: 'center', flexWrap: 'wrap', my: 1.5 }}>
+								<TextField size="small" placeholder="Buscar cuenta o propietario" value={url.q} onChange={(e) => cambiarUrl({ q: e.target.value, p: null })} inputProps={{ 'aria-label': 'Buscar cuenta o propietario' }} sx={{ width: { xs: '100%', sm: 240 } }} />
+								{['incompletos', 'listos', 'todos'].includes(foco) && Object.values(conteoFalta).some(Boolean) && (
+									<Box role="group" aria-label="Qué falta" sx={{ display: 'flex', gap: 1, alignItems: 'center', flexWrap: 'wrap' }}>
+										<Typography sx={{ fontSize: letra.apoyo, color: colores.texto2 }}>Falta:</Typography>
+										{Object.entries(FALTA_TEXTO).filter(([k]) => conteoFalta[k] > 0).map(([k, t]) => (
+											<Pill key={k} activo={url.falta === k} onClick={() => cambiarUrl({ falta: url.falta === k ? null : k, p: null })}
+												texto={`${t.replace('Falta ', '').replace(/^./, (c) => c.toUpperCase())} (${numero(conteoFalta[k])})`} />
+										))}
+									</Box>
 								)}
-							</TableContainer>
-						)}
+								{(conteoRevision.sin > 0 || conteoRevision.si > 0) && (
+									<Box role="group" aria-label="Revisión de fotos" sx={{ display: 'flex', gap: 1, alignItems: 'center', flexWrap: 'wrap' }}>
+										<Typography sx={{ fontSize: letra.apoyo, color: colores.texto2 }}>Fotos:</Typography>
+										{[['sin', 'Sin revisar'], ['si', 'Revisadas']].filter(([k]) => conteoRevision[k] > 0).map(([k, t]) => (
+											<Pill key={k} activo={url.rev === k} onClick={() => cambiarUrl({ rev: url.rev === k ? null : k, p: null })} texto={`${t} (${numero(conteoRevision[k])})`} />
+										))}
+									</Box>
+								)}
+							</Box>
+							{descarga?.estado === 'error' && <Alert severity="error" onClose={() => setDescarga(null)} sx={{ mb: 1.5 }}>{descarga.texto}</Alert>}
+							{avisoCambios && <Alert severity="info" onClose={() => setAvisoCambios(null)} sx={{ mb: 1.5 }} role="status">{avisoCambios}</Alert>}
+
+							{visibles.length === 0 ? (
+								<EstadoPantalla dentro icono={PaidOutlinedIcon} titulo={delFoco.length ? 'Nada con ese filtro' : 'Nada en este foco'} descripcion={delFoco.length ? 'Quita la búsqueda o los filtros de lo que falta y de las fotos.' : 'No hay pagos en este estado para el periodo elegido.'} />
+							) : (
+								<>
+								<TableContainer sx={visibles.length > POR_PAGINA ? tablaEnTarjeta : tablaAlFinal}>
+									<Table size="small" aria-label={focoActual?.texto} sx={{ minWidth: 960, '& td, & th': { py: '8px', px: '12px', fontSize: letra.apoyo, verticalAlign: 'top' } }}>
+										<TableHead>
+											<TableRow>
+												<TableCell sx={fijaIzquierdaEncabezado}>Cuenta</TableCell>
+												<TableCell>Fotos de la ficha</TableCell>
+												<TableCell>Gestión</TableCell>
+												<TableCell align="right">Pagos</TableCell>
+												<TableCell>Estatus del predio</TableCell>
+												<TableCell>Estado</TableCell>
+												<TableCell sx={fijaDerechaEncabezado} />
+											</TableRow>
+										</TableHead>
+										<TableBody>
+											{paginaFilas.map((g) => {
+												const [tono, texto] = ESTADO_FOCO[g.foco] ?? ['neutro', g.estatus]
+												return (
+													<TableRow key={g.clave} hover sx={filaSolida}>
+														<TableCell sx={{ ...fijaIzquierda, width: { xs: 130, sm: 150 } }}>
+															<Typography sx={{ ...mono, color: colores.tinta }}>{g.cuenta}</Typography>
+															<Typography sx={{ fontSize: letra.nota, color: colores.texto3, maxWidth: { xs: 120, sm: 240 } }}>{g.propietario}</Typography>
+														</TableCell>
+														<TableCell sx={{ py: '6px !important' }}>
+															{g.fecha_gestion ? (
+																<Box sx={{ display: 'flex', gap: 0.75 }}>
+																	{[['fachada', 'Fachada'], ['evidencia', 'Evidencia']].map(([t, nombre]) => {
+																		const f = g.fotos?.[t]
+																		const noPide = t === 'fachada' && g.estatus_predio !== 'Predio localizado' && !f
+																		return (
+																			<Miniatura key={t} token={f?.mini} revisada={Boolean(f?.revisada)} alt={`${nombre} de la cuenta ${g.cuenta}`}
+																				etiqueta={f ? `Revisar la ${nombre.toLowerCase()} de la cuenta ${g.cuenta}` : `Revisar la cuenta ${g.cuenta}: falta ${nombre.toLowerCase()}`}
+																				falta={noPide ? { texto: 'No se pide fachada', tono: 'neutro' } : { texto: `Falta ${nombre.toLowerCase()}` }}
+																				onClick={noPide ? undefined : () => abrir(g, t)} />
+																		)
+																	})}
+																</Box>
+															) : <Typography sx={{ fontSize: letra.apoyo, color: colores.texto3 }}>—</Typography>}
+														</TableCell>
+														<TableCell>
+															{g.fecha_gestion ? (
+																<>
+																	<Typography sx={{ fontSize: letra.apoyo, ...tnum }}>{fechaHora(g.fecha_gestion)} · {g.gestor}</Typography>
+																	<Typography sx={{ fontSize: letra.nota, color: colores.texto3 }}>{g.tarea}</Typography>
+																</>
+															) : <Typography sx={{ fontSize: letra.apoyo, color: colores.texto3 }}>Sin gestión</Typography>}
+														</TableCell>
+														<TableCell align="right" sx={{ whiteSpace: 'nowrap', ...tnum }}>
+															<Typography sx={{ fontSize: letra.apoyo }}>{g.pagos.length === 1 ? pesos(g.monto) : `${numero(g.pagos.length)} pagos · ${pesos(g.monto)}`}</Typography>
+															<Typography sx={{ fontSize: letra.nota, color: colores.texto3 }}>{g.pagos.length === 1 ? `${fechaCorta(g.pagos[0].fecha)} · recibo ${g.pagos[0].recibo}` : `del ${fechaCorta(g.pagos[0].fecha)} al ${fechaCorta(g.pagos.at(-1).fecha)}`}</Typography>
+														</TableCell>
+														<TableCell>{g.estatus_predio ?? '—'}</TableCell>
+														<TableCell>
+															<Box sx={{ display: 'flex', gap: 0.5, flexWrap: 'wrap' }}>
+																{g.foco === 'incompletos'
+																	? g.falta.map((k) => <ChipEstado key={k} tipo="advertencia">{FALTA_TEXTO[k]}</ChipEstado>)
+																	: <ChipEstado tipo={tono}>{texto}</ChipEstado>}
+															</Box>
+															{g.foco === 'fuera_de_rango' && g.entraria_con !== undefined && <Typography sx={{ fontSize: letra.nota, color: colores.texto3, mt: 0.25, ...tnum }}>La visita fue {numero(g.entraria_con)} días antes del pago</Typography>}
+															{g.foco === 'posterior' && <Typography sx={{ fontSize: letra.nota, color: colores.texto3, mt: 0.25 }}>La visita fue después del pago</Typography>}
+														</TableCell>
+														<TableCell align="right" sx={{ whiteSpace: 'nowrap', ...fijaDerecha }}>
+															{g.fecha_gestion && <Link component="button" type="button" onClick={() => abrir(g)} sx={{ fontSize: letra.apoyo }}>{g.foco === 'incompletos' ? 'Revisar ›' : 'Ver fotos ›'}</Link>}
+														</TableCell>
+													</TableRow>
+												)
+											})}
+										</TableBody>
+									</Table>
+								</TableContainer>
+								{visibles.length > POR_PAGINA && (
+										<TablePagination component="div" sx={{ mb: -1.5 }} count={visibles.length} page={pagina} rowsPerPage={POR_PAGINA} rowsPerPageOptions={[POR_PAGINA]} onPageChange={(_, p) => cambiarUrl({ p })}
+											labelDisplayedRows={({ from, to, count }) => `${numero(from)}–${numero(to)} de ${numero(count)}`} />
+								)}
+								</>
+							)}
+						</Tarjeta>
 					</>
 				)}
 			</>

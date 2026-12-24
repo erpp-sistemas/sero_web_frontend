@@ -9,6 +9,8 @@ import SearchIcon from '@mui/icons-material/Search'
 import ChevronRightIcon from '@mui/icons-material/ChevronRight'
 import ExpandMoreIcon from '@mui/icons-material/ExpandMore'
 import { altos, colores, esquinas, letra } from '../../../tema/nombres'
+import { Pill, Tarjeta } from '../../../components/piezas'
+import { ORILLA } from '../../../components/piezas/estilos'
 import { focoVisible } from '../../usuarios/componentes/utilidades'
 import { ChipEstado } from '../../usuarios/componentes/comunes'
 import { normalizar, plural } from './utilidadesCatalogo'
@@ -67,7 +69,7 @@ const Nodo = ({ nivel, nombre, detalle, activo, seleccionado, abierto, onAlterna
 				display: 'flex',
 				alignItems: 'center',
 				minHeight: 36,
-				pl: `${8 + nivel * 24}px`,
+				pl: { xs: `${8 + nivel * 24}px`, md: `${12 + nivel * 24}px` },
 				pr: 1,
 				bgcolor: seleccionado ? colores.seleccion : 'transparent',
 				boxShadow: seleccionado ? `inset 2px 0 0 ${colores.accion}` : 'none',
@@ -124,7 +126,7 @@ Nodo.propTypes = {
 }
 
 const Titulo = ({ children }) => (
-	<Typography component="h2" sx={{ fontSize: letra.nota, fontWeight: 500, color: colores.texto3, px: 1.5, pt: 2, pb: 0.5 }}>
+	<Typography component="h2" sx={{ fontSize: letra.nota, fontWeight: 500, color: colores.texto3, px: { xs: 2, md: 2.5 }, pt: 2, pb: 0.5 }}>
 		{children}
 	</Typography>
 )
@@ -150,7 +152,7 @@ const ArbolCatalogo = ({ catalogo, buscar, onBuscar, filtro, onFiltro, seleccion
 	const nada = arbol.length === 0 && servicios.length === 0 && procesos.length === 0
 
 	return (
-		<Box>
+		<Tarjeta aria-label="Plazas, servicios y procesos">
 			<OutlinedInput
 				value={buscar}
 				onChange={(e) => onBuscar(e.target.value)}
@@ -166,27 +168,11 @@ const ArbolCatalogo = ({ catalogo, buscar, onBuscar, filtro, onFiltro, seleccion
 			/>
 			<Box role="group" aria-label="Estado" sx={{ display: 'flex', gap: 1, mt: 1.5, flexWrap: 'wrap' }}>
 				{FILTROS_ESTADO.map((f) => (
-					<ButtonBase
-						key={f.valor}
-						onClick={() => onFiltro(f.valor)}
-						aria-pressed={filtro === f.valor}
-						sx={{
-							px: 1.5,
-							height: 28,
-							borderRadius: esquinas.pildora,
-							fontSize: letra.apoyo,
-							border: `1px solid ${filtro === f.valor ? colores.marino : colores.borde}`,
-							bgcolor: filtro === f.valor ? colores.accionRelleno : colores.tarjeta,
-							color: filtro === f.valor ? colores.sobreAccion : colores.marino,
-							...focoVisible,
-						}}
-					>
-						{f.texto}
-					</ButtonBase>
+					<Pill key={f.valor} activo={filtro === f.valor} texto={f.texto} onClick={() => onFiltro(f.valor)} />
 				))}
 			</Box>
 
-			<Box id="arbol-catalogo" sx={{ mt: 1.5, border: `1px solid ${colores.linea}`, borderRadius: esquinas.tarjeta, bgcolor: colores.tarjeta, pb: 1 }}>
+			<Box id="arbol-catalogo" sx={{ mt: 2, mx: ORILLA, borderTop: `1px solid ${colores.linea}` }}>
 				{nada && (
 					<Typography sx={{ p: 3, textAlign: 'center', color: colores.texto2, fontSize: letra.cuerpo }}>
 						{buscando ? `Nada coincide con “${buscar}”.` : 'No hay elementos con este estado.'}
@@ -249,7 +235,7 @@ const ArbolCatalogo = ({ catalogo, buscar, onBuscar, filtro, onFiltro, seleccion
 				</Box>
 
 				{(servicios.length > 0 || procesos.length > 0) && (
-					<Typography sx={{ fontSize: letra.nota, color: colores.texto3, px: 1.5, pt: 2 }}>
+					<Typography sx={{ fontSize: letra.nota, color: colores.texto3, px: { xs: 2, md: 2.5 }, pt: 2 }}>
 						Catálogo general: los mismos servicios y procesos para todas las plazas.
 					</Typography>
 				)}
@@ -280,7 +266,7 @@ const ArbolCatalogo = ({ catalogo, buscar, onBuscar, filtro, onFiltro, seleccion
 					))}
 				</Box>
 			</Box>
-		</Box>
+		</Tarjeta>
 	)
 }
 
