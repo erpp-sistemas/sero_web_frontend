@@ -184,7 +184,8 @@ const Asistencia = () => {
 							<>
 								<Box sx={{ overflowX: 'auto', mb: 2, '& > div': { width: 'max-content' } }}><SelectorVista vistas={vistas} actual={vista} /></Box>
 								{avisos?.por_decidir > 0 && vista !== 'aprobar' && <Alert severity="info" sx={{ mb: 2 }} action={<Button color="inherit" size="small" onClick={() => cambiar({ vista: 'aprobar' })}>Ver</Button>}>{avisos.por_decidir === 1 ? 'Te toca decidir 1 corrección.' : `Te toca decidir ${avisos.por_decidir} correcciones.`}</Alert>}
-								{avisos?.nadie_puede > 0 && <Alert severity="warning" sx={{ mb: 2 }}>{avisos.nadie_puede === 1 ? 'Hay 1 corrección que nadie más puede aprobar' : `Hay ${avisos.nadie_puede} correcciones que nadie más puede aprobar`}: captura el jefe de esas personas en Usuarios o da el permiso de aprobar a otra persona de RH.</Alert>}
+								{avisos?.nadie_puede > 0 && <Alert severity="warning" sx={{ mb: 2 }}>{avisos.nadie_puede === 1 ? 'Hay 1 corrección que nadie más puede aprobar' : `Hay ${avisos.nadie_puede} correcciones que nadie más puede aprobar`}: captura el jefe de esas personas en Usuarios o da el rol Recursos Humanos a otra persona.</Alert>}
+								{d?.sin_rh && <Typography sx={{ fontSize: letra.apoyo, color: colores.texto2, mb: 2 }}>Nadie tiene el rol Recursos Humanos: las correcciones sin jefe llegan a Superadmin.</Typography>}
 								{(vista === 'personas' || vista === 'reporte') && <Box sx={{ mb: 2 }}><Periodo {...periodo} onCambiar={cambiar} /></Box>}
 								{vista === 'personas' && personas}
 								{vista === 'aprobar' && <PorAprobar onCambio={cargar} />}

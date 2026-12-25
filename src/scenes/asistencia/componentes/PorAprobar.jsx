@@ -39,7 +39,7 @@ const PorAprobar = ({ onCambio }) => {
 			{aviso && <Alert severity="success" role="status" sx={{ mb: 2 }} onClose={() => setAviso('')}>{aviso}</Alert>}
 			{d.length === 0 && <EstadoPantalla icono={CheckCircleOutlineIcon} titulo="No hay correcciones por aprobar" descripcion="Cuando alguien de tu equipo pida una, aparece aquí." />}
 			{mias.length > 0 && <Tarjeta id="te-tocan" titulo={`Te toca decidir (${mias.length})`} descripcion="Al aprobar, el día se ve como corregido. El registro original no cambia." sx={{ mb: 2 }}>{mias.map((c) => <Correccion key={c.id} c={c} conPersona hacer={hacer} />)}</Tarjeta>}
-			{otras.length > 0 && <Tarjeta id="otros" titulo={`Esperan a alguien más (${otras.length})`} descripcion="Las decide el jefe directo. Si no tiene jefe capturado, o su jefe no puede aprobar, RH. Nadie aprueba las suyas.">{otras.map((c) => <Correccion key={c.id} c={c} conPersona hacer={hacer} />)}</Tarjeta>}
+			{otras.length > 0 && <Tarjeta id="otros" titulo={`Esperan a alguien más (${otras.length})`} descripcion="Las decide el jefe directo; si no hay o no puede aprobar, Recursos Humanos; si nadie tiene ese rol, Superadmin. Nadie aprueba las suyas.">{otras.map((c) => <Correccion key={c.id} c={c} conPersona hacer={hacer} />)}</Tarjeta>}
 		</>
 	)
 }

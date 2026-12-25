@@ -25,7 +25,7 @@ const PersonaAsistencia = () => {
 		<TemaSero>
 			<Box sx={estiloPagina}>
 				<Link component={RouterLink} to={`/asistencia-beta?${busqueda}`} underline="hover" sx={{ display: 'inline-block', mb: 1, color: colores.accion, fontWeight: 500 }}>‹ Asistencia</Link>
-				<EncabezadoPagina titulo={p?.nombre ?? 'Asistencia de una persona'} descripcion={p ? [p.puesto ?? p.rol, p.area, p.jefe ? `Encargado: ${p.jefe}` : 'Sin jefe capturado: sus correcciones las aprueba RH'].filter(Boolean).join(' · ') : ' '} />
+				<EncabezadoPagina titulo={p?.nombre ?? 'Asistencia de una persona'} descripcion={p ? [p.puesto ?? p.rol, p.area, p.jefe ? `Encargado: ${p.jefe}` : 'Sin jefe capturado'].filter(Boolean).join(' · ') : ' '} />
 				{cargando ? <Skeleton variant="rounded" height={240} aria-label="Cargando" /> : !puede('asistencia_beta', 'read')
 					? <EstadoPantalla icono={LockOutlinedIcon} titulo="No tienes permiso para esta pantalla" descripcion="Pide a un administrador el permiso de Asistencia (beta)." />
 					: (
