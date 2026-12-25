@@ -11,6 +11,7 @@ export const areaDePagina = () => document.querySelector('main.content')
 const FIJAS = {
 	'/home': 'al inicio',
 	'/cuenta': 'a la búsqueda de cuentas',
+	'/asignacion': 'a Asignación (beta)',
 	'/tablero/gerente': 'al Tablero de Gerente',
 	'/tablero/direccion': 'al Tablero de Dirección',
 	'/operacion': 'a Hoy en campo',

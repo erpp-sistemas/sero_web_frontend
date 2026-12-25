@@ -57,6 +57,7 @@ import TableroGerente from './scenes/tableros/gerente' // S08-b
 import Asistencia from './scenes/asistencia' // S14-a1
 import CuentaBeta from './scenes/cuenta-beta' // S16
 import FichaCuenta from './scenes/cuenta-beta/Ficha' // S16
+import AsignacionBeta from './scenes/asignacion' // S15
 import PersonaAsistencia from './scenes/asistencia/persona' // S14-a1
 import MiAsistencia from './scenes/asistencia/mia' // S14-a1
 import TableroDireccion from './scenes/tableros/direccion' // S08-e
@@ -247,6 +248,7 @@ function App() {
                         <Route path="/asistencia-beta/persona/:id" element={<PersonaAsistencia />} />
                         <Route path="/mi-asistencia" element={<MiAsistencia />} />
                         <Route path="/cuenta" element={<CuentaBeta />} />
+                        <Route path="/asignacion" element={<AsignacionBeta />} />
                         <Route path="/cuenta/:cuenta" element={<FichaCuenta />} />
                         <Route path="/task" element={<Navigate to="/plazas-servicios" replace />} />
                         <Route path="/service" element={<Navigate to="/plazas-servicios" replace />} />
