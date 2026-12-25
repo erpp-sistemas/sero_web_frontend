@@ -9,6 +9,7 @@ import { colores, letra } from '../../../tema/nombres'
 import { celda, fecha, nombrePeriodo, numero, pct, plural, tnum } from './comun'
 import PanelLateral from './PanelLateral'
 import { Accion, Pill } from './piezas'
+import EnlaceFicha from '../../../components/cuenta/EnlaceFicha'
 
 const QUE = {
 	incompletas: { titulo: 'Visitas incompletas', campo: 'incompletas', estado: 'incompleta', columna: 'Incompletas', chip: 'Incompletas' },
@@ -110,6 +111,7 @@ const Dia = ({ d, q, todos, onTodos }) => {
 								<TableCell sx={tnum}>{v.hora}</TableCell>
 								<TableCell sx={{ overflowWrap: 'anywhere' }}>
 									<Box component="span" sx={{ fontWeight: 500, color: colores.tinta, ...tnum }}>{v.cuenta}</Box>
+									<EnlaceFicha cuenta={v.cuenta} sx={{ ml: 1 }} />
 									<Typography sx={{ fontSize: letra.nota, color: colores.texto2 }}>{[v.estatus, v.tarea].filter(Boolean).join(' · ')}</Typography>
 								</TableCell>
 								<TableCell>

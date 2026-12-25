@@ -14,6 +14,7 @@ import MapaPuntos from './MapaPuntos'
 import PanelLateral from './PanelLateral'
 import { Accion, Paginas, Pill, Punto } from './piezas'
 import useBajarCuentas from './useBajarCuentas'
+import EnlaceFicha from '../../../components/cuenta/EnlaceFicha'
 
 const POR_PAGINA = 50 // la del servidor
 
@@ -94,6 +95,7 @@ const PanelCuentas = ({ filtro, pagina, onPagina, ctx, clave, d, onFiltro, onCer
 											<TableRow key={c.cuenta}>
 												<TableCell sx={{ overflowWrap: 'anywhere' }}>
 													<Box component="span" sx={{ fontWeight: 500, color: colores.tinta, ...tnum }}>{c.cuenta}</Box>
+													<EnlaceFicha cuenta={c.cuenta} sx={{ ml: 1 }} />
 													<Typography sx={{ fontSize: letra.nota, color: colores.texto2 }}>{c.domicilio || 'Sin domicilio'}</Typography>
 													{!c.latitud && <Typography sx={{ fontSize: letra.nota, color: colores.aviso }}>Sin posición en el mapa</Typography>}
 												</TableCell>

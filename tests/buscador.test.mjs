@@ -39,6 +39,8 @@ test('solo se busca como cuenta un texto con números y al menos 4 caracteres', 
 	assert.deepEqual(siguenIgual([{ cuenta: '101-1-1' }, { cuenta: '101-2-1' }], '101-1'), [{ cuenta: '101-1-1' }])
 })
 test('cada destino abre con la cuenta en la dirección', () => {
+	assert.equal(rutaDeCuenta('ficha', { cuenta: '101-1-16' }), '/cuenta/101-1-16')
+	assert.equal(rutaDeCuenta('ficha', { cuenta: 'A/B 1' }), '/cuenta/A%2FB%201')
 	const base = { cuenta: '101-1-16', idPlaza: 10, idServicio: 2, procesos: [17, 1], periodo: { desde: '2026-10-01', hasta: '2026-10-31' } }
 	assert.equal(rutaDeCuenta('fotos', { ...base, cuenta: 'A&B 1' }), '/operacion/fotos?cuenta=A%26B+1')
 	assert.equal(rutaDeCuenta('posicion', base), '/operacion/posiciones?vista=buscar&cuenta=101-1-16')

@@ -19,6 +19,7 @@ import MapaPunto from '../componentes/MapaPunto'
 import { Tarjeta } from '../../../components/piezas'
 import { RELLENO, estiloTarjeta, fijaDerecha, fijaDerechaEncabezado, fijaIzquierda, fijaIzquierdaEncabezado, filaSolida, tablaAlFinal } from '../../../components/piezas/estilos'
 import { ESTADOS_POSICION, compacta, coordenadas, cuando, metrosEntre, metrosTexto, mono, revisarCoordenada } from './comun'
+import EnlaceFicha from '../../../components/cuenta/EnlaceFicha'
 
 const AVISO_METROS = 500
 
@@ -188,6 +189,7 @@ const BuscarCuenta = ({ contexto, motivos, puedeCorregir, onCambio }) => {
 				<Box sx={{ display: 'flex', gap: 1.5, alignItems: 'center', flexWrap: 'wrap', mb: 0.5 }}>
 					<Typography component="h2" sx={{ fontSize: letra.destacado, fontWeight: 500, color: colores.tinta, ...mono }}>{d.cuenta}</Typography>
 					<ChipEstado tipo={est.tipo}>{est.texto}</ChipEstado>
+					<EnlaceFicha cuenta={d.cuenta} />
 					{puede('operacion_fotos', 'read') && (
 						<Button size="small" sx={{ height: 32 }} onClick={() => navigate(`/operacion/fotos?cuenta=${encodeURIComponent(d.cuenta)}`)}>Ver visitas y fotos ›</Button>
 					)}

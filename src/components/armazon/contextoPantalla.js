@@ -6,9 +6,10 @@
 const USAN_SELECTOR = [
 	'/operacion', '/operacion/gestor/', '/operacion/descargas', '/operacion/desempeno', '/operacion/desempeno/gestor/', '/operacion/fotos',
 	'/operacion/posiciones', '/administracion/auditoria-evidencia', '/pagos-validos-beta', '/tablero/gerente',
+	'/cuenta', '/cuenta/',
 ]
-// Trabajan con todo el servicio y tienen su propio filtro de proceso.
-const SIN_PROCESO = ['/tablero/gerente']
+// Trabajan con todo el servicio (y, si hace falta, tienen su propio filtro de proceso).
+const SIN_PROCESO = ['/tablero/gerente', '/cuenta', '/cuenta/']
 // Juntan todas las plazas asignadas: no hay nada que elegir.
 const TODAS_LAS_PLAZAS = ['/tablero/direccion', '/asistencia-beta', '/asistencia-beta/persona/']
 // Eligen la plaza dentro de la pantalla: las viejas (mostrarían otra plaza que la del selector) y las que llevan ahí el mismo selector.

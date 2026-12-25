@@ -11,6 +11,7 @@ import { ChipEstado } from '../../usuarios/componentes/comunes'
 import FotosVisita from './FotosVisita'
 import HistorialCambios from './HistorialCambios'
 import { distanciaTexto, duracion, hora, textoCorreccion, tiempoCorto } from './utilidades'
+import EnlaceFicha from '../../../components/cuenta/EnlaceFicha'
 
 const mono = { fontFamily: fuentes.mono, fontSize: letra.nota }
 
@@ -144,6 +145,7 @@ const LineaTiempo = ({ visitas, reglas, seleccionada, onElegir, onVerFoto, puede
 								<Box sx={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: 1 }}>
 									<Typography sx={{ ...mono, color: colores.tinta }}>{v.cuenta}</Typography>
 									<ChipResultado visita={v} />
+									<EnlaceFicha cuenta={v.cuenta} />
 									{onVerCuenta && (
 										<Button size="small" onClick={(e) => { e.stopPropagation(); onVerCuenta(v.cuenta) }} sx={{ height: 26, fontSize: letra.nota, px: 0.75 }} aria-label={`Ver las fotos de la cuenta ${v.cuenta}`}>Fotos de la cuenta ›</Button>
 									)}

@@ -39,6 +39,7 @@ import { coordenadas, metrosEntre, metrosTexto } from '../operacion/posiciones/c
 import DialogoPosicion from './DialogoPosicion'
 import Miniatura from './Miniatura'
 import { FALTA_TEXTO, fechaHora, fechaLarga, mono, numero, pesos, tnum } from './comun'
+import EnlaceFicha from '../../components/cuenta/EnlaceFicha'
 
 const ALTO_FOTO = 'clamp(220px, 44vh, 420px)'
 
@@ -459,6 +460,7 @@ const Revision = ({ filtros, fila, focos, focoLista, fotoInicial, posicion, onAn
 
 			<Tarjeta aria-label="Datos de la cuenta" sx={{ mb: 2 }}>
 				<Typography component="h2" sx={{ ...mono, fontSize: letra.subtitulo, fontWeight: 500, color: colores.tinta, lineHeight: 1.4 }}>{cuenta}</Typography>
+				<EnlaceFicha cuenta={cuenta} />
 				<Typography sx={{ fontSize: letra.cuerpo, color: colores.texto2 }}>{fila.propietario}{fila.domicilio ? ` · ${fila.domicilio}` : ''}</Typography>
 				<Typography sx={{ fontSize: letra.cuerpo, color: colores.tinta, mt: 0.75, ...tnum }}>
 					{fila.fecha_gestion ? `Gestión ${fechaHora(fila.fecha_gestion)} · ${fila.gestor} · ${fila.tarea} · ${fila.estatus_predio ?? 'sin estatus'}` : 'Sin gestión'}

@@ -62,8 +62,10 @@ export const pantallasRecientes = (idUsuario, pantallas, actual) =>
 	leerRecientes(idUsuario).filter((r) => r !== actual).map((r) => pantallaDe(pantallas, r)).filter(Boolean).slice(0, MAX_RECIENTES)
 
 // --- Cuentas
-// Los tres destinos, en orden, con el permiso que pide cada uno (el servidor lo vuelve a revisar).
+// Los destinos, en orden, con el permiso que pide cada uno (el servidor lo vuelve a revisar). S16: a quien ve la ficha, el servidor
+// le manda solo ese destino; los demás quedan como accesos dentro de ella.
 export const DESTINOS = [
+	{ clave: 'ficha', texto: 'Ficha', permiso: ['cuenta_beta', 'read'] },
 	{ clave: 'fotos', texto: 'Fotos', permiso: ['operacion_fotos', 'read'] },
 	{ clave: 'posicion', texto: 'Posición', permiso: ['predio_posicion', 'read'] },
 	{ clave: 'pagos', texto: 'Pagos válidos (beta)', permiso: ['pagos_validos_beta', 'read'] },
@@ -78,6 +80,7 @@ export const textoDeCuenta = (texto) => {
 export const siguenIgual = (cuentas, texto) => cuentas.filter((c) => c.cuenta.toUpperCase().startsWith(texto.toUpperCase()))
 
 export const rutaDeCuenta = (destino, { cuenta, idPlaza, idServicio, procesos, periodo, abierta }) => {
+	if (destino === 'ficha') return `/cuenta/${encodeURIComponent(cuenta)}`
 	if (destino === 'fotos') return `/operacion/fotos?${new URLSearchParams({ cuenta })}`
 	if (destino === 'posicion') return `/operacion/posiciones?${new URLSearchParams({ vista: 'buscar', cuenta })}`
 	// Pagos válidos (beta): si ya hay un cálculo de la misma plaza en pantalla, se busca ahí; si no, el último mes con pagos cargados.
