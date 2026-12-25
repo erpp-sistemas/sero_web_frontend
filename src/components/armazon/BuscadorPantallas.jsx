@@ -12,7 +12,7 @@ import useContexto from '../../hooks/useContexto'
 import useMisPermisos from '../../hooks/useMisPermisos'
 import IconoMenu from './IconoMenu'
 import useBuscarCuentas from './useBuscarCuentas'
-import { DESTINOS, MINIMO_CUENTA, agruparPantallas, pantallasRecientes, recordarPantalla, rutaDeCuenta } from './buscador'
+import { DESTINOS, EVENTO_ABRIR, MINIMO_CUENTA, agruparPantallas, pantallasRecientes, recordarPantalla, rutaDeCuenta } from './buscador'
 import { colores, esquinas, fuentes, iconos, letra, sombras } from '../../tema/nombres'
 
 const esMac = typeof navigator !== 'undefined' && /Mac|iPhone|iPad/.test(navigator.platform)
@@ -64,8 +64,10 @@ const BuscadorPantallas = ({ pantallas }) => {
 				setAbierto(true)
 			}
 		}
+		const abrir = () => setAbierto(true)
 		window.addEventListener('keydown', alPresionar)
-		return () => window.removeEventListener('keydown', alPresionar)
+		window.addEventListener(EVENTO_ABRIR, abrir)
+		return () => { window.removeEventListener('keydown', alPresionar); window.removeEventListener(EVENTO_ABRIR, abrir) }
 	}, [])
 
 	// Recientes: cada pantalla del menú que se abre, por el camino que sea.

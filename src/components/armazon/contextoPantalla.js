@@ -6,7 +6,7 @@
 const USAN_SELECTOR = [
 	'/operacion', '/operacion/gestor/', '/operacion/descargas', '/operacion/desempeno', '/operacion/desempeno/gestor/', '/operacion/fotos',
 	'/operacion/posiciones', '/administracion/auditoria-evidencia', '/pagos-validos-beta', '/tablero/gerente',
-	'/cuenta', '/cuenta/', '/asignacion',
+	'/cuenta', '/cuenta/', '/asignacion', '/inicio',
 ]
 // Trabajan con todo el servicio (y, si hace falta, tienen su propio filtro de proceso).
 const SIN_PROCESO = ['/tablero/gerente', '/cuenta', '/cuenta/', '/asignacion']

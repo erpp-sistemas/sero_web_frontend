@@ -13,17 +13,18 @@ const ICONO = {
 	advertencia: { Icono: WarningAmberOutlinedIcon, color: colores.aviso },
 }
 
-const RequiereAtencion = ({ alertas, diaInhabil, onFiltrar, titulo = 'Requiere tu atención', vacio = 'Todo en orden por ahora' }) => (
+const RequiereAtencion = ({ alertas, diaInhabil, feriado, onFiltrar, titulo = 'Requiere tu atención', vacio = 'Todo en orden por ahora' }) => (
 	<Box component="section" aria-labelledby="titulo-atencion" sx={{ ...estiloTarjeta, mb: 2, overflow: 'hidden' }}>
 		<Typography id="titulo-atencion" variant="h2" component="h2" sx={{ color: colores.tinta, px: { xs: 2, md: 2.5 }, pt: { xs: 2, md: 2.5 }, pb: 1 }}>
 			{titulo}
 		</Typography>
+		{feriado && alertas.length > 0 && <Typography sx={{ fontSize: letra.apoyo, color: colores.texto2, px: { xs: 2, md: 2.5 }, pb: 1 }}>Hoy es descanso obligatorio ({feriado}): no hay alertas de entrada.</Typography>}
 		<Box>
 			{alertas.length === 0 ? (
 				<Box sx={{ display: 'flex', alignItems: 'center', gap: 1.5, px: { xs: 2, md: 2.5 }, pt: 0.5, pb: 2 }}>
 					<CheckCircleOutlineIcon sx={{ fontSize: iconos.normal, color: colores.exito }} />
 					<Typography sx={{ color: colores.tinta }}>
-						{vacio}{diaInhabil ? '. Hoy es día inhábil: no hay alertas de entrada.' : '.'}
+						{vacio}{diaInhabil ? `. Hoy es ${feriado ? `descanso obligatorio (${feriado})` : 'día inhábil'}: no hay alertas de entrada.` : '.'}
 					</Typography>
 				</Box>
 			) : (
@@ -64,6 +65,7 @@ const RequiereAtencion = ({ alertas, diaInhabil, onFiltrar, titulo = 'Requiere t
 RequiereAtencion.propTypes = {
 	alertas: PropTypes.arrayOf(PropTypes.shape({ tipo: PropTypes.string, gravedad: PropTypes.string, texto: PropTypes.string, filtro: PropTypes.string })).isRequired,
 	diaInhabil: PropTypes.bool,
+	feriado: PropTypes.string, // S19 (D8): nombre del descanso de ley, si es uno
 	onFiltrar: PropTypes.func.isRequired,
 	titulo: PropTypes.string,
 	vacio: PropTypes.string,

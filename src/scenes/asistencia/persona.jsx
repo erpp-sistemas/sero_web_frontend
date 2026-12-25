@@ -31,7 +31,7 @@ const PersonaAsistencia = () => {
 					: (
 						<>
 							{propia && <Alert severity="info" sx={{ mb: 2 }}>Esta es tu propia asistencia: tus correcciones se piden en Mi asistencia y las decide otra persona.</Alert>}
-							{p && p.tipo === 'persona' && !p.activo && !p.baja && <Alert severity="info" sx={{ mb: 2 }}>Esta cuenta está apagada, pero no tiene fecha de baja. Los días después de que se fue salen como Sin registro.{puede('usuarios', 'deactivate') && <> <Link component={RouterLink} to={`/usuarios/${id}`}>Capturar la fecha de baja</Link></>}</Alert>}
+							{p && p.tipo === 'persona' && !p.activo && !p.baja && <Alert severity="info" sx={{ mb: 2 }}>{p.baja_desconocida ? `Esta persona está dada de baja con fecha desconocida: ${p.baja_desconocida.replace(/\.$/, '')}.` : 'Esta cuenta está apagada, pero no tiene fecha de baja.'} Los días después de que se fue salen como Sin registro.{puede('usuarios', 'deactivate') && <> <Link component={RouterLink} to={`/usuarios/${id}`}>Capturar la fecha de baja</Link></>}</Alert>}
 							<DiasPersona periodo={periodoDe(busqueda, 'quincena')} onPeriodo={(x) => setBusqueda(x, { replace: true })} pedirPersona={pedirPersona} pedirDia={pedirDia} hacer={hacerPaso} onPersona={setPersona}
 								pedirCorreccion={!propia && puede('asistencia_correccion', 'create') ? (x) => pedirCorreccionRequest({ ...x, id_usuario: id }) : undefined} />
 						</>

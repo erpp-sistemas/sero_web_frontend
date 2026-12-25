@@ -171,9 +171,9 @@ const CuadriculaPermisos = ({ grupos, acciones = ACCIONES, valor, onCambiar, mar
 							<Box component="tr" key={g.codigo} sx={{ bgcolor: colores.banda }}>
 								<Box component="th" scope="row" sx={{ ...fijaIzquierda, textAlign: 'left', px: RELLENO, py: 0.5, borderBottom: `1px solid ${colores.linea}`, fontSize: letra.nota, fontWeight: 500, color: colores.texto3 }}>
 									{g.nombre}
-									<Box component="span" sx={visuallyHidden}> (grupo del menú)</Box>
+									{g.tipo === 'grupo' && <Box component="span" sx={visuallyHidden}> (grupo del menú)</Box>}
 								</Box>
-								{celdas(g, `grupo ${g.nombre}`)}
+								{celdas(g, g.tipo === 'grupo' ? `grupo ${g.nombre}` : g.nombre)}
 							</Box>,
 							...g.pantallas.map((p) => (
 								<Box component="tr" key={p.codigo} sx={{ bgcolor: colores.tarjeta, '&:hover': { bgcolor: colores.banda } }}>
@@ -208,6 +208,7 @@ CuadriculaPermisos.propTypes = {
 		PropTypes.shape({
 			codigo: PropTypes.string.isRequired,
 			nombre: PropTypes.string,
+			tipo: PropTypes.string, // 'grupo' = sección del menú; S19: 'modulo' sin sección (Inicio, Salud del sistema)
 			acciones: PropTypes.array.isRequired,
 			pantallas: PropTypes.array.isRequired,
 		}),

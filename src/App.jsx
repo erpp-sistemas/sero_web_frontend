@@ -58,6 +58,8 @@ import Asistencia from './scenes/asistencia' // S14-a1
 import CuentaBeta from './scenes/cuenta-beta' // S16
 import FichaCuenta from './scenes/cuenta-beta/Ficha' // S16
 import AsignacionBeta from './scenes/asignacion' // S15
+import Inicio from './scenes/inicio' // S19
+import { rutaDeInicio } from './hooks/rutaInicio' // S19
 import PersonaAsistencia from './scenes/asistencia/persona' // S14-a1
 import MiAsistencia from './scenes/asistencia/mia' // S14-a1
 import TableroDireccion from './scenes/tableros/direccion' // S08-e
@@ -160,13 +162,15 @@ function App() {
   }
 
   useEffect(() => {
+    let vigente = true
     if (!checkingAuth) {
       if (!isAuthenticated && location.pathname !== '/') {
         navigate('/')
       } else if (isAuthenticated && location.pathname === '/') {
-        navigate('/home')
+        rutaDeInicio().then((ruta) => { if (vigente) navigate(ruta) }) // S19: /inicio con su permiso; si no, /home
       }
     }
+    return () => { vigente = false }
   }, [isAuthenticated, navigate, location.pathname, checkingAuth])
 
   if (checkingAuth) {
@@ -249,6 +253,7 @@ function App() {
                         <Route path="/mi-asistencia" element={<MiAsistencia />} />
                         <Route path="/cuenta" element={<CuentaBeta />} />
                         <Route path="/asignacion" element={<AsignacionBeta />} />
+                        <Route path="/inicio" element={<Inicio />} />
                         <Route path="/cuenta/:cuenta" element={<FichaCuenta />} />
                         <Route path="/task" element={<Navigate to="/plazas-servicios" replace />} />
                         <Route path="/service" element={<Navigate to="/plazas-servicios" replace />} />

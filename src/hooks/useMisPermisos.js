@@ -27,6 +27,9 @@ const pedir = (forzar = false) => {
 	return promesa
 }
 
+// S19: los mismos permisos, fuera de un componente (a dónde se entra).
+export const leerMisPermisos = () => pedir()
+
 // Para llamar después de cambiar permisos propios (o al cerrar sesión).
 export const olvidarMisPermisos = () => {
 	compartido = null

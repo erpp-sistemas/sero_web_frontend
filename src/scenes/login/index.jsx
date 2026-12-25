@@ -26,6 +26,7 @@ import TemaSero from '../../tema/TemaSero'
 import Logo from '../../tema/Logo' // S13
 import { useHoja } from '../../tema/hojas'
 import { altos, colores, esquinas, fuentes, letra, pesoLetra } from '../../tema/nombres'
+import { rutaDeInicio } from '../../hooks/rutaInicio' // S19
 
 // Frase del panel izquierdo (escritorio). Alternativas propuestas en docs/PROGRESO.md.
 const FRASE_PANEL = 'Planea, opera y mide. Todo en un solo lugar.'
@@ -104,12 +105,13 @@ const Login = ({ setLogin }) => {
 		try {
 			const res = await loginRequest(datos)
 			if (res?.data?.token) {
-				dispatch(setUser(res.data))
-				setLogin(true)
 				localStorage.setItem('token', res.data.token)
 				Cookies.set('token', res.data.token, { expires: 7 })
+				const ruta = await rutaDeInicio() // S19: /inicio con su permiso; si no (o si no se puede saber), /home
+				dispatch(setUser(res.data))
+				setLogin(true)
 				setIsLoading(false)
-				navigate('/home')
+				navigate(ruta)
 			} else {
 				setMensajeError(MENSAJE_SERVIDOR)
 				setIsLoading(false)

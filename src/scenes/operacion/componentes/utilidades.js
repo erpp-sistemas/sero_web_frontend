@@ -46,7 +46,7 @@ export const montoTablero = (monto) => pesos(monto)
 
 // Filtros de la tabla: estados + los que llegan desde "Requiere tu atención". Cada uno lleva su explicación visible
 // (DESIGN.md, regla e) con el criterio REAL de services/operacion.service.js y sp_operacion_hoy: si cambia allá, cambia aquí.
-// c = { alCierre, limiteEntrada: 'HH:MM' | null, diaInhabil, diaAnterior: 'jueves 19 de noviembre' | null, reglas }
+// c = { alCierre, limiteEntrada: 'HH:MM' | null, diaInhabil, feriado: nombre | null, diaAnterior: 'jueves 19 de noviembre' | null, reglas }
 const enHoras = (min) => (min === 60 ? '1 hora' : min % 60 === 0 ? `${min / 60} horas` : `${min} min`)
 export const FILTROS = [
 	{
@@ -90,7 +90,7 @@ export const FILTROS = [
 		texto: 'Aún no entra',
 		aplica: (g) => g.estado === 'aun_no_entra',
 		explica: (c) => (c.diaInhabil
-			? 'No han registrado entrada ni visitas. Hoy es día inhábil, así que no cuenta como falta.'
+			? `No han registrado entrada ni visitas. Hoy es ${c.feriado ? `descanso obligatorio (${c.feriado})` : 'día inhábil'}, así que no cuenta como falta.`
 			: `No han registrado entrada ni visitas, pero todavía están a tiempo${c.limiteEntrada ? `: la hora límite es ${c.limiteEntrada}` : ''}.`),
 	},
 	{

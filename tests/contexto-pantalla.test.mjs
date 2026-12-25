@@ -4,7 +4,7 @@ import assert from 'node:assert/strict'
 import { contextoDe } from '../src/components/armazon/contextoPantalla.js'
 
 test('las pantallas que usan el selector, con su detalle por gestor', () => {
-	for (const r of ['/operacion', '/operacion/gestor/189', '/operacion/desempeno/gestor/189', '/operacion/fotos', '/administracion/auditoria-evidencia', '/pagos-validos-beta'])
+	for (const r of ['/operacion', '/operacion/gestor/189', '/operacion/desempeno/gestor/189', '/operacion/fotos', '/administracion/auditoria-evidencia', '/pagos-validos-beta', '/inicio'])
 		assert.deepEqual(contextoDe(r), { usa: true, sinProceso: false }, r)
 	for (const r of ['/tablero/gerente', '/cuenta', '/cuenta/101-1-16', '/asignacion']) assert.deepEqual(contextoDe(r), { usa: true, sinProceso: true }, r)
 })

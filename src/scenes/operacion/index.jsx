@@ -327,6 +327,7 @@ const Operacion = () => {
 		alCierre,
 		limiteEntrada: d?.horario?.tolerancia ? String(d.horario.tolerancia).slice(0, 5) : null,
 		diaInhabil: Boolean(d?.dia_inhabil),
+		feriado: d?.feriado ?? null,
 		diaAnterior: diaAnterior ? fechaLarga(diaAnterior) : null,
 		reglas: { minutos_sin_actividad: 60, pct_incompletas_alto: 20, min_visitas_evaluadas: 5, bateria_baja: 20, ...d?.reglas },
 	}
@@ -366,6 +367,7 @@ const Operacion = () => {
 				<RequiereAtencion
 					alertas={d.alertas}
 					diaInhabil={d.dia_inhabil && !alCierre}
+					feriado={d.feriado ?? undefined}
 					onFiltrar={filtrar}
 					titulo={alCierre ? 'Resumen del día' : undefined}
 					vacio={alCierre ? 'Todos trabajaron y nadie pasó del 20% de visitas incompletas' : undefined}

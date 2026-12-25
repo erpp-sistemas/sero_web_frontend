@@ -35,6 +35,10 @@ export const agruparPantallas = (pantallas, texto = '') => {
 	return lista.map(({ nombre, items }) => ({ nombre, items: items.map(({ r, ...p }) => p) })) // eslint-disable-line no-unused-vars
 }
 
+// S19: abrir Ctrl+K desde un botón (en teléfono no hay teclado).
+export const EVENTO_ABRIR = 'sero:abrir-buscador'
+export const abrirBuscador = () => window.dispatchEvent(new Event(EVENTO_ABRIR))
+
 // --- Pantallas recientes, por persona y en este navegador. Solo la ruta de la pantalla: nunca una cuenta.
 const GUARDADAS = 6
 export const MAX_RECIENTES = 5

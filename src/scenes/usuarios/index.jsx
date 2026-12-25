@@ -2,9 +2,9 @@
 // Datos de GET /admin/usuarios (el backend filtra por alcance: Superadmin y Director ven a todos).
 // S07-b: último ingreso (bajo el acceso), filtros "Sin app" y "Sin plazas", selección con acciones en grupo (vista previa antes de aplicar;
 // POST /admin/usuarios/lote) y "Crear parecido" (abre el alta copiando a esa persona).
-import { useEffect, useMemo, useState } from 'react'
+import { useCallback, useEffect, useMemo, useState } from 'react'
 import PropTypes from 'prop-types'
-import { Link as RouterLink, useLocation, useNavigate } from 'react-router-dom'
+import { Link as RouterLink, useLocation, useNavigate, useSearchParams } from 'react-router-dom'
 import {
 	Alert,
 	Autocomplete,
@@ -73,7 +73,7 @@ const exportarCsv = (usuarios) => {
 	const columnas = ['Nombre', 'Correo', 'Rol', 'Plazas', 'Web', 'App', 'Estado', 'Fecha de baja', 'Excepciones', 'Tipo de cuenta', 'Lleva registro de jornada']
 	const celda = (v) => `"${String(v ?? '').replace(/"/g, '""')}"`
 	const filas = usuarios.map((u) =>
-		[nombreCompleto(u), u.usuario, u.rol, u.plazas, u.acceso_web ? 'Sí' : 'No', u.acceso_app ? 'Sí' : 'No', u.activo ? 'Activo' : 'Inactivo', u.activo ? '' : u.fecha_baja ?? 'Sin fecha', u.excepciones, textoTipo(u.tipo_cuenta), u.tipo_cuenta !== 'persona' ? '' : u.sin_jornada_desde ? `No (desde el ${fechaCorta(u.sin_jornada_desde)})` : 'Sí']
+		[nombreCompleto(u), u.usuario, u.rol, u.plazas, u.acceso_web ? 'Sí' : 'No', u.acceso_app ? 'Sí' : 'No', u.activo ? 'Activo' : 'Inactivo', u.activo ? '' : u.fecha_baja ?? (u.motivo_sin_fecha ? `Desconocida: ${u.motivo_sin_fecha}` : 'Sin fecha'), u.excepciones, textoTipo(u.tipo_cuenta), u.tipo_cuenta !== 'persona' ? '' : u.sin_jornada_desde ? `No (desde el ${fechaCorta(u.sin_jornada_desde)})` : 'Sí']
 			.map(celda)
 			.join(','),
 	)
@@ -262,10 +262,15 @@ const Usuarios = () => {
 	const [buscar, setBuscar] = useState('')
 	const [idRol, setIdRol] = useState('')
 	const [idPlaza, setIdPlaza] = useState('')
-	const [estado, setEstado] = useState('activo')
+	// S07-f: dadas de baja sin fecha. S19: vive en la dirección (?sin_fecha=1) para llegar con un enlace y volver a ella.
+	const [busqueda, setBusqueda] = useSearchParams()
+	const sinFecha = busqueda.get('sin_fecha') === '1'
+	const setSinFecha = useCallback((ver) => {
+		if (ver !== sinFecha) setBusqueda((previa) => { const n = new URLSearchParams(previa); if (ver) n.set('sin_fecha', '1'); else n.delete('sin_fecha'); return n }, { replace: true })
+	}, [sinFecha, setBusqueda])
+	const [estado, setEstado] = useState(sinFecha ? 'inactivo' : 'activo')
 	const [sinApp, setSinApp] = useState(false)
 	const [sinPlazas, setSinPlazas] = useState(false)
-	const [sinFecha, setSinFecha] = useState(false) // S07-f: dadas de baja sin fecha
 	const [capturar, setCapturar] = useState(null)
 	const [tipo, setTipo] = useState('') // S07-g
 	const [seleccion, setSeleccion] = useState(new Set())
@@ -313,7 +318,7 @@ const Usuarios = () => {
 		return () => {
 			vigente = false
 		}
-	}, [buscar, idRol, idPlaza, estado, sinApp, sinPlazas, sinFecha, tipo, misPermisos.cargando, puedeLeer, intento])
+	}, [buscar, idRol, idPlaza, estado, sinApp, sinPlazas, sinFecha, setSinFecha, tipo, misPermisos.cargando, puedeLeer, intento])
 
 	const cambiarDensidad = (valor) => {
 		setDensidad(valor)
@@ -389,7 +394,7 @@ const Usuarios = () => {
 					sx={{ mb: 2, '& .MuiAlert-action': { alignItems: 'center' } }}
 					action={<Button color="inherit" size="small" onClick={() => verSinFecha(!sinFecha)}>{sinFecha ? 'Volver a la lista' : puedeFechar ? 'Ver y capturar' : 'Ver quiénes'}</Button>}
 				>
-					{datos.sinFechaBaja === 1 ? '1 persona dada de baja sin fecha.' : `${datos.sinFechaBaja} personas dadas de baja sin fecha.`} Sin ella no se sabe desde cuándo dejaron de venir.
+					{datos.sinFechaBaja === 1 ? '1 persona dada de baja sin fecha.' : `${datos.sinFechaBaja} personas dadas de baja sin fecha.`} Captura la fecha o, si nadie la sabe, elige “Fecha desconocida” y escribe por qué.
 				</Alert>
 			)}
 			<Tarjeta aria-label="Lista de usuarios">
@@ -616,7 +621,7 @@ const Usuarios = () => {
 														<ChipEstado tipo={u.activo ? 'exito' : 'neutro'}>{u.activo ? 'Activo' : 'Inactivo'}</ChipEstado>
 														{!u.activo && (
 															<Typography sx={{ fontSize: letra.nota, mt: 0.25, color: u.fecha_baja ? colores.texto2 : colores.texto3, fontFeatureSettings: '"tnum"' }}>
-																{u.fecha_baja ? `Baja ${fechaCorta(u.fecha_baja)}` : 'Sin fecha de baja'}
+																{u.fecha_baja ? `Baja ${fechaCorta(u.fecha_baja)}` : u.motivo_sin_fecha ? 'Baja con fecha desconocida' : 'Sin fecha de baja'}
 															</Typography>
 														)}
 														{sinFecha && puedeFechar && !u.activo && !u.fecha_baja && (
@@ -671,9 +676,10 @@ const Usuarios = () => {
 				<DialogoFecha
 					abierto={Boolean(capturar)}
 					titulo="Capturar fecha de baja"
-					texto={capturar ? `Último día en la empresa de ${nombreCompleto(capturar) || 'esta persona'}. Queda anotado quién la capturó.` : ''}
+					texto={capturar ? `Último día en la empresa de ${nombreCompleto(capturar) || 'esta persona'}. Si nadie lo sabe, marca "Fecha desconocida". Queda anotado quién la capturó.` : ''}
 					etiqueta="Fecha de baja (último día)"
-					confirmar="Guardar fecha"
+					confirmar="Guardar"
+					puedeSinFecha
 					onCerrar={() => setCapturar(null)}
 					onConfirmar={async (nuevos) => {
 						await capturarFechaBajaRequest(capturar.id_usuario, nuevos)

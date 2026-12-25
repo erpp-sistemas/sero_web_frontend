@@ -488,7 +488,7 @@ const EditarUsuario = ({ idFijo, enPanel = false, salida, onPendientes, onGuarda
 			const fallo = data.app?.estado === 'fallo'
 			setAviso({
 				tipo: fallo ? 'warning' : 'success',
-				texto: `${activo ? `Usuario activado, con reingreso el ${fechaCorta(data.fecha)}. Revisa su acceso a la web antes de avisarle.` : `Usuario desactivado, con baja el ${fechaCorta(data.fecha)}.`}${textoApp(data.app)}`,
+				texto: `${activo ? `Usuario activado, con reingreso el ${fechaCorta(data.fecha)}. Revisa su acceso a la web antes de avisarle.` : `Usuario desactivado, ${data.fecha ? `con baja el ${fechaCorta(data.fecha)}` : 'con fecha de baja desconocida'}.`}${textoApp(data.app)}`,
 				reintentarApp: fallo,
 			})
 			setDialogo(null)
@@ -508,6 +508,10 @@ const EditarUsuario = ({ idFijo, enPanel = false, salida, onPendientes, onGuarda
 			setGuardando(false)
 		}
 	}
+
+	// S19: la baja vigente se corrige como captura, que también acepta "Fecha desconocida"; las demás, renglón por renglón.
+	const corrigeVigente = Boolean(original && !original.activo && porCorregir?.tipo === 'baja' && (porCorregir.fecha ?? null) === (original.fecha_baja ?? null))
+	const textoBaja = (datos) => (datos.fecha ? `Fecha de baja guardada: ${fechaCorta(datos.fecha)}.` : 'Baja guardada con fecha desconocida.')
 
 	const cambiarApp = async (activo, contrasena) => {
 		setGuardando(true)
@@ -713,7 +717,7 @@ const EditarUsuario = ({ idFijo, enPanel = false, salida, onPendientes, onGuarda
 							<Box component="span" sx={{ display: 'inline-flex', gap: 1, alignItems: 'center', flexWrap: 'wrap' }}>
 								<ChipEstado tipo={original.activo ? 'exito' : 'neutro'}>{original.activo ? 'Activo' : 'Inactivo'}</ChipEstado>
 								<span>{original.usuario || 'Sin usuario de acceso'}</span>
-								{!original.activo && <span>{original.fecha_baja ? `Baja: ${fechaCorta(original.fecha_baja)}` : 'Sin fecha de baja'}</span>}
+								{!original.activo && <span>{original.fecha_baja ? `Baja: ${fechaCorta(original.fecha_baja)}` : original.motivo_sin_fecha ? 'Baja: fecha desconocida' : 'Sin fecha de baja'}</span>}
 								{soloLectura && <ChipEstado tipo="info">Solo lectura</ChipEstado>}
 							</Box>
 						) : null
@@ -751,11 +755,11 @@ const EditarUsuario = ({ idFijo, enPanel = false, salida, onPendientes, onGuarda
 						sx={{ mb: 2, '& .MuiAlert-action': { alignItems: 'center' } }}
 						action={
 							!original.fecha_baja && puedeFechar ? (
-								<Button color="inherit" size="small" onClick={() => setDialogo('fecha_baja')}>Capturar fecha de baja</Button>
+								<Button color="inherit" size="small" onClick={() => setDialogo('fecha_baja')}>{original.motivo_sin_fecha ? 'Ya sé la fecha' : 'Capturar fecha de baja'}</Button>
 							) : undefined
 						}
 					>
-						{original.fecha_baja ? `Dada de baja: su último día fue el ${fechaCorta(original.fecha_baja)}.` : 'Dada de baja sin fecha.'} Actívala para hacer cambios.
+						{original.fecha_baja ? `Dada de baja: su último día fue el ${fechaCorta(original.fecha_baja)}.` : original.motivo_sin_fecha ? `Dada de baja con fecha desconocida: ${original.motivo_sin_fecha.replace(/\.$/, '')}.` : 'Dada de baja sin fecha.'} Actívala para hacer cambios.
 					</Alert>
 				)}
 				{!estadoPantalla && !desactivada && fueraDeNivel && (
@@ -1143,6 +1147,7 @@ const EditarUsuario = ({ idFijo, enPanel = false, salida, onPendientes, onGuarda
 					texto="Ya no podrá entrar a la web ni a la app móvil, y su sesión dejará de servir. No se borra nada: la puedes volver a activar."
 					etiqueta="Fecha de baja (último día)"
 					confirmar="Desactivar"
+					puedeSinFecha
 					peligro
 					onCerrar={() => setDialogo(null)}
 					onConfirmar={(datos) => cambiarEstado(false, datos)}
@@ -1150,7 +1155,7 @@ const EditarUsuario = ({ idFijo, enPanel = false, salida, onPendientes, onGuarda
 				<DialogoFecha
 					abierto={dialogo === 'activar'}
 					titulo="¿Activar a esta persona?"
-					texto={`Vuelve a aparecer como activa. Su acceso a la web y a la app se revisa aparte, en la sección 4.${original && !original.activo && !original.fecha_baja ? ' No tiene fecha de baja: si la sabes, cancela y captúrala primero.' : ''}`}
+					texto={`Vuelve a aparecer como activa. Su acceso a la web y a la app se revisa aparte, en la sección 4.${original && !original.activo && !original.fecha_baja ? ' No se sabe su fecha de baja: si la sabes, cancela y captúrala primero.' : ''}`}
 					etiqueta="Fecha de reingreso (primer día)"
 					confirmar="Activar"
 					onCerrar={() => setDialogo(null)}
@@ -1161,19 +1166,21 @@ const EditarUsuario = ({ idFijo, enPanel = false, salida, onPendientes, onGuarda
 					titulo="Capturar fecha de baja"
 					texto="Escribe el último día que esta persona estuvo en la empresa. Queda anotado quién la capturó."
 					etiqueta="Fecha de baja (último día)"
-					confirmar="Guardar fecha"
+					confirmar="Guardar"
+					puedeSinFecha
 					onCerrar={() => setDialogo(null)}
-					onConfirmar={(datos) => guardarFecha(() => capturarFechaBajaRequest(idUsuario, datos), `Fecha de baja guardada: ${fechaCorta(datos.fecha)}.`)}
+					onConfirmar={(datos) => guardarFecha(() => capturarFechaBajaRequest(idUsuario, datos), textoBaja(datos))}
 				/>
 				<DialogoFecha
 					abierto={dialogo === 'corregir'}
 					titulo={porCorregir?.tipo === 'reingreso' ? 'Corregir fecha de reingreso' : 'Corregir fecha de baja'}
 					texto="La fecha anterior no se borra: queda en el historial como lo que decía antes."
 					etiqueta={porCorregir?.tipo === 'reingreso' ? 'Fecha de reingreso (primer día)' : 'Fecha de baja (último día)'}
-					inicial={porCorregir?.fecha}
-					confirmar="Guardar fecha"
+					inicial={porCorregir?.fecha ?? undefined}
+					puedeSinFecha={corrigeVigente}
+					confirmar="Guardar"
 					onCerrar={() => setDialogo(null)}
-					onConfirmar={(datos) => guardarFecha(() => corregirMovimientoRequest(idUsuario, porCorregir.id_movimiento, datos), `Fecha corregida: ${fechaCorta(datos.fecha)}.`)}
+					onConfirmar={(datos) => guardarFecha(() => (corrigeVigente ? capturarFechaBajaRequest(idUsuario, datos) : corregirMovimientoRequest(idUsuario, porCorregir.id_movimiento, datos)), corrigeVigente ? textoBaja(datos) : `Fecha corregida: ${fechaCorta(datos.fecha)}.`)}
 				/>
 				<DialogoConfirmar
 					abierto={dialogo === 'quitar_app'}

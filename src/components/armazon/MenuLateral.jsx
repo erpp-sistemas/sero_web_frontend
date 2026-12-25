@@ -16,6 +16,8 @@ import Logo from '../../tema/Logo' // S13
 import { useHoja } from '../../tema/hojas'
 import { colores, esquinas, fuentes, iconos, letra, medidas, sombras } from '../../tema/nombres'
 import { rutaAbsoluta } from '../../hooks/useMenusUsuario'
+import useMisPermisos from '../../hooks/useMisPermisos'
+import { INICIO, INICIO_ANTERIOR } from '../../hooks/rutaInicio' // S19
 
 const CLAVE_GRUPOS = 'sero.menu.gruposAbiertos'
 
@@ -82,6 +84,7 @@ const ItemMenu = ({ item, activo, onIr }) => (
 ItemMenu.propTypes = { item: PropTypes.object.isRequired, activo: PropTypes.bool, onIr: PropTypes.func.isRequired }
 
 const ContenidoMenu = ({ grupos, cargando, error, cerrado, onAlternar, onIr, esActiva, mostrarAlternar, abiertos, grupoActivo, onAlternarGrupo }) => {
+	const { tiene } = useMisPermisos() // S19: el logo lleva al inicio de cada quien
 	const [menuFlotante, setMenuFlotante] = useState({ ancla: null, grupo: null })
 
 	// Todos los grupos se abren y se cierran, también el de la pantalla actual.
@@ -105,7 +108,7 @@ const ContenidoMenu = ({ grupos, cargando, error, cerrado, onAlternar, onIr, esA
 				}}
 			>
 				{!cerrado && (
-					<ButtonBase onClick={() => onIr({ ruta: '/home' })} aria-label="Ir al inicio" sx={{ borderRadius: esquinas.control }}>
+					<ButtonBase onClick={() => onIr({ ruta: tiene('inicio_beta.read') ? INICIO : INICIO_ANTERIOR })} aria-label="Ir al inicio" sx={{ borderRadius: esquinas.control }}>
 						<Logo alto={24} />
 					</ButtonBase>
 				)}
