@@ -1,9 +1,10 @@
 // S16 Información de la cuenta (beta): la ficha de una cuenta. Plan: docs/sprints/S16-informacion-cuenta-beta-plan.md.
-// Solo muestra: corregir abre su módulo. El nombre del propietario no llega con la ficha; se pide al tocar "Mostrar" y queda en
-// bitácora. Cada sección carga y falla por su cuenta. La pestaña y los días viven en la dirección.
+// Corregir la posición, ver por qué cuenta un pago y administrar las fotos se hace aquí mismo, en un panel, con las piezas de cada
+// módulo (su API, sus permisos y su deshacer). El nombre del propietario no llega con la ficha; se pide al tocar "Mostrar" y queda en
+// bitácora. Cada sección carga y falla por su cuenta. La pestaña, el panel abierto y los días viven en la dirección.
 import { useRef, useState } from 'react'
 import PropTypes from 'prop-types'
-import { Link as RouterLink, useLocation, useNavigate, useParams, useSearchParams } from 'react-router-dom'
+import { Link as RouterLink, useParams, useSearchParams } from 'react-router-dom'
 import { Alert, Box, Button, Link, Skeleton, Tab, Tabs, Typography } from '@mui/material'
 import ErrorOutlineIcon from '@mui/icons-material/ErrorOutline'
 import LockOutlinedIcon from '@mui/icons-material/LockOutlined'
@@ -23,6 +24,10 @@ import { SEMAFORO } from '../tableros/gerente/comun'
 import { Punto } from '../tableros/gerente/piezas'
 import { cuantos, ESTADO_POSICION, fecha, nombreMes, useSeccion } from './comun'
 import MapaCuenta from './Posicion'
+import PanelPago from './PanelPago'
+import PanelPosicion from '../../components/cuenta/PanelPosicion'
+import PanelFotos from '../../components/cuenta/PanelFotos'
+import VisorFotos from '../operacion/componentes/VisorFotos'
 import { Adeudo, Estado, Historial, Pagos, Resumen, Visitas } from './Secciones'
 
 const PESTANAS = ['resumen', 'visitas', 'adeudo', 'pagos', 'posicion', 'historial']
@@ -86,17 +91,6 @@ const guardar = (blob, nombre) => {
 	setTimeout(() => URL.revokeObjectURL(url), 10000)
 }
 
-const Volver = () => {
-	const navigate = useNavigate()
-	const { key } = useLocation()
-	const conHistoria = key !== 'default'
-	return (
-		<Link component="button" type="button" underline="hover" onClick={() => (conHistoria ? navigate(-1) : navigate('/cuenta'))} sx={{ fontSize: letra.apoyo, fontWeight: 500, minHeight: 32, mb: 1 }}>
-			‹ {conHistoria ? 'Volver' : 'Buscar otra cuenta'}
-		</Link>
-	)
-}
-
 const Contenido = ({ cuenta, contexto, preferencia, dias, elegirDias, procesos }) => {
 	const [busqueda, setBusqueda] = useSearchParams()
 	const ver = PESTANAS.includes(busqueda.get('ver')) ? busqueda.get('ver') : 'resumen'
@@ -106,6 +100,20 @@ const Contenido = ({ cuenta, contexto, preferencia, dias, elegirDias, procesos }
 		else p.set('ver', v)
 		return p
 	}, { replace: true })
+	// El panel abierto: ?panel=posicion | pago (&id=) | fotos (&id=). Así se conserva al ir a otra pantalla y volver.
+	const panel = busqueda.get('panel') ?? ''
+	const idPanel = Number(busqueda.get('id')) || null
+	const abrirPanel = (cual, id) => setBusqueda((previa) => {
+		const p = new URLSearchParams(previa)
+		if (cual) p.set('panel', cual)
+		else p.delete('panel')
+		if (id) p.set('id', String(id))
+		else p.delete('id')
+		return p
+	}, { replace: true })
+	const cerrarPanel = () => abrirPanel('')
+	const [visor, setVisor] = useState(null) // { fotos, indice }
+	const verFoto = (visita, indice) => setVisor({ indice, fotos: visita.fotos.map((x) => ({ ...x, tipo: x.nombre })) })
 
 	const base = `${contexto.idPlaza}|${contexto.idServicio}|${cuenta}`
 	const ficha = useSeccion(dias ? `${base}|ficha|${dias}` : null, () => fichaRequest(contexto, cuenta, dias))
@@ -119,6 +127,8 @@ const Contenido = ({ cuenta, contexto, preferencia, dias, elegirDias, procesos }
 	const pagos = useSeccion(hay && dias ? `${base}|pagos|${dias}` : null, () => seccionRequest(contexto, cuenta, 'pagos', { dias }))
 	const historial = useSeccion(hay ? `${base}|historial` : null, () => seccionRequest(contexto, cuenta, 'historial'))
 	const adeudo = useSeccion(hay && permisos.dinero ? `${base}|adeudo` : null, () => seccionRequest(contexto, cuenta, 'adeudo'))
+	// Lo que escribió el gestor: solo se pide con su permiso (sin él, el servidor contesta 403).
+	const observaciones = useSeccion(hay && permisos.observaciones ? `${base}|observaciones` : null, () => seccionRequest(contexto, cuenta, 'observaciones'))
 	const posicion = useSeccion(hay && ver === 'posicion' ? `${base}|posicion` : null, () => seccionRequest(contexto, cuenta, 'posicion'))
 
 	const [propietario, setPropietario] = useState(null)
@@ -147,13 +157,17 @@ const Contenido = ({ cuenta, contexto, preferencia, dias, elegirDias, procesos }
 	const vigente = adeudo.datos?.vigente ?? null
 	const ultimaConPago = pagos.datos?.pagos[0]?.fecha?.slice(0, 7)
 	const enlaces = {
-		fotos: permisos.fotos ? `/operacion/fotos?${new URLSearchParams({ cuenta: d.cuenta })}` : undefined,
-		posicion: permisos.posicion ? rutaDeCuenta('posicion', { cuenta: d.cuenta }) : undefined,
 		pagos: permisos.pagos ? rutaDeCuenta('pagos', {
 			cuenta: d.cuenta, idPlaza: contexto.idPlaza, idServicio: contexto.idServicio, procesos, abierta: null,
 			periodo: ultimaConPago ? { desde: `${ultimaConPago}-01`, hasta: `${ultimaConPago}-${new Date(Date.UTC(Number(ultimaConPago.slice(0, 4)), Number(ultimaConPago.slice(5, 7)), 0)).getUTCDate()}` } : null,
 		}) : undefined,
 	}
+
+	const pago = panel === 'pago' ? pagos.datos?.pagos.find((p) => p.id === idPanel) ?? null : null
+	// La lista junta las visitas del mismo día y gestor: si la del pago no está por su número, es la de ese día.
+	const visitaDe = (p) => visitas.datos?.visitas.find((v) => v.id === p.id_gestion) ?? visitas.datos?.visitas.find((v) => v.dia === p.fecha_visita?.slice(0, 10)) ?? null
+
+	const visitaFotos = panel === 'fotos' ? visitas.datos?.visitas.find((v) => v.id === idPanel) ?? null : null
 
 	const tarjetaAdeudo = () => {
 		if (!permisos.dinero) return <Cifra valor="—" etiqueta="Adeudo" detalle="No tienes permiso para verlo" />
@@ -212,7 +226,7 @@ const Contenido = ({ cuenta, contexto, preferencia, dias, elegirDias, procesos }
 					<dt>Posición del predio</dt>
 					<dd>{estadoPosicion ? <ChipEstado tipo={estadoPosicion.tipo}>{estadoPosicion.texto}</ChipEstado> : 'Sin domicilio en el padrón'}</dd>
 					{estadoPosicion && <Box component="dd" sx={{ '&&': { color: colores.texto3 }, fontSize: letra.nota }}>{estadoPosicion.explica}</Box>}
-					{enlaces.posicion && estadoPosicion && <dd><Link component={RouterLink} to={enlaces.posicion} underline="hover" sx={{ fontWeight: 500, display: 'inline-flex', minHeight: 32, alignItems: 'center' }}>Corregir posición ›</Link></dd>}
+					{permisos.posicion && estadoPosicion && <dd><Button variant="text" size="small" onClick={() => abrirPanel('posicion')} sx={{ minHeight: 32, ml: -1 }}>Corregir posición</Button></dd>}
 				</div>
 			</Box>
 
@@ -237,20 +251,33 @@ const Contenido = ({ cuenta, contexto, preferencia, dias, elegirDias, procesos }
 				<Tab value="historial" label="Historial" />
 			</Tabs>
 
-			{ver === 'resumen' && <Resumen ficha={d} visitas={visitas} pagos={pagos} historial={historial} />}
-			{ver === 'visitas' && <Visitas seccion={visitas} cuenta={d.cuenta} enlaceFotos={enlaces.fotos} />}
+			{ver === 'resumen' && <Resumen ficha={d} visitas={visitas} pagos={pagos} historial={historial} observaciones={observaciones} />}
+			{ver === 'visitas' && <Visitas seccion={visitas} observaciones={observaciones} onVerFoto={verFoto} onFotos={permisos.fotos ? (v) => abrirPanel('fotos', v.id) : undefined} />}
 			{ver === 'adeudo' && <Adeudo seccion={adeudo} verDinero={permisos.dinero} />}
 			{ver === 'pagos' && (
-				<Pagos seccion={pagos} verDinero={permisos.dinero} enlacePagos={enlaces.pagos}
+				<Pagos seccion={pagos} verDinero={permisos.dinero} enlacePagos={enlaces.pagos} onPago={(p) => abrirPanel('pago', p.id)}
 					selector={<SelectorDias preferencia={preferencia} valor={dias} onCambio={elegirDias} conBoton />} />
 			)}
 			{ver === 'posicion' && (
 				<Tarjeta id="posicion" titulo="Posición" descripcion="El punto del predio y dónde se registraron sus visitas más recientes."
-					acciones={enlaces.posicion && <Button variant="outlined" component={RouterLink} to={enlaces.posicion}>Corregir posición</Button>}>
+					acciones={permisos.posicion && <Button variant="outlined" onClick={() => abrirPanel('posicion')}>Corregir posición</Button>}>
 					<Estado seccion={posicion}>{(datos) => <MapaCuenta datos={datos} />}</Estado>
 				</Tarjeta>
 			)}
 			{ver === 'historial' && <Historial seccion={historial} />}
+
+			{panel === 'posicion' && permisos.posicion && (
+				<PanelPosicion cuenta={d.cuenta} idPlaza={contexto.idPlaza} idServicio={contexto.idServicio} onCerrar={cerrarPanel}
+					onCambio={() => { ficha.recargar(); posicion.recargar(); historial.recargar() }} />
+			)}
+			{panel === 'fotos' && permisos.fotos && visitaFotos && (
+				<PanelFotos key={visitaFotos.id} cuenta={d.cuenta} dia={visitaFotos.dia} idPlaza={contexto.idPlaza} idServicio={contexto.idServicio} idProceso={visitaFotos.id_proceso} onCerrar={cerrarPanel}
+					onCambio={() => { ficha.recargar(); visitas.recargar(); pagos.recargar(); historial.recargar() }} />
+			)}
+			{panel === 'pago' && pago && (
+				<PanelPago pago={pago} visita={visitaDe(pago)} dias={pagos.datos.dias} verDinero={permisos.dinero} enlacePagos={enlaces.pagos} onVerFoto={verFoto} onCerrar={cerrarPanel} />
+			)}
+			<VisorFotos abierto={Boolean(visor)} fotos={visor?.fotos ?? []} indice={visor?.indice ?? 0} cuenta={d.cuenta} onCambiar={(indice) => setVisor((x) => ({ ...x, indice }))} onCerrar={() => setVisor(null)} />
 		</>
 	)
 }
@@ -265,7 +292,6 @@ const Ficha = () => {
 	return (
 		<TemaSero>
 			<Box sx={estiloPagina}>
-				<Volver />
 				{listo ? (
 					// La llave reinicia la ficha (y el nombre mostrado) al cambiar de cuenta, plaza o servicio.
 					<Contenido

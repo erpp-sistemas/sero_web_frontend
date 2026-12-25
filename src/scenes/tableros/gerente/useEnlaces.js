@@ -1,14 +1,13 @@
 // S08-d: enlaces del tablero a los módulos de detalle, con sus filtros y los días puestos. Cada uno solo existe si la persona tiene el permiso
 // (null = no se muestra). Operación trabaja con un proceso a la vez: al ir ahí se pone en el selector de la barra superior el proceso del filtro o,
 // con todos, el que más visitas tiene.
-// Antes de salir, el tablero deja en su propia dirección todo lo que se ve (incluidos los días y ?y= con la posición de la página): así regresan
-// igual el botón Atrás del navegador y "‹ Volver al Tablero de Gerente" (components/armazon/VolverTablero.jsx).
+// Antes de salir, el tablero deja en su dirección los días elegidos; todo lo demás que se ve ya vive ahí. Regresar (Atrás o "‹ Volver a…",
+// con la altura de la página) lo hace la regla general: hooks/camino.js.
 import { useDispatch } from 'react-redux'
 import { useLocation, useNavigate } from 'react-router-dom'
 import { setContexto } from '../../../features/contexto/contextoSlice'
 import useMisPermisos from '../../../hooks/useMisPermisos'
 import { conDias } from '../../../hooks/useDiasPagos'
-import { areaDePagina, guardarVolver } from '../../../hooks/volverTablero'
 import { finDeMes } from './comun'
 
 const MAXIMO_DESEMPENO = 92 // Desempeño acepta hasta 92 días
@@ -27,13 +26,8 @@ const useEnlaces = ({ idPlaza, idServicio, procesos, idProcesoOperacion, dias, p
 	const ir = (destino) => {
 		const p = new URLSearchParams(search)
 		if (dias) p.set('dias', String(dias))
-		const area = areaDePagina()
-		p.set('y', String(Math.round(area?.scrollTop ?? 0)))
-		const url = `${pathname}?${p}`
-		guardarVolver({ url, nombre: 'Tablero de Gerente' })
-		navigate(url, { replace: true })
+		navigate(`${pathname}?${p}`, { replace: true })
 		navigate(conDias(destino, dias))
-		if (area) area.scrollTop = 0
 	}
 	const enProceso = (idProceso, destino) => {
 		dispatch(setContexto({ id_plaza: idPlaza, id_servicio: idServicio, id_proceso: idProceso || idProcesoOperacion }))
@@ -59,7 +53,7 @@ const useEnlaces = ({ idPlaza, idServicio, procesos, idProcesoOperacion, dias, p
 		descargas: puede('operacion', 'export') && periodo ? () => enProceso(null, ruta('/operacion/descargas', { desde: periodo.desde, hasta: periodo.hasta })) : null,
 		posiciones: posiciones ? (vista, filtros = {}) => ir(ruta('/operacion/posiciones', { vista, ...filtros })) : null,
 		fotos: puede('operacion_fotos', 'read') ? () => enProceso(null, '/operacion/fotos') : null,
-		usuarios: puede('usuarios', 'read') ? (id) => ir(id ? `/usuarios/${id}` : '/usuarios') : null,
+		usuarios: puede('usuarios', 'read') ? () => ir('/usuarios') : null, // una sola persona se abre en panel
 	}
 }
 

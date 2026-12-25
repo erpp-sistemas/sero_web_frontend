@@ -1,8 +1,8 @@
 // S08-b, c y d Tablero de Gerente (/tablero/gerente). Plan: docs/sprints/S08-tableros-gerente-direccion-plan.md
 // La dirección guarda todo lo elegido: ?desde=AAAA-MM&hasta=AAAA-MM (sin ellos, este mes), proceso, dias; grupo y gente=todos (Gente); color, orden,
 // busca, chicas, tpag y fecha, la de referencia del semáforo (Territorio; sin ella, hoy); y el panel abierto: lista=1 con colonia, estado (un color) y pag, o panel=incompletas|esperan|fuera|gestor con
-// gestor, dia y todos. ?y= es la posición de la página al salir por un enlace (useEnlaces): al regresar se usa una vez y se quita. ?seccion= la sección que
-// abre un foco del Tablero de Dirección; también se usa una vez.
+// gestor, dia y todos. ?seccion= la sección que
+// abre un foco del Tablero de Dirección; se usa una vez. Volver desde un enlace lo hace la regla general (hooks/camino.js).
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import PropTypes from 'prop-types'
 import { useSelector } from 'react-redux'
@@ -28,6 +28,7 @@ import PagosPorMes from './PagosPorMes'
 import PanelCuentas, { DescargaGrande } from './PanelCuentas'
 import PanelFuera from './PanelFuera'
 import PanelVisitas from './PanelVisitas'
+import PanelUsuario from '../../../components/usuarios/PanelUsuario'
 import QueHacer from './QueHacer'
 import { tareasDe } from './tareas'
 import Territorio from './Territorio'
@@ -76,9 +77,11 @@ const TableroGerente = () => {
 	const gestorPanel = Number(busqueda.get('gestor')) || null
 	const panel = !abierta && PANELES.includes(busqueda.get('panel')) && (busqueda.get('panel') !== 'gestor' || gestorPanel) ? busqueda.get('panel') : ''
 	const diaPanel = gestorPanel && /^20\d{2}-\d{2}-\d{2}$/.test(busqueda.get('dia') ?? '') ? busqueda.get('dia') : ''
+	// La ficha de una persona de Gente (?panel=usuario&persona=), sin salir del tablero.
+	const personaPanel = !abierta && busqueda.get('panel') === 'usuario' && puede('usuarios', 'read') ? Number(busqueda.get('persona')) || null : null
 	const vista = useMemo(() => ({ orden: busqueda.get('orden') ?? '', busca: busqueda.get('busca') ?? '', chicas: busqueda.get('chicas') === '1', pagina: Number(busqueda.get('tpag')) || 1 }), [busqueda])
 	const ponerVista = (v) => cambiar({ ...('orden' in v ? { orden: v.orden } : {}), ...('busca' in v ? { busca: v.busca } : {}), ...('chicas' in v ? { chicas: v.chicas ? '1' : '' } : {}), ...('pagina' in v ? { tpag: v.pagina > 1 ? String(v.pagina) : '' } : {}) })
-	const caja = useRegresarA({ y: Number(busqueda.get('y')) || 0, seccion: SECCIONES.some(([id]) => id === busqueda.get('seccion')) ? busqueda.get('seccion') : '', margen: MARGEN_SECCION }, () => cambiar({ y: '', seccion: '' }))
+	const caja = useRegresarA({ seccion: SECCIONES.some(([id]) => id === busqueda.get('seccion')) ? busqueda.get('seccion') : '', margen: MARGEN_SECCION }, () => cambiar({ seccion: '' }))
 	const grande = useDescargaGrande()
 
 	const base = puedeVer && idPlaza && idServicio ? `${idPlaza}|${idServicio}` : ''
@@ -125,10 +128,11 @@ const TableroGerente = () => {
 		cambiar({ grupo })
 		irASeccion('gente')
 	}
-	const SIN_PANEL = { lista: '', colonia: '', estado: '', pag: '', panel: '', gestor: '', dia: '', todos: '' }
+	const SIN_PANEL = { lista: '', colonia: '', estado: '', pag: '', panel: '', gestor: '', persona: '', dia: '', todos: '' }
 	const abrirLista = (f) => cambiar({ ...SIN_PANEL, lista: '1', colonia: f.colonia ?? '', estado: f.color ?? '', ...(f.hoy ? { fecha: '' } : {}) })
 	const verVisitas = (que) => cambiar({ ...SIN_PANEL, panel: que })
 	const verGestor = (id) => cambiar({ ...SIN_PANEL, panel: 'gestor', gestor: String(id) })
+	const verPersona = puede('usuarios', 'read') ? (id) => cambiar({ ...SIN_PANEL, panel: 'usuario', persona: String(id) }) : null
 	const cerrarPanel = () => cambiar(SIN_PANEL)
 	const filtroLista = useMemo(() => ({ ...(colonia ? { colonia } : {}), ...(estado ? { color: estado } : {}) }), [colonia, estado])
 
@@ -172,7 +176,7 @@ const TableroGerente = () => {
 				</Parte>
 				<QueHacer tareas={tareas} cargando={!tareas.length && partes.some((p) => !p.data && !p.error)} conError={partes.some((p) => p.error)} />
 				<Parte parte={resumen} nombre="los pagos por mes" esqueleto={<Seccion id="pagos" titulo="Pagos válidos por mes"><Skeleton variant="rounded" height={280} /></Seccion>}>{(d) => <PagosPorMes d={d} enlaces={enlaces} />}</Parte>
-				<Parte parte={gente} nombre="la gente" esqueleto={<Seccion id="gente" titulo="Gente"><EsqueletoFilas /></Seccion>}>{(d) => <Gente d={d} filtro={busqueda.get('grupo') ?? ''} onFiltro={(g) => cambiar({ grupo: g })} todos={busqueda.get('gente') === 'todos'} onTodos={(v) => cambiar({ gente: v ? 'todos' : '' })} inactivos={busqueda.get('inactivos') === '1'} onInactivos={(v) => cambiar({ inactivos: v ? '1' : '' })} verGestor={verGestor} verUsuarios={enlaces.usuarios} />}</Parte>
+				<Parte parte={gente} nombre="la gente" esqueleto={<Seccion id="gente" titulo="Gente"><EsqueletoFilas /></Seccion>}>{(d) => <Gente d={d} filtro={busqueda.get('grupo') ?? ''} onFiltro={(g) => cambiar({ grupo: g })} todos={busqueda.get('gente') === 'todos'} onTodos={(v) => cambiar({ gente: v ? 'todos' : '' })} inactivos={busqueda.get('inactivos') === '1'} onInactivos={(v) => cambiar({ inactivos: v ? '1' : '' })} verGestor={verGestor} verUsuarios={enlaces.usuarios} verPersona={verPersona} />}</Parte>
 				<Territorio parte={territorio} ctx={ctxSemaforo} fechaRef={fechaRef || hoy} hoy={hoy} onFecha={(f) => cambiar({ fecha: f, tpag: '', pag: '' })} dias={dias.dias} color={color} colonia={abierta ? colonia : ''} onColor={(c) => cambiar({ color: c, tpag: '' })}
 					abrirLista={abrirLista} verFuera={() => cambiar({ ...SIN_PANEL, panel: 'fuera' })} claveEncuadre={base} vista={vista} onVista={ponerVista} puedeExportar={puede('tablero_gerente', 'export')} grande={grande} />
 				<Parte parte={evidencia} nombre="la calidad de evidencia" esqueleto={<Seccion id="evidencia" titulo="Calidad de evidencia"><EsqueletoFilas filas={5} /></Seccion>}>
@@ -180,6 +184,7 @@ const TableroGerente = () => {
 				</Parte>
 				{r && r.actualizado_hace_min !== null && r.actualizado_hace_min !== undefined && <Typography sx={{ fontSize: letra.apoyo, color: colores.texto3, mt: 2 }}>Actualizado hace {plural(r.actualizado_hace_min, 'minuto', 'minutos')}.</Typography>}
 				{abierta && clave && <PanelCuentas filtro={filtroLista} pagina={pagina} onPagina={(p) => cambiar({ pag: p > 1 ? String(p) : '' })} ctx={ctxSemaforo} clave={claveSemaforo} d={territorio.data} onFiltro={abrirLista} onCerrar={cerrarPanel} puedeExportar={puede('tablero_gerente', 'export')} grande={grande} enlaces={enlaces} />}
+				{personaPanel && <PanelUsuario key={personaPanel} id={personaPanel} nombre={gente.data?.gestores?.find((g) => g.id_usuario === personaPanel)?.nombre} onCerrar={cerrarPanel} onGuardado={gente.recargar} />}
 				{panel === 'fuera' && clave && <PanelFuera ctx={ctxSemaforo} clave={claveSemaforo} onCerrar={cerrarPanel} puedeExportar={puede('tablero_gerente', 'export')} />}
 				{panel && panel !== 'fuera' && clave && <PanelVisitas que={panel} idGestor={gestorPanel} dia={diaPanel} todos={busqueda.get('todos') === '1'} ctx={ctx} clave={clave} periodo={r?.periodo} onCambiar={cambiar} onCerrar={cerrarPanel} enlaces={enlaces} />}
 				{!abierta && grande.d && <Box sx={{ position: 'fixed', right: 24, bottom: 24, zIndex: 10, width: 360, maxWidth: 'calc(100vw - 48px)', bgcolor: colores.flotante, border: `1px solid ${colores.linea}`, borderRadius: esquinas.tarjeta, boxShadow: sombras.menu, px: 2, pb: 2, pt: 0.5 }}><DescargaGrande grande={grande} /></Box>}

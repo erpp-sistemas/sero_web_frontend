@@ -1,7 +1,7 @@
 // S08-e Tablero de Dirección (/tablero/direccion): todas las plazas. Plan: docs/sprints/S08-tableros-gerente-direccion-plan.md, 4.
 // La dirección guarda lo elegido: ?desde=AAAA-MM&hasta=AAAA-MM (sin ellos, este mes), dias (los mismos para todas las plazas) y el panel abierto
-// (panel=semaforo con plaza=<plaza>-<servicio>, o sin ella todas; panel=comision). ?y= es la posición de la página al salir hacia el Tablero de
-// Gerente: al regresar se usa una vez y se quita.
+// (panel=semaforo con plaza=<plaza>-<servicio>, o sin ella todas; panel=comision). Volver desde el de Gerente lo hace la regla general
+// (hooks/camino.js): misma dirección y misma altura.
 import { useCallback, useEffect, useMemo, useState } from 'react'
 import PropTypes from 'prop-types'
 import { useDispatch, useSelector } from 'react-redux'
@@ -17,14 +17,12 @@ import { tableroDireccionExcelRequest } from '../../../api/tableroDireccion'
 import { setContexto } from '../../../features/contexto/contextoSlice'
 import useDiasPagos from '../../../hooks/useDiasPagos'
 import useMisPermisos from '../../../hooks/useMisPermisos'
-import { areaDePagina, guardarVolver } from '../../../hooks/volverTablero'
 import SelectorDias from '../../../components/pagos/SelectorDias'
 import { Tarjeta } from '../../../components/piezas'
 import { EncabezadoPagina, EstadoPantalla } from '../../usuarios/componentes/comunes'
 import { errorDescarga, fecha, guardarArchivo, mayuscula, moverMes, nombreMes, nombrePeriodo, numero, pct, pesos, plural, textoAdeudo } from '../gerente/comun'
 import IndiceSecciones from '../gerente/IndiceSecciones'
 import { Accion, Cambio, Cifra, EsqueletoCifra, EsqueletoFilas, Pill, Seccion } from '../gerente/piezas'
-import useRegresarA from '../useRegresarA'
 import { Capturar } from './Comision'
 import Focos from './Focos'
 import MasGente from './MasGente'
@@ -56,7 +54,6 @@ const TableroDireccion = () => {
 		Object.entries(cambios).forEach(([k, v]) => { if (v) n.set(k, v); else n.delete(k) })
 		return n
 	}, { replace: true }), [setBusqueda])
-	const caja = useRegresarA({ y: Number(busqueda.get('y')) || 0 }, () => cambiar({ y: '' }))
 
 	const desde = esMes(busqueda.get('desde'))
 	const hasta = esMes(busqueda.get('hasta')) || desde
@@ -85,21 +82,14 @@ const TableroDireccion = () => {
 		cambiar({ desde: a, hasta: b })
 	}
 
-	// Antes de salir se deja en la dirección todo lo que se ve; volver = de qué paso es el «‹ Volver al Tablero de Dirección» (hooks/volverTablero).
-	const salir = (volver) => {
+	// Antes de salir, los días elegidos quedan en la dirección; lo demás ya está ahí.
+	const salir = (destino) => {
 		const q = new URLSearchParams(search)
 		q.set('dias', String(dias.dias))
-		const area = areaDePagina()
-		q.set('y', String(Math.round(area?.scrollTop ?? 0)))
-		const url = `${pathname}?${q}`
-		guardarVolver({ url, nombre: 'Tablero de Dirección' }, volver)
-		navigate(url, { replace: true })
-		return (destino) => {
-			navigate(destino)
-			if (area) area.scrollTop = 0
-		}
+		navigate(`${pathname}?${q}`, { replace: true })
+		navigate(destino)
 	}
-	const capturarComision = d?.puede_capturar_comision && puede('plazas', 'read') ? (p) => salir('tablero')(`/plazas-servicios?plaza=${p.id_plaza}&comision=${p.id_servicio}`) : null
+	const capturarComision = d?.puede_capturar_comision && puede('plazas', 'read') ? (p) => salir(`/plazas-servicios?plaza=${p.id_plaza}&comision=${p.id_servicio}`) : null
 
 	// --- Ir al Tablero de Gerente de una plaza (null = no se puede: sin permiso o la persona no tiene asignada esa plaza y servicio, que es lo que
 	// ofrece el selector de la barra superior).
@@ -107,13 +97,12 @@ const TableroDireccion = () => {
 		const suya = asignado?.find?.((x) => x.id_plaza === p.id_plaza)?.servicios?.some((s) => s.id_servicio === p.id_servicio)
 		if (!puedeGerente || p.estado !== 'ok' || !suya) return null
 		return (seccion = '') => {
-			const ir = salir('direccion')
 			dispatch(setContexto({ id_plaza: p.id_plaza, id_servicio: p.id_servicio }))
 			const g = new URLSearchParams()
 			if (desde) { g.set('desde', desde); g.set('hasta', hasta) }
 			g.set('dias', String(dias.dias))
 			if (seccion) g.set('seccion', seccion)
-			ir(`/tablero/gerente?${g}`)
+			salir(`/tablero/gerente?${g}`)
 		}
 	}
 
@@ -165,7 +154,7 @@ const TableroDireccion = () => {
 
 	return (
 		<TemaSero>
-			<Box ref={caja} sx={estiloPagina}>
+			<Box sx={estiloPagina}>
 				<EncabezadoPagina eyebrow="Tableros · beta" titulo="Dirección" descripcion="Cuánta comisión se espera, qué plaza va bien o mal y si conviene más gente."
 					acciones={puede('tablero_direccion', 'export') && listas.length > 0 ? <Button variant="outlined" startIcon={<FileDownloadOutlinedIcon />} onClick={descargar} disabled={bajando || !t.actual}>{bajando ? 'Preparando…' : 'Descargar'}</Button> : null} />
 				{errorExcel && <Alert severity="error" sx={{ mb: 2 }} onClose={() => setErrorExcel('')}>{errorExcel}</Alert>}

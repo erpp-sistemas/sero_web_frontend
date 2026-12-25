@@ -296,7 +296,7 @@ const MenuLateral = ({ grupos, cargando, error, cerrado, onAlternar, esMovil, ab
 	// Igual que el menú anterior: se navega con la ruta tal como viene de la base.
 	const irA = (item) => {
 		if (!item.ruta || item.ruta === '#') return
-		navigate(item.ruta)
+		navigate(item.ruta, { state: { desdeMenu: true } }) // por el menú no hay "‹ Volver a…"
 		if (esMovil) onCerrarMovil()
 	}
 

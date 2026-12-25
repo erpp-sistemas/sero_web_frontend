@@ -8,6 +8,7 @@ import ArrowBackIcon from '@mui/icons-material/ArrowBack'
 import ErrorOutlineIcon from '@mui/icons-material/ErrorOutline'
 import LockOutlinedIcon from '@mui/icons-material/LockOutlined'
 import PlaceOutlinedIcon from '@mui/icons-material/PlaceOutlined'
+import useAnterior from '../../../hooks/useAnterior'
 import TemaSero from '../../../tema/TemaSero'
 import { colores, estiloPagina } from '../../../tema/nombres'
 import useMisPermisos from '../../../hooks/useMisPermisos'
@@ -35,6 +36,8 @@ const PESTANAS = [
 const FotosVisitas = () => {
 	const navigate = useNavigate()
 	const [busqueda, setBusqueda] = useSearchParams()
+	// Si arriba ya dice "‹ Volver a…" hacia ahí, no se repite el botón.
+	const vieneDeHoy = useAnterior().anterior?.pathname === '/operacion'
 	const { puede, cargando: cargandoPermisos, error: errorPermisos } = useMisPermisos()
 	const { plaza, servicio, proceso } = useContexto()
 	const contexto = useMemo(
@@ -158,7 +161,7 @@ const FotosVisitas = () => {
 					eyebrow="Operación · beta"
 					titulo="Fotos de las visitas"
 					descripcion="Completa las fotos de las visitas. Cada foto cuenta al subirla, también en Pagos Válidos y las fichas nuevas, y se puede deshacer."
-					acciones={puede('operacion', 'read') ? <Button variant="outlined" startIcon={<ArrowBackIcon />} onClick={() => navigate(conDias('/operacion', diasDeTexto(busqueda.get('dias'))))}>Hoy en campo</Button> : null}
+					acciones={puede('operacion', 'read') && !vieneDeHoy ? <Button variant="outlined" startIcon={<ArrowBackIcon />} onClick={() => navigate(conDias('/operacion', diasDeTexto(busqueda.get('dias'))), { state: { desdeMenu: true } })}>Hoy en campo</Button> : null}
 				/>
 				{contenido}
 			</Box>

@@ -11,7 +11,7 @@ import { RECORDATORIO_FOTOS, revisarMotivo } from '../componentes/ajustesFotos'
 import { mensajeDeError } from '../../../api/usuariosAdmin'
 import { mono } from './comun'
 
-export const Avance = ({ subida, onDetener, onCerrar }) => {
+export const Avance = ({ subida, onDetener, onCerrar, donde = '“Mis cargas”' }) => {
 	if (!subida) return null
 	return (
 		<Box sx={{ ...estiloTarjeta, p: RELLENO, mb: 2 }} aria-live="polite">
@@ -22,7 +22,7 @@ export const Avance = ({ subida, onDetener, onCerrar }) => {
 			</Typography>
 			<LinearProgress variant="determinate" value={subida.total ? (subida.hechas / subida.total) * 100 : 0} sx={{ height: 6, borderRadius: esquinas.pildora, bgcolor: colores.seleccion, '& .MuiLinearProgress-bar': { bgcolor: colores.marino } }} />
 			{!subida.enCurso && subida.hechas >= subida.total && (
-				<Typography sx={{ fontSize: letra.cuerpo, color: colores.exito, mt: 1 }}>Listo: las fotos ya cuentan en sus visitas. Si algo salió mal, usa “Deshacer carga” en “Mis cargas”.</Typography>
+				<Typography sx={{ fontSize: letra.cuerpo, color: colores.exito, mt: 1 }}>Listo: las fotos ya cuentan en sus visitas. Si algo salió mal, usa “Deshacer carga” en {donde}.</Typography>
 			)}
 			{subida.errores.slice(0, 5).map((x) => (
 				<Typography key={x.clave} sx={{ fontSize: letra.apoyo, color: colores.error, mt: 0.5 }}><Box component="span" sx={mono}>{x.nombre}</Box>: {x.texto}</Typography>
@@ -33,7 +33,7 @@ export const Avance = ({ subida, onDetener, onCerrar }) => {
 		</Box>
 	)
 }
-Avance.propTypes = { subida: PropTypes.object, onDetener: PropTypes.func.isRequired, onCerrar: PropTypes.func.isRequired }
+Avance.propTypes = { subida: PropTypes.object, onDetener: PropTypes.func.isRequired, onCerrar: PropTypes.func.isRequired, donde: PropTypes.string }
 
 // cantidad: fotos listas; comentarioObligatorio: texto que explica por qué se pide (o null); children: resumen de lo que sube.
 const BarraSubir = ({ cantidad, motivos, motivoPorDefecto, comentarioObligatorio, onSubir, ocupado, bloqueo, atajo, children }) => {

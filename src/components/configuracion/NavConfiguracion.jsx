@@ -19,13 +19,13 @@ const NavConfiguracion = ({ secciones }) => {
 			<Box sx={{ display: 'flex', alignItems: 'center', gap: 0.5, minWidth: 0 }}>
 				{/* Ícono en lugar del texto: así las seis secciones caben a 1024 px sin desplazarse. */}
 				<Tooltip title="Todas las opciones de Configuración">
-					<IconButton component={RouterLink} to="/configuracion" size="small" aria-label="Configuración" sx={{ color: colores.tinta }}>
+					<IconButton component={RouterLink} to="/configuracion" state={{ desdeMenu: true }} size="small" aria-label="Configuración" sx={{ color: colores.tinta }}>
 						<SettingsOutlinedIcon sx={{ fontSize: iconos.normal }} />
 					</IconButton>
 				</Tooltip>
 				<Tabs value={actual.seccion.clave} variant="scrollable" scrollButtons="auto" aria-label="Secciones de Configuración" sx={{ minHeight: 44, minWidth: 0, flex: 1 }}>
 					{secciones.map((s) => (
-						<Tab key={s.clave} value={s.clave} label={s.nombre} component={RouterLink} to={s.pantallas[0].ruta} sx={{ textTransform: 'none', fontSize: letra.apoyo, px: 1, minWidth: 0 }} />
+						<Tab key={s.clave} value={s.clave} label={s.nombre} component={RouterLink} to={s.pantallas[0].ruta} state={{ desdeMenu: true }} sx={{ textTransform: 'none', fontSize: letra.apoyo, px: 1, minWidth: 0 }} />
 					))}
 				</Tabs>
 			</Box>
@@ -38,6 +38,7 @@ const NavConfiguracion = ({ secciones }) => {
 								key={p.ruta}
 								component={RouterLink}
 								to={p.ruta}
+								state={{ desdeMenu: true }}
 								aria-current={activa ? 'page' : undefined}
 								sx={{
 									px: 1.25,

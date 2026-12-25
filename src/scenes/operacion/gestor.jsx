@@ -28,12 +28,15 @@ import { EncabezadoPagina, EstadoPantalla } from '../usuarios/componentes/comune
 import RutaVisitas from './componentes/RutaVisitas'
 import LimiteMapa from '../../components/mapa/LimiteMapa'
 import LineaTiempo from './componentes/LineaTiempo'
+import PanelFotos from '../../components/cuenta/PanelFotos'
+import PanelPosicion from '../../components/cuenta/PanelPosicion'
 import VisorFotos from './componentes/VisorFotos'
 import DialogoPendientes from './componentes/DialogoPendientes'
 import DialogoAjusteFoto from './componentes/DialogoAjusteFoto'
 import DialogoUbicacion from './componentes/DialogoUbicacion'
 import DialogoDeshacer from './componentes/DialogoDeshacer'
 import { FILTROS_VISITAS, filtroVisitas } from './componentes/filtrosVisitas'
+import useAnterior from '../../hooks/useAnterior'
 import { distanciaTexto, duracion, fechaLarga, hora, numero } from './componentes/utilidades'
 
 const CADA_MS = 2 * 60 * 1000
@@ -53,8 +56,18 @@ Enlace.propTypes = { children: PropTypes.node, onClick: PropTypes.func, etiqueta
 const DetalleGestor = () => {
 	const { id_usuario: idUsuario } = useParams()
 	const [busqueda, setBusqueda] = useSearchParams()
+	// Si arriba ya dice "‹ Volver a…" hacia ahí, no se repite el botón.
+	const vieneDeHoy = useAnterior().anterior?.pathname === '/operacion'
 	const fecha = busqueda.get('fecha') || undefined
 	const filtro = filtroVisitas(busqueda.get('filtro') || 'todas').clave
+	// Fotos y posición se corrigen en un panel, sin salir del detalle (?panel=fotos|posicion&cuenta=).
+	const panel = busqueda.get('panel') ?? ''
+	const cuentaPanel = busqueda.get('cuenta') ?? ''
+	const abrirPanel = (cual, cuenta) => setBusqueda((previa) => {
+		const p = new URLSearchParams(previa)
+		if (cual) { p.set('panel', cual); p.set('cuenta', cuenta) } else { p.delete('panel'); p.delete('cuenta') }
+		return p
+	}, { replace: true })
 	const navigate = useNavigate()
 	const { puede, cargando: cargandoPermisos, error: errorPermisos } = useMisPermisos()
 	const { plaza, servicio, proceso } = useContexto()
@@ -191,9 +204,11 @@ const DetalleGestor = () => {
 
 	const acciones = (
 		<>
-			<Button variant="outlined" startIcon={<ArrowBackIcon />} onClick={() => navigate(conDias('/operacion', diasDeTexto(busqueda.get('dias'))))}>
-				Hoy en campo
-			</Button>
+			{!vieneDeHoy && (
+				<Button variant="outlined" startIcon={<ArrowBackIcon />} onClick={() => navigate(conDias('/operacion', diasDeTexto(busqueda.get('dias'))), { state: { desdeMenu: true } })}>
+					Hoy en campo
+				</Button>
+			)}
 			{puedeVer && puede('operacion', 'export') && d && d.visitas.length > 0 && (
 				<Button variant="outlined" startIcon={<FileDownloadOutlinedIcon />} onClick={exportar} disabled={exportando}>
 					{exportando ? 'Exportando…' : filtro === 'todas' ? 'Exportar' : 'Exportar lo filtrado'}
@@ -330,7 +345,8 @@ const DetalleGestor = () => {
 									onMoverFoto={moverFoto}
 									puedeUbicacion={d.puede_ubicacion}
 									puedeCorregirPosicion={puede('predio_posicion', 'update')}
-									onVerCuenta={puede('operacion_fotos', 'read') ? (c) => navigate(`/operacion/fotos?cuenta=${encodeURIComponent(c)}`) : undefined}
+									onVerCuenta={puede('operacion_fotos', 'read') ? (c) => abrirPanel('fotos', c) : undefined}
+									onCorregirPosicion={(c) => abrirPanel('posicion', c)}
 									onUbicacion={(visita, accion) => setUbicacion({ visita, accion })}
 									onDeshacer={setDeshacer}
 								/>
@@ -378,6 +394,12 @@ const DetalleGestor = () => {
 					<DialogoDeshacer pedido={deshacer} contexto={contexto} motivos={d.motivos?.deshacer ?? []} onCerrar={() => setDeshacer(null)} onHecho={trasCambio} />
 					<DialogoUbicacion pedido={ubicacion} contexto={contexto} onCerrar={() => setUbicacion(null)} onHecho={(t) => { setUbicacion(null); trasCambio(t) }} />
 				</>
+			)}
+			{contexto && d && panel === 'fotos' && cuentaPanel && puede('operacion_fotos', 'read') && (
+				<PanelFotos key={cuentaPanel} cuenta={cuentaPanel} dia={d.fecha} idPlaza={contexto.idPlaza} idServicio={contexto.idServicio} idProceso={contexto.idProceso} onCerrar={() => abrirPanel('')} onCambio={cargar} />
+			)}
+			{contexto && panel === 'posicion' && cuentaPanel && puede('predio_posicion', 'read') && (
+				<PanelPosicion cuenta={cuentaPanel} idPlaza={contexto.idPlaza} idServicio={contexto.idServicio} onCerrar={() => abrirPanel('')} onCambio={cargar} />
 			)}
 			{contexto && (
 				<DialogoPendientes

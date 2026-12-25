@@ -1,4 +1,4 @@
-// S16: las secciones de la ficha (Resumen, Visitas y fotos, Adeudo, Pagos, Historial). Solo muestran; corregir abre su módulo.
+// S16: las secciones de la ficha (Resumen, Visitas y fotos, Adeudo, Pagos, Historial). Lo que se corrige se abre en un panel.
 import { useEffect, useRef, useState } from 'react'
 import PropTypes from 'prop-types'
 import { Link as RouterLink } from 'react-router-dom'
@@ -13,7 +13,6 @@ import { colores, esquinas, fuentes, letra } from '../../tema/nombres'
 import useColores from '../../tema/useColores'
 import { pesos } from '../../utils/dinero'
 import { ChipEstado, EsqueletoTabla, EstadoPantalla } from '../usuarios/componentes/comunes'
-import VisorFotos from '../operacion/componentes/VisorFotos'
 import { cuantos, fecha, hora, mesCorto, nombreMes } from './comun'
 
 const tnum = { fontFeatureSettings: '"tnum"' }
@@ -39,20 +38,30 @@ Enlace.propTypes = { to: PropTypes.string.isRequired, children: PropTypes.node }
 const chipVisita = (v) => (v.completa ? <ChipEstado tipo="exito">Completa</ChipEstado> : <ChipEstado tipo="advertencia">Incompleta</ChipEstado>)
 const chipPago = (p) => (p.valido ? <ChipEstado tipo="exito">Válido</ChipEstado> : <ChipEstado tipo="neutro">No cuenta</ChipEstado>)
 
+// Lo que escribió el gestor (solo llega con su permiso): tal cual, con su nombre y fecha.
+const Notas = ({ notas }) => notas.map((n) => (
+	<Box key={n.id} sx={{ mt: 0.75, pl: 1.25, borderLeft: `2px solid ${colores.borde}`, fontSize: letra.apoyo, color: colores.tinta, whiteSpace: 'pre-wrap', overflowWrap: 'anywhere' }}>
+		{(n.motivo_no_pago || n.otro_motivo) && <div><Box component="span" sx={{ color: colores.texto2 }}>Motivo de no pago: </Box>{[n.motivo_no_pago, n.otro_motivo].filter(Boolean).join(': ')}</div>}
+		{n.observaciones && <div><Box component="span" sx={{ color: colores.texto2 }}>Observaciones: </Box>{n.observaciones}</div>}
+		<Box sx={{ fontSize: letra.nota, color: colores.texto3 }}>{n.gestor} · {fecha(n.hora)} {hora(n.hora)}</Box>
+	</Box>
+))
+const notasDe = (observaciones, idVisita) => observaciones?.observaciones.filter((n) => n.id_visita === idVisita) ?? []
+
 // ---------------------------------------------------------------------------------------------------------------
 // Resumen: una sola línea de tiempo con visitas, pagos, asignaciones y correcciones.
-const eventos = ({ visitas, pagos, historial }) => [
-	...(visitas?.visitas ?? []).map((v) => ({ clave: `v-${v.id}`, cuando: v.hora, titulo: `Visita de ${v.gestor}`, detalle: [v.estatus_predio, v.tarea, v.falta ? `Falta: ${v.falta}` : null].filter(Boolean).join(' · '), chip: chipVisita(v) })),
+const eventos = ({ visitas, pagos, historial, observaciones }) => [
+	...(visitas?.visitas ?? []).map((v) => ({ notas: notasDe(observaciones, v.id), clave: `v-${v.id}`, cuando: v.hora, titulo: `Visita de ${v.gestor}`, detalle: [v.estatus_predio, v.tarea, v.falta ? `Falta: ${v.falta}` : null].filter(Boolean).join(' · '), chip: chipVisita(v) })),
 	...(pagos?.pagos ?? []).map((p) => ({ clave: `p-${p.id}`, cuando: p.fecha, titulo: p.monto === null ? 'Pago' : `Pago de ${pesos(p.monto)}`, detalle: p.motivo, chip: chipPago(p) })),
 	...(historial?.cambios ?? []).map((c) => ({ clave: c.clave, cuando: c.cuando, titulo: c.que, detalle: [c.quien, c.detalle].filter(Boolean).join(' · '), chip: null })),
 ].sort((a, b) => String(b.cuando).localeCompare(String(a.cuando)))
 
 const PASO = 15
-const LineaDeTiempo = ({ visitas, pagos, historial }) => {
+const LineaDeTiempo = ({ visitas, pagos, historial, observaciones }) => {
 	const [cuantas, setCuantas] = useState(PASO)
-	const fallas = [['las visitas', visitas], ['los pagos', pagos], ['el historial', historial]].filter(([, s]) => s.error)
-	if ([visitas, pagos, historial].some((s) => s.cargando)) return <EsqueletoTabla columnas={3} filas={5} />
-	const lista = eventos({ visitas: visitas.datos, pagos: pagos.datos, historial: historial.datos })
+	const fallas = [['las visitas', visitas], ['los pagos', pagos], ['el historial', historial], ['las observaciones', observaciones]].filter(([, s]) => s.error)
+	if ([visitas, pagos, historial, observaciones].some((s) => s.cargando)) return <EsqueletoTabla columnas={3} filas={5} />
+	const lista = eventos({ visitas: visitas.datos, pagos: pagos.datos, historial: historial.datos, observaciones: observaciones.datos })
 	return (
 		<>
 			{fallas.map(([que, s]) => (
@@ -68,6 +77,7 @@ const LineaDeTiempo = ({ visitas, pagos, historial }) => {
 						<Box sx={{ minWidth: 0 }}>
 							<Typography sx={{ color: colores.tinta, overflowWrap: 'anywhere' }}>{e.titulo}</Typography>
 							{e.detalle && <Typography sx={{ fontSize: letra.apoyo, color: colores.texto2 }}>{e.detalle}</Typography>}
+							{e.notas && <Notas notas={e.notas} />}
 						</Box>
 						<Box>{e.chip}</Box>
 					</Box>
@@ -77,7 +87,7 @@ const LineaDeTiempo = ({ visitas, pagos, historial }) => {
 		</>
 	)
 }
-LineaDeTiempo.propTypes = { visitas: PropTypes.object.isRequired, pagos: PropTypes.object.isRequired, historial: PropTypes.object.isRequired }
+LineaDeTiempo.propTypes = { visitas: PropTypes.object.isRequired, pagos: PropTypes.object.isRequired, historial: PropTypes.object.isRequired, observaciones: PropTypes.object.isRequired }
 
 const Datos = ({ ficha }) => {
 	const d = ficha.domicilio ?? {}
@@ -101,21 +111,24 @@ const Datos = ({ ficha }) => {
 }
 Datos.propTypes = { ficha: PropTypes.object.isRequired }
 
-export const Resumen = ({ ficha, visitas, pagos, historial }) => (
+export const Resumen = ({ ficha, visitas, pagos, historial, observaciones }) => (
 	<Box sx={{ display: 'grid', gridTemplateColumns: { xs: 'minmax(0, 1fr)', lg: 'minmax(0, 2fr) minmax(0, 1fr)' }, gap: 2, alignItems: 'start' }}>
 		<Tarjeta id="linea" titulo="Qué ha pasado" descripcion="Visitas, pagos, asignaciones y correcciones, lo más reciente primero.">
-			<LineaDeTiempo visitas={visitas} pagos={pagos} historial={historial} />
+			<LineaDeTiempo visitas={visitas} pagos={pagos} historial={historial} observaciones={observaciones} />
 		</Tarjeta>
 		<Tarjeta id="datos" titulo="Datos de la cuenta">
 			<Datos ficha={ficha} />
 		</Tarjeta>
 	</Box>
 )
-Resumen.propTypes = { ficha: PropTypes.object.isRequired, visitas: PropTypes.object.isRequired, pagos: PropTypes.object.isRequired, historial: PropTypes.object.isRequired }
+Resumen.propTypes = { ficha: PropTypes.object.isRequired, visitas: PropTypes.object.isRequired, pagos: PropTypes.object.isRequired, historial: PropTypes.object.isRequired, observaciones: PropTypes.object.isRequired }
 
 // ---------------------------------------------------------------------------------------------------------------
-export const Visitas = ({ seccion, cuenta, enlaceFotos }) => {
-	const [visor, setVisor] = useState(null) // { fotos, indice }
+// Lo que falta para que la visita esté completa (localizado: fachada, evidencia y ubicación; otro estatus: evidencia y ubicación).
+const FALTA = { 'foto de fachada': 'Le falta la fachada', 'foto de evidencia': 'Le falta la evidencia', 'ubicación': 'Le falta la ubicación' }
+const avisoFalta = (falta) => `${falta.split(', ').map((f) => FALTA[f] ?? `Le falta: ${f}`).join('. ')}.`
+
+export const Visitas = ({ seccion, observaciones, onVerFoto, onFotos }) => {
 	return (
 		<Estado seccion={seccion}>
 			{(d) => {
@@ -125,29 +138,30 @@ export const Visitas = ({ seccion, cuenta, enlaceFotos }) => {
 						{d.visitas.map((v) => (
 							<Tarjeta key={v.id} id={`visita-${v.id}`} titulo={`${fecha(v.hora)} · ${hora(v.hora)}`} descripcion={[v.gestor, v.proceso, v.tarea].filter(Boolean).join(' · ')} acciones={chipVisita(v)}>
 								<Typography sx={{ color: colores.tinta }}>{v.estatus_predio ?? 'Sin resultado capturado'}</Typography>
-								{v.falta && <Typography sx={{ fontSize: letra.apoyo, color: colores.aviso }}>Falta: {v.falta}.</Typography>}
+								{v.falta && <Typography sx={{ fontSize: letra.apoyo, color: colores.aviso }}>{avisoFalta(v.falta)}</Typography>}
+									<Notas notas={notasDe(observaciones.datos, v.id)} />
 								{v.fotos.length ? (
 									<Box sx={{ display: 'flex', flexWrap: 'wrap', gap: 1.5, mt: 1.5 }}>
 										{v.fotos.map((f, i) => (
-											<ButtonBase key={f.id} onClick={() => setVisor({ indice: i, fotos: v.fotos.map((x) => ({ ...x, tipo: x.nombre })) })} aria-label={`Ver la foto ${f.nombre} del ${fecha(v.hora)}`} sx={{ flexDirection: 'column', alignItems: 'flex-start', borderRadius: esquinas.control }}>
+											<ButtonBase key={f.id} onClick={() => onVerFoto(v, i)} aria-label={`Ver la foto ${f.nombre} del ${fecha(v.hora)}`} sx={{ flexDirection: 'column', alignItems: 'flex-start', borderRadius: esquinas.control }}>
 												<Box component="img" src={f.url} alt="" loading="lazy" sx={{ width: 132, height: 132, objectFit: 'cover', borderRadius: esquinas.control, border: `1px solid ${colores.linea}`, bgcolor: colores.banda }} />
 												<Box component="span" sx={{ fontSize: letra.nota, color: colores.texto2, mt: 0.5 }}>{f.tipo === 'fachada' ? 'Fachada' : f.tipo === 'evidencia' ? 'Evidencia' : f.nombre}{f.principal ? ' · Principal' : ''}</Box>
 											</ButtonBase>
 										))}
 									</Box>
 								) : <Typography sx={{ fontSize: letra.apoyo, color: colores.texto2, mt: 1 }}>Sin fotos.</Typography>}
+								{onFotos && <Button size="small" variant="outlined" onClick={() => onFotos(v)} aria-label={`Agregar o corregir las fotos del ${fecha(v.hora)}`} sx={{ mt: 1.5, minHeight: 32 }}>Agregar o corregir fotos</Button>}
 							</Tarjeta>
 						))}
+						{observaciones.error && <Typography role="alert" sx={{ fontSize: letra.apoyo, color: colores.error }}>No se pudieron cargar las observaciones. <ButtonBase onClick={observaciones.reintentar} sx={{ font: 'inherit', fontWeight: 500, textDecoration: 'underline' }}>Reintentar</ButtonBase></Typography>}
 						{d.mas > 0 && <Typography sx={{ color: colores.texto2, fontSize: letra.apoyo }}>Se muestran las {d.visitas.length} más recientes de {d.total} visitas.</Typography>}
-						{enlaceFotos && <Box><Enlace to={enlaceFotos}>Corregir fotos</Enlace></Box>}
-						<VisorFotos abierto={Boolean(visor)} fotos={visor?.fotos ?? []} indice={visor?.indice ?? 0} cuenta={cuenta} onCambiar={(indice) => setVisor((x) => ({ ...x, indice }))} onCerrar={() => setVisor(null)} />
 					</Box>
 				)
 			}}
 		</Estado>
 	)
 }
-Visitas.propTypes = { seccion: PropTypes.object.isRequired, cuenta: PropTypes.string.isRequired, enlaceFotos: PropTypes.string }
+Visitas.propTypes = { seccion: PropTypes.object.isRequired, observaciones: PropTypes.object.isRequired, onVerFoto: PropTypes.func.isRequired, onFotos: PropTypes.func }
 
 // ---------------------------------------------------------------------------------------------------------------
 const GraficaAdeudo = ({ meses }) => {
@@ -209,7 +223,7 @@ export const Adeudo = ({ seccion, verDinero }) => {
 Adeudo.propTypes = { seccion: PropTypes.object.isRequired, verDinero: PropTypes.bool }
 
 // ---------------------------------------------------------------------------------------------------------------
-export const Pagos = ({ seccion, verDinero, selector, enlacePagos }) => (
+export const Pagos = ({ seccion, verDinero, selector, enlacePagos, onPago }) => (
 	<Tarjeta id="pagos" titulo="Pagos de los últimos 12 meses" descripcion="Válido: se pagó dentro de los días elegidos después de una visita. Es el mismo cálculo de Pagos válidos (beta)." acciones={selector}>
 		<Estado seccion={seccion}>
 			{(d) => {
@@ -221,7 +235,7 @@ export const Pagos = ({ seccion, verDinero, selector, enlacePagos }) => (
 						</Typography>
 						<TableContainer sx={tablaAlFinal}>
 							<Table size="small" aria-label="Pagos" sx={{ '& td, & th': { px: { xs: 1, sm: 2 } } }}>
-								<TableHead><TableRow><TableCell>Fecha</TableCell>{verDinero && <TableCell sx={derecha}>Monto</TableCell>}<TableCell>¿Cuenta?</TableCell><TableCell sx={soloAncha}>Por qué</TableCell><TableCell sx={soloAncha}>Periodo pagado</TableCell></TableRow></TableHead>
+								<TableHead><TableRow><TableCell>Fecha</TableCell>{verDinero && <TableCell sx={derecha}>Monto</TableCell>}<TableCell>¿Cuenta?</TableCell><TableCell sx={soloAncha}>Por qué</TableCell><TableCell sx={soloAncha}>Periodo pagado</TableCell><TableCell /></TableRow></TableHead>
 								<TableBody>
 									{d.pagos.map((p) => (
 										<TableRow key={p.id}>
@@ -234,6 +248,7 @@ export const Pagos = ({ seccion, verDinero, selector, enlacePagos }) => (
 											</TableCell>
 											<TableCell sx={{ ...soloAncha, minWidth: 220 }}>{p.motivo}{p.gestor && <Box sx={{ fontSize: letra.nota, color: colores.texto3 }}>Gestor: {p.gestor}</Box>}</TableCell>
 											<TableCell sx={{ ...soloAncha, color: colores.texto2 }}>{p.periodo ?? '—'}</TableCell>
+											<TableCell align="right"><Button size="small" onClick={() => onPago(p)} aria-label={`Ver por qué del pago del ${fecha(p.fecha)}`} sx={{ whiteSpace: 'nowrap', minHeight: 32 }}>Ver por qué</Button></TableCell>
 										</TableRow>
 									))}
 								</TableBody>
@@ -246,7 +261,7 @@ export const Pagos = ({ seccion, verDinero, selector, enlacePagos }) => (
 		{enlacePagos && <Box sx={{ mt: 1.5 }}><Enlace to={enlacePagos}>Revisar en Pagos válidos (beta)</Enlace></Box>}
 	</Tarjeta>
 )
-Pagos.propTypes = { seccion: PropTypes.object.isRequired, verDinero: PropTypes.bool, selector: PropTypes.node, enlacePagos: PropTypes.string }
+Pagos.propTypes = { seccion: PropTypes.object.isRequired, verDinero: PropTypes.bool, selector: PropTypes.node, enlacePagos: PropTypes.string, onPago: PropTypes.func.isRequired }
 
 export const Historial = ({ seccion }) => (
 	<Tarjeta id="historial" titulo="Historial" descripcion="Quién la ha tenido asignada y los cambios de fotos, ubicación de las visitas y posición del predio.">

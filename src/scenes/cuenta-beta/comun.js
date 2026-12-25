@@ -16,7 +16,7 @@ export const ESTADO_POSICION = {
 	fuera_del_area: { texto: 'Posición fuera del municipio', tipo: 'error', explica: 'El punto del predio está lejos del municipio: seguramente está mal.' },
 }
 
-// { datos, error, estado, cargando, reintentar } de una petición; `clave` null = todavía no se pide. Las respuestas viejas se descartan.
+// { datos, error, estado, cargando, reintentar, recargar } de una petición (`recargar` vuelve a pedir sin vaciar lo que se ve); `clave` null = todavía no se pide. Las respuestas viejas se descartan.
 export const useSeccion = (clave, pedir) => {
 	const [r, setR] = useState({ clave: null })
 	const [intento, setIntento] = useState(0)
@@ -33,6 +33,7 @@ export const useSeccion = (clave, pedir) => {
 		setR({ clave: null })
 		setIntento((n) => n + 1)
 	}, [])
+	const recargar = useCallback(() => setIntento((n) => n + 1), [])
 	const actual = r.clave === clave ? r : {}
-	return { datos: actual.datos ?? null, error: actual.error ?? '', estado: actual.estado ?? null, codigo: actual.codigo ?? null, cargando: Boolean(clave) && !actual.datos && !actual.error, reintentar }
+	return { datos: actual.datos ?? null, error: actual.error ?? '', estado: actual.estado ?? null, codigo: actual.codigo ?? null, cargando: Boolean(clave) && !actual.datos && !actual.error, reintentar, recargar }
 }

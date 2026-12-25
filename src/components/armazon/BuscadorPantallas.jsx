@@ -107,16 +107,17 @@ const BuscadorPantallas = ({ pantallas }) => {
 		setElegido({ clave: null, destino: 0 })
 		if (lista.current) lista.current.scrollTop = 0
 	}
-	const irA = (ruta) => {
+	// Ir a una pantalla es como ir por el menú; abrir una cuenta recuerda de dónde vienes ("‹ Volver a…").
+	const irA = (ruta, opciones) => {
 		cerrar()
-		navigate(ruta)
+		navigate(ruta, opciones)
 	}
 	const abrirCuenta = (cuenta, clave) => irA(rutaDeCuenta(clave, {
 		cuenta, idPlaza: plaza.id_plaza, idServicio: servicio.id_servicio, procesos: (servicio.procesos ?? []).map((p) => p.id_proceso),
 		periodo: cuentas.periodo, abierta: location.pathname === '/pagos-validos-beta' ? location.search : null,
 	}))
 	const abrirRenglon = (r, d = destino) => {
-		if (r.pantalla) irA(r.pantalla.ruta)
+		if (r.pantalla) irA(r.pantalla.ruta, { state: { desdeMenu: true } })
 		else if (destinos[d]) abrirCuenta(r.cuenta, destinos[d].clave)
 	}
 

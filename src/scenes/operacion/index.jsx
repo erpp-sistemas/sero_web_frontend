@@ -281,7 +281,7 @@ const Operacion = () => {
 		<>
 			<SelectorVista
 				actual="hoy"
-				vistas={[{ clave: 'hoy', texto: 'Hoy' }, { clave: 'desempeno', texto: 'Desempeño', onClick: () => navigate(conDias('/operacion/desempeno', dias.dias)) }]}
+				vistas={[{ clave: 'hoy', texto: 'Hoy' }, { clave: 'desempeno', texto: 'Desempeño', onClick: () => navigate(conDias('/operacion/desempeno', dias.dias), { state: { desdeMenu: true } }) }]}
 			/>
 			{puede('operacion_fotos', 'read') && (
 				<Button variant="outlined" onClick={() => navigate(conDias('/operacion/fotos', dias.dias))}>

@@ -1,6 +1,7 @@
 // S05-H5.16-b Fotos de las visitas › Una por una: buscas la cuenta y ves sus visitas con sus fotos. Agregar deja las fotos
 // "por subir" (se suben juntas, como una carga que se puede deshacer); reemplazar, cambiar tipo, ocultar, mover y "Hacer
 // principal" se aplican al momento, igual que en el detalle del gestor, con su historial y "Deshacer".
+// Con `dia` o `soloEsta` es la misma pantalla dentro de un panel: la cuenta queda fija (y con `dia`, también la fecha de las visitas).
 import { useCallback, useEffect, useRef, useState } from 'react'
 import PropTypes from 'prop-types'
 import { Alert, Autocomplete, Box, Button, IconButton, Skeleton, TextField, Typography } from '@mui/material'
@@ -62,7 +63,8 @@ FilaTipo.propTypes = {
 	onVerFoto: PropTypes.func.isRequired, onAjustar: PropTypes.func.isRequired, onMover: PropTypes.func, onAgregar: PropTypes.func.isRequired, onQuitar: PropTypes.func.isRequired, onDeshacer: PropTypes.func,
 }
 
-const UnaPorUna = ({ contexto, datosCargas, carga, cuenta, onCuenta, activa = true }) => {
+const UnaPorUna = ({ contexto, datosCargas, carga, cuenta, onCuenta, activa = true, dia = null, soloEsta = false, onCambio, onPendientes }) => {
+	const fija = Boolean(dia) || soloEsta // dentro de un panel: sin buscador ni cambiar de cuenta
 	const [menuAbierto, setMenuAbierto] = useState(false) // la lista de cuentas no se queda abierta al cambiar de pestaña
 	const [texto, setTexto] = useState(cuenta)
 	const [opciones, setOpciones] = useState([])
@@ -85,14 +87,14 @@ const UnaPorUna = ({ contexto, datosCargas, carga, cuenta, onCuenta, activa = tr
 		if (!silencioso) { setDatos(null); setCargando(true) }
 		setError('')
 		try {
-			const { data } = await operacionFotosCuentaRequest(contexto, c)
+			const { data } = await operacionFotosCuentaRequest(contexto, c, dia ?? undefined)
 			if (vigente.current === c) setDatos(data)
 		} catch (e) {
 			if (vigente.current === c) setError(mensajeDeError(e, 'No se pudo buscar la cuenta.'))
 		} finally {
 			if (vigente.current === c) setCargando(false)
 		}
-	}, [contexto])
+	}, [contexto, dia])
 
 	// Si la dirección trae ?cuenta= (desde el detalle del gestor o Posiciones), se busca al entrar.
 	useEffect(() => {
@@ -102,7 +104,7 @@ const UnaPorUna = ({ contexto, datosCargas, carga, cuenta, onCuenta, activa = tr
 	// Autocompletado desde el cuarto carácter.
 	useEffect(() => {
 		const q = texto.trim()
-		if (q.length < 4) { setOpciones([]); return undefined }
+		if (fija || q.length < 4) { setOpciones([]); return undefined }
 		const t = setTimeout(async () => {
 			try {
 				const { data } = await operacionCuentasFotosRequest(contexto, q)
@@ -112,7 +114,7 @@ const UnaPorUna = ({ contexto, datosCargas, carga, cuenta, onCuenta, activa = tr
 			}
 		}, 250)
 		return () => clearTimeout(t)
-	}, [texto, contexto])
+	}, [texto, contexto, fija])
 
 	const elegir = (valor) => {
 		const c = String(valor ?? '').trim()
@@ -154,6 +156,7 @@ const UnaPorUna = ({ contexto, datosCargas, carga, cuenta, onCuenta, activa = tr
 		const hechas = await carga.subir({ forma: 'una', motivo, comentario, items: porSubir })
 		setPorSubir((l) => l.filter((x) => { if (hechas.has(x.clave)) URL.revokeObjectURL(x.url); return !hechas.has(x.clave) }))
 		recargar()
+		if (hechas.size) onCambio?.()
 	}
 
 	const trasCambio = (texto_) => {
@@ -161,6 +164,7 @@ const UnaPorUna = ({ contexto, datosCargas, carga, cuenta, onCuenta, activa = tr
 		setDeshacer(null)
 		setAviso({ tipo: 'success', texto: texto_ })
 		recargar()
+		onCambio?.()
 	}
 	const contextoDe = (v) => ({ ...contexto, idProceso: v.id_proceso })
 	const mover = (visita) => async (foto, lugar, principal) => {
@@ -176,10 +180,11 @@ const UnaPorUna = ({ contexto, datosCargas, carga, cuenta, onCuenta, activa = tr
 	const permisos = datos?.puede_fotos
 	const listas = porSubir.length
 	const cuentasPorSubir = new Set(porSubir.map((x) => x.cuenta)).size
+	useEffect(() => { onPendientes?.(listas) }, [listas, onPendientes])
 
 	return (
 		<Box>
-			<Box component="form" onSubmit={(e) => { e.preventDefault(); elegir(texto) }} sx={{ ...estiloTarjeta, p: RELLENO, display: 'flex', gap: 1.5, alignItems: 'flex-end', flexWrap: 'wrap', mb: 2 }}>
+			{!fija && <Box component="form" onSubmit={(e) => { e.preventDefault(); elegir(texto) }} sx={{ ...estiloTarjeta, p: RELLENO, display: 'flex', gap: 1.5, alignItems: 'flex-end', flexWrap: 'wrap', mb: 2 }}>
 				<Autocomplete
 					freeSolo
 					open={menuAbierto && activa && opciones.length > 0}
@@ -203,10 +208,10 @@ const UnaPorUna = ({ contexto, datosCargas, carga, cuenta, onCuenta, activa = tr
 					renderInput={(p) => <TextField {...p} label="Cuenta (ej. 101-1-338080)" />}
 				/>
 				<Button type="submit" variant={listas ? 'outlined' : 'contained'} startIcon={<SearchIcon />} disabled={!texto.trim() || cargando}>Buscar</Button>
-			</Box>
+			</Box>}
 
 			{aviso && <Alert severity={aviso.tipo} onClose={() => setAviso(null)} sx={{ mb: 2 }}>{aviso.texto}</Alert>}
-			<Avance subida={carga.subida} onDetener={carga.detener} onCerrar={carga.limpiar} />
+			<Avance subida={carga.subida} onDetener={carga.detener} onCerrar={carga.limpiar} donde={fija ? '“Tus cargas de esta cuenta”, abajo' : undefined} />
 			<input ref={inputRef} type="file" hidden multiple accept={ACEPTA} onChange={tomar} aria-label="Fotos para agregar" />
 
 			{cargando && (
@@ -221,7 +226,7 @@ const UnaPorUna = ({ contexto, datosCargas, carga, cuenta, onCuenta, activa = tr
 			)}
 			{datos && !cargando && (
 				<>
-					<Box sx={{ mt: 3, mb: 1 }}>
+					<Box sx={{ mt: 3, mb: 1, display: fija ? 'none' : 'block' }}>
 						<Typography component="h2" sx={{ ...mono, fontSize: letra.subtitulo, fontWeight: 500, color: colores.tinta }}>{datos.cuenta}</Typography>
 						{datos.direccion && <Typography sx={{ fontSize: letra.apoyo, color: colores.texto3 }}>{datos.direccion}</Typography>}
 					</Box>
@@ -229,7 +234,7 @@ const UnaPorUna = ({ contexto, datosCargas, carga, cuenta, onCuenta, activa = tr
 					{datos.visitas.length === 0 ? (
 						<EstadoPantalla
 							icono={SearchIcon}
-							titulo={datos.existe ? 'Esta cuenta no tiene visitas tuyas en este servicio' : 'No encontramos esa cuenta'}
+							titulo={datos.existe ? (dia ? 'No puedes cambiar las fotos de esta visita' : 'Esta cuenta no tiene visitas tuyas en este servicio') : 'No encontramos esa cuenta'}
 							descripcion={datos.existe ? 'Revisa el servicio elegido en el selector. Las fotos solo se pueden agregar a una visita.' : 'Revisa la cuenta; escribe al menos 4 caracteres y elígela de la lista.'}
 						/>
 					) : (
@@ -289,7 +294,7 @@ const UnaPorUna = ({ contexto, datosCargas, carga, cuenta, onCuenta, activa = tr
 				onSubir={subir}
 			>
 				<Typography sx={{ fontSize: letra.apoyo, color: colores.texto2, mb: 1.5 }}>
-					{listas} {listas === 1 ? 'foto' : 'fotos'} por subir de {cuentasPorSubir} {cuentasPorSubir === 1 ? 'cuenta' : 'cuentas'}. Puedes buscar otra cuenta y agregar más antes de subir.
+					{listas} {listas === 1 ? 'foto' : 'fotos'} por subir{fija ? ` a la cuenta ${cuenta}.` : ` de ${cuentasPorSubir} ${cuentasPorSubir === 1 ? 'cuenta' : 'cuentas'}. Puedes buscar otra cuenta y agregar más antes de subir.`}
 				</Typography>
 			</BarraSubir>
 
@@ -329,6 +334,10 @@ UnaPorUna.propTypes = {
 	cuenta: PropTypes.string,
 	onCuenta: PropTypes.func.isRequired,
 	activa: PropTypes.bool,
+	dia: PropTypes.string,
+	soloEsta: PropTypes.bool,
+	onCambio: PropTypes.func,
+	onPendientes: PropTypes.func,
 }
 
 export default UnaPorUna

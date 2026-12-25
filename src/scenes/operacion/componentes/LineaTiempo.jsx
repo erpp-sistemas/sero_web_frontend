@@ -3,8 +3,7 @@
 // cambian si una visita cuenta para pagos válidos. S05-H5.3: fotos con su origen (FotosVisita). S05-H5.13: historial de cambios con "Deshacer".
 import { useEffect, useRef } from 'react'
 import PropTypes from 'prop-types'
-import { Link as RouterLink } from 'react-router-dom'
-import { Box, Button, Link, Typography } from '@mui/material'
+import { Box, Button, Typography } from '@mui/material'
 import ScheduleIcon from '@mui/icons-material/Schedule'
 import { colores, esquinas, fuentes, iconos, letra } from '../../../tema/nombres'
 import { ChipEstado } from '../../usuarios/componentes/comunes'
@@ -75,7 +74,7 @@ const TEXTO_POSICION = {
 	sin_posicion: () => 'El predio no tiene posición en el padrón',
 	fuera_del_area: () => 'Posición del predio fuera del área de la plaza',
 }
-const PosicionNoConfiable = ({ visita, puede }) => {
+const PosicionNoConfiable = ({ visita, puede, onCorregir }) => {
 	const texto = TEXTO_POSICION[visita.posicion_predio]
 	if (!texto) return null
 	return (
@@ -84,22 +83,17 @@ const PosicionNoConfiable = ({ visita, puede }) => {
 			{puede && visita.cuenta && (
 				<>
 					{' · '}
-					<Link
-						component={RouterLink}
-						to={`/operacion/posiciones?vista=buscar&cuenta=${encodeURIComponent(visita.cuenta)}`}
-						onClick={(e) => e.stopPropagation()}
-						sx={{ fontSize: letra.nota, display: 'inline-block', py: '6px' }}
-					>
-						Corregir posición ›
-					</Link>
+					<Button size="small" onClick={(e) => { e.stopPropagation(); onCorregir(visita.cuenta) }} sx={{ fontSize: letra.nota, height: 26, px: 0.75 }} aria-label={`Corregir la posición del predio de la cuenta ${visita.cuenta}`}>
+						Corregir posición
+					</Button>
 				</>
 			)}
 		</Typography>
 	)
 }
-PosicionNoConfiable.propTypes = { visita: PropTypes.object.isRequired, puede: PropTypes.bool }
+PosicionNoConfiable.propTypes = { visita: PropTypes.object.isRequired, puede: PropTypes.bool, onCorregir: PropTypes.func.isRequired }
 
-const LineaTiempo = ({ visitas, reglas, seleccionada, onElegir, onVerFoto, puedeFotos, onAjustar, puedeUbicacion, onUbicacion, onDeshacer, puedeCorregirPosicion = false, onMoverFoto, onVerCuenta }) => {
+const LineaTiempo = ({ visitas, reglas, seleccionada, onElegir, onVerFoto, puedeFotos, onAjustar, puedeUbicacion, onUbicacion, onDeshacer, puedeCorregirPosicion = false, onCorregirPosicion, onMoverFoto, onVerCuenta }) => {
 	const filas = useRef(new Map())
 
 	// Al elegir un punto en el mapa, la fila se muestra.
@@ -147,7 +141,7 @@ const LineaTiempo = ({ visitas, reglas, seleccionada, onElegir, onVerFoto, puede
 									<ChipResultado visita={v} />
 									<EnlaceFicha cuenta={v.cuenta} />
 									{onVerCuenta && (
-										<Button size="small" onClick={(e) => { e.stopPropagation(); onVerCuenta(v.cuenta) }} sx={{ height: 26, fontSize: letra.nota, px: 0.75 }} aria-label={`Ver las fotos de la cuenta ${v.cuenta}`}>Fotos de la cuenta ›</Button>
+										<Button size="small" onClick={(e) => { e.stopPropagation(); onVerCuenta(v.cuenta) }} sx={{ height: 26, fontSize: letra.nota, px: 0.75 }} aria-label={`Ver las fotos de la cuenta ${v.cuenta}`}>Fotos de la cuenta</Button>
 									)}
 									{v.metros_desde_anterior !== null && (
 										<Typography sx={{ fontSize: letra.nota, color: colores.texto3 }}>
@@ -177,7 +171,7 @@ const LineaTiempo = ({ visitas, reglas, seleccionada, onElegir, onVerFoto, puede
 										Domicilio: {v.domicilio}{v.metros_domicilio !== null && !v.lejos_domicilio && (v.posicion_predio ?? 'con_posicion') === 'con_posicion' ? ` (la visita quedó a ${distanciaTexto(v.metros_domicilio).replace('≈ ', '')})` : ''}
 									</Typography>
 								)}
-								<PosicionNoConfiable visita={v} puede={puedeCorregirPosicion} />
+								<PosicionNoConfiable visita={v} puede={puedeCorregirPosicion} onCorregir={onCorregirPosicion} />
 								<UbicacionVisita visita={v} puede={puedeUbicacion} onPedir={onUbicacion} />
 								<HistorialCambios cambios={v.cambios} onDeshacer={(c) => onDeshacer({ cambio: c, cuenta: v.cuenta })} />
 							</Box>
@@ -202,6 +196,7 @@ LineaTiempo.propTypes = {
 	onAjustar: PropTypes.func.isRequired,
 	puedeUbicacion: PropTypes.object,
 	puedeCorregirPosicion: PropTypes.bool,
+	onCorregirPosicion: PropTypes.func,
 	onVerCuenta: PropTypes.func,
 	onMoverFoto: PropTypes.func,
 	onUbicacion: PropTypes.func,

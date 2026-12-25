@@ -225,7 +225,7 @@ const Desempeno = () => {
 		<>
 			<SelectorVista
 				actual="desempeno"
-				vistas={[{ clave: 'hoy', texto: 'Hoy', onClick: () => navigate(conDias('/operacion', dias.dias)) }, { clave: 'desempeno', texto: 'Desempeño' }]}
+				vistas={[{ clave: 'hoy', texto: 'Hoy', onClick: () => navigate(conDias('/operacion', dias.dias), { state: { desdeMenu: true } }) }, { clave: 'desempeno', texto: 'Desempeño' }]}
 			/>
 			{puede('operacion', 'export') && (
 				<Button variant="outlined" startIcon={<FileDownloadOutlinedIcon />} onClick={exportar} disabled={!d || (!p && !dias.error) || exportando}>

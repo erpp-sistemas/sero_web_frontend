@@ -59,7 +59,7 @@ export const operacionCuentasFotosRequest = (ctx, q, filtros = {}) => axios.get(
 export const operacionGestoresFotosRequest = (ctx) => axios.get('/operacion/fotos/gestores', { params: params(ctx) })
 // S05-H5.16-c/d: a qué visita va cada foto. archivos: [{ i, nombre, tamano, sha256, cuenta?, tipo?, dia?, id_gestion? }]
 export const operacionResolverFotosRequest = (ctx, archivos, extra = {}) => axios.post('/operacion/fotos/resolver', { archivos, ...extra }, { params: params(ctx), timeout: 180000 })
-export const operacionFotosCuentaRequest = (ctx, cuenta) => axios.get(`/operacion/fotos/cuenta/${encodeURIComponent(cuenta)}`, { params: params(ctx), timeout: 60000 })
+export const operacionFotosCuentaRequest = (ctx, cuenta, dia) => axios.get(`/operacion/fotos/cuenta/${encodeURIComponent(cuenta)}`, { params: { ...params(ctx), dia }, timeout: 60000 })
 export const operacionCrearCargaRequest = (ctx, cuerpo) => axios.post('/operacion/fotos/cargas', cuerpo, { params: params(ctx), timeout: 120000 })
 export const operacionSubirFotoCargaRequest = (ctx, idCarga, n, blob) =>
 	axios.put(`/operacion/fotos/cargas/${encodeURIComponent(idCarga)}/archivos/${encodeURIComponent(n)}`, blob, {
@@ -67,7 +67,7 @@ export const operacionSubirFotoCargaRequest = (ctx, idCarga, n, blob) =>
 		headers: { 'Content-Type': blob.type || 'application/octet-stream' },
 		timeout: 180000,
 	})
-export const operacionMisCargasRequest = (ctx) => axios.get('/operacion/fotos/cargas', { params: params(ctx) })
+export const operacionMisCargasRequest = (ctx, cuenta) => axios.get('/operacion/fotos/cargas', { params: { ...params(ctx), cuenta } })
 export const operacionCancelarCargaRequest = (ctx, idCarga) => axios.post(`/operacion/fotos/cargas/${encodeURIComponent(idCarga)}/cancelar`, {}, { params: params(ctx) })
 export const operacionCargasPorAprobarRequest = (ctx) => axios.get('/operacion/fotos/cargas/por-aprobar', { params: params(ctx) })
 export const operacionFotosCargaRequest = (ctx, idCarga) => axios.get(`/operacion/fotos/cargas/${encodeURIComponent(idCarga)}/fotos`, { params: params(ctx) })

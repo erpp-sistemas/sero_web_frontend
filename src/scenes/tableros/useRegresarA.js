@@ -2,7 +2,7 @@
 // de otro tablero (?seccion=). Espera a que haya alto suficiente y sigue acomodando mientras carga lo de arriba; si la persona ya se mueve
 // sola, se deja en paz. quitar() borra el parámetro de la dirección: solo se usa una vez.
 import { useEffect, useRef } from 'react'
-import { areaDePagina } from '../../hooks/volverTablero'
+import { areaDePagina } from '../../hooks/camino'
 
 const useRegresarA = ({ y = 0, seccion = '', margen = 0 }, quitar) => {
 	const caja = useRef(null)

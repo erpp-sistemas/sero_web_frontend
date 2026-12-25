@@ -14,7 +14,7 @@ import { colores, fuentes } from '../../tema/nombres'
 import MenuLateral from './MenuLateral'
 import BarraSuperior from './BarraSuperior'
 import { guardarCompacto, leerCompacto } from './menuPersona' // S13-2a
-import VolverTablero from './VolverTablero' // S08
+import Volver from './Volver' // regla general del camino de vuelta
 import SidebarMap from '../../scenes/global/SidebarMap'
 import useMenusUsuario from '../../hooks/useMenusUsuario'
 import useMisPermisos from '../../hooks/useMisPermisos'
@@ -161,7 +161,7 @@ const Armazon = ({ children }) => {
 							</TemaSero>
 						)}
 						<TemaSero>
-							<VolverTablero />
+							<Volver />
 						</TemaSero>
 						<ContextoPantallas.Provider value={contexto}>{soloMia && location.pathname !== MIA ? <Navigate to={MIA} replace /> : children}</ContextoPantallas.Provider>
 					</Hoja>

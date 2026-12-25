@@ -10,6 +10,7 @@ import FileDownloadOutlinedIcon from '@mui/icons-material/FileDownloadOutlined'
 import ErrorOutlineIcon from '@mui/icons-material/ErrorOutline'
 import LockOutlinedIcon from '@mui/icons-material/LockOutlined'
 import PlaceOutlinedIcon from '@mui/icons-material/PlaceOutlined'
+import useAnterior from '../../hooks/useAnterior'
 import TemaSero from '../../tema/TemaSero'
 import { colores, esquinas, estiloPagina, letra } from '../../tema/nombres'
 import { Pill, Tarjeta } from '../../components/piezas'
@@ -56,6 +57,8 @@ const Descargas = () => {
 	const navigate = useNavigate()
 	// S08: ?desde= y ?hasta= llegan puestos desde el tablero de Gerente; ?dias= solo se lleva de regreso a Hoy en campo.
 	const [busqueda] = useSearchParams()
+	// Si arriba ya dice "‹ Volver a…" hacia ahí, no se repite el botón.
+	const vieneDeHoy = useAnterior().anterior?.pathname === '/operacion'
 	const fechaUrl = (k) => (/^20\d{2}-\d{2}-\d{2}$/.test(busqueda.get(k) ?? '') ? busqueda.get(k) : null)
 	const { puede, cargando: cargandoPermisos, error: errorPermisos } = useMisPermisos()
 	const { plaza, servicio, proceso } = useContexto()
@@ -286,7 +289,7 @@ const Descargas = () => {
 					eyebrow="Operación · beta"
 					titulo="Descargar gestiones"
 					descripcion="Todas las gestiones de un periodo, con cada campo del formulario y el estado de sus fotos."
-					acciones={<Button variant="outlined" startIcon={<ArrowBackIcon />} onClick={() => navigate(conDias('/operacion', diasDeTexto(busqueda.get('dias'))))}>Hoy en campo</Button>}
+					acciones={vieneDeHoy ? null : <Button variant="outlined" startIcon={<ArrowBackIcon />} onClick={() => navigate(conDias('/operacion', diasDeTexto(busqueda.get('dias'))), { state: { desdeMenu: true } })}>Hoy en campo</Button>}
 				/>
 				{contenido}
 			</Box>

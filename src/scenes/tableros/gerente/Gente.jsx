@@ -27,7 +27,7 @@ const Titulo = ({ children, que, equipo, antes }) => (
 )
 Titulo.propTypes = { children: PropTypes.node.isRequired, que: PropTypes.string.isRequired, equipo: PropTypes.string, antes: PropTypes.string }
 
-const Gente = ({ d, filtro, onFiltro, todos, onTodos, inactivos, onInactivos, verGestor, verUsuarios }) => {
+const Gente = ({ d, filtro, onFiltro, todos, onTodos, inactivos, onInactivos, verGestor, verUsuarios, verPersona }) => {
 	const cuantos = (g) => d.gestores.filter((x) => x.grupo === g).length
 	const lista = filtro ? d.gestores.filter((g) => g.grupo === filtro) : d.gestores
 	// Quien no visitó en el periodo no tiene nada que comparar: va plegado al final.
@@ -107,7 +107,7 @@ const Gente = ({ d, filtro, onFiltro, todos, onTodos, inactivos, onInactivos, ve
 								<Box component="ul" sx={{ m: 0, pl: 2.75, listStyle: 'none', fontSize: letra.apoyo, color: colores.tinta }}>
 									{sinVisitas.map((g) => (
 										<Box component="li" key={g.id_usuario} sx={{ display: 'flex', flexWrap: 'wrap', columnGap: 1.5, alignItems: 'center', minHeight: 32 }}>
-											{verUsuarios ? <Accion onClick={() => verUsuarios(g.id_usuario)} aria-label={`Revisar la asignación de ${g.nombre}`} sx={{ mx: 0, px: 0 }}>{g.nombre}</Accion> : <span>{g.nombre}</span>}
+											{verPersona ? <Accion onClick={() => verPersona(g.id_usuario)} aria-label={`Revisar la asignación de ${g.nombre}`} sx={{ mx: 0, px: 0 }}>{g.nombre}</Accion> : <span>{g.nombre}</span>}
 											{g.coordinador && <Box component="span" sx={{ color: colores.texto2 }}>Coordinación: {g.coordinador}</Box>}
 										</Box>
 									))}
@@ -125,6 +125,6 @@ const Gente = ({ d, filtro, onFiltro, todos, onTodos, inactivos, onInactivos, ve
 		</Seccion>
 	)
 }
-Gente.propTypes = { d: PropTypes.object.isRequired, filtro: PropTypes.string, onFiltro: PropTypes.func.isRequired, todos: PropTypes.bool, onTodos: PropTypes.func.isRequired, inactivos: PropTypes.bool, onInactivos: PropTypes.func.isRequired, verGestor: PropTypes.func.isRequired, verUsuarios: PropTypes.func }
+Gente.propTypes = { d: PropTypes.object.isRequired, filtro: PropTypes.string, onFiltro: PropTypes.func.isRequired, todos: PropTypes.bool, onTodos: PropTypes.func.isRequired, inactivos: PropTypes.bool, onInactivos: PropTypes.func.isRequired, verGestor: PropTypes.func.isRequired, verUsuarios: PropTypes.func, verPersona: PropTypes.func }
 
 export default Gente

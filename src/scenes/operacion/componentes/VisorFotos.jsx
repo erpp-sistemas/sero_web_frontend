@@ -8,16 +8,18 @@ import ChevronRightIcon from '@mui/icons-material/ChevronRight'
 import { colores, fuentes, letra } from '../../../tema/nombres'
 import { etiquetaFoto, hora } from './utilidades'
 import { origenFoto, textoHoraFoto } from './ajustesFotos'
+import useCapa from '../../../hooks/useCapa'
 
 const mono = { fontFamily: fuentes.mono, fontSize: letra.nota }
 
 const VisorFotos = ({ abierto, fotos, indice, cuenta, onCambiar, onCerrar }) => {
 	const foto = fotos[indice]
+	const cerrar = useCapa(abierto && Boolean(foto), onCerrar) // Atrás cierra el visor, no la pantalla
 	return (
-		<Dialog open={abierto && Boolean(foto)} onClose={onCerrar} maxWidth="md" fullWidth aria-label={`Fotos de la cuenta ${cuenta}`}>
+		<Dialog open={abierto && Boolean(foto)} onClose={() => cerrar()} maxWidth="md" fullWidth aria-label={`Fotos de la cuenta ${cuenta}`}>
 			{foto && (
 				<Box sx={{ position: 'relative', bgcolor: colores.oscuro }}>
-					<IconButton onClick={onCerrar} aria-label="Cerrar" sx={{ position: 'absolute', top: 8, right: 8, color: colores.sobreOscuro, bgcolor: colores.veloFoto, zIndex: 1 }}>
+					<IconButton onClick={() => cerrar()} aria-label="Cerrar" sx={{ position: 'absolute', top: 8, right: 8, color: colores.sobreOscuro, bgcolor: colores.veloFoto, zIndex: 1 }}>
 						<CloseIcon />
 					</IconButton>
 					<Box component="img" src={foto.url} alt={`${etiquetaFoto(foto.tipo)} de la cuenta ${cuenta}`} sx={{ display: 'block', width: '100%', maxHeight: '70vh', objectFit: 'contain' }} />

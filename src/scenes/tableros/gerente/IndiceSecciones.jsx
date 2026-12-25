@@ -3,7 +3,7 @@
 import { useEffect, useState } from 'react'
 import PropTypes from 'prop-types'
 import { Box, ButtonBase } from '@mui/material'
-import { areaDePagina } from '../../../hooks/volverTablero'
+import { areaDePagina } from '../../../hooks/camino'
 import { colores, letra } from '../../../tema/nombres'
 import { ALTO_INDICE, irASeccion } from './comun'
 

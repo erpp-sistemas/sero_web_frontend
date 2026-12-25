@@ -1,11 +1,11 @@
 // S05-H5.13-e Cambios de evidencia (desde 2026-12-10 en Administracion › Auditoría de evidencia, pestaña "Cambios").
 // docs/sprints/S05-H5.13-H5.12-plan.md (1.5). Fotos y ubicaciones cambiadas desde la web: se aplican al guardar y aquí
 // se revisan, con marcas que no bloquean (ubicación movida más de 500 m, más de 20 cambios de una persona en un día,
-// cambio hecho más de 14 días después de la visita). Fotos con operacion_fotos.read, ubicaciones con
+// cambio hecho más de 14 días después de la visita). Un clic abre el cambio en un panel (PanelCambio). Fotos con operacion_fotos.read, ubicaciones con
 // operacion_ubicacion.read; exportar con operacion.export (el Excel lo arma el navegador).
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import PropTypes from 'prop-types'
-import { Navigate, useNavigate, useSearchParams } from 'react-router-dom'
+import { Navigate, useSearchParams } from 'react-router-dom'
 import { Box, Button, MenuItem, Table, TableBody, TableCell, TableContainer, TableHead, TableRow, TextField, Tooltip, Typography } from '@mui/material'
 import FileDownloadOutlinedIcon from '@mui/icons-material/FileDownloadOutlined'
 import ErrorOutlineIcon from '@mui/icons-material/ErrorOutline'
@@ -21,6 +21,7 @@ import { mensajeDeError } from '../../api/usuariosAdmin'
 import { operacionCambiosRequest } from '../../api/operacion'
 import { ChipEstado, EsqueletoTabla, EstadoPantalla } from '../usuarios/componentes/comunes'
 import { cuandoTexto, numero } from './componentes/utilidades'
+import PanelCambio from './componentes/PanelCambio'
 
 const dos = (n) => String(n).padStart(2, '0')
 const fechaLocal = (d) => `${d.getFullYear()}-${dos(d.getMonth() + 1)}-${dos(d.getDate())}`
@@ -59,7 +60,6 @@ Grupo.propTypes = { etiqueta: PropTypes.string, children: PropTypes.node }
 
 // Panel de cambios (Administracion › Auditoría de evidencia, pestaña "Cambios"). Antes era la pantalla /operacion/cambios.
 export const PanelCambios = () => {
-	const navigate = useNavigate()
 	const { puede, cargando: cargandoPermisos, error: errorPermisos } = useMisPermisos()
 	const { plaza, servicio, proceso } = useContexto()
 	const contexto = useMemo(() => (plaza && servicio && proceso ? { idPlaza: plaza.id_plaza, idServicio: servicio.id_servicio, idProceso: proceso.id_proceso } : null), [plaza, servicio, proceso])
@@ -109,6 +109,19 @@ export const PanelCambios = () => {
 	}, [clave, cargandoPermisos, puedeVer]) // eslint-disable-line react-hooks/exhaustive-deps
 
 	const d = datos?.clave === clave ? datos.data : null
+
+	// El cambio abierto vive en la dirección (?panel=tipo-id). Si al actualizar ya no cumple el filtro, el panel sigue abierto.
+	const panel = busqueda.get('panel') ?? ''
+	const abrirPanel = (cual) => setBusqueda((previa) => {
+		const p = new URLSearchParams(previa)
+		if (cual) p.set('panel', cual)
+		else p.delete('panel')
+		return p
+	}, { replace: true })
+	const ultimo = useRef(null)
+	const elegido = d?.cambios.find((c) => `${c.tipo}-${c.id}` === panel)
+	if (elegido) ultimo.current = elegido
+	const abierto = panel && ultimo.current && `${ultimo.current.tipo}-${ultimo.current.id}` === panel ? ultimo.current : null
 
 	const exportar = async () => {
 		setExportando(true)
@@ -226,9 +239,7 @@ export const PanelCambios = () => {
 										key={`${c.tipo}-${c.id}`}
 										hover
 										sx={{ ...filaSolida, cursor: 'pointer' }}
-										onClick={() => navigate(c.tipo === 'posicion'
-											? `/operacion/posiciones?vista=buscar&cuenta=${encodeURIComponent(c.cuenta)}`
-											: `/operacion/gestor/${c.id_gestor}?fecha=${c.fecha_gestion.slice(0, 10)}`)}
+										onClick={() => abrirPanel(`${c.tipo}-${c.id}`)}
 									>
 										<TableCell sx={{ whiteSpace: 'nowrap', fontFeatureSettings: '"tnum"' }}>
 											<Tooltip title={`${c.cuando.slice(0, 10)} ${c.cuando.slice(11, 19)} (hora de México)`}><span>{cuandoTexto(c.cuando)}</span></Tooltip>
@@ -277,6 +288,9 @@ export const PanelCambios = () => {
 				{puedeVer && acciones}
 			</Box>
 			{contenido}
+			{abierto && contexto && (
+				<PanelCambio key={panel} cambio={abierto} estado={estadoDe(abierto)} contexto={contexto} motivosDeshacer={datos?.data.motivos_deshacer ?? []} onCerrar={() => abrirPanel('')} onCambio={cargar} />
+			)}
 		</>
 	)
 }

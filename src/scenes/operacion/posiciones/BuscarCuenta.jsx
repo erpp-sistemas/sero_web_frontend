@@ -1,8 +1,9 @@
 // S05-H5.14-b Posiciones de predios › Buscar cuenta: posición actual (domicilio_contribuyente), sugerencia de visitas,
 // corregir (mapa o latitud/longitud, motivo y comentario; se aplica al guardar), historial y "Deshacer" del más reciente.
+// Con `cuentaFija` es la misma pantalla dentro de un panel (ficha de la cuenta, detalle del gestor): sin buscador ni enlaces que saquen.
 import { useCallback, useEffect, useRef, useState } from 'react'
 import PropTypes from 'prop-types'
-import { useNavigate, useSearchParams } from 'react-router-dom'
+import { useSearchParams } from 'react-router-dom'
 import {
 	Alert, Box, Button, Dialog, DialogActions, DialogContent, DialogTitle, MenuItem, Skeleton, Table, TableBody, TableCell,
 	TableContainer, TableHead, TableRow, TextField, Typography,
@@ -20,6 +21,7 @@ import { Tarjeta } from '../../../components/piezas'
 import { RELLENO, estiloTarjeta, fijaDerecha, fijaDerechaEncabezado, fijaIzquierda, fijaIzquierdaEncabezado, filaSolida, tablaAlFinal } from '../../../components/piezas/estilos'
 import { ESTADOS_POSICION, compacta, coordenadas, cuando, metrosEntre, metrosTexto, mono, revisarCoordenada } from './comun'
 import EnlaceFicha from '../../../components/cuenta/EnlaceFicha'
+import PanelFotos from '../../../components/cuenta/PanelFotos'
 
 const AVISO_METROS = 500
 
@@ -62,11 +64,18 @@ const DialogoDeshacerPosicion = ({ cambio, contexto, onCerrar, onHecho }) => {
 }
 DialogoDeshacerPosicion.propTypes = { cambio: PropTypes.object, contexto: PropTypes.object, onCerrar: PropTypes.func, onHecho: PropTypes.func }
 
-const BuscarCuenta = ({ contexto, motivos, puedeCorregir, onCambio }) => {
-	const navigate = useNavigate()
+const BuscarCuenta = ({ contexto, motivos, puedeCorregir, onCambio, cuentaFija }) => {
 	const { puede } = useMisPermisos()
 	const [busqueda, setBusqueda] = useSearchParams()
-	const cuentaUrl = busqueda.get('cuenta') ?? ''
+	const cuentaUrl = cuentaFija ?? busqueda.get('cuenta') ?? ''
+	// "Ver visitas y fotos" abre aquí mismo un panel (?panel=fotos); Atrás lo cierra.
+	const panelFotos = !cuentaFija && busqueda.get('panel') === 'fotos' && Boolean(contexto.idProceso) && puede('operacion_fotos', 'read')
+	const ponerPanel = (abrir) => setBusqueda((previa) => {
+		const p = new URLSearchParams(previa)
+		if (abrir) p.set('panel', 'fotos')
+		else p.delete('panel')
+		return p
+	}, { replace: true })
 	const [texto, setTexto] = useState(cuentaUrl)
 	const [datos, setDatos] = useState(null)
 	const [estado, setEstado] = useState(cuentaUrl ? 'cargando' : 'vacio') // vacio | cargando | listo | no_existe | error
@@ -81,11 +90,12 @@ const BuscarCuenta = ({ contexto, motivos, puedeCorregir, onCambio }) => {
 	const [deshacer, setDeshacer] = useState(null)
 	const vigente = useRef('')
 
-	const cargar = useCallback(async (cuenta, { mantenerAviso = false } = {}) => {
+	// silencioso: se vuelve a leer sin quitar lo que se ve (un panel abierto sobre la cuenta no se pierde).
+	const cargar = useCallback(async (cuenta, { mantenerAviso = false, silencioso = false } = {}) => {
 		if (!cuenta) return
 		const clave = `${contexto.idPlaza}|${contexto.idServicio}|${cuenta}`
 		vigente.current = clave
-		setEstado('cargando')
+		if (!silencioso) setEstado('cargando')
 		if (!mantenerAviso) setAviso(null)
 		try {
 			const { data } = await posicionCuentaRequest(contexto, cuenta)
@@ -164,7 +174,7 @@ const BuscarCuenta = ({ contexto, motivos, puedeCorregir, onCambio }) => {
 		}
 	}
 
-	const formulario = (
+	const formulario = !cuentaFija && (
 		<Box component="form" onSubmit={buscar} sx={{ ...estiloTarjeta, p: RELLENO, display: 'flex', gap: 1.5, alignItems: 'flex-end', mb: 2, flexWrap: 'wrap' }}>
 			<Campo id="buscar-cuenta" etiqueta="Cuenta" sx={{ width: 260 }}>
 				<TextField id="buscar-cuenta" size="small" fullWidth value={texto} onChange={(e) => setTexto(e.target.value)} placeholder="Ej. 101-1-100800" inputProps={{ style: mono, maxLength: 50 }} />
@@ -189,9 +199,9 @@ const BuscarCuenta = ({ contexto, motivos, puedeCorregir, onCambio }) => {
 				<Box sx={{ display: 'flex', gap: 1.5, alignItems: 'center', flexWrap: 'wrap', mb: 0.5 }}>
 					<Typography component="h2" sx={{ fontSize: letra.destacado, fontWeight: 500, color: colores.tinta, ...mono }}>{d.cuenta}</Typography>
 					<ChipEstado tipo={est.tipo}>{est.texto}</ChipEstado>
-					<EnlaceFicha cuenta={d.cuenta} />
-					{puede('operacion_fotos', 'read') && (
-						<Button size="small" sx={{ height: 32 }} onClick={() => navigate(`/operacion/fotos?cuenta=${encodeURIComponent(d.cuenta)}`)}>Ver visitas y fotos ›</Button>
+					{!cuentaFija && <EnlaceFicha cuenta={d.cuenta} />}
+					{!cuentaFija && contexto.idProceso && puede('operacion_fotos', 'read') && (
+						<Button size="small" sx={{ height: 32 }} onClick={() => ponerPanel(true)}>Ver visitas y fotos</Button>
 					)}
 				</Box>
 				<Typography sx={{ fontSize: letra.cuerpo, color: colores.texto2 }}>{d.domicilio || 'Sin domicilio en texto'}</Typography>
@@ -201,7 +211,7 @@ const BuscarCuenta = ({ contexto, motivos, puedeCorregir, onCambio }) => {
 					{d.metros_al_centro !== null && ` · a ${metrosTexto(d.metros_al_centro)} del centro de la plaza`}
 				</Typography>
 
-				<Box sx={{ display: 'grid', gridTemplateColumns: { xs: '1fr', md: 'minmax(0, 1.4fr) minmax(0, 1fr)' }, gap: 3, mt: 2.5 }}>
+				<Box sx={{ display: 'grid', gridTemplateColumns: cuentaFija ? 'minmax(0, 1fr)' : { xs: '1fr', md: 'minmax(0, 1.4fr) minmax(0, 1fr)' }, gap: 3, mt: 2.5 }}>
 					<Box>
 						<MapaPunto
 							domicilio={actual}
@@ -323,9 +333,13 @@ const BuscarCuenta = ({ contexto, motivos, puedeCorregir, onCambio }) => {
 				onCerrar={() => setDeshacer(null)}
 				onHecho={async () => { setDeshacer(null); setAviso({ tipo: 'success', texto: 'Cambio deshecho: la posición volvió a la anterior.' }); await cargar(d.cuenta, { mantenerAviso: true }); onCambio?.() }}
 			/>
+			{panelFotos && (
+				<PanelFotos cuenta={d.cuenta} idPlaza={contexto.idPlaza} idServicio={contexto.idServicio} idProceso={contexto.idProceso} onCerrar={() => ponerPanel(false)}
+					onCambio={() => cargar(cuentaUrl, { mantenerAviso: true, silencioso: true })} />
+			)}
 		</>
 	)
 }
-BuscarCuenta.propTypes = { contexto: PropTypes.object.isRequired, motivos: PropTypes.array.isRequired, puedeCorregir: PropTypes.bool, onCambio: PropTypes.func }
+BuscarCuenta.propTypes = { contexto: PropTypes.object.isRequired, motivos: PropTypes.array.isRequired, puedeCorregir: PropTypes.bool, onCambio: PropTypes.func, cuentaFija: PropTypes.string }
 
 export default BuscarCuenta

@@ -8,6 +8,7 @@ import ErrorOutlineIcon from '@mui/icons-material/ErrorOutline'
 import LockOutlinedIcon from '@mui/icons-material/LockOutlined'
 import PlaceOutlinedIcon from '@mui/icons-material/PlaceOutlined'
 import EventBusyOutlinedIcon from '@mui/icons-material/EventBusyOutlined'
+import useAnterior from '../../hooks/useAnterior'
 import TemaSero from '../../tema/TemaSero'
 import { colores, esquinas, estiloPagina, letra } from '../../tema/nombres'
 import { Cifra, Tarjeta } from '../../components/piezas'
@@ -33,6 +34,8 @@ const DesempenoGestor = () => {
 	const navigate = useNavigate()
 	const { id_usuario: idTexto } = useParams()
 	const [busqueda] = useSearchParams()
+	// Si arriba ya dice "‹ Volver a…" hacia ahí, no se repite el botón.
+	const vieneDeDesempeno = useAnterior().anterior?.pathname === '/operacion/desempeno'
 	const desde = busqueda.get('desde') || ''
 	const hasta = busqueda.get('hasta') || ''
 	const dias = diasDeTexto(busqueda.get('dias')) // S08: solo se llevan de regreso; aquí no hay pagos válidos
@@ -67,7 +70,7 @@ const DesempenoGestor = () => {
 	}, [clave, cargandoPermisos, puedeVer]) // eslint-disable-line react-hooks/exhaustive-deps
 
 	const d = datos?.clave === clave ? datos.data : null
-	const volver = () => navigate(conDias(`/operacion/desempeno?desde=${desde}&hasta=${hasta}`, dias))
+	const volver = () => navigate(conDias(`/operacion/desempeno?desde=${desde}&hasta=${hasta}`, dias), { state: { desdeMenu: true } })
 	const conVisitas = d ? d.dias.filter((x) => x.visitas > 0) : []
 	const suma = (campo) => conVisitas.reduce((s, x) => s + (x[campo] ?? 0), 0)
 	const evaluadas = suma('completas') + suma('incompletas')
@@ -187,7 +190,7 @@ const DesempenoGestor = () => {
 					eyebrow="Operación · Desempeño"
 					titulo={d?.nombre ?? 'Gestor'}
 					descripcion={`Del ${fechaCompleta(desde)} al ${fechaCompleta(hasta)}. Clic en un día para ver sus visitas, ruta y fotos.`}
-					acciones={<Button variant="outlined" startIcon={<ArrowBackIcon />} onClick={volver}>Desempeño</Button>}
+					acciones={vieneDeDesempeno ? null : <Button variant="outlined" startIcon={<ArrowBackIcon />} onClick={volver}>Desempeño</Button>}
 				/>
 				{contenido}
 			</Box>

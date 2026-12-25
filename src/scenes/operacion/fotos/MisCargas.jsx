@@ -24,7 +24,7 @@ const ESTADO_CARGA = {
 	cancelado: { tipo: 'neutro', texto: 'Cancelada' },
 }
 
-const MisCargas = ({ datos, contexto, onCambio }) => {
+const MisCargas = ({ datos, contexto, onCambio, intro = 'Tus últimas 10 cargas de este servicio.' }) => {
 	const [deshacer, setDeshacer] = useState(null)
 	const [aviso, setAviso] = useState(null)
 
@@ -75,19 +75,19 @@ const MisCargas = ({ datos, contexto, onCambio }) => {
 	return (
 		<Box>
 			{aviso && <Alert severity={aviso.tipo} onClose={() => setAviso(null)} sx={{ mb: 2 }}>{aviso.texto}</Alert>}
-			<Typography sx={{ color: colores.texto2, mb: 2 }}>“Deshacer carga” regresa sus fotos. Antes de confirmar verás cuáles se deshacen y cuáles no, y por qué. Tus últimas 10 cargas de este servicio.</Typography>
+			<Typography sx={{ color: colores.texto2, mb: 2 }}>“Deshacer carga” regresa sus fotos. Antes de confirmar verás cuáles se deshacen y cuáles no, y por qué. {intro}</Typography>
 			{contenido}
 			<DialogoDeshacer
 				pedido={deshacer}
 				contexto={contexto}
 				motivos={datos?.motivos?.deshacer ?? []}
 				onCerrar={() => setDeshacer(null)}
-				onHecho={(texto, resultado) => { setDeshacer(null); setAviso({ tipo: resultado?.saltadas?.length ? 'warning' : 'success', texto }); onCambio() }}
+				onHecho={(texto, resultado) => { setDeshacer(null); setAviso({ tipo: resultado?.saltadas?.length ? 'warning' : 'success', texto }); onCambio(true) }}
 			/>
 		</Box>
 	)
 }
 
-MisCargas.propTypes = { datos: PropTypes.object, contexto: PropTypes.object, onCambio: PropTypes.func.isRequired }
+MisCargas.propTypes = { datos: PropTypes.object, contexto: PropTypes.object, onCambio: PropTypes.func.isRequired, intro: PropTypes.string }
 
 export default MisCargas

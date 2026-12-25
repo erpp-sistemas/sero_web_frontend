@@ -200,8 +200,11 @@ const textoApp = (app) => (app?.mensaje ? ` App: ${app.mensaje}` : '')
 
 const nivelDeRolJefe = (catalogos, idRol) => (catalogos?.roles ?? []).find((r) => r.id_rol === idRol)?.nivel_jefe ?? null
 
-const EditarUsuario = () => {
-	const { id } = useParams()
+// enPanel: la misma ficha dentro de un panel lateral (Tablero de Gerente › Gente): una columna, sin encabezado propio ni regreso a
+// la lista. salida: el panel la marca antes de cerrar sin guardar. onPendientes avisa si hay cambios; onGuardado, si se guardó algo.
+const EditarUsuario = ({ idFijo, enPanel = false, salida, onPendientes, onGuardado, onCancelar }) => {
+	const { id: idRuta } = useParams()
+	const id = enPanel ? String(idFijo) : idRuta
 	const esNuevo = !id
 	const idUsuario = esNuevo ? null : Number(id)
 	const navigate = useNavigate()
@@ -229,7 +232,8 @@ const EditarUsuario = () => {
 
 	const puedeEditar = esNuevo ? misPermisos.tiene('usuarios.create') : misPermisos.tiene('usuarios.update')
 	const inicialRef = useRef(serializar(formularioVacio, new Set(), new Map()))
-	const salidaPermitida = useRef(false)
+	const salidaPropia = useRef(false)
+	const salidaPermitida = salida ?? salidaPropia
 
 	useEffect(() => {
 		if (misPermisos.cargando) return undefined
@@ -355,6 +359,7 @@ const EditarUsuario = () => {
 				: 'Coordinador, Gerente o Director general de mayor nivel, que comparta al menos una plaza. Mientras un jefe no tenga gente capturada, ve a toda la gente de sus plazas.'
 
 	const hayCambios = !carga.cargando && !soloLectura && serializar(form, alcance, excepciones) !== inicialRef.current
+	useEffect(() => { onPendientes?.(hayCambios) }, [hayCambios]) // eslint-disable-line react-hooks/exhaustive-deps
 	// Rol de los permisos web: el personalizado (H2.6) si tiene uno; si no, el de siempre.
 	const idRolPermisos = form.id_rol_personalizado || form.id_rol
 	const base = useMemo(() => new Set(catalogos?.base_por_rol?.[idRolPermisos] ?? []), [catalogos, idRolPermisos])
@@ -411,6 +416,7 @@ const EditarUsuario = () => {
 	const tipoGuardado = async (texto) => {
 		const { data } = await obtenerUsuarioRequest(idUsuario)
 		setOriginal((o) => (o ? { ...o, tipo_cuenta: data.tipo_cuenta } : o))
+		onGuardado?.()
 		setAviso({ tipo: 'success', texto })
 	}
 	const recargar = async () => {
@@ -423,6 +429,7 @@ const EditarUsuario = () => {
 		setExcepciones(exc)
 		inicialRef.current = serializar(desdeUsuario(data), alc, exc)
 		setFotoPrevia(null)
+		onGuardado?.()
 	}
 
 	const guardar = async (e) => {
@@ -679,15 +686,24 @@ const EditarUsuario = () => {
 				noValidate
 				onSubmit={guardar}
 				sx={{
-					...estiloPagina,
+					...(enPanel ? {} : estiloPagina),
 					// Solo lectura: los datos se leen bien (no en el gris de deshabilitado, que no llega a 3:1)
 					'& .MuiInputBase-input.Mui-disabled, & .MuiSelect-select.Mui-disabled': { WebkitTextFillColor: colores.texto2, color: colores.texto2 },
 				}}
 			>
-				<Button startIcon={<ArrowBackIcon />} onClick={() => navigate('/usuarios')} sx={{ height: 32, px: 1, mb: 1, color: colores.marino, fontWeight: 400, ...focoVisible }}>
-					Usuarios
-				</Button>
-				<EncabezadoPagina
+				{!enPanel && (
+					<Button startIcon={<ArrowBackIcon />} onClick={() => navigate('/usuarios')} sx={{ height: 32, px: 1, mb: 1, color: colores.marino, fontWeight: 400, ...focoVisible }}>
+						Usuarios
+					</Button>
+				)}
+				{enPanel && original ? (
+					<Box sx={{ display: 'flex', gap: 1, alignItems: 'center', flexWrap: 'wrap', mb: 2, fontSize: letra.apoyo, color: colores.texto2 }}>
+						<ChipEstado tipo={original.activo ? 'exito' : 'neutro'}>{original.activo ? 'Activo' : 'Inactivo'}</ChipEstado>
+						<Box component="span" sx={{ mr: 'auto' }}>{original.usuario || 'Sin usuario de acceso'}</Box>
+						{soloLectura && <ChipEstado tipo="info">Solo lectura</ChipEstado>}
+						{acciones}
+					</Box>
+				) : !enPanel && <EncabezadoPagina
 					eyebrow="Configuración › Usuarios"
 					titulo={titulo}
 					descripcion={
@@ -703,7 +719,7 @@ const EditarUsuario = () => {
 						) : null
 					}
 					acciones={acciones}
-				/>
+				/>}
 
 				{aviso && (
 					<Alert
@@ -749,7 +765,7 @@ const EditarUsuario = () => {
 				)}
 
 				{estadoPantalla ?? (
-					<Box sx={{ display: 'grid', gridTemplateColumns: { xs: 'minmax(0,1fr)', lg: 'minmax(0,1fr) 300px' }, gap: 2, alignItems: 'start' }}>
+					<Box sx={{ display: 'grid', gridTemplateColumns: enPanel ? 'minmax(0,1fr)' : { xs: 'minmax(0,1fr)', lg: 'minmax(0,1fr) 300px' }, gap: 2, alignItems: 'start' }}>
 						<Box>
 							{/* S07-b: alta rápida: empezar copiando los accesos de alguien parecido */}
 							{esNuevo && !soloLectura && (
@@ -778,7 +794,7 @@ const EditarUsuario = () => {
 										</>
 									)}
 								</Box>
-								<Box sx={{ display: 'grid', gridTemplateColumns: { xs: '1fr', sm: '1fr 1fr', md: '1fr 1fr 1fr' }, gap: 2.5 }}>
+								<Box sx={{ display: 'grid', gridTemplateColumns: enPanel ? { xs: '1fr', sm: '1fr 1fr' } : { xs: '1fr', sm: '1fr 1fr', md: '1fr 1fr 1fr' }, gap: 2.5 }}>
 									<Campo id="usuario-nombre" etiqueta="Nombre" obligatorio error={errores.nombre}>
 										<OutlinedInput id="usuario-nombre" value={form.nombre} onChange={(e) => poner('nombre')(e.target.value)} fullWidth disabled={soloLectura} error={Boolean(errores.nombre)} inputProps={{ maxLength: 100 }} sx={estiloInput} />
 									</Campo>
@@ -803,7 +819,7 @@ const EditarUsuario = () => {
 											))}
 										</Select>
 									</Campo>
-									<Box sx={{ display: { xs: 'none', md: 'block' } }} />
+									{!enPanel && <Box sx={{ display: { xs: 'none', md: 'block' } }} />}
 									<Campo id="usuario-telefono_personal" etiqueta="Teléfono personal" error={errores.telefono_personal}>
 										<OutlinedInput id="usuario-telefono_personal" type="tel" value={form.telefono_personal} onChange={(e) => poner('telefono_personal')(e.target.value)} fullWidth disabled={soloLectura} error={Boolean(errores.telefono_personal)} inputProps={{ maxLength: 15 }} sx={estiloInput} />
 									</Campo>
@@ -1079,7 +1095,7 @@ const EditarUsuario = () => {
 						</Box>
 
 						{/* Resumen lateral */}
-						<Box component="aside" aria-label="Resumen" sx={{ position: { lg: 'sticky' }, top: { lg: 24 }, ...estiloTarjeta, p: RELLENO }}>
+						<Box component="aside" aria-label="Resumen" sx={{ position: enPanel ? 'static' : { lg: 'sticky' }, top: { lg: 24 }, ...estiloTarjeta, p: RELLENO }}>
 							<Typography sx={{ fontSize: letra.nota, fontWeight: 500, color: colores.texto3, mb: 1.5 }}>Resumen</Typography>
 							<Box component="ul" sx={{ m: 0, pl: 2.5, display: 'grid', gap: 1, fontSize: letra.cuerpo, color: colores.tinta, '& li::marker': { color: colores.texto3 } }}>
 								<li>{form.nombre.trim() ? `${nombreCompleto(form)}` : 'Sin nombre todavía'}{!esNuevo && original && !original.activo ? ' (desactivado)' : ''}.</li>
@@ -1101,8 +1117,8 @@ const EditarUsuario = () => {
 
 				{/* Barra de guardar */}
 				{!estadoPantalla && !soloLectura && (
-					<Box sx={{ position: 'sticky', bottom: 0, mt: 1, py: 2, bgcolor: colores.lienzo, borderTop: `1px solid ${colores.linea}`, display: 'flex', gap: 1, justifyContent: 'flex-end', zIndex: 2 }}>
-						<Button variant="outlined" onClick={() => navigate('/usuarios')} disabled={guardando} sx={focoVisible}>
+					<Box sx={{ position: 'sticky', bottom: 0, mt: 1, py: 2, bgcolor: enPanel ? colores.flotante : colores.lienzo, borderTop: `1px solid ${colores.linea}`, display: 'flex', gap: 1, justifyContent: 'flex-end', zIndex: 2 }}>
+						<Button variant="outlined" onClick={enPanel ? onCancelar : () => navigate('/usuarios')} disabled={guardando} sx={focoVisible}>
 							Cancelar
 						</Button>
 						<Button type="submit" variant="contained" aria-disabled={guardando} sx={{ minWidth: 140, ...focoVisible, '&[aria-disabled="true"]': { opacity: 0.75, cursor: 'progress' } }}>
@@ -1384,5 +1400,7 @@ DialogoCopiar.propTypes = {
 	onCerrar: PropTypes.func.isRequired,
 	onCopiar: PropTypes.func.isRequired,
 }
+
+EditarUsuario.propTypes = { idFijo: PropTypes.number, enPanel: PropTypes.bool, salida: PropTypes.shape({ current: PropTypes.bool }), onPendientes: PropTypes.func, onGuardado: PropTypes.func, onCancelar: PropTypes.func }
 
 export default EditarUsuario
