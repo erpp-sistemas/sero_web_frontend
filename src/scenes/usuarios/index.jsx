@@ -266,8 +266,11 @@ const Usuarios = () => {
 	const [busqueda, setBusqueda] = useSearchParams()
 	const sinFecha = busqueda.get('sin_fecha') === '1'
 	const setSinFecha = useCallback((ver) => {
-		if (ver !== sinFecha) setBusqueda((previa) => { const n = new URLSearchParams(previa); if (ver) n.set('sin_fecha', '1'); else n.delete('sin_fecha'); return n }, { replace: true })
+		if (ver !== sinFecha) setBusqueda((previa) => { const n = new URLSearchParams(previa); if (ver) n.set('sin_fecha', '1'); else n.delete('sin_fecha'); n.delete('sin_cuentas'); return n }, { replace: true })
 	}, [sinFecha, setBusqueda])
+	// S19: gestores activos sin cuentas asignadas, desde el Inicio (?sin_cuentas=<plaza>-<servicio>). Quiénes son lo dice Asignación (beta).
+	const sinCuentas = /^[1-9]\d*-[1-9]\d*$/.test(busqueda.get('sin_cuentas') ?? '') ? busqueda.get('sin_cuentas') : ''
+	const quitarSinCuentas = () => setBusqueda((previa) => { const n = new URLSearchParams(previa); n.delete('sin_cuentas'); return n }, { replace: true })
 	const [estado, setEstado] = useState(sinFecha ? 'inactivo' : 'activo')
 	const [sinApp, setSinApp] = useState(false)
 	const [sinPlazas, setSinPlazas] = useState(false)
@@ -301,7 +304,7 @@ const Usuarios = () => {
 		if (misPermisos.cargando || !puedeLeer) return undefined
 		let vigente = true
 		setDatos((d) => ({ ...d, cargando: true, error: null }))
-		listarUsuariosRequest({ buscar, idRol, idPlaza, estado, sinApp, sinPlazas, sinFecha, tipo })
+		listarUsuariosRequest({ buscar, idRol, idPlaza, estado, sinApp, sinPlazas, sinFecha, sinCuentas, tipo })
 			.then(({ data }) => {
 				if (!vigente) return
 				setDatos({ cargando: false, error: null, sinPermiso: false, usuarios: data.usuarios, sinFechaBaja: data.sin_fecha_baja })
@@ -318,7 +321,7 @@ const Usuarios = () => {
 		return () => {
 			vigente = false
 		}
-	}, [buscar, idRol, idPlaza, estado, sinApp, sinPlazas, sinFecha, setSinFecha, tipo, misPermisos.cargando, puedeLeer, intento])
+	}, [buscar, idRol, idPlaza, estado, sinApp, sinPlazas, sinFecha, setSinFecha, sinCuentas, tipo, misPermisos.cargando, puedeLeer, intento])
 
 	const cambiarDensidad = (valor) => {
 		setDensidad(valor)
@@ -330,7 +333,9 @@ const Usuarios = () => {
 	}
 
 	const visibles = useMemo(() => datos.usuarios.slice(pagina * porPagina, pagina * porPagina + porPagina), [datos.usuarios, pagina, porPagina])
-	const hayFiltros = Boolean(buscar || idRol || idPlaza || estado !== 'activo' || sinApp || sinPlazas || sinFecha || tipo)
+	const soloSinCuentas = Boolean(sinCuentas) && !(buscar || idRol || idPlaza || estado !== 'activo' || sinApp || sinPlazas || sinFecha || tipo)
+	const hayFiltros = Boolean(buscar || idRol || idPlaza || estado !== 'activo' || sinApp || sinPlazas || sinFecha || sinCuentas || tipo)
+	const plazaSinCuentas = catalogos?.arbol?.find((p) => String(p.id_plaza) === sinCuentas.split('-')[0])?.nombre?.trim()
 	const puedeFechar = misPermisos.tiene('usuarios.deactivate')
 	// El aviso lleva a esas personas (todas, sin los demás filtros) para capturarles la fecha.
 	const verSinFecha = (ver) => {
@@ -395,6 +400,11 @@ const Usuarios = () => {
 					action={<Button color="inherit" size="small" onClick={() => verSinFecha(!sinFecha)}>{sinFecha ? 'Volver a la lista' : puedeFechar ? 'Ver y capturar' : 'Ver quiénes'}</Button>}
 				>
 					{datos.sinFechaBaja === 1 ? '1 persona dada de baja sin fecha.' : `${datos.sinFechaBaja} personas dadas de baja sin fecha.`} Captura la fecha o, si nadie la sabe, elige “Fecha desconocida” y escribe por qué.
+				</Alert>
+			)}
+			{sinCuentas && (
+				<Alert severity="info" sx={{ mb: 2, '& .MuiAlert-action': { alignItems: 'center' } }} action={<Button color="inherit" size="small" onClick={quitarSinCuentas}>Volver a la lista</Button>}>
+					Gestores activos sin cuentas asignadas{plazaSinCuentas ? ` en ${plazaSinCuentas}` : ''}. Si alguien ya no trabaja, abre su ficha y dale de baja.
 				</Alert>
 			)}
 			<Tarjeta aria-label="Lista de usuarios">
@@ -475,8 +485,8 @@ const Usuarios = () => {
 					<EstadoPantalla
 						dentro
 						icono={GroupOutlinedIcon}
-						titulo={hayFiltros ? 'Nadie coincide con los filtros' : 'Todavía no hay usuarios'}
-						descripcion={hayFiltros ? 'Cambia la búsqueda o quita algún filtro.' : 'Da de alta a la primera persona.'}
+						titulo={soloSinCuentas ? 'Todos los gestores activos tienen cuentas asignadas' : hayFiltros ? 'Nadie coincide con los filtros' : 'Todavía no hay usuarios'}
+						descripcion={soloSinCuentas ? 'No queda nadie por revisar aquí.' : hayFiltros ? 'Cambia la búsqueda o quita algún filtro.' : 'Da de alta a la primera persona.'}
 						accion={
 							hayFiltros ? (
 								<Button
@@ -488,7 +498,8 @@ const Usuarios = () => {
 										setEstado('activo')
 										setSinApp(false)
 										setSinPlazas(false)
-										setSinFecha(false)
+										if (sinCuentas) quitarSinCuentas()
+										else setSinFecha(false)
 									}}
 								>
 									Quitar filtros

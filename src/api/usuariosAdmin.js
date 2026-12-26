@@ -8,7 +8,7 @@ export const obtenerMiMenuRequest = () => axios.get('/me/menu')
 
 export const obtenerCatalogosUsuariosRequest = () => axios.get('/admin/usuarios/catalogos')
 
-export const listarUsuariosRequest = ({ buscar, idRol, idPlaza, estado, sinApp, sinPlazas, sinFecha, tipo } = {}) =>
+export const listarUsuariosRequest = ({ buscar, idRol, idPlaza, estado, sinApp, sinPlazas, sinFecha, sinCuentas, tipo } = {}) =>
 	axios.get('/admin/usuarios', {
 		params: {
 			...(buscar ? { buscar } : {}),
@@ -17,6 +17,7 @@ export const listarUsuariosRequest = ({ buscar, idRol, idPlaza, estado, sinApp, 
 			...(sinApp ? { sin_app: '1' } : {}),
 			...(sinPlazas ? { sin_plazas: '1' } : {}),
 			...(sinFecha ? { sin_fecha: '1' } : {}),
+			...(sinCuentas ? { sin_cuentas: sinCuentas } : {}),
 			...(tipo ? { tipo } : {}),
 			estado: estado || 'activo',
 		},

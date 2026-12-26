@@ -1,6 +1,6 @@
 // S19 Inicio (beta) (/inicio): lo que espera de ti, tu día y a dónde volver (plan docs/sprints/S19-inicio-plan.md, etapas a, b y c).
 // Al principio solo lo ve quien tiene inicio_beta.read (Superadmin); los demás siguen con /home, que no cambia.
-import { useMemo } from 'react'
+import { useCallback, useMemo, useState } from 'react'
 import { useSelector } from 'react-redux'
 import { Link, Navigate } from 'react-router-dom'
 import { Box, Button } from '@mui/material'
@@ -30,19 +30,24 @@ const Inicio = () => {
 	const ctx = useMemo(() => (plaza && servicio ? { idPlaza: plaza.id_plaza, idServicio: servicio.id_servicio, idProceso: proceso?.id_proceso ?? null } : null), [plaza, servicio, proceso])
 	const base = ctx ? `${ctx.idPlaza}|${ctx.idServicio}|${ctx.idProceso}` : 'sin'
 	const lugar = [plaza?.nombre_plaza, servicioCorto(servicio?.nombre_servicio)].filter(Boolean).join(' · ')
+	const [vistos, setVistos] = useState({ base: null, claves: null }) // las claves de los pendientes en pantalla; null mientras cargan
+	const alVer = useCallback((b, claves) => setVistos({ base: b, claves }), [])
 	if (error || (!cargando && !tiene('inicio_beta.read'))) return <Navigate to={INICIO_ANTERIOR} replace />
 	const primero = propio(String(nombre ?? '').trim().split(/\s+/)[0] ?? '')
 	const dia = tiene('operacion.read') || tiene('tablero_gerente.read') || tiene('tablero_direccion.read') || tiene('sistema_salud.read')
 	return (
 		<TemaSero>
-			<Box sx={estiloPagina}>
+			<Box sx={{ ...estiloPagina, minHeight: 0, pb: { xs: 3, md: 1 } }}>
 				<EncabezadoPagina eyebrow="Inicio · beta" titulo={`${saludo()}${primero ? `, ${primero}` : ''}`}
 					descripcion={`${enMexico({ weekday: 'long', day: 'numeric', month: 'long' }).replace(',', '')}${lugar ? ` · ${lugar}` : ''}`}
 					acciones={<Button component={Link} to={INICIO_ANTERIOR}>Ver el inicio anterior</Button>} />
 				<Box sx={{ display: 'grid', gap: 2, alignItems: 'start', gridTemplateColumns: 'minmax(0, 1fr)', '@media (min-width: 1280px)': { gridTemplateColumns: !cargando && !dia ? 'minmax(0, 1fr)' : 'minmax(0, 2fr) minmax(0, 1fr)' } }}>
-					{!cargando && <Pendientes key={base} ctx={ctx} lugar={lugar} base={base} />}
-					{!cargando && <TuDia ctx={ctx} base={base} tiene={tiene} />}
-					<Box sx={{ gridColumn: '1 / -1' }}><Accesos /></Box>
+					{!cargando && <Pendientes key={base} ctx={ctx} lugar={lugar} base={base} onClaves={alVer} />}
+					{/* Una sola columna hasta 1280 px, en el orden: pendientes, tu día y accesos. */}
+					<Box sx={{ display: 'grid', gap: 2, gridTemplateColumns: 'minmax(0, 1fr)' }}>
+						{!cargando && <TuDia ctx={ctx} base={base} tiene={tiene} pendientes={vistos.base === base ? vistos.claves : null} />}
+						<Accesos />
+					</Box>
 				</Box>
 			</Box>
 		</TemaSero>

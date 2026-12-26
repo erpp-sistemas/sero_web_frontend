@@ -3,16 +3,19 @@
 import { useEffect, useRef, useState } from 'react'
 import PropTypes from 'prop-types'
 import { useSearchParams } from 'react-router-dom'
+import { useSelector } from 'react-redux'
 import { Box, Button, Typography } from '@mui/material'
 import CheckCircleOutlineIcon from '@mui/icons-material/CheckCircleOutline'
 import { pendientesRequest } from '../../api/inicio'
 import { Tarjeta } from '../../components/piezas'
+import { ORILLA, RELLENO } from '../../components/piezas/estilos'
 import { colores, iconos, letra } from '../../tema/nombres'
 import { numero, plural } from '../tableros/gerente/comun'
+import { GRAVEDAD, resumenAsuntos } from './gravedad'
 import { EsqueletoRenglones, Lista, NoSePudo, Renglon } from './piezas'
 import useRenovar from './useRenovar'
 
-const A_LA_VISTA = 5
+const A_LA_VISTA = 6 // con los tres que detienen cobros a la vista, y sin desplazar en una pantalla de 1080
 const SEGUNDA_VUELTA_MS = 10000 // un cambio de fotos tarda unos segundos en llegar a los pagos: se revisa otra vez
 const ABIERTO = 'sero.inicio.abierto' // el renglón al que se fue: { base, clave, titulo }
 const leerAbierto = (base) => {
@@ -25,15 +28,24 @@ const leerAbierto = (base) => {
 }
 const guardarAbierto = (a) => { try { if (a) sessionStorage.setItem(ABIERTO, JSON.stringify(a)); else sessionStorage.removeItem(ABIERTO) } catch { /* sin almacenamiento: no se avisa "Resuelto" */ } }
 
+// "Para planear" empieza cerrada; si la persona la abre, se recuerda en este navegador.
+const clavePlanear = (idUsuario) => `sero.inicio.planear.${idUsuario}`
+const leerPlanear = (idUsuario) => { try { return localStorage.getItem(clavePlanear(idUsuario)) === '1' } catch { return false } }
+const guardarPlanear = (idUsuario, abierta) => { try { if (abierta) localStorage.setItem(clavePlanear(idUsuario), '1'); else localStorage.removeItem(clavePlanear(idUsuario)) } catch { /* sin almacenamiento: solo esta vez */ } }
+
 const hace = (min) => (min < 1 ? 'Revisado ahora' : `Revisado hace ${min} min`)
-const cifra = (f) => f.marca ?? numero(f.numero)
 const mayuscula = (t) => t.charAt(0).toUpperCase() + t.slice(1)
 
-const Pendientes = ({ ctx, lugar, base }) => {
+const Pendientes = ({ ctx, lugar, base, onClaves }) => {
+	const idUsuario = useSelector((state) => state.user.user_id)
+	const [planeando, setPlaneando] = useState(() => leerPlanear(idUsuario))
 	const [busqueda, setBusqueda] = useSearchParams()
 	const { data: d, error, cargando, recargar, reintentar, poner } = useRenovar(base, () => pendientesRequest(ctx), 'No se pudieron revisar tus pendientes.')
 	const [resuelto, setResuelto] = useState(null)
 	const revisado = useRef(null)
+
+	// "Tu día" no repite lo que ya está aquí. Si esto no se pudo leer, allá sale todo.
+	useEffect(() => { if (d || error) onClaves(base, new Set((d?.filas ?? []).map((f) => f.clave))) }, [d, error, base, onClaves])
 
 	// Al volver de un renglón: se cuenta otra vez, sin lo que el servidor recordaba. Si ya no hay, se dice.
 	const listo = Boolean(d)
@@ -65,12 +77,12 @@ const Pendientes = ({ ctx, lugar, base }) => {
 	const falla = d?.sin_revisar ?? []
 	if (d && !d.revisados && d.plaza === 'ok') return null // no le toca ninguno: sin sección vacía
 	const renglon = (f) => (
-		<Renglon key={f.clave} cifra={cifra(f)} titulo={f.titulo} detalle={f.detalle} etiqueta={f.de_todo ? 'Todo el sistema' : undefined} a={f.ruta}
-			onClick={() => guardarAbierto({ base, clave: f.clave, titulo: f.marca ? `${f.marca} ${f.titulo}` : f.titulo })} />
+		<Renglon key={f.clave} cifra={f.marca ? undefined : numero(f.numero)} marca={f.marca} titulo={f.titulo} detalle={f.detalle} enlaces={f.enlaces} gravedad={GRAVEDAD[f.gravedad]} discreto={f.grupo === 'planear'} etiqueta={f.de_todo ? 'Todo el sistema' : undefined} a={f.ruta}
+			onClick={() => guardarAbierto({ base, clave: f.clave, titulo: f.titulo })} />
 	)
 	return (
 		<Tarjeta id="inicio-pendientes" titulo="Lo que espera de ti"
-			acciones={d && <Typography sx={{ fontSize: letra.apoyo, color: colores.texto2 }}>{resolver.length ? `${plural(resolver.length, 'asunto', 'asuntos')} por resolver` : ''}</Typography>}>
+			acciones={d && <Typography sx={{ fontSize: letra.apoyo, color: colores.texto2 }}>{resumenAsuntos(resolver)}</Typography>}>
 			{cargando && <EsqueletoRenglones />}
 			{error && <NoSePudo texto={error} onReintentar={reintentar} />}
 			{d && (
@@ -96,10 +108,16 @@ const Pendientes = ({ ctx, lugar, base }) => {
 						</Button>
 					)}
 					{planear.length > 0 && (
-						<Box sx={{ mt: 2.5 }}>
-							<Typography component="h3" sx={{ fontWeight: 500 }}>Para planear</Typography>
-							<Typography sx={{ fontSize: letra.apoyo, color: colores.texto2, mb: 1.5 }}>Trabajo grande que se avanza por partes. No cuenta como pendiente.</Typography>
-							<Lista etiqueta="Para planear">{planear.map(renglon)}</Lista>
+						<Box sx={{ mt: 1.5, pt: 1, borderTop: `1px solid ${colores.linea}`, mx: ORILLA, px: RELLENO }}>
+							<Button size="small" aria-expanded={planeando} onClick={() => { guardarPlanear(idUsuario, !planeando); setPlaneando(!planeando) }} sx={{ ml: '-10px' }}>
+								{planeando ? 'Ocultar los temas para planear' : `Ver ${plural(planear.length, 'tema', 'temas')} para planear`}
+							</Button>
+							{planeando && (
+								<>
+									<Typography sx={{ fontSize: letra.apoyo, color: colores.texto2, mt: 0.5, mb: 1.5 }}>Trabajo grande que se avanza por partes. No cuenta como pendiente.</Typography>
+									<Lista etiqueta="Para planear">{planear.map(renglon)}</Lista>
+								</>
+							)}
 						</Box>
 					)}
 					<Typography sx={{ fontSize: letra.nota, color: colores.texto3, mt: 1.5 }}>{mayuscula(hace(d.revisado_hace_min))}{d.dias ? ` · Pagos válidos con ${plural(d.dias, 'día', 'días')}` : ''}</Typography>
@@ -108,6 +126,6 @@ const Pendientes = ({ ctx, lugar, base }) => {
 		</Tarjeta>
 	)
 }
-Pendientes.propTypes = { ctx: PropTypes.object, lugar: PropTypes.string, base: PropTypes.string.isRequired }
+Pendientes.propTypes = { ctx: PropTypes.object, lugar: PropTypes.string, base: PropTypes.string.isRequired, onClaves: PropTypes.func.isRequired }
 
 export default Pendientes

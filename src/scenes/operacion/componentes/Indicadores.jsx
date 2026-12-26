@@ -7,7 +7,8 @@ import SelectorDias from '../../../components/pagos/SelectorDias'
 import { enDias } from '../../../hooks/useDiasPagos'
 import { montoTablero, motivoSinPagos, numero } from './utilidades'
 
-const Variacion = ({ pct, normal, esDia }) => {
+// También en el Inicio (S19).
+export const Variacion = ({ pct, normal, esDia }) => {
 	if (pct === null || pct === undefined) return null
 	const arriba = pct >= 0
 	const comparado = `${esDia ? 'un día normal' : 'un día normal a esta hora'} (${numero(Math.round(normal))})`
