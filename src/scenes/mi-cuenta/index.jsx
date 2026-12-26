@@ -8,6 +8,7 @@ import ChevronRightIcon from '@mui/icons-material/ChevronRight'
 import EventAvailableOutlinedIcon from '@mui/icons-material/EventAvailableOutlined'
 import HistoryIcon from '@mui/icons-material/History'
 import LockOutlinedIcon from '@mui/icons-material/LockOutlined'
+import NotificationsOutlinedIcon from '@mui/icons-material/NotificationsOutlined'
 import ShieldOutlinedIcon from '@mui/icons-material/ShieldOutlined'
 import TuneIcon from '@mui/icons-material/Tune'
 import useMisPermisos from '../../hooks/useMisPermisos'
@@ -16,6 +17,7 @@ import { colores, esquinas, estiloPagina, iconos, letra } from '../../tema/nombr
 import { estiloTarjeta } from '../../components/piezas/estilos'
 import { EncabezadoPagina, EstadoPantalla } from '../usuarios/componentes/comunes'
 import Actividad from './Actividad'
+import Avisos from './Avisos'
 import Datos from './Datos'
 import Preferencias from './Preferencias'
 import Seguridad from './Seguridad'
@@ -23,6 +25,7 @@ import Seguridad from './Seguridad'
 const SECCIONES = [
 	{ clave: 'datos', nombre: 'Mis datos', nota: 'Puesto, jefe directo y plazas', Icono: BadgeOutlinedIcon, Vista: Datos },
 	{ clave: 'preferencias', nombre: 'Preferencias', nota: 'Tema, plaza al entrar y días', Icono: TuneIcon, Vista: Preferencias },
+	{ clave: 'avisos', nombre: 'Avisos', nota: 'Cuándo y dónde te avisamos', Icono: NotificationsOutlinedIcon, Vista: Avisos, permiso: ['avisos', 'read'] }, // S20-c y d
 	{ clave: 'seguridad', nombre: 'Seguridad', nota: 'Sesiones y contraseña', Icono: ShieldOutlinedIcon, Vista: Seguridad },
 	{ clave: 'actividad', nombre: 'Mi actividad', nota: 'Lo que hiciste en 90 días', Icono: HistoryIcon, Vista: Actividad },
 ]
@@ -48,7 +51,8 @@ Opcion.propTypes = { a: PropTypes.string, nombre: PropTypes.string, nota: PropTy
 const MiCuenta = () => {
 	const [busqueda] = useSearchParams()
 	const { puede, cargando } = useMisPermisos()
-	const ver = SECCIONES.find((s) => s.clave === busqueda.get('ver'))
+	const secciones = SECCIONES.filter((s) => !s.permiso || puede(...s.permiso))
+	const ver = secciones.find((s) => s.clave === busqueda.get('ver'))
 	const { clave, Vista } = ver ?? SECCIONES[0]
 	return (
 		<TemaSero>
@@ -60,7 +64,7 @@ const MiCuenta = () => {
 						<Box sx={{ display: 'grid', gap: 3, gridTemplateColumns: { xs: 'minmax(0, 1fr)', md: '240px minmax(0, 1fr)' }, alignItems: 'start' }}>
 							<Box component="nav" aria-label="Secciones de Mi cuenta" sx={{ ...estiloTarjeta, p: 1, display: { xs: ver ? 'none' : 'block', md: 'block' }, position: { md: 'sticky' }, top: { md: 16 } }}>
 								<Box component="ul" sx={{ listStyle: 'none', m: 0, p: 0, display: 'grid', gap: 0.5 }}>
-									{SECCIONES.map((s) => <Opcion key={s.clave} a={`?ver=${s.clave}`} {...s} activa={s.clave === clave} />)}
+									{secciones.map((s) => <Opcion key={s.clave} a={`?ver=${s.clave}`} {...s} activa={s.clave === clave} />)}
 									{puede('mi_asistencia', 'read') && <Opcion a="/mi-asistencia" nombre="Mi asistencia" nota="Tus entradas y salidas" Icono={EventAvailableOutlinedIcon} />}
 								</Box>
 							</Box>

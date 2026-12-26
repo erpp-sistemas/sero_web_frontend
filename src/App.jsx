@@ -38,6 +38,7 @@ import EditarUsuario from './scenes/usuarios/EditarUsuario' // S02-H2.4
 import RolesPermisos from './scenes/roles-permisos' // S02-H2.6
 import ConfiguracionMenu from './scenes/configuracion-menu' // S07-d
 import Configuracion from './scenes/configuracion' // S07-e
+import ConfiguracionAvisos from './scenes/configuracion-avisos' // S20-c
 import PlazasServicios from './scenes/plazas-servicios' // S02-H2.5
 import Operacion from './scenes/operacion' // S05-H5.1
 import Dispositivos from './scenes/dispositivos'
@@ -261,6 +262,7 @@ function App() {
                         <Route path="/roles-y-permisos" element={<RolesPermisos />} />
                         <Route path="/configuracion" element={<Configuracion />} />
                         <Route path="/configuracion/menu" element={<ConfiguracionMenu />} />
+                        <Route path="/configuracion/avisos" element={<ConfiguracionAvisos />} />
                         {/* S07-e: Manuales (página vacía) y "Maintenance" se retiraron */}
                         <Route path="/maintenance" element={<Navigate to="/configuracion" replace />} />
                         <Route path="/manuals" element={<Navigate to="/configuracion" replace />} />

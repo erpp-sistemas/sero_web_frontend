@@ -51,12 +51,16 @@ export const SECCIONES = [
 		pantallas: [
 			{ ruta: '/administracion/auditoria-evidencia', descripcion: 'Cambios a fotos, ubicaciones de visitas y posiciones de predios.' },
 			{ ruta: '/configuracion/menu?pestana=historial', requiere: '/configuracion/menu', nombre: 'Cambios del menú', icono: 'HistoryOutlined', descripcion: 'Bitácora del menú, con Deshacer.' },
+			{ ruta: '/configuracion/avisos', descripcion: 'A quién se le mandó cada aviso de SERO y si llegó.' },
 		],
 	},
 ]
 
 // Para que Ctrl+K también encuentre la portada de Configuración.
 export const ENTRADA_BUSCADOR = { id: 'configuracion', nombre: 'Configuración', ruta: '/configuracion', grupo: 'Configuración', icono: 'Settings' }
+
+// S20-c: no está en el menú lateral; la pone el armazón a quien tiene avisos_envios.read.
+export const AVISOS = { id: 'configuracion-avisos', nombre: 'Avisos', ruta: '/configuracion/avisos', grupo: 'Configuración', icono: 'NotificationsOutlined' }
 
 const rutaBase = (ruta) => ruta.split('?')[0]
 

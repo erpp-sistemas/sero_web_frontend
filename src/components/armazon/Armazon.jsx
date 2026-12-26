@@ -21,7 +21,7 @@ import useMenusUsuario from '../../hooks/useMenusUsuario'
 import useMisPermisos from '../../hooks/useMisPermisos'
 import NavConfiguracion from '../configuracion/NavConfiguracion' // S07-e
 import { ContextoPantallas } from '../configuracion/contextoPantallas'
-import { ENTRADA_BUSCADOR, seccionesVisibles, totalPantallas } from '../configuracion/secciones'
+import { AVISOS, ENTRADA_BUSCADOR, seccionesVisibles, totalPantallas } from '../configuracion/secciones'
 
 // S14-a1: quien solo tiene "Mi asistencia" (rol "Solo Mi asistencia") no ve nada más: ni los grupos fijos ni la portada. A los demás no les cambia nada.
 const MIA = '/mi-asistencia'
@@ -97,7 +97,8 @@ const Armazon = ({ children }) => {
     ] })
     return visibles.filter((g) => g.items.length > 0)
   }, [grupos, seguimiento, formularios, sos, publicServices, dispositivos, soloMia])
-  const pantallasVisibles = useMemo(() => gruposVisibles.flatMap((g) => g.items), [gruposVisibles])
+  const conEnvios = tiene('avisos_envios.read') // S20-c: Configuración › Avisos no está en el menú lateral
+  const pantallasVisibles = useMemo(() => [...gruposVisibles.flatMap((g) => g.items), ...(conEnvios ? [AVISOS] : [])], [gruposVisibles, conEnvios])
 	// S07-e: Configuración. Secciones que la persona ve (salen de su menú) y la barra interna si hay más de una pantalla.
 	const secciones = useMemo(() => seccionesVisibles(pantallasVisibles), [pantallasVisibles])
 	const contexto = useMemo(

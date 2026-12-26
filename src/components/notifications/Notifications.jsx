@@ -28,6 +28,7 @@ import RefreshIcon from "@mui/icons-material/Refresh";
 import { notificationInbox } from "../../api/notifications";
 import { setContexto } from "../../features/contexto/contextoSlice";
 import TemaSeroAzul from "../../tema/TemaSeroAzul";
+import PestanasCampana from "../avisos/PestanasCampana";
 import {
   newAnnouncements,
   notificationKey,
@@ -68,19 +69,21 @@ const readMemory = (key) => {
     return { announced: [], read: [], initializedTypes: [], browser: false };
   }
 };
+const SIN_AVISOS = { activo: false, nuevos: 0 };
 const when = (date) => new Date(date).toLocaleString("es-MX");
 
-export default function Notifications() {
+// S20-c: `avisos` = { activo, nuevos } de "Avisos de SERO", la otra pestaña de la campana (components/avisos).
+export default function Notifications({ avisos = SIN_AVISOS }) {
   const userId = useSelector((s) => Number(s.user.user_id));
   const authenticated = useSelector((s) => s.user.isAuthenticated);
   return authenticated && Number.isSafeInteger(userId) && userId > 0 ? (
     <TemaSeroAzul>
-      <NotificationCenter key={userId} userId={userId} />
+      <NotificationCenter key={userId} userId={userId} avisos={avisos} />
     </TemaSeroAzul>
   ) : null;
 }
 
-function NotificationCenter({ userId }) {
+function NotificationCenter({ userId, avisos }) {
   const key = `sero.notifications.v1.${userId}`;
   const dispatch = useDispatch();
   const navigate = useNavigate();
@@ -414,17 +417,18 @@ function NotificationCenter({ userId }) {
       if (sessionActive.current) setPermissionBusy(false);
     }
   };
-  if (!allowed && !error) return null;
+  if (!allowed && !error && !avisos.activo) return null;
+  const total = unread.length + avisos.nuevos;
   return (
     <>
       <Tooltip
         title={
-          unread.length ? `${unread.length} avisos sin leer` : "Notificaciones"
+          total ? `${total} avisos sin leer` : "Notificaciones"
         }
       >
         <IconButton
           ref={buttonRef}
-          aria-label={`Notificaciones${unread.length ? `: ${unread.length} sin leer` : ""}`}
+          aria-label={`Notificaciones${total ? `: ${total} sin leer` : ""}`}
           onClick={(e) => {
             setAnchor(e.currentTarget);
             setNotice(null);
@@ -432,10 +436,10 @@ function NotificationCenter({ userId }) {
           sx={{ color: "#254061" }}
         >
           <Badge
-            badgeContent={unread.length}
+            badgeContent={total}
             color={unread.some((n) => n.type === "sos") ? "error" : "primary"}
             max={99}
-            variant={error && !unread.length ? "dot" : "standard"}
+            variant={error && !total ? "dot" : "standard"}
           >
             <NotificationsNoneIcon />
           </Badge>
@@ -457,6 +461,13 @@ function NotificationCenter({ userId }) {
           },
         }}
       >
+        <PestanasCampana
+          avisos={avisos}
+          otra={!!(allowed || error)}
+          haySos={items.some((n) => n.type === "sos")}
+          sinLeer={unread.length}
+          onCerrar={() => setAnchor(null)}
+        >
         <Box sx={{ p: 2 }}>
           <Stack
             direction="row"
@@ -611,6 +622,7 @@ function NotificationCenter({ userId }) {
             </Alert>
           )}
         </Box>
+        </PestanasCampana>
       </Popover>
       <Snackbar
         open={!anchor && !!notice}
@@ -642,4 +654,8 @@ function NotificationCenter({ userId }) {
     </>
   );
 }
-NotificationCenter.propTypes = { userId: PropTypes.number.isRequired };
+Notifications.propTypes = { avisos: PropTypes.object };
+NotificationCenter.propTypes = {
+  userId: PropTypes.number.isRequired,
+  avisos: PropTypes.object.isRequired,
+};

@@ -15,6 +15,7 @@ import PersonOutlineIcon from '@mui/icons-material/PersonOutline'
 import SettingsBrightnessOutlinedIcon from '@mui/icons-material/SettingsBrightnessOutlined'
 import UnfoldMoreIcon from '@mui/icons-material/UnfoldMore'
 import { salirRequest } from '../../api/miCuenta'
+import { apagarEsteEquipo } from '../avisos/equipo'
 import { logoutUser } from '../../features/user/userSlice'
 import { anotarFin, olvidarDestino } from '../../hooks/sesion'
 import useMisPermisos from '../../hooks/useMisPermisos'
@@ -98,6 +99,8 @@ const Profile = ({ variante = 'barra' }) => {
 	const handleCerrarSesion = async () => {
 		handleCloseUserMenu()
 		await salirRequest().catch(() => {})
+		// S20-d: también se apagan aquí las notificaciones; el servidor ya quitó este equipo. No retiene a nadie.
+		await Promise.race([apagarEsteEquipo(), new Promise((r) => setTimeout(r, 1500))])
 		anotarFin(null)
 		olvidarDestino()
 		localStorage.removeItem('token')

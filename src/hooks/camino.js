@@ -27,6 +27,7 @@ const FIJAS = {
 	'/plazas-servicios': 'a Plazas y servicios',
 	'/configuracion': 'a Configuración',
 	'/configuracion/menu': 'al editor del menú',
+	'/configuracion/avisos': 'a Avisos', // S20-c
 	'/asistencia-beta': 'a Asistencia (beta)',
 	'/mi-asistencia': 'a Mi asistencia',
 	'/mi-cuenta': 'a Mi cuenta', // S20

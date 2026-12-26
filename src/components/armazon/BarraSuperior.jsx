@@ -11,6 +11,7 @@ import LayersIcon from '@mui/icons-material/Layers'
 import ArrowBackIcon from '@mui/icons-material/ArrowBack'
 import Profile from '../Topbar/Profile'
 import Notifications from '../notifications/Notifications'
+import useAvisos from '../avisos/useAvisos' // S20-c
 import SelectorContexto from './SelectorContexto'
 import { contextoDe } from './contextoPantalla'
 import BuscadorPantallas from './BuscadorPantallas'
@@ -22,6 +23,7 @@ const BarraSuperior = ({ pantallas, esMovil, onAbrirMenu }) => {
 	const tema = useHoja()
 	const mapa = useSelector((state) => state.plaza_mapa)
 	const enMapa = location.pathname === `/map/${mapa.place_id}`
+	const avisos = useAvisos()
 	const { usa, sinProceso } = contextoDe(location.pathname) // en las demás pantallas no se muestra: dirían otra plaza
 
 	return (
@@ -79,7 +81,7 @@ const BarraSuperior = ({ pantallas, esMovil, onAbrirMenu }) => {
 				<BuscadorPantallas pantallas={pantallas} />
 				{/* La campana es de otro módulo y trae su color marino fijo: en oscuro no se vería. Su lista se abre siempre en claro. */}
 				<Box sx={{ display: 'contents', '& > .MuiIconButton-root': { color: colores.accion } }}>
-					<Notifications />
+					<Notifications avisos={avisos} />
 				</Box>
 				{/* S13-2a: la persona está abajo en el menú lateral; en el mapa de una plaza no hay ese menú y se queda aquí. */}
 				{enMapa && <Profile />}

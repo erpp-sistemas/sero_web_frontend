@@ -11,8 +11,8 @@ const SRC = path.join(path.dirname(fileURLToPath(import.meta.url)), '..', 'src')
 // Al rehacer una pantalla se agrega aquí su carpeta. Las viejas y las del otro desarrollador no se revisan (tema anterior).
 const CARPETAS = [
 	'scenes/operacion', 'scenes/tableros', 'scenes/pagos-validos-beta', 'scenes/usuarios', 'scenes/roles-permisos',
-	'scenes/plazas-servicios', 'scenes/mi-cuenta', 'scenes/configuracion', 'scenes/configuracion-menu', 'scenes/administracion', 'scenes/login',
-	'components/armazon', 'components/configuracion', 'components/pagos', 'components/mapa', 'components/permisos', 'components/piezas',
+	'scenes/plazas-servicios', 'scenes/mi-cuenta', 'scenes/configuracion', 'scenes/configuracion-menu', 'scenes/configuracion-avisos', 'scenes/administracion', 'scenes/login',
+	'components/armazon', 'components/avisos', 'components/configuracion', 'components/pagos', 'components/mapa', 'components/permisos', 'components/piezas',
 ]
 
 const NOMBRES_CSS = 'white|black|red|green|blue|gr[ae]y|orange|yellow|pink|purple|navy|silver|gold|teal|brown'

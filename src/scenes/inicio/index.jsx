@@ -3,7 +3,8 @@
 import { useCallback, useMemo, useState } from 'react'
 import { useSelector } from 'react-redux'
 import { Link, Navigate } from 'react-router-dom'
-import { Box, Button } from '@mui/material'
+import { Alert, Box, Button } from '@mui/material'
+import useAvisoAbierto from '../../components/avisos/useAvisoAbierto' // S20-c
 import useContexto from '../../hooks/useContexto'
 import useMisPermisos from '../../hooks/useMisPermisos'
 import { INICIO_ANTERIOR } from '../../hooks/rutaInicio'
@@ -25,7 +26,9 @@ const propio = (t) => t.toLowerCase().replace(/(^|\s)\p{L}/gu, (x) => x.toUpperC
 
 const Inicio = () => {
 	const nombre = useSelector((state) => state.user.name)
-	const { cargando, error, tiene } = useMisPermisos()
+	const { cargando: cargandoPermisos, error, tiene } = useMisPermisos()
+	const { listo, nota } = useAvisoAbierto() // al llegar desde un aviso, primero se elige su plaza
+	const cargando = cargandoPermisos || !listo
 	const { plaza, servicio, proceso } = useContexto()
 	const ctx = useMemo(() => (plaza && servicio ? { idPlaza: plaza.id_plaza, idServicio: servicio.id_servicio, idProceso: proceso?.id_proceso ?? null } : null), [plaza, servicio, proceso])
 	const base = ctx ? `${ctx.idPlaza}|${ctx.idServicio}|${ctx.idProceso}` : 'sin'
@@ -41,6 +44,7 @@ const Inicio = () => {
 				<EncabezadoPagina eyebrow="Inicio · beta" titulo={`${saludo()}${primero ? `, ${primero}` : ''}`}
 					descripcion={`${enMexico({ weekday: 'long', day: 'numeric', month: 'long' }).replace(',', '')}${lugar ? ` · ${lugar}` : ''}`}
 					acciones={<Button component={Link} to={INICIO_ANTERIOR}>Ver el inicio anterior</Button>} />
+				{nota && <Alert severity="info" sx={{ mb: 2 }}>{nota}</Alert>}
 				<Box sx={{ display: 'grid', gap: 2, alignItems: 'start', gridTemplateColumns: 'minmax(0, 1fr)', '@media (min-width: 1280px)': { gridTemplateColumns: !cargando && !dia ? 'minmax(0, 1fr)' : 'minmax(0, 2fr) minmax(0, 1fr)' } }}>
 					{!cargando && <Pendientes key={base} ctx={ctx} lugar={lugar} base={base} onClaves={alVer} />}
 					{/* Una sola columna hasta 1280 px, en el orden: pendientes, tu día y accesos. */}

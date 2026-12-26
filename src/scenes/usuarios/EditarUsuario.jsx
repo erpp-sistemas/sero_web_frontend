@@ -196,6 +196,8 @@ const generarContrasena = () => {
 }
 
 // S07-a: lo que pasó en la app (Firebase), en una frase.
+// S20: con contraseña nueva se cierran sus sesiones de la web (si es la propia, menos esta).
+const textoSesiones = (n) => (!n ? '' : n === 1 ? ' Se cerró su sesión abierta en la web.' : ` Se cerraron sus ${n} sesiones abiertas en la web.`)
 const textoApp = (app) => (app?.mensaje ? ` App: ${app.mensaje}` : '')
 
 const nivelDeRolJefe = (catalogos, idRol) => (catalogos?.roles ?? []).find((r) => r.id_rol === idRol)?.nivel_jefe ?? null
@@ -463,9 +465,9 @@ const EditarUsuario = ({ idFijo, enPanel = false, salida, onPendientes, onGuarda
 				navigate(`/usuarios/${data.id_usuario}`, { replace: true, state: { aviso: `Usuario creado.${extra}`, recienCreado: data.id_usuario } })
 				return
 			}
-			await editarUsuarioRequest(idUsuario, cuerpo())
+			const { data: r } = await editarUsuarioRequest(idUsuario, cuerpo())
 			await recargar()
-			setAviso({ tipo: 'success', texto: form.contrasena ? 'Cambios guardados, con contraseña nueva.' : 'Cambios guardados.' })
+			setAviso({ tipo: 'success', texto: form.contrasena ? `Cambios guardados, con contraseña nueva.${textoSesiones(r?.sesiones_cerradas)}` : 'Cambios guardados.' })
 		} catch (error) {
 			setAviso({ tipo: 'error', texto: mensajeDeError(error) })
 		} finally {
@@ -518,7 +520,7 @@ const EditarUsuario = ({ idFijo, enPanel = false, salida, onPendientes, onGuarda
 		try {
 			const { data } = await cambiarAccesoAppRequest(idUsuario, activo, contrasena)
 			await recargar()
-			setAviso({ tipo: data.app?.estado === 'apagada' ? 'warning' : 'success', texto: `${activo ? 'Acceso a la app activado.' : 'Acceso a la app quitado.'}${textoApp(data.app)}` })
+			setAviso({ tipo: data.app?.estado === 'apagada' ? 'warning' : 'success', texto: `${activo ? 'Acceso a la app activado.' : 'Acceso a la app quitado.'}${textoApp(data.app)}${textoSesiones(data.sesiones_cerradas)}` })
 		} catch (error) {
 			setAviso({ tipo: 'error', texto: mensajeDeError(error) })
 		} finally {

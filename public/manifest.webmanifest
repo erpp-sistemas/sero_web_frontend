@@ -1,0 +1,17 @@
+{
+  "id": "/",
+  "name": "SERO",
+  "short_name": "SERO",
+  "description": "Plataforma de recaudación de SERO",
+  "lang": "es-MX",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "background_color": "#ffffff",
+  "theme_color": "#254061",
+  "icons": [
+    { "src": "/iconos/sero-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "/iconos/sero-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "/iconos/sero-512-completo.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}
