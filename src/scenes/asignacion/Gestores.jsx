@@ -50,7 +50,7 @@ const Gestores = ({ lectura, preferencia, sinTocar, onSinTocar, orden, onOrden, 
 		<Box aria-busy={!actual} sx={{ '& > *': { opacity: 1 } }}>
 			{filtros}
 			<Box sx={{ opacity: actual ? 1 : 0.45, transition: 'opacity 150ms' }}>
-				<Box sx={REJILLA}>
+				<Box data-ayuda="asignacion-carga" sx={REJILLA}>
 					<Cifra valor={numero(total.asignadas)} etiqueta="cuentas asignadas" detalle={`a ${plural(conCuentas, 'persona', 'personas')}`} onValor={total.asignadas ? () => onAbrir('todos') : undefined} etiquetaValor="Ver todas las cuentas asignadas" />
 					<Cifra valor={numero(total.vencidas)} etiqueta="vencidas" detalle={`más de ${d.dias} días desde la última visita: si pagan, ya no es válido`} onValor={total.vencidas ? () => onAbrir('todos', 'vencidas') : undefined} etiquetaValor="Ver las vencidas" />
 					<Cifra valor={numero(total.sin_tocar)} etiqueta={`sin tocar en más de ${d.sin_tocar_dias} días`} detalle="ni se visitaron ni se volvieron a asignar" onValor={total.sin_tocar ? () => onAbrir('todos', 'sin_tocar') : undefined} etiquetaValor="Ver las que nadie ha tocado" />
@@ -58,7 +58,7 @@ const Gestores = ({ lectura, preferencia, sinTocar, onSinTocar, orden, onOrden, 
 				</Box>
 				<AvisoAdeudo adeudo={d.adeudo_app} sx={{ mb: 2 }} />
 				{d.gestores.length === 0 ? <EstadoPantalla icono={GroupsOutlinedIcon} titulo="No hay gestores en este servicio" descripcion="Asígnales el servicio en Usuarios para poder darles cuentas." /> : (
-					<Tarjeta id="titulo-gestores" titulo="Gestores"
+					<Tarjeta id="titulo-gestores" data-ayuda="asignacion-gestores" titulo="Gestores"
 						descripcion={`Visitas por día: promedio de los días con visitas${d.ritmo.desde ? `, ${rangoTexto(d.ritmo.desde, d.ritmo.hasta)}` : ''}. Le alcanza para: cuentas asignadas entre visitas por día.${d.solo_equipo ? ' Ves solo a tu equipo.' : ''}`}
 						acciones={<TextField size="small" value={texto} onChange={(e) => setTexto(e.target.value)} placeholder="Buscar gestor" inputProps={{ 'aria-label': 'Buscar gestor' }} sx={{ width: { xs: '100%', sm: 220 } }} />}>
 						{filas.length === 0 ? <Typography sx={{ color: colores.texto2 }}>Ningún gestor con ese nombre.</Typography> : (

@@ -66,7 +66,7 @@ export const Pill = ({ activo = false, texto, conteo, onClick, alto = 32, ...res
 )
 Pill.propTypes = { activo: PropTypes.bool, texto: PropTypes.node, conteo: PropTypes.node, onClick: PropTypes.func, alto: PropTypes.number }
 
-// Selector entre dos o más vistas de la misma información: [{ clave, texto, onClick }].
+// Selector entre dos o más vistas de la misma información: [{ clave, texto, onClick }]. `ayuda` (S21): marca para señalarla en un recorrido.
 export const SelectorVista = ({ vistas, actual, etiqueta = 'Vista' }) => (
 	<Box role="group" aria-label={etiqueta} sx={{ display: 'flex', gap: '2px', p: '2px', border: `1px solid ${colores.borde}`, borderRadius: esquinas.control, bgcolor: colores.tarjeta, height: altos.control }}>
 		{vistas.map((v) => {
@@ -74,6 +74,7 @@ export const SelectorVista = ({ vistas, actual, etiqueta = 'Vista' }) => (
 			return (
 				<Button
 					key={v.clave}
+					data-ayuda={v.ayuda}
 					aria-pressed={activa ? 'true' : undefined}
 					onClick={activa ? undefined : v.onClick}
 					sx={{ height: '100%', minWidth: 0, px: 1.75, fontWeight: activa ? 500 : 400, color: activa ? colores.tinta : colores.texto2, bgcolor: activa ? colores.seleccion : 'transparent', '&:hover': { bgcolor: activa ? colores.seleccion : colores.banda } }}
@@ -84,4 +85,4 @@ export const SelectorVista = ({ vistas, actual, etiqueta = 'Vista' }) => (
 		})}
 	</Box>
 )
-SelectorVista.propTypes = { vistas: PropTypes.arrayOf(PropTypes.shape({ clave: PropTypes.string, texto: PropTypes.string, onClick: PropTypes.func })).isRequired, actual: PropTypes.string.isRequired, etiqueta: PropTypes.string }
+SelectorVista.propTypes = { vistas: PropTypes.arrayOf(PropTypes.shape({ clave: PropTypes.string, texto: PropTypes.string, onClick: PropTypes.func, ayuda: PropTypes.string })).isRequired, actual: PropTypes.string.isRequired, etiqueta: PropTypes.string }

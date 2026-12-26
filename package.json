@@ -9,6 +9,7 @@
     "lint": "eslint src --ext js,jsx --report-unused-disable-directives --max-warnings 0",
     "preview": "vite preview",
     "check:tema": "node scripts/check-tema.mjs",
+    "check:ayuda": "node scripts/check-ayuda.mjs",
     "test:production-config": "node --test tests/production-config.test.mjs"
   },
   "dependencies": {

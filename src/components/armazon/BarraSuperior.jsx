@@ -12,6 +12,7 @@ import ArrowBackIcon from '@mui/icons-material/ArrowBack'
 import Profile from '../Topbar/Profile'
 import Notifications from '../notifications/Notifications'
 import useAvisos from '../avisos/useAvisos' // S20-c
+import BotonAyuda from '../../ayuda/BotonAyuda' // S21
 import SelectorContexto from './SelectorContexto'
 import { contextoDe } from './contextoPantalla'
 import BuscadorPantallas from './BuscadorPantallas'
@@ -79,6 +80,7 @@ const BarraSuperior = ({ pantallas, esMovil, onAbrirMenu }) => {
 
 			<Box sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
 				<BuscadorPantallas pantallas={pantallas} />
+				<BotonAyuda />
 				{/* La campana es de otro módulo y trae su color marino fijo: en oscuro no se vería. Su lista sigue el tema de la pantalla. */}
 				<Box sx={{ display: 'contents', '& > .MuiIconButton-root': { color: colores.accion } }}>
 					<Notifications avisos={avisos} />

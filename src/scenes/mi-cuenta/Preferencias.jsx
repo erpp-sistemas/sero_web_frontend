@@ -1,9 +1,10 @@
 // S20 Mi cuenta › Preferencias: tema, plaza al entrar y días de pago válido. Se guardan en su cuenta (valen en cualquier equipo) y al
 // momento, sin botón de guardar.
-import { useMemo, useState } from 'react'
+import { useCallback, useMemo, useState } from 'react'
 import { useSelector } from 'react-redux'
 import PropTypes from 'prop-types'
 import { Autocomplete, Box, TextField, Typography } from '@mui/material'
+import { guardarAyuda, leerAyuda } from '../../ayuda/estado' // S21
 import { guardarMisDiasRequest, guardarPreferenciasRequest, misDiasRequest, misPreferenciasRequest } from '../../api/miCuenta'
 import { mensajeDeError } from '../../api/usuariosAdmin'
 import SelectorDias from '../../components/pagos/SelectorDias'
@@ -107,12 +108,36 @@ const Dias = () => {
 	)
 }
 
+// S21: si se ofrecen los recorridos de ayuda. El botón "?" está siempre.
+const Recorridos = () => {
+	const idUsuario = useSelector((s) => s.user.user_id)
+	const { datos, error, leer, poner } = useLeer(useCallback(() => leerAyuda(idUsuario).then((data) => ({ data })), [idUsuario]))
+	const [resultado, guardar] = useGuardar()
+	const elegir = async (estado) => {
+		const nuevos = await guardar(() => guardarAyuda(idUsuario, 'recorridos', { estado }).then((data) => ({ data })))
+		if (nuevos) poner(nuevos)
+	}
+	return (
+		<Tarjeta id="mc-recorridos" titulo="Recorridos de ayuda" descripcion="La primera vez que abres un módulo se te ofrece conocerlo en unos pasos. Aunque los quites, siempre están en el botón ? de arriba.">
+			{error ? <Fallo texto={error} onReintentar={leer} /> : !datos ? <Renglones n={1} /> : (
+				<>
+					<Box sx={{ maxWidth: 'max-content' }}>
+						<SelectorVista etiqueta="Recorridos de ayuda" actual={datos.recorridos ? 'si' : 'no'} vistas={[['si', 'Ofrecerlos'], ['no', 'No mostrarme recorridos']].map(([clave, texto]) => ({ clave, texto, onClick: () => elegir(clave) }))} />
+					</Box>
+					<Resultado de={resultado} />
+				</>
+			)}
+		</Tarjeta>
+	)
+}
+
 const Preferencias = () => (
 	<>
 		<Apoyo>Se guardan en tu cuenta al elegirlas y valen en cualquier equipo donde entres.</Apoyo>
 		<Tema />
 		<Plaza />
 		<Dias />
+		<Recorridos />
 	</>
 )
 export default Preferencias

@@ -1,0 +1,62 @@
+// S21-a: lo que abre el botón "?": qué es, para qué sirve y cómo se hace cada cosa. Solo las tareas que la persona puede hacer.
+import { useMemo, useState } from 'react'
+import PropTypes from 'prop-types'
+import { Accordion, AccordionDetails, AccordionSummary, Alert, Box, Button, Skeleton, Typography } from '@mui/material'
+import ExpandMoreIcon from '@mui/icons-material/ExpandMore'
+import PanelLateral from '../scenes/tableros/gerente/PanelLateral'
+import { colores, letra, pesoLetra } from '../tema/nombres'
+import { enPantalla } from './pantalla'
+import { puntosDe, tareasDe } from './reglas'
+
+const Titulo = ({ children, sx }) => <Typography component="h3" sx={{ fontSize: letra.destacado, fontWeight: pesoLetra.titulo, color: colores.tinta, mt: 3, mb: 1, ...sx }}>{children}</Typography>
+Titulo.propTypes = { children: PropTypes.node, sx: PropTypes.object }
+
+const Tarea = ({ tarea, abierta, onAbrir, onDonde }) => {
+	const donde = abierta ? tarea.donde.find((d) => enPantalla(d.marca)) : null // si no hay a dónde señalar, no se ofrece
+	const id = `ayuda-${tarea.clave}`
+	return (
+		<Accordion disableGutters elevation={0} square expanded={abierta} onChange={(_, si) => onAbrir(si ? tarea.clave : null)}
+			TransitionProps={{ unmountOnExit: true }} sx={{ bgcolor: 'transparent', border: 0, borderBottom: `1px solid ${colores.linea}`, borderRadius: 0, boxShadow: 'none', '&::before': { display: 'none' } }}>
+			<AccordionSummary expandIcon={<ExpandMoreIcon />} id={id} aria-controls={`${id}-pasos`} sx={{ px: 0, minHeight: 48 }}>
+				<Typography sx={{ fontWeight: 500, color: colores.tinta }}>{tarea.titulo}</Typography>
+			</AccordionSummary>
+			<AccordionDetails id={`${id}-pasos`} sx={{ px: 0, pt: 0, pb: 2 }}>
+				<Box component="ol" sx={{ m: 0, pl: 2.5, display: 'grid', gap: 1, color: colores.texto2, '& li': { listStyle: 'decimal' }, '& li::marker': { color: colores.tinta, fontWeight: 500 } }}>
+					{tarea.pasos.map((p) => <li key={p}><Typography component="span">{p}</Typography></li>)}
+				</Box>
+				{tarea.cuidado && <Typography sx={{ mt: 1.5, color: colores.texto2 }}><Box component="strong" sx={{ fontWeight: 500, color: colores.tinta }}>Ten en cuenta:</Box> {tarea.cuidado}</Typography>}
+				{donde && <Button variant="outlined" size="small" sx={{ mt: 2 }} onClick={() => onDonde({ marca: donde.marca, titulo: tarea.titulo, texto: donde.texto })}>Muéstrame dónde</Button>}
+			</AccordionDetails>
+		</Accordion>
+	)
+}
+Tarea.propTypes = { tarea: PropTypes.object.isRequired, abierta: PropTypes.bool.isRequired, onAbrir: PropTypes.func.isRequired, onDonde: PropTypes.func.isRequired }
+
+const Contenido = ({ contenido, tiene, busqueda, conRecorrido, onDonde, onRecorrido }) => {
+	const { tareas, abierta: primera } = useMemo(() => tareasDe(contenido.tareas, tiene, busqueda), [contenido, tiene, busqueda])
+	const [abierta, setAbierta] = useState(primera)
+	return (
+		<>
+			<Typography sx={{ fontSize: letra.lectura, color: colores.tinta }}>{contenido.queEs}</Typography>
+			<Titulo>Para qué sirve</Titulo>
+			<Box component="ul" sx={{ m: 0, pl: 2.5, display: 'grid', gap: 0.5, color: colores.texto2, '& li': { listStyle: 'disc' } }}>
+				{puntosDe(contenido.paraQue, tiene).map((x) => <li key={x}><Typography component="span">{x}</Typography></li>)}
+			</Box>
+			<Titulo sx={{ mb: 0 }}>Cómo se hace</Titulo>
+			{tareas.map((t) => <Tarea key={t.clave} tarea={t} abierta={t.clave === abierta} onAbrir={setAbierta} onDonde={onDonde} />)}
+			{conRecorrido && <Button onClick={onRecorrido} sx={{ mt: 2, ml: -1 }}>Volver a ver el recorrido</Button>}
+		</>
+	)
+}
+Contenido.propTypes = { contenido: PropTypes.object.isRequired, tiene: PropTypes.func.isRequired, busqueda: PropTypes.string, conRecorrido: PropTypes.bool, onDonde: PropTypes.func.isRequired, onRecorrido: PropTypes.func.isRequired }
+
+const PanelAyuda = ({ nombre, contenido, error, control, onCerrar, ...resto }) => (
+	<PanelLateral titulo={`Ayuda de ${nombre}`} onCerrar={onCerrar} control={control}>
+		{contenido ? <Contenido contenido={contenido} {...resto} /> : error
+			? <Alert severity="error">No se pudo cargar la ayuda. Vuelve a cargar la página e intenta de nuevo.</Alert>
+			: <Box aria-busy="true" aria-label="Cargando la ayuda">{[0, 1, 2, 3, 4].map((i) => <Skeleton key={i} height={40} />)}</Box>}
+	</PanelLateral>
+)
+PanelAyuda.propTypes = { nombre: PropTypes.string.isRequired, contenido: PropTypes.object, error: PropTypes.bool, control: PropTypes.object, onCerrar: PropTypes.func.isRequired }
+
+export default PanelAyuda

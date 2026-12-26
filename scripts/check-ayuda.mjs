@@ -1,0 +1,110 @@
+/* eslint-env node */
+// S21: comprueba que la ayuda siga siendo cierta: que los botones que nombra existan igual en la pantalla, que sus marcas, permisos y
+// rutas existan, y que siga siendo corta y clara. Uso: npm run check:ayuda
+// No ve los cambios de comportamiento (un botón que ahora hace otra cosa) ni los nombres que se cambian en Configuración › Menú.
+import fs from 'node:fs'
+import path from 'node:path'
+import { fileURLToPath, pathToFileURL } from 'node:url'
+import { MODULOS } from '../src/ayuda/indice.js'
+
+const SRC = path.join(path.dirname(fileURLToPath(import.meta.url)), '..', 'src')
+// Dónde vive la pantalla de cada módulo. Al agregar un módulo a indice.js se agrega aquí.
+export const CODIGO = { asignacion: ['scenes/asignacion'] }
+
+const PROHIBIDAS = /\b(base de datos|json|endpoint|backend|frontend|api|sql|token|cach[eé]|servidor|payload|query|script|id_\w+|\w+_\w+|null|undefined|deploy|lote|beta)\b/i
+const LIMITE = { recorrido: [3, 5], letras: 140, pasos: 6, letrasPaso: 160, preguntas: 3, paraQue: 3 }
+
+const sinComentarios = (t) => t.replace(/\/\*[\s\S]*?\*\//g, ' ').replace(/(^|[\s;{}(),])\/\/.*$/gm, '$1')
+const lista = (x) => (x ? [].concat(x) : [])
+
+// codigo: el texto de la pantalla (sin comentarios). app: el de App.jsx. Devuelve lo que está mal, en frases.
+export const revisarModulo = (m, c, codigo, app) => {
+	const mal = []
+	const falta = (si, que) => { if (!si) mal.push(que) }
+	const textos = []
+	const frase = (t, donde, maximo) => {
+		falta(typeof t === 'string' && t.trim(), `${donde}: falta el texto`)
+		if (typeof t !== 'string') return
+		textos.push([t, donde])
+		if (maximo) falta(t.length <= maximo, `${donde}: ${t.length} letras, el máximo es ${maximo}`)
+	}
+	const marcas = new Set([...codigo.matchAll(/(?:data-ayuda=|\bayuda:\s*)["']([a-z0-9-]+)["']/g)].map((x) => x[1]))
+	const usadas = new Set()
+	const marca = (x, donde) => { usadas.add(x); falta(marcas.has(x), `${donde}: la marca ${x} no está en la pantalla`) }
+	const permiso = (x, donde) => lista(x).forEach((p) => {
+		const [recurso, accion] = p.split('.')
+		falta(codigo.includes(`'${p}'`) || codigo.includes(`puede('${recurso}', '${accion}')`), `${donde}: la pantalla no usa el permiso ${p}`)
+	})
+
+	falta(app.includes(`path="${m.ruta}"`), `la ruta ${m.ruta} no está en App.jsx`)
+	falta(Number.isInteger(m.version) && m.version >= 1, 'la versión debe ser un entero desde 1')
+	permiso(m.permiso, 'módulo')
+	frase(c.queEs, 'Qué es', LIMITE.letras)
+	falta(c.paraQue?.length === LIMITE.paraQue, `Para qué sirve: deben ser ${LIMITE.paraQue} puntos`)
+	c.paraQue?.forEach((x, i) => { frase(x.texto ?? x, `Para qué sirve ${i + 1}`, LIMITE.letras); permiso(x.permiso, `Para qué sirve ${i + 1}`) })
+
+	falta(c.recorrido?.length >= LIMITE.recorrido[0] && c.recorrido?.length <= LIMITE.recorrido[1], `Recorrido: deben ser de ${LIMITE.recorrido[0]} a ${LIMITE.recorrido[1]} pasos`)
+	c.recorrido?.forEach((p, i) => {
+		const donde = `Recorrido, paso ${i + 1}`
+		marca(p.marca, donde)
+		permiso(p.permiso, donde)
+		frase(p.titulo, `${donde}, título`, 40)
+		frase(p.texto, donde, LIMITE.letras)
+		if (p.conPermiso) {
+			permiso(p.conPermiso.permiso, donde)
+			frase(p.conPermiso.texto, `${donde}, con permiso`, LIMITE.letras)
+		}
+	})
+
+	const claves = new Set()
+	c.tareas?.forEach((t) => {
+		const donde = `Tarea ${t.clave}`
+		falta(/^[a-z0-9-]+$/.test(t.clave ?? '') && !claves.has(t.clave), `${donde}: clave repetida o mal escrita`)
+		claves.add(t.clave)
+		permiso(t.permiso, donde)
+		frase(t.titulo, `${donde}, título`, 60)
+		falta(t.pasos?.length >= 1 && t.pasos.length <= LIMITE.pasos, `${donde}: de 1 a ${LIMITE.pasos} pasos`)
+		t.pasos?.forEach((p, i) => frase(p, `${donde}, paso ${i + 1}`, LIMITE.letrasPaso))
+		if (t.cuidado) frase(t.cuidado, `${donde}, ten en cuenta`, 180)
+		falta(new Set(t.preguntas).size >= LIMITE.preguntas, `${donde}: al menos ${LIMITE.preguntas} formas de preguntarla`)
+		falta(t.donde?.length >= 1, `${donde}: falta dónde`)
+		t.donde?.forEach((d) => { marca(d.marca, `${donde}, dónde`); frase(d.texto, `${donde}, dónde`, LIMITE.letras) })
+		if (t.en) Object.values(t.en).forEach((v) => falta(codigo.includes(`'${v}'`), `${donde}: la pantalla no tiene la pestaña ${v}`))
+	})
+	falta(c.tareas?.length >= 1, 'faltan las tareas')
+
+	for (const [t, donde] of textos) {
+		const tecnica = t.match(PROHIBIDAS)
+		falta(!tecnica, `${donde}: "${tecnica?.[0]}" es una palabra técnica`)
+		falta(!/["']/.test(t), `${donde}: los nombres de botones van entre “ ”`)
+		// El texto exacto, entero: 'Asignar cuentas', >Asignar cuentas<, "…" o el final de una plantilla.
+		for (const [, nombre] of t.matchAll(/“([^”]+)”/g)) {
+			falta(["'", '"', '`', '>'].some((a) => [`${a}${nombre}'`, `${a}${nombre}"`, `${a}${nombre}\``, `${a}${nombre}<`].some((x) => codigo.includes(x))), `${donde}: “${nombre}” no está escrito así en la pantalla`)
+		}
+	}
+	for (const x of marcas) falta(usadas.has(x), `la marca ${x} está en la pantalla y ninguna ayuda la usa`)
+	return mal
+}
+
+const leer = (p) => fs.readFileSync(p, 'utf8').replace(/\r\n/g, '\n')
+const archivosDe = (dir) => fs.readdirSync(dir, { withFileTypes: true }).flatMap((e) => (e.isDirectory() ? archivosDe(path.join(dir, e.name)) : /\.jsx?$/.test(e.name) ? [path.join(dir, e.name)] : []))
+export const revisarTodo = async () => {
+	const app = leer(path.join(SRC, 'App.jsx'))
+	const salida = []
+	for (const m of MODULOS) {
+		const codigo = (CODIGO[m.modulo] ?? []).flatMap((c) => archivosDe(path.join(SRC, c))).map((p) => sinComentarios(leer(p))).join('\n')
+		const { default: contenido } = await m.cargar()
+		salida.push({ modulo: m.nombre, tareas: contenido.tareas.length, mal: codigo ? revisarModulo(m, contenido, codigo, app) : ['falta decir en check-ayuda.mjs dónde está su pantalla'] })
+	}
+	return salida
+}
+
+if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
+	const todo = await revisarTodo()
+	todo.forEach(({ modulo, mal }) => mal.forEach((x) => console.log(`${modulo} · ${x}`)))
+	const errores = todo.reduce((n, x) => n + x.mal.length, 0)
+	if (errores) {
+		console.log(`\ncheck:ayuda: ${errores} por corregir.`)
+		process.exitCode = 1
+	} else console.log(`check:ayuda: ${todo.map((x) => `${x.modulo}, ${x.tareas} tareas`).join('; ')}. Todo coincide con la pantalla.`)
+}

@@ -20,7 +20,7 @@ const Movimientos = ({ ctx, pagina, onPagina, onAbrir, version }) => {
 	if (!d) return <EsqueletoTabla columnas={6} />
 	if (!d.total) return <EstadoPantalla icono={HistoryOutlinedIcon} titulo="Todavía no hay movimientos" descripcion="Aquí queda cada asignación hecha en este módulo, con quién la hizo y Deshacer. Lo hecho en Asignación › Manual no sale aquí." />
 	return (
-		<Tarjeta id="titulo-movimientos" titulo="Movimientos" descripcion="Lo hecho en este módulo. Lo de Asignación › Manual y Administrador de cuentas no sale aquí." aria-busy={!actual} sx={{ opacity: actual ? 1 : 0.6 }}>
+		<Tarjeta id="titulo-movimientos" data-ayuda="asignacion-lista-movimientos" titulo="Movimientos" descripcion="Lo hecho en este módulo. Lo de Asignación › Manual y Administrador de cuentas no sale aquí." aria-busy={!actual} sx={{ opacity: actual ? 1 : 0.6 }}>
 			<TableContainer sx={tablaEnTarjeta}>
 				<Table size="small" aria-label="Movimientos" sx={{ ...compacta, minWidth: 820 }}>
 					<TableHead><TableRow sx={{ bgcolor: colores.banda }}><TableCell sx={fijaIzquierdaEncabezado}>Movimiento</TableCell><TableCell sx={celda}>Cuentas</TableCell><TableCell>De</TableCell><TableCell>Para</TableCell><TableCell>Quién</TableCell><TableCell>Estado</TableCell></TableRow></TableHead>

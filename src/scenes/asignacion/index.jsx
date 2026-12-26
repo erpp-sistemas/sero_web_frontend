@@ -50,13 +50,13 @@ const Contenido = ({ ctx, puede }) => { // eslint-disable-line react/prop-types
 	const carga = useLectura(dias && vista === 'gestores' ? `${base}|${dias}|${sinTocar}|${version}` : null, () => gestoresRequest(ctx, dias, sinTocar), { base, falla: 'No se pudo cargar la carga de los gestores.' })
 	const opciones = useLectura(base, () => opcionesRequest(ctx), { base, falla: 'No se pudieron cargar los gestores y las tareas.' })
 	const irA = (v) => poner({ vista: v === 'gestores' ? null : v, gestor: null, atajo: null, movimiento: null, pagina: null, lote: null }, { nuevo: true })
-	const vistas = [{ clave: 'gestores', texto: 'Gestores' }, ...(puedeAsignar ? [{ clave: 'asignar', texto: 'Asignar' }] : []), { clave: 'movimientos', texto: 'Movimientos' }].map((v) => ({ ...v, onClick: () => irA(v.clave) }))
+	const vistas = [{ clave: 'gestores', texto: 'Gestores', ayuda: 'asignacion-vista-gestores' }, ...(puedeAsignar ? [{ clave: 'asignar', texto: 'Asignar', ayuda: 'asignacion-vista-asignar' }] : []), { clave: 'movimientos', texto: 'Movimientos', ayuda: 'asignacion-movimientos' }].map((v) => ({ ...v, onClick: () => irA(v.clave) }))
 
 	return (
 		<>
 			<Box sx={{ display: 'flex', flexWrap: 'wrap', gap: 2, justifyContent: 'space-between', mb: 3 }}>
 				<SelectorVista vistas={vistas} actual={vista} etiqueta="Vistas de asignación" />
-				{puedeAsignar && vista === 'gestores' && <Button variant="contained" onClick={() => irA('asignar')}>Asignar cuentas</Button>}
+				{puedeAsignar && vista === 'gestores' && <Button variant="contained" data-ayuda="asignacion-asignar" onClick={() => irA('asignar')}>Asignar cuentas</Button>}
 			</Box>
 			{vista === 'gestores' && (
 				<Gestores lectura={carga} preferencia={preferencia} sinTocar={sinTocar} onSinTocar={(n) => poner({ sin_tocar: n === SIN_TOCAR_INICIAL ? null : n })}

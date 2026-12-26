@@ -95,6 +95,7 @@ const claro = {
 		sobreOscuro2: '#C9D6E8',
 		velo: 'rgba(255,255,255,.92)', // botón encima de una miniatura
 		veloFoto: 'rgba(15,35,64,.5)', // botón encima de la foto grande
+		veloRecorrido: 'rgba(10,10,10,.55)', // lo que no se señala en un recorrido de ayuda (S21)
 		// Datos: gráficas y mapas. Dorado y gris: 3.3:1 sobre blanco y 3:1 sobre el lienzo (ajuste 2 del plan)
 		datoPrincipal: '#254061',
 		datoComparar: '#C9D6E8', // "nosotros vs. resto", periodo anterior
@@ -166,6 +167,7 @@ const oscuro = {
 		sobreOscuro2: '#C9D6E8',
 		velo: 'rgba(28,28,31,.92)',
 		veloFoto: 'rgba(15,35,64,.5)',
+		veloRecorrido: 'rgba(0,0,0,.68)',
 		datoPrincipal: '#5B94D6',
 		datoComparar: '#5F6B7C',
 		datoNeutro: '#7E8796',
@@ -239,6 +241,7 @@ const anterior = {
 		sobreOscuro2: '#C9D6E8',
 		velo: 'rgba(255,255,255,.92)', // botón encima de una miniatura
 		veloFoto: 'rgba(15,35,64,.5)', // botón encima de la foto grande
+		veloRecorrido: 'rgba(10,10,10,.55)', // lo que no se señala en un recorrido de ayuda (S21)
 		// Datos: gráficas y mapas
 		datoPrincipal: '#254061',
 		datoComparar: '#C9D6E8', // "nosotros vs. resto", periodo anterior

@@ -107,7 +107,7 @@ const Asignar = ({ ctx, opciones, errorOpciones, modo, onModo, idLote, onLote, p
 	if (idLote) return <Tarjeta><Cambio key={idLote} ctx={ctx} id={idLote} inicial={lote} puede={puede} onCambio={onCambio} onCancelar={() => onLote(null)} textoCancelar="Elegir otras" /></Tarjeta>
 	const recibir = (l) => { setLote(l); onLote(l.id) }
 	return (
-		<Tarjeta id="titulo-asignar" titulo="Elige las cuentas" acciones={<SelectorVista etiqueta="Cómo elegir las cuentas" actual={modo} vistas={[{ clave: 'excel', texto: 'Excel', onClick: () => onModo('excel') }, { clave: 'lista', texto: 'Lista', onClick: () => onModo('lista') }]} />}>
+		<Tarjeta id="titulo-asignar" data-ayuda="asignacion-elegir" titulo="Elige las cuentas" acciones={<SelectorVista etiqueta="Cómo elegir las cuentas" actual={modo} vistas={[{ clave: 'excel', texto: 'Excel', onClick: () => onModo('excel') }, { clave: 'lista', texto: 'Lista', onClick: () => onModo('lista') }]} />}>
 			{errorOpciones && <Alert severity="error" sx={{ mb: 2 }}>{errorOpciones.mensaje}</Alert>}
 			{modo === 'lista' ? <PorLista ctx={ctx} opciones={opciones} onLote={recibir} /> : <PorExcel ctx={ctx} opciones={opciones} onLote={recibir} />}
 		</Tarjeta>
