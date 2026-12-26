@@ -4,6 +4,7 @@
 import { useState } from 'react'
 import PropTypes from 'prop-types'
 import { useDispatch, useSelector } from 'react-redux'
+import { Link as RouterLink } from 'react-router-dom'
 import Cookies from 'js-cookie'
 import { Avatar, Box, ButtonBase, Divider, Drawer, IconButton, ListItemIcon, ListSubheader, Menu, MenuItem, ToggleButton, ToggleButtonGroup, Tooltip, Typography } from '@mui/material'
 import CloseIcon from '@mui/icons-material/Close'
@@ -13,7 +14,9 @@ import LogoutIcon from '@mui/icons-material/Logout'
 import PersonOutlineIcon from '@mui/icons-material/PersonOutline'
 import SettingsBrightnessOutlinedIcon from '@mui/icons-material/SettingsBrightnessOutlined'
 import UnfoldMoreIcon from '@mui/icons-material/UnfoldMore'
+import { salirRequest } from '../../api/miCuenta'
 import { logoutUser } from '../../features/user/userSlice'
+import { anotarFin, olvidarDestino } from '../../hooks/sesion'
 import useMisPermisos from '../../hooks/useMisPermisos'
 import { useModo } from '../../tema/modo'
 import { altos, colores, esquinas, iconos, letra } from '../../tema/nombres'
@@ -29,7 +32,7 @@ const SelectorTema = () => {
 	return (
 		<Box component="li" role="none" sx={{ px: 1.5, py: 1 }}>
 			<Typography id="titulo-tema" sx={{ fontSize: letra.nota, fontWeight: 500, color: colores.texto3, mb: 0.75 }}>Tema</Typography>
-			<ToggleButtonGroup exclusive fullWidth value={preferencia} onChange={(_, v) => v && elegir(v)} aria-labelledby="titulo-tema">
+			<ToggleButtonGroup exclusive fullWidth value={preferencia} onChange={(_, v) => v && elegir(v)?.catch(() => {})} aria-labelledby="titulo-tema">
 				{TEMAS.map(({ valor, nombre, Icono }) => (
 					<ToggleButton
 						key={valor}
@@ -78,7 +81,7 @@ const Profile = ({ variante = 'barra' }) => {
 	const user = useSelector((state) => state.user)
 	const dispatch = useDispatch()
 	const { puedeElegir } = useModo()
-	const { rol: rolPermisos, rolPersonalizado } = useMisPermisos()
+	const { rol: rolPermisos, rolPersonalizado, tiene } = useMisPermisos()
 	const [profile, setProfile] = useState(false)
 	const [anchorElUser, setAnchorElUser] = useState(null)
 	const fila = variante === 'fila'
@@ -91,12 +94,17 @@ const Profile = ({ variante = 'barra' }) => {
 		setProfile(true)
 	}
 
-	const handleCerrarSesion = () => {
+	// S20: además cierra la sesión en el servidor. Si falla o tarda, se sale igual.
+	const handleCerrarSesion = async () => {
+		handleCloseUserMenu()
+		await salirRequest().catch(() => {})
+		anotarFin(null)
+		olvidarDestino()
 		localStorage.removeItem('token')
 		localStorage.removeItem('selectedMenu')
 		Cookies.remove('token')
 		dispatch(logoutUser())
-		window.location.reload()
+		window.location.replace('/') // no reload(): se guardaría esta pantalla para volver a ella
 	}
 
 	const datos = [user.username, user.profile, user.birthdate, user.active ? 'Activo' : 'Desactivado']
@@ -138,9 +146,10 @@ const Profile = ({ variante = 'barra' }) => {
 			>
 				{!fila && <ListSubheader role="none" disableSticky sx={{ px: 1.5, py: 1, maxWidth: 260, bgcolor: 'transparent' }}>{nombreYRol}</ListSubheader>}
 				{!fila && <Divider component="li" />}
-				<MenuItem onClick={handleGoPerfil} sx={{ fontSize: letra.cuerpo }}>
+				{/* S20: con el permiso, la página Mi cuenta; sin él, el panel de siempre. */}
+				<MenuItem {...(tiene('mi_cuenta.read') ? { component: RouterLink, to: '/mi-cuenta', onClick: handleCloseUserMenu } : { onClick: handleGoPerfil })} sx={{ fontSize: letra.cuerpo }}>
 					<ListItemIcon><PersonOutlineIcon sx={{ fontSize: iconos.normal, color: colores.texto3 }} /></ListItemIcon>
-					Perfil
+					{tiene('mi_cuenta.read') ? 'Mi cuenta' : 'Perfil'}
 				</MenuItem>
 				{puedeElegir && <Divider component="li" />}
 				{puedeElegir && <SelectorTema />}

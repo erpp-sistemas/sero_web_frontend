@@ -38,5 +38,5 @@ export const guardarPreferencia = (idUsuario, preferencia) => escribir(claveDe(i
 
 export const modoDe = (preferencia, sistemaOscuro) => (preferencia === 'oscuro' || (preferencia === 'sistema' && sistemaOscuro) ? 'oscuro' : 'claro')
 
-export const ContextoModo = createContext({ modo: 'claro', preferencia: 'claro', puedeElegir: false, elegir: () => {}, reconocer: () => {} })
+export const ContextoModo = createContext({ modo: 'claro', preferencia: 'claro', puedeElegir: false, elegir: () => null, reconocer: () => {}, adoptar: () => {} })
 export const useModo = () => useContext(ContextoModo)

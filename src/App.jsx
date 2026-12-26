@@ -1,6 +1,6 @@
 import PublicServices from './scenes/public-services'
 import Support from './scenes/support'
-import { useState, useEffect } from "react"
+import { useState, useEffect, useRef } from "react"
 import { Routes, Route, Navigate, useNavigate, useLocation } from "react-router-dom"
 import { CssBaseline, ThemeProvider } from "@mui/material"
 import { useMode } from "./theme"
@@ -59,6 +59,10 @@ import CuentaBeta from './scenes/cuenta-beta' // S16
 import FichaCuenta from './scenes/cuenta-beta/Ficha' // S16
 import AsignacionBeta from './scenes/asignacion' // S15
 import Inicio from './scenes/inicio' // S19
+import MiCuenta from './scenes/mi-cuenta' // S20
+import Cookies from 'js-cookie'
+import { AVISOS, EVENTO_SESION_TERMINADA, anotarFin, guardarDestino, leerFin, olvidarDestino } from './hooks/sesion' // S20
+import { logoutUser } from './features/user/userSlice'
 import { rutaDeInicio } from './hooks/rutaInicio' // S19
 import PersonaAsistencia from './scenes/asistencia/persona' // S14-a1
 import MiAsistencia from './scenes/asistencia/mia' // S14-a1
@@ -108,6 +112,7 @@ function App() {
   const dispatch = useDispatch()
   const navigate = useNavigate()
   const user = useSelector((state) => state.user);
+  const contexto = useSelector((state) => state.contexto) // S20: la plaza con la que se trabajaba, para regresar con ella
 
   useEffect(() => {
     checkLogin()
@@ -135,6 +140,39 @@ function App() {
   useEffect(() => {
     initializeWebSocket(dispatch);
   }, [dispatch]);
+
+  // S20: la sesión terminó sin que la persona saliera (venció o se cerró desde otro equipo), o salió en otra pestaña. Se guarda dónde
+  // estaba y se le lleva al inicio de sesión, que dice por qué.
+  const dondeEstaba = useRef(null) // lo de esta pantalla, para guardarlo si la sesión termina
+  dondeEstaba.current = { ruta: `${location.pathname}${location.search}`, persona: user.user_id, contexto }
+  const terminada = useRef(false) // el destino ya quedó decidido: no lo guarda otra vez el efecto de abajo
+  useEffect(() => {
+    const cerrarAqui = ({ motivo, aviso }) => {
+      terminada.current = true
+      if (motivo === 'salio') olvidarDestino()
+      else guardarDestino({ ...dondeEstaba.current, aviso })
+      dispatch(logoutUser())
+      setIsAuthenticated(false)
+    }
+    const terminar = ({ detail }) => {
+      if (!localStorage.getItem('token')) return // ya se atendió: varias peticiones fallan a la vez
+      anotarFin(detail)
+      localStorage.removeItem('token')
+      localStorage.removeItem('selectedMenu')
+      Cookies.remove('token')
+      cerrarAqui(detail)
+    }
+    // Otra pestaña quitó el token: salió la persona, o esa pestaña se enteró primero de que la sesión terminó.
+    const enOtraPestana = (e) => {
+      if (e.key === 'token' && !e.newValue && isAuthenticated) cerrarAqui(leerFin() ?? { motivo: 'salio' })
+    }
+    window.addEventListener(EVENTO_SESION_TERMINADA, terminar)
+    window.addEventListener('storage', enOtraPestana)
+    return () => {
+      window.removeEventListener(EVENTO_SESION_TERMINADA, terminar)
+      window.removeEventListener('storage', enOtraPestana)
+    }
+  }, [isAuthenticated, dispatch])
 
   async function checkLogin() {
     const token = localStorage.getItem('token')
@@ -165,6 +203,10 @@ function App() {
     let vigente = true
     if (!checkingAuth) {
       if (!isAuthenticated && location.pathname !== '/') {
+        // S20: se llegó aquí por un enlace o al recargar con la sesión vencida
+        // (sin token no se sabe de quién es: el enlace le sirve a quien entre).
+        if (!terminada.current) guardarDestino(localStorage.getItem('token') ? { ...dondeEstaba.current, aviso: AVISOS.vencida } : { ruta: dondeEstaba.current.ruta, aviso: AVISOS.enlace })
+        terminada.current = false
         navigate('/')
       } else if (isAuthenticated && location.pathname === '/') {
         rutaDeInicio().then((ruta) => { if (vigente) navigate(ruta) }) // S19: /inicio con su permiso; si no, /home
@@ -254,6 +296,7 @@ function App() {
                         <Route path="/cuenta" element={<CuentaBeta />} />
                         <Route path="/asignacion" element={<AsignacionBeta />} />
                         <Route path="/inicio" element={<Inicio />} />
+                        <Route path="/mi-cuenta" element={<MiCuenta />} />
                         <Route path="/cuenta/:cuenta" element={<FichaCuenta />} />
                         <Route path="/task" element={<Navigate to="/plazas-servicios" replace />} />
                         <Route path="/service" element={<Navigate to="/plazas-servicios" replace />} />

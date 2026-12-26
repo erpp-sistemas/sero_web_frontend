@@ -29,6 +29,7 @@ const FIJAS = {
 	'/configuracion/menu': 'al editor del menú',
 	'/asistencia-beta': 'a Asistencia (beta)',
 	'/mi-asistencia': 'a Mi asistencia',
+	'/mi-cuenta': 'a Mi cuenta', // S20
 }
 const CON_DATO = [
 	[/^\/cuenta\/([^/]+)$/, (m) => `a la cuenta ${decodeURIComponent(m[1])}`],

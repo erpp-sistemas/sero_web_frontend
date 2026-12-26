@@ -16,6 +16,7 @@ import BarraSuperior from './BarraSuperior'
 import { guardarCompacto, leerCompacto } from './menuPersona' // S13-2a
 import Volver from './Volver' // regla general del camino de vuelta
 import SidebarMap from '../../scenes/global/SidebarMap'
+import { misPreferenciasRequest, recordarTema } from '../../api/miCuenta' // S20
 import useMenusUsuario from '../../hooks/useMenusUsuario'
 import useMisPermisos from '../../hooks/useMisPermisos'
 import NavConfiguracion from '../configuracion/NavConfiguracion' // S07-e
@@ -24,7 +25,8 @@ import { ENTRADA_BUSCADOR, seccionesVisibles, totalPantallas } from '../configur
 
 // S14-a1: quien solo tiene "Mi asistencia" (rol "Solo Mi asistencia") no ve nada más: ni los grupos fijos ni la portada. A los demás no les cambia nada.
 const MIA = '/mi-asistencia'
-const esSoloMia = (permisos) => permisos.size > 0 && [...permisos].every((p) => p.startsWith('mi_asistencia.'))
+const MI_CUENTA = '/mi-cuenta'
+const esSoloMia = (permisos) => permisos.has('mi_asistencia.read') && [...permisos].every((p) => p.startsWith('mi_asistencia.') || p.startsWith('mi_cuenta.')) // S20: también su cuenta
 
 const Armazon = ({ children }) => {
 	const location = useLocation()
@@ -33,7 +35,7 @@ const Armazon = ({ children }) => {
 	const enMapa = location.pathname === `/map/${mapa.place_id}`
 	// S13: hoja de la pantalla (tema del contenido y de lo que se abre desde ella). El menú y la barra van aparte.
 	// Las pantallas listas para oscuro siguen el tema que eligió la persona; el mapa de una plaza va todo en claro.
-	const { modo, reconocer } = useModo()
+	const { modo, reconocer, adoptar } = useModo()
 	const hoja = hojaDe(location.pathname) ?? modo
 	const marco = enMapa ? 'claro' : modo
 	const temaViejo = useTheme().palette // el de src/theme.js
@@ -42,9 +44,17 @@ const Armazon = ({ children }) => {
 	const { grupos, cargando, error } = useMenusUsuario(usuario.user_id)
   const { puede, tiene, idRol, permisos, cargando: cargandoPermisos } = useMisPermisos()
 	const soloMia = esSoloMia(permisos)
+	const conCuenta = tiene('mi_cuenta.read')
 	useEffect(() => {
-		if (!cargandoPermisos && usuario.user_id) reconocer(usuario.user_id, puedeElegirTema(idRol))
-	}, [cargandoPermisos, idRol, usuario.user_id, reconocer])
+		if (cargandoPermisos || !usuario.user_id) return undefined
+		const puedeElegir = puedeElegirTema(idRol)
+		reconocer(usuario.user_id, puedeElegir, conCuenta ? recordarTema : null)
+		if (!conCuenta || !puedeElegir) return undefined
+		// S20: el tema guardado en su cuenta. Si no se puede leer, se queda el de este navegador.
+		let vigente = true
+		misPreferenciasRequest().then(({ data }) => { if (vigente && data.tema) adoptar(usuario.user_id, data.tema) }).catch(() => {})
+		return () => { vigente = false }
+	}, [cargandoPermisos, idRol, conCuenta, usuario.user_id, reconocer, adoptar])
   const dispositivos = tiene('dispositivos.update') && [1, 4].includes(idRol)
   const seguimiento = puede('seguimiento', 'read')
   const sos = tiene('sos.read') && [1, 4].includes(idRol)
@@ -163,7 +173,7 @@ const Armazon = ({ children }) => {
 						<TemaSero>
 							<Volver />
 						</TemaSero>
-						<ContextoPantallas.Provider value={contexto}>{soloMia && location.pathname !== MIA ? <Navigate to={MIA} replace /> : children}</ContextoPantallas.Provider>
+						<ContextoPantallas.Provider value={contexto}>{soloMia && ![MIA, MI_CUENTA].includes(location.pathname) ? <Navigate to={MIA} replace /> : children}</ContextoPantallas.Provider>
 					</Hoja>
 				</Box>
 			</Box>

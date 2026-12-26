@@ -8,6 +8,7 @@ import { useDispatch } from 'react-redux'
 import Cookies from 'js-cookie'
 import PropTypes from 'prop-types'
 import {
+	Alert,
 	Box,
 	Button,
 	CircularProgress,
@@ -26,7 +27,9 @@ import TemaSero from '../../tema/TemaSero'
 import Logo from '../../tema/Logo' // S13
 import { useHoja } from '../../tema/hojas'
 import { altos, colores, esquinas, fuentes, letra, pesoLetra } from '../../tema/nombres'
-import { rutaDeInicio } from '../../hooks/rutaInicio' // S19
+import { setContexto } from '../../features/contexto/contextoSlice'
+import { prepararEntrada } from '../../hooks/entrada' // S20 (S19: el inicio de cada quien)
+import { anotarFin, leerDestino, olvidarDestino } from '../../hooks/sesion'
 
 // Frase del panel izquierdo (escritorio). Alternativas propuestas en docs/PROGRESO.md.
 const FRASE_PANEL = 'Planea, opera y mide. Todo en un solo lugar.'
@@ -85,6 +88,7 @@ const Login = ({ setLogin }) => {
 	const tema = useHoja()
 	const dispatch = useDispatch()
 	const [mensajeError, setMensajeError] = useState('')
+	const [aviso] = useState(() => leerDestino()?.aviso ?? '') // S20: por qué hay que entrar de nuevo
 	const [isLoading, setIsLoading] = useState(false)
 	const [showPassword, setShowPassword] = useState(false)
 
@@ -107,8 +111,11 @@ const Login = ({ setLogin }) => {
 			if (res?.data?.token) {
 				localStorage.setItem('token', res.data.token)
 				Cookies.set('token', res.data.token, { expires: 7 })
-				const ruta = await rutaDeInicio() // S19: /inicio con su permiso; si no (o si no se puede saber), /home
+				anotarFin(null)
+				const { ruta, contexto } = await prepararEntrada(res.data.user_id)
+				olvidarDestino()
 				dispatch(setUser(res.data))
+				if (contexto) dispatch(setContexto(contexto))
 				setLogin(true)
 				setIsLoading(false)
 				navigate(ruta)
@@ -172,6 +179,7 @@ const Login = ({ setLogin }) => {
 						<Typography sx={{ mt: 1, mb: 4, color: colores.texto2 }}>
 							Entra con tu usuario y contraseña.
 						</Typography>
+						{aviso && <Alert severity="info" role="status" sx={{ mb: 3 }}>{aviso}</Alert>}
 
 						<Box
 							component="form"
