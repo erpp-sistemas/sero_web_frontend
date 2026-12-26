@@ -675,9 +675,12 @@ const EditarUsuario = ({ idFijo, enPanel = false, salida, onPendientes, onGuarda
 		// S02-H2.6: activar y desactivar piden usuarios.deactivate (decisión 5; lo tiene quien tenía usuarios.update)
 		!esNuevo && original && misPermisos.puede('usuarios', 'deactivate') && !fueraDeNivel ? (
 			original.activo ? (
-				<Button variant="outlined" onClick={() => setDialogo('desactivar')} disabled={guardando || original.id_usuario === misPermisos.idUsuario} sx={{ color: colores.error, bgcolor: colores.errorFondo, '&:hover': { bgcolor: colores.errorFondo, borderColor: colores.errorLinea }, ...focoVisible }}>
-					Desactivar
-				</Button>
+				// Raro y delicado: con letra, sin relleno. La cuenta propia no se puede desactivar: no se ofrece.
+				original.id_usuario === misPermisos.idUsuario ? null : (
+					<Button variant="text" onClick={() => setDialogo('desactivar')} sx={{ color: colores.error, fontWeight: 400, ...focoVisible }}>
+						Desactivar cuenta…
+					</Button>
+				)
 			) : (
 				<Button variant="outlined" onClick={() => setDialogo('activar')} disabled={guardando} sx={focoVisible}>
 					Activar
@@ -794,7 +797,7 @@ const EditarUsuario = ({ idFijo, enPanel = false, salida, onPendientes, onGuarda
 									{!soloLectura && (
 										<>
 											<input ref={archivoRef} type="file" accept="image/jpeg,image/png" hidden onChange={elegirFoto} />
-											<Button variant="outlined" size="small" onClick={() => archivoRef.current?.click()} disabled={subiendoFoto} sx={{ height: 32, ...focoVisible }}>
+											<Button variant="text" size="small" onClick={() => archivoRef.current?.click()} disabled={subiendoFoto} sx={{ height: 32, fontWeight: 400, ...focoVisible }}>
 												{subiendoFoto ? 'Subiendo…' : form.foto || original?.foto ? 'Cambiar foto' : 'Agregar foto'}
 											</Button>
 										</>
@@ -896,8 +899,8 @@ const EditarUsuario = ({ idFijo, enPanel = false, salida, onPendientes, onGuarda
 								descripcion="El rol propone qué puede hacer. Los roles heredados ya no se asignan."
 								accion={
 									!soloLectura && (
-										<Button variant="outlined" size="small" startIcon={<ContentCopyOutlinedIcon />} onClick={() => setDialogo('copiar')} sx={{ height: 32, ...focoVisible }}>
-											Copiar accesos de otro usuario
+										<Button variant="text" size="small" onClick={() => setDialogo('copiar')} sx={{ height: 32, fontWeight: 400, ...focoVisible }}>
+											Copiar accesos de otro usuario…
 										</Button>
 									)
 								}
@@ -1121,8 +1124,8 @@ const EditarUsuario = ({ idFijo, enPanel = false, salida, onPendientes, onGuarda
 					</Box>
 				)}
 
-				{/* Barra de guardar */}
-				{!estadoPantalla && !soloLectura && (
+				{/* Barra de guardar: en alguien que ya existe, solo cuando hay algo que guardar. */}
+				{!estadoPantalla && !soloLectura && (esNuevo || hayCambios || guardando) && (
 					<Box sx={{ position: 'sticky', bottom: 0, mt: 1, py: 2, bgcolor: enPanel ? colores.flotante : colores.lienzo, borderTop: `1px solid ${colores.linea}`, display: 'flex', gap: 1, justifyContent: 'flex-end', zIndex: 2 }}>
 						<Button variant="outlined" onClick={enPanel ? onCancelar : () => navigate('/usuarios')} disabled={guardando} sx={focoVisible}>
 							Cancelar

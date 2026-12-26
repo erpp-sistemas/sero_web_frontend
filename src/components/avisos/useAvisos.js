@@ -1,5 +1,7 @@
 // S20-c Avisos de SERO: cuántos hay sin leer (cada minuto y al volver a la pestaña) y lo que pide una notificación al tocarla.
 // Si falla, la campana sigue con lo último que supo: nunca afecta a la pestaña de SOS y soporte.
+// `activo` = se ve la pestaña: con los avisos llegando (estado 'activo') y, además, a quien administra los avisos aunque estén
+// apagados, en prueba o el servidor no conteste, para que la pestaña diga por qué está vacía.
 import { useCallback, useEffect, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { avisosNuevosRequest, ligarEquipoRequest } from '../../api/avisos'
@@ -14,17 +16,20 @@ const rutaInterna = (r) => typeof r === 'string' && /^\/(?![/\\])/.test(r)
 const useAvisos = () => {
 	const { tiene } = useMisPermisos()
 	const ver = tiene('avisos.read')
-	const [estado, setEstado] = useState({ activo: false, nuevos: 0 })
+	const administra = tiene('avisos_envios.read')
+	const [dato, setDato] = useState({ estado: null, nuevos: 0 })
 	const navegar = useNavigate()
 
-	const leer = useCallback(() => avisosNuevosRequest().then(({ data }) => setEstado({ activo: data.estado === 'activo', nuevos: data.nuevos })).catch(() => {}), [])
+	const leer = useCallback(() => avisosNuevosRequest()
+		.then(({ data }) => setDato({ estado: data.estado, nuevos: data.nuevos }))
+		.catch(() => setDato((x) => (x.estado ? x : { estado: 'falla', nuevos: 0 }))), [])
 	useEffect(() => {
 		if (!ver) {
-			setEstado({ activo: false, nuevos: 0 })
+			setDato({ estado: null, nuevos: 0 })
 			return undefined
 		}
 		const siSeVe = () => { if (document.visibilityState === 'visible') leer() }
-		const alCambiar = (e) => setEstado((x) => ({ ...x, nuevos: e.detail }))
+		const alCambiar = (e) => setDato((x) => ({ ...x, nuevos: e.detail }))
 		leer()
 		const reloj = setInterval(siSeVe, CADA_MS)
 		document.addEventListener('visibilitychange', siSeVe)
@@ -52,6 +57,7 @@ const useAvisos = () => {
 		return () => navigator.serviceWorker.removeEventListener('message', alMensaje)
 	}, [ver, leer, navegar])
 
-	return estado
+	const llegan = dato.estado === 'activo'
+	return { activo: ver && (llegan || (administra && dato.estado !== null)), estado: dato.estado, nuevos: ver && llegan ? dato.nuevos : 0 }
 }
 export default useAvisos

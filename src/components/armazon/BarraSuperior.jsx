@@ -79,7 +79,7 @@ const BarraSuperior = ({ pantallas, esMovil, onAbrirMenu }) => {
 
 			<Box sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
 				<BuscadorPantallas pantallas={pantallas} />
-				{/* La campana es de otro módulo y trae su color marino fijo: en oscuro no se vería. Su lista se abre siempre en claro. */}
+				{/* La campana es de otro módulo y trae su color marino fijo: en oscuro no se vería. Su lista sigue el tema de la pantalla. */}
 				<Box sx={{ display: 'contents', '& > .MuiIconButton-root': { color: colores.accion } }}>
 					<Notifications avisos={avisos} />
 				</Box>

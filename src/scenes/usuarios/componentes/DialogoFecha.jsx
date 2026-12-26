@@ -15,6 +15,7 @@ const DialogoFecha = ({ abierto, titulo, texto, etiqueta, inicial, motivoInicial
 	const [motivo, setMotivo] = useState('')
 	const [ocupado, setOcupado] = useState(false)
 	const [error, setError] = useState('')
+	const [revisado, setRevisado] = useState(false)
 	useEffect(() => {
 		if (!abierto) return
 		setFecha(inicial ?? hoyMx())
@@ -23,12 +24,16 @@ const DialogoFecha = ({ abierto, titulo, texto, etiqueta, inicial, motivoInicial
 		setMotivo(motivoInicial ?? '')
 		setError('')
 		setOcupado(false)
+		setRevisado(false)
 	}, [abierto, inicial, motivoInicial])
 
 	const hoy = hoyMx()
 	const futura = !desconocida && fecha > hoy
 	const falta = desconocida ? motivo.trim().length < 3 : !fecha || futura
+	// El botón no se apaga por lo que falte: se dice al tocarlo.
 	const enviar = async () => {
+		setRevisado(true)
+		if (falta) return
 		setOcupado(true)
 		setError('')
 		try {
@@ -52,15 +57,16 @@ const DialogoFecha = ({ abierto, titulo, texto, etiqueta, inicial, motivoInicial
 					onChange={(e) => setFecha(e.target.value)}
 					InputLabelProps={{ shrink: true }}
 					inputProps={{ max: hoy }}
-					error={futura}
-					helperText={futura ? 'No puede ser en el futuro.' : ' '}
+					error={futura || (revisado && !fecha)}
+					helperText={futura ? 'No puede ser en el futuro.' : revisado && !fecha ? 'Escribe la fecha.' : ' '}
 				/>}
 				{puedeSinFecha && (
 					<FormControlLabel sx={{ mt: -1, mb: desconocida ? 0 : -0.5 }} control={<Checkbox size="small" checked={desconocida} onChange={(e) => setDesconocida(e.target.checked)} />} label="Fecha desconocida" />
 				)}
 				{desconocida && (
 					<TextField size="small" required autoFocus label="Por qué no se sabe" value={motivo} onChange={(e) => setMotivo(e.target.value)} inputProps={{ maxLength: 300 }}
-						helperText="Por ejemplo: Nunca se presentó. En Asistencia (beta), sus días salen como Sin registro con este motivo. Si después se sabe la fecha, se captura aquí mismo." />
+						error={revisado && falta}
+						helperText={revisado && falta ? 'Escribe por qué no se sabe (al menos 3 letras).' : "Por ejemplo: Nunca se presentó. En Asistencia (beta), sus días salen como Sin registro con este motivo. Si después se sabe la fecha, se captura aquí mismo."} />
 				)}
 				{!desconocida && <TextField size="small" label="Comentario (opcional)" value={comentario} onChange={(e) => setComentario(e.target.value)} inputProps={{ maxLength: 300 }} multiline minRows={2} />}
 				{error && <Alert severity="error">{error}</Alert>}
@@ -70,7 +76,7 @@ const DialogoFecha = ({ abierto, titulo, texto, etiqueta, inicial, motivoInicial
 				<Button
 					variant="contained"
 					onClick={enviar}
-					disabled={ocupado || falta}
+					disabled={ocupado}
 					sx={peligro ? { bgcolor: colores.errorRelleno, color: colores.sobreAccion, '&:hover': { bgcolor: colores.errorHover } } : undefined}
 				>
 					{ocupado ? 'Un momento…' : confirmar}

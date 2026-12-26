@@ -154,7 +154,7 @@ const Equipos = () => {
 	})
 	const activo = datos?.equipos.some((e) => e.huella === este)
 	return (
-		<Tarjeta id="mc-equipos" titulo="Notificaciones en tus equipos" descripcion="Opcional. El mismo aviso de la campana, también en tu computadora o teléfono aunque SERO esté cerrado. Solo dice qué pasa y a dónde ir: nunca lleva montos, cuentas ni nombres.">
+		<Tarjeta id="mc-equipos" titulo="Notificaciones en tus equipos" descripcion="Opcional. El mismo aviso de la campana, también en tu computadora o teléfono aunque SERO esté cerrado. Solo dice qué pasa y a dónde ir: nunca lleva montos, cuentas ni nombres. Son aparte de los avisos de SOS y soporte de la campana, que solo suenan con la web abierta.">
 			{aviso && <Alert severity={aviso.tipo} role="status" onClose={() => setAviso(null)} sx={{ mb: 2 }}>{aviso.texto}</Alert>}
 			{error ? <Fallo texto={error} onReintentar={leer} /> : !datos ? <Renglones n={2} /> : !datos.clave ? <Typography>Todavía no están disponibles en SERO. Tus avisos llegan a la campana.</Typography> : (
 				<>

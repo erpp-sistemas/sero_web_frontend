@@ -68,7 +68,7 @@ const ExcepcionesPermisos = ({ permisos, base, excepciones, onCambiar, deshabili
 					{excepciones.size === 0 ? `Igual que ${nombreBase ? `“${nombreBase}”` : 'su rol'}.` : `${excepciones.size} diferencia${excepciones.size === 1 ? '' : 's'} con ${nombreBase ? `“${nombreBase}”` : 'su rol'}.`}
 				</Typography>
 				{!deshabilitado && excepciones.size > 0 && (
-					<Button variant="outlined" size="small" onClick={() => onCambiar(new Map())} sx={{ height: 32, ...focoVisible }}>
+					<Button variant="text" size="small" onClick={() => onCambiar(new Map())} sx={{ height: 32, fontWeight: 400, ...focoVisible }}>
 						Dejar igual que su rol
 					</Button>
 				)}

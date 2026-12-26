@@ -25,9 +25,10 @@ import WarningAmberIcon from "@mui/icons-material/WarningAmber";
 import ConfirmationNumberOutlinedIcon from "@mui/icons-material/ConfirmationNumberOutlined";
 import DoneAllIcon from "@mui/icons-material/DoneAll";
 import RefreshIcon from "@mui/icons-material/Refresh";
+import { colores } from "../../tema/nombres";
 import { notificationInbox } from "../../api/notifications";
 import { setContexto } from "../../features/contexto/contextoSlice";
-import TemaSeroAzul from "../../tema/TemaSeroAzul";
+import TemaSero from "../../tema/TemaSero";
 import PestanasCampana from "../avisos/PestanasCampana";
 import {
   newAnnouncements,
@@ -77,9 +78,9 @@ export default function Notifications({ avisos = SIN_AVISOS }) {
   const userId = useSelector((s) => Number(s.user.user_id));
   const authenticated = useSelector((s) => s.user.isAuthenticated);
   return authenticated && Number.isSafeInteger(userId) && userId > 0 ? (
-    <TemaSeroAzul>
+    <TemaSero>
       <NotificationCenter key={userId} userId={userId} avisos={avisos} />
-    </TemaSeroAzul>
+    </TemaSero>
   ) : null;
 }
 
@@ -554,11 +555,11 @@ function NotificationCenter({ userId, avisos }) {
                   gap: 1.5,
                   borderBottom: "1px solid",
                   borderColor: "divider",
-                  bgcolor: read ? undefined : "#EAF0F8",
+                  bgcolor: read ? undefined : colores.accionSuave,
                 }}
               >
                 {item.type === "sos" ? (
-                  <WarningAmberIcon sx={{ color: "#B42318", mt: 0.25 }} />
+                  <WarningAmberIcon color="error" sx={{ mt: 0.25 }} />
                 ) : (
                   <ConfirmationNumberOutlinedIcon
                     color="primary"
@@ -606,15 +607,16 @@ function NotificationCenter({ userId, avisos }) {
             onClick={toggleBrowser}
           >
             {memory.browser
-              ? "Desactivar avisos del navegador"
-              : "Activar avisos del navegador"}
+              ? "Desactivar avisos de SOS y soporte"
+              : "Activar avisos de SOS y soporte"}
           </Button>
           <Typography variant="caption" display="block" sx={{ mt: 1 }}>
             {permission === "denied"
               ? "El navegador bloqueó los avisos. Puedes cambiarlo en los permisos del sitio."
               : permission === "unsupported"
                 ? "Este navegador no permite avisos del sistema aquí. La campana sigue disponible."
-                : "Opcionales, mientras la web esté abierta. Pueden demorarse si el navegador suspende la pestaña."}
+                : "Solo de SOS y soporte, y solo mientras la web esté abierta. Pueden demorarse si el navegador suspende la pestaña."}
+            {avisos.activo && " Los de SERO se activan aparte, en Mi cuenta › Avisos."}
           </Typography>
           {permissionError && (
             <Alert severity="warning" sx={{ mt: 1 }}>

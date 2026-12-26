@@ -13,6 +13,11 @@ import ContenidoAviso from './ContenidoAviso'
 import { avisarCambio } from './useAvisos'
 
 const conMayuscula = (t) => t.replace(/^el /, '').replace(/^./, (c) => c.toUpperCase())
+// Cuando los avisos todavía no llegan (solo lo ve quien los administra): por qué está vacía la pestaña.
+const SIN_LLEGAR = {
+	apagado: 'Los avisos de SERO están apagados en este servidor: todavía no se prepara ni se manda ninguno.',
+	prueba: 'Todavía no te llegan: los avisos están en modo de prueba o no estás en la lista del piloto.',
+}
 
 const Aviso = ({ a, abierto, onAbrir, onLeido, onIr }) => (
 	<Box component="li" sx={{ borderTop: `1px solid ${colores.linea}`, bgcolor: a.leido ? 'transparent' : colores.accionSuave }}>
@@ -39,6 +44,7 @@ const ListaAvisos = ({ onIr }) => {
 	const [abiertos, setAbiertos] = useState({}) // { id: bool }; sin tocar, solo el primero
 	const [fallo, setFallo] = useState('')
 	const avisos = datos?.avisos ?? []
+	const sinLlegar = SIN_LLEGAR[datos?.estado]
 	const leidos = async (ids) => {
 		setFallo('')
 		try {
@@ -51,14 +57,21 @@ const ListaAvisos = ({ onIr }) => {
 	}
 	return (
 		<Box>
-			<Box sx={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 1, px: 2, py: 1 }}>
-				<Typography sx={{ fontSize: letra.nota, color: colores.texto2 }}>Tus avisos de los últimos 30 días.</Typography>
-				<Button size="small" disabled={!avisos.some((a) => !a.leido)} onClick={() => leidos(null)} sx={{ flexShrink: 0, whiteSpace: 'nowrap' }}>Marcar todos como leídos</Button>
-			</Box>
+			{!sinLlegar && (
+				<Box sx={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 1, px: 2, py: 1, minHeight: 48 }}>
+					<Typography sx={{ fontSize: letra.nota, color: colores.texto2 }}>Tus avisos de los últimos 30 días.</Typography>
+					{avisos.some((a) => !a.leido) && <Button size="small" onClick={() => leidos(null)} sx={{ flexShrink: 0, whiteSpace: 'nowrap' }}>Marcar todos como leídos</Button>}
+				</Box>
+			)}
 			{fallo && <Alert severity="error" sx={{ mx: 2, mb: 1 }}>{fallo}</Alert>}
 			{error ? <Alert severity="error" sx={{ mx: 2, mb: 2 }} action={<Button size="small" onClick={leer}>Reintentar</Button>}>{error}</Alert>
 				: !datos ? <Box sx={{ px: 2, pb: 2 }} aria-busy="true" aria-label="Cargando tus avisos">{[80, 60, 70].map((w) => <Skeleton key={w} width={`${w}%`} height={36} />)}</Box>
-					: !avisos.length ? <Typography sx={{ px: 2, pb: 2.5, color: colores.texto2 }}>Aún no tienes avisos. Tu resumen llega solo cuando hay algo por resolver.</Typography>
+					: sinLlegar ? (
+						<Box sx={{ px: 2, py: 2 }}>
+							<Typography sx={{ fontSize: letra.cuerpo, color: colores.tinta }}>{sinLlegar}</Typography>
+							<Link component={RouterLink} to="/configuracion/avisos" onClick={onIr} sx={{ display: 'inline-block', mt: 1, fontSize: letra.apoyo }}>Ver cómo están</Link>
+						</Box>
+					) : !avisos.length ? <Typography sx={{ px: 2, pb: 2.5, color: colores.texto2 }}>Aún no tienes avisos. Tu resumen llega solo cuando hay algo por resolver.</Typography>
 						: (
 							<Box component="ul" sx={{ listStyle: 'none', m: 0, p: 0, maxHeight: 420, overflowY: 'auto' }}>
 								{avisos.map((a, i) => {
@@ -69,6 +82,7 @@ const ListaAvisos = ({ onIr }) => {
 						)}
 			<Box sx={{ px: 2, py: 1.25, borderTop: `1px solid ${colores.linea}` }}>
 				<Link component={RouterLink} to="/mi-cuenta?ver=avisos" onClick={onIr} sx={{ fontSize: letra.apoyo }}>Elegir cuándo y dónde te avisamos</Link>
+				<Typography sx={{ fontSize: letra.nota, color: colores.texto2, mt: 0.5 }}>Ahí también se activan para que lleguen con SERO cerrado.</Typography>
 			</Box>
 		</Box>
 	)
