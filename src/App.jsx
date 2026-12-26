@@ -1,5 +1,3 @@
-import PublicServices from './scenes/public-services'
-import Support from './scenes/support'
 import { useState, useEffect, useRef } from "react"
 import { Routes, Route, Navigate, useNavigate, useLocation } from "react-router-dom"
 import { CssBaseline, ThemeProvider } from "@mui/material"
@@ -13,97 +11,102 @@ import { verifyTokenRequest } from "./api/auth"
 import Armazon from "./components/armazon/Armazon"
 import VariablesTema from "./tema/VariablesTema" // S13
 import ProveedorModo from "./tema/ProveedorModo" // S13-1b
-import Dashboard from "./scenes/dashboard-direccion"
-import Team from "./scenes/team"
-import Invoices from "./scenes/invoices"
-import Contacts from "./scenes/contacts"
-import Bar from "./scenes/bar"
-import Form from "./scenes/form"
-import MobileForms from "./scenes/mobile-forms"
-import MobileCatalogs from "./scenes/mobile-catalogs"
-import Line from "./scenes/line"
-import Pie from "./scenes/pie"
-import FAQ from "./scenes/faq"
-import Geography from "./scenes/geography"
-import Calendar from "./scenes/calendar/calendar"
-import Home from './scenes/home'
 import Login from './scenes/login'
-import MapList from './scenes/maps'
-import Map from './scenes/map'
-import WorkAssignment from './scenes/assignment'
-import DashboardCoordinator from './scenes/dashboard-coordinacion'
-import Geocoding from './scenes/geocoding'
-import Usuarios from './scenes/usuarios' // S02-H2.4
-import EditarUsuario from './scenes/usuarios/EditarUsuario' // S02-H2.4
-import RolesPermisos from './scenes/roles-permisos' // S02-H2.6
-import ConfiguracionMenu from './scenes/configuracion-menu' // S07-d
-import Configuracion from './scenes/configuracion' // S07-e
-import ConfiguracionAvisos from './scenes/configuracion-avisos' // S20-c
-import PlazasServicios from './scenes/plazas-servicios' // S02-H2.5
-import Operacion from './scenes/operacion' // S05-H5.1
-import Dispositivos from './scenes/dispositivos'
-import Seguimiento from './scenes/seguimiento'
-import Sos from './scenes/sos'
-import DetalleGestorOperacion from './scenes/operacion/gestor' // S05-H5.2
-import DescargasOperacion from './scenes/operacion/descargas' // S05-H5.5
-import DesempenoOperacion from './scenes/operacion/desempeno' // S05-H5.6
-import DesempenoGestorOperacion from './scenes/operacion/desempenoGestor' // S05-H5.6
-import FotosVisitasOperacion from './scenes/operacion/fotos' // S05-H5.16
-import UbicacionesControlOperacion from './scenes/operacion/ubicacionesControl' // S05-H5.9
-import CambiosOperacion from './scenes/operacion/cambios' // S05-H5.13 (desde 2026-12-10 redirige a la Auditoría de evidencia)
-import AuditoriaEvidencia from './scenes/administracion/auditoriaEvidencia' // 2026-12-10
-import PosicionesPredios from './scenes/operacion/posiciones' // S05-H5.14
-import PagosValidosBeta from './scenes/pagos-validos-beta' // S06
-import TableroGerente from './scenes/tableros/gerente' // S08-b
-import Asistencia from './scenes/asistencia' // S14-a1
-import CuentaBeta from './scenes/cuenta-beta' // S16
-import FichaCuenta from './scenes/cuenta-beta/Ficha' // S16
-import AsignacionBeta from './scenes/asignacion' // S15
-import Inicio from './scenes/inicio' // S19
-import MiCuenta from './scenes/mi-cuenta' // S20
+import Carga from './components/carga/Carga' // S21
+import { pagina } from './components/carga/pagina'
 import Cookies from 'js-cookie'
 import { AVISOS, EVENTO_SESION_TERMINADA, anotarFin, guardarDestino, leerFin, olvidarDestino } from './hooks/sesion' // S20
 import { logoutUser } from './features/user/userSlice'
 import { rutaDeInicio } from './hooks/rutaInicio' // S19
-import PersonaAsistencia from './scenes/asistencia/persona' // S14-a1
-import MiAsistencia from './scenes/asistencia/mia' // S14-a1
-import TableroDireccion from './scenes/tableros/direccion' // S08-e
-import WorkAttendance from './scenes/work-attendance'
-import AccountHistory from "./scenes/account-history"
-import ValidPayment from './scenes/valid-payment'
-import CoordinationDashboard from './scenes/coordination-dashboard'
-import TrafficLight from './scenes/traffic-light'
-import SurveyReport from './scenes/survey-report'
-import Records from './scenes/records'
-import RecordsBackup from './scenes/records-backup'
-import RecordsImpression from './scenes/records-impression'
-import Inventory from './scenes/inventory'
-import ManagerDashboard from './scenes/manager-dashboard'
-import PhotoManagement from './scenes/photo-management'
 import { initializeWebSocket } from './config/WebSocketManager'
 import { submenuAccessLogRequest } from './api/submenu'
-import DebtRecord from './scenes/debt-record'
-import DirectionDashboard from './scenes/direction-dashboard'
-import Individual from './scenes/inventory/individual'
-import Credict from './scenes/credit'
-import TestRh from './scenes/rh-test'
-import ReportsTestRH from './scenes/rerports-test-rh'
-import Lektor from './scenes/lektor'
-import Managements from './scenes/managements'
-import AssignmentManager from './scenes/assignment-management'
-import AccountDetails from './scenes/account-details'
-import CitizenAttentionAppointments from './scenes/citizen-attention-appointments'
-import InventoryList from './scenes/inventory-list'
-import NewInventory from './scenes/new-inventory'
-import ResponsiveGenerator from './scenes/responsive-generator'
-import ResponsiveGeneratorInitial from './scenes/responsive-generator-initial'
-import ReturnGenerator from './scenes/return-generator'
-import VerificationResponsive from './scenes/verification-responsiva'
-import Chat from './scenes/chat-support'
-import HomeCoordination from './scenes/home-coordination'
-import PaymentValidation from './scenes/payment-validation'
-import CoordinationMonitor from './scenes/coordinator-monitor'
-import InventoryMonitor from './scenes/inventory-monitor'
+
+// S21: cada pantalla se descarga al abrirla. Solo el inicio de sesión y el armazón van en el primer archivo.
+const PublicServices = pagina(() => import('./scenes/public-services'))
+const Support = pagina(() => import('./scenes/support'))
+const Dashboard = pagina(() => import('./scenes/dashboard-direccion'))
+const Team = pagina(() => import('./scenes/team'))
+const Invoices = pagina(() => import('./scenes/invoices'))
+const Contacts = pagina(() => import('./scenes/contacts'))
+const Bar = pagina(() => import('./scenes/bar'))
+const Form = pagina(() => import('./scenes/form'))
+const MobileForms = pagina(() => import('./scenes/mobile-forms'))
+const MobileCatalogs = pagina(() => import('./scenes/mobile-catalogs'))
+const Line = pagina(() => import('./scenes/line'))
+const Pie = pagina(() => import('./scenes/pie'))
+const FAQ = pagina(() => import('./scenes/faq'))
+const Geography = pagina(() => import('./scenes/geography'))
+const Calendar = pagina(() => import('./scenes/calendar/calendar'))
+const Home = pagina(() => import('./scenes/home'))
+const MapList = pagina(() => import('./scenes/maps'))
+const Map = pagina(() => import('./scenes/map'))
+const WorkAssignment = pagina(() => import('./scenes/assignment'))
+const DashboardCoordinator = pagina(() => import('./scenes/dashboard-coordinacion'))
+const Geocoding = pagina(() => import('./scenes/geocoding'))
+const Usuarios = pagina(() => import('./scenes/usuarios')) // S02-H2.4
+const EditarUsuario = pagina(() => import('./scenes/usuarios/EditarUsuario')) // S02-H2.4
+const RolesPermisos = pagina(() => import('./scenes/roles-permisos')) // S02-H2.6
+const ConfiguracionMenu = pagina(() => import('./scenes/configuracion-menu')) // S07-d
+const Configuracion = pagina(() => import('./scenes/configuracion')) // S07-e
+const ConfiguracionAvisos = pagina(() => import('./scenes/configuracion-avisos')) // S20-c
+const PlazasServicios = pagina(() => import('./scenes/plazas-servicios')) // S02-H2.5
+const Operacion = pagina(() => import('./scenes/operacion')) // S05-H5.1
+const Dispositivos = pagina(() => import('./scenes/dispositivos'))
+const Seguimiento = pagina(() => import('./scenes/seguimiento'))
+const Sos = pagina(() => import('./scenes/sos'))
+const DetalleGestorOperacion = pagina(() => import('./scenes/operacion/gestor')) // S05-H5.2
+const DescargasOperacion = pagina(() => import('./scenes/operacion/descargas')) // S05-H5.5
+const DesempenoOperacion = pagina(() => import('./scenes/operacion/desempeno')) // S05-H5.6
+const DesempenoGestorOperacion = pagina(() => import('./scenes/operacion/desempenoGestor')) // S05-H5.6
+const FotosVisitasOperacion = pagina(() => import('./scenes/operacion/fotos')) // S05-H5.16
+const UbicacionesControlOperacion = pagina(() => import('./scenes/operacion/ubicacionesControl')) // S05-H5.9
+const CambiosOperacion = pagina(() => import('./scenes/operacion/cambios')) // S05-H5.13 (desde 2026-12-10 redirige a la Auditoría de evidencia)
+const AuditoriaEvidencia = pagina(() => import('./scenes/administracion/auditoriaEvidencia')) // 2026-12-10
+const PosicionesPredios = pagina(() => import('./scenes/operacion/posiciones')) // S05-H5.14
+const PagosValidosBeta = pagina(() => import('./scenes/pagos-validos-beta')) // S06
+const TableroGerente = pagina(() => import('./scenes/tableros/gerente')) // S08-b
+const Asistencia = pagina(() => import('./scenes/asistencia')) // S14-a1
+const CuentaBeta = pagina(() => import('./scenes/cuenta-beta')) // S16
+const FichaCuenta = pagina(() => import('./scenes/cuenta-beta/Ficha')) // S16
+const AsignacionBeta = pagina(() => import('./scenes/asignacion')) // S15
+const Inicio = pagina(() => import('./scenes/inicio')) // S19
+const MiCuenta = pagina(() => import('./scenes/mi-cuenta')) // S20
+const PersonaAsistencia = pagina(() => import('./scenes/asistencia/persona')) // S14-a1
+const MiAsistencia = pagina(() => import('./scenes/asistencia/mia')) // S14-a1
+const TableroDireccion = pagina(() => import('./scenes/tableros/direccion')) // S08-e
+const WorkAttendance = pagina(() => import('./scenes/work-attendance'))
+const AccountHistory = pagina(() => import('./scenes/account-history'))
+const ValidPayment = pagina(() => import('./scenes/valid-payment'))
+const CoordinationDashboard = pagina(() => import('./scenes/coordination-dashboard'))
+const TrafficLight = pagina(() => import('./scenes/traffic-light'))
+const SurveyReport = pagina(() => import('./scenes/survey-report'))
+const Records = pagina(() => import('./scenes/records'))
+const RecordsBackup = pagina(() => import('./scenes/records-backup'))
+const RecordsImpression = pagina(() => import('./scenes/records-impression'))
+const Inventory = pagina(() => import('./scenes/inventory'))
+const ManagerDashboard = pagina(() => import('./scenes/manager-dashboard'))
+const PhotoManagement = pagina(() => import('./scenes/photo-management'))
+const DirectionDashboard = pagina(() => import('./scenes/direction-dashboard'))
+const Individual = pagina(() => import('./scenes/inventory/individual'))
+const Credict = pagina(() => import('./scenes/credit'))
+const TestRh = pagina(() => import('./scenes/rh-test'))
+const ReportsTestRH = pagina(() => import('./scenes/rerports-test-rh'))
+const Lektor = pagina(() => import('./scenes/lektor'))
+const Managements = pagina(() => import('./scenes/managements'))
+const AssignmentManager = pagina(() => import('./scenes/assignment-management'))
+const AccountDetails = pagina(() => import('./scenes/account-details'))
+const CitizenAttentionAppointments = pagina(() => import('./scenes/citizen-attention-appointments'))
+const InventoryList = pagina(() => import('./scenes/inventory-list'))
+const NewInventory = pagina(() => import('./scenes/new-inventory'))
+const ResponsiveGenerator = pagina(() => import('./scenes/responsive-generator'))
+const ResponsiveGeneratorInitial = pagina(() => import('./scenes/responsive-generator-initial'))
+const ReturnGenerator = pagina(() => import('./scenes/return-generator'))
+const VerificationResponsive = pagina(() => import('./scenes/verification-responsiva'))
+const Chat = pagina(() => import('./scenes/chat-support'))
+const HomeCoordination = pagina(() => import('./scenes/home-coordination'))
+const PaymentValidation = pagina(() => import('./scenes/payment-validation'))
+const CoordinationMonitor = pagina(() => import('./scenes/coordinator-monitor'))
+const InventoryMonitor = pagina(() => import('./scenes/inventory-monitor'))
 
 function App() {
   const [isAuthenticated, setIsAuthenticated] = useState(false)
@@ -237,6 +240,7 @@ function App() {
                 path="*"
                 element={
                   <Armazon>
+                    <Carga>
                       <Routes>
                         <Route path="/home" element={
                           user.profile === 'Coordinador' ? <HomeCoordination /> : <Home />
@@ -346,6 +350,7 @@ function App() {
                         <Route path="/coordinator-monitor" element={<CoordinationMonitor />} />
                         <Route path="/inventory-monitor" element={<InventoryMonitor />} />
                       </Routes>
+                    </Carga>
                   </Armazon>
                 }
               />

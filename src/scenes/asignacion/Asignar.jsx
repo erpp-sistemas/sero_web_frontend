@@ -13,6 +13,7 @@ import Cambio from './Cambio'
 import { bajarPlantilla, cuentas, plural } from './comun'
 
 const MAX_MB = 15
+const enLista = new Intl.ListFormat('es', { type: 'conjunction' })
 
 const PorExcel = ({ ctx, opciones, onLote }) => {
 	const [archivo, setArchivo] = useState(null)
@@ -20,12 +21,14 @@ const PorExcel = ({ ctx, opciones, onLote }) => {
 	const [error, setError] = useState('')
 	const [encima, setEncima] = useState(false)
 	const entrada = useRef(null)
+	const [intento, setIntento] = useState(false) // se pidió ver el resultado sin archivo
 	const elegir = (f) => {
 		if (!f) return
 		setError(!/\.(xlsx|csv)$/i.test(f.name) ? 'Elige un archivo .xlsx o .csv.' : f.size > MAX_MB * 1024 * 1024 ? `El archivo pasa de ${MAX_MB} MB.` : '')
 		setArchivo(f)
 	}
 	const revisar = async () => {
+		if (!archivo) return setIntento(true)
 		setEnviando(true)
 		setError('')
 		try {
@@ -48,8 +51,9 @@ const PorExcel = ({ ctx, opciones, onLote }) => {
 				<Typography sx={{ color: archivo ? colores.tinta : colores.texto3, overflowWrap: 'anywhere', minWidth: 0 }}>{archivo?.name ?? 'o suéltalo aquí (.xlsx o .csv)'}</Typography>
 			</Box>
 			{error && <Alert severity="error" sx={{ mb: 2 }}>{error}</Alert>}
+			{intento && !archivo && <Alert severity="warning" sx={{ mb: 2 }}>Falta elegir el archivo.</Alert>}
 			<Box sx={{ display: 'flex', flexWrap: 'wrap', gap: 1 }}>
-				<Button variant="contained" disabled={!archivo || Boolean(error && !enviando) || enviando} onClick={revisar}>{enviando ? 'Revisando…' : 'Ver qué va a cambiar'}</Button>
+				<Button variant="contained" disabled={Boolean(error) || enviando} onClick={revisar}>{enviando ? 'Revisando…' : 'Ver qué va a cambiar'}</Button>
 				<Button startIcon={<FileDownloadOutlinedIcon />} disabled={!opciones} onClick={() => bajarPlantilla(opciones).catch(() => setError('No se pudo preparar la plantilla.'))}>Descargar plantilla</Button>
 			</Box>
 			<Typography sx={{ fontSize: letra.apoyo, color: colores.texto3, mt: 2, maxWidth: 720 }}>
@@ -68,7 +72,10 @@ const PorLista = ({ ctx, opciones, onLote }) => {
 	const [error, setError] = useState('')
 	const n = useMemo(() => texto.split(/[\s,;]+/).filter(Boolean).length, [texto])
 	const tareas = (opciones?.tareas ?? []).filter((t) => !gestor || gestor.procesos.includes(t.id_proceso))
+	const [intento, setIntento] = useState(false)
+	const faltan = [!n && 'escribir las cuentas', !gestor && 'elegir el gestor', !tarea && 'elegir la tarea'].filter(Boolean)
 	const revisar = async () => {
+		if (faltan.length) return setIntento(true)
 		setEnviando(true)
 		setError('')
 		try {
@@ -95,7 +102,8 @@ const PorLista = ({ ctx, opciones, onLote }) => {
 					</TextField>
 				</Campo>
 				{error && <Alert severity="error">{error}</Alert>}
-				<Box><Button variant="contained" disabled={!n || !gestor || !tarea || enviando} onClick={revisar}>{enviando ? 'Revisando…' : 'Ver qué va a cambiar'}</Button></Box>
+				{intento && faltan.length > 0 && <Alert severity="warning">Falta {enLista.format(faltan)}.</Alert>}
+				<Box><Button variant="contained" disabled={enviando} onClick={revisar}>{enviando ? 'Revisando…' : 'Ver qué va a cambiar'}</Button></Box>
 			</Box>
 		</Box>
 	)

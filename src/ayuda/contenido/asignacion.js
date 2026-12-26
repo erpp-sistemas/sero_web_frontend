@@ -28,12 +28,12 @@ export default {
 			pasos: [
 				'Toca “Asignar cuentas”.',
 				'Con pocas cuentas, elige “Lista”: pégalas y elige gestor y tarea.',
-				'Con muchas, elige “Excel”. En “Descargar plantilla” está el archivo listo para llenar.',
+				'Con muchas, elige “Excel” y usa la plantilla de “Descargar plantilla”: trae la columna de cuenta como texto, para que Excel no la cambie por una fecha.',
 				'Toca “Ver qué va a cambiar”. Todavía no se guarda nada.',
 				'Revisa las que “No se asignan”: dice el motivo de cada una.',
-				'Confirma con el botón que dice cuántas cuentas son.',
+				'Confirma con el botón “Asignar…”, que dice cuántas cuentas son.',
 			],
-			cuidado: 'El gestor las ve la próxima vez que actualice la app.',
+			cuidado: 'El gestor las ve la próxima vez que actualice la app. Si te equivocas, se deshace en “Movimientos”.',
 		},
 		{
 			clave: 'reasignar',

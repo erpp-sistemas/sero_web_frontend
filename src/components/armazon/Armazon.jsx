@@ -15,13 +15,16 @@ import MenuLateral from './MenuLateral'
 import BarraSuperior from './BarraSuperior'
 import { guardarCompacto, leerCompacto } from './menuPersona' // S13-2a
 import Volver from './Volver' // regla general del camino de vuelta
-import SidebarMap from '../../scenes/global/SidebarMap'
+import Carga from '../carga/Carga' // S21
+import { pagina } from '../carga/pagina'
 import { misPreferenciasRequest, recordarTema } from '../../api/miCuenta' // S20
 import useMenusUsuario from '../../hooks/useMenusUsuario'
 import useMisPermisos from '../../hooks/useMisPermisos'
 import NavConfiguracion from '../configuracion/NavConfiguracion' // S07-e
 import { ContextoPantallas } from '../configuracion/contextoPantallas'
 import { AVISOS, ENTRADA_BUSCADOR, seccionesVisibles, totalPantallas } from '../configuracion/secciones'
+
+const SidebarMap = pagina(() => import('../../scenes/global/SidebarMap')) // S21: el menú del mapa trae la librería de mapas
 
 // S14-a1: quien solo tiene "Mi asistencia" (rol "Solo Mi asistencia") no ve nada más: ni los grupos fijos ni la portada. A los demás no les cambia nada.
 const MIA = '/mi-asistencia'
@@ -125,7 +128,9 @@ const Armazon = ({ children }) => {
 		// overflow "clip" (no "hidden"): con "hidden" el navegador podía desplazar todo el armazón de lado al enfocar algo (p. ej. el mapa).
 		<Box className="app" sx={{ height: '100vh', overflow: 'hidden', '@supports (overflow: clip)': { overflow: 'clip' }, bgcolor: temaViejo.background.default }}>
 			{enMapa ? (
-				<SidebarMap isSidebar />
+				<Carga espera={null} aviso={null}>
+					<SidebarMap isSidebar />
+				</Carga>
 			) : (
 				<ContextoHoja.Provider value={marco}>
 					<TemaSero>

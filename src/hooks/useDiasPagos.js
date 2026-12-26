@@ -59,8 +59,10 @@ const useDiasPagos = ({ idPlaza, idServicio, todas = false, activo = true }) => 
 	const deUrl = deOtro ? null : diasDeTexto(enUrl)
 	const dias = pref ? (diasValidos(deUrl, pref) ? deUrl : pref.dias) : null
 
-	const ponerEnUrl = useCallback((n) => setBusqueda((previa) => {
-		const p = new URLSearchParams(previa)
+	// S21: se parte de la dirección de este momento, no de la del último dibujo. Si no, al cerrar un panel (que quita su parámetro)
+	// esto lo volvía a poner, y había que cerrar dos veces.
+	const ponerEnUrl = useCallback((n) => setBusqueda(() => {
+		const p = new URLSearchParams(window.location.search)
 		if (n) p.set('dias', String(n))
 		else p.delete('dias')
 		return p

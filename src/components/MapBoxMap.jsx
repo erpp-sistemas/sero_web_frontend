@@ -1,5 +1,6 @@
 import { useState, useEffect, useRef } from 'react'
 import { Map } from 'mapbox-gl';
+import '../config/mapboxToken' // S21
 import { Box } from "@mui/material";
 
 const MapBoxMap = ({ latitud, longitud, url_capa_geoserver, url_capa_limite_municipal, isFilter = false, fechaInit = '', fechaEnd = '' }) => {

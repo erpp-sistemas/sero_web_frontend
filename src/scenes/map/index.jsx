@@ -20,6 +20,7 @@ import Tools from '../../components/map/Tools'
 
 // LIBRERIES MAP
 import { Marker } from 'mapbox-gl';
+import '../../config/mapboxToken' // S21
 import { crearMapa, quitarMapa, DETALLE_WEBGL } from '../../utils/mapaSeguro'
 import { visiblePointLayers, uniqueFeatures, readSpaceDraft, saveSpaceDraft, spaceRuntime, disposeSpaceRuntime, captureSpaceRoutes } from '../../components/map/space-runtime'
 import MapboxDraw from "@mapbox/mapbox-gl-draw"

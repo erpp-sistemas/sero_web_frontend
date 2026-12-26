@@ -10,6 +10,8 @@ import { MODULOS } from '../src/ayuda/indice.js'
 const SRC = path.join(path.dirname(fileURLToPath(import.meta.url)), '..', 'src')
 // Dónde vive la pantalla de cada módulo. Al agregar un módulo a indice.js se agrega aquí.
 export const CODIGO = { asignacion: ['scenes/asignacion'] }
+// Botones cuyo texto se arma al vuelo (llevan un número): el nombre que usa la ayuda y lo que debe seguir en el código.
+export const ARMADOS = { asignacion: { 'Asignar…': ["asignar: 'Asignar'", '`${verbo} ${cuentas(n)}`'] } }
 
 const PROHIBIDAS = /\b(base de datos|json|endpoint|backend|frontend|api|sql|token|cach[eé]|servidor|payload|query|script|id_\w+|\w+_\w+|null|undefined|deploy|lote|beta)\b/i
 const LIMITE = { recorrido: [3, 5], letras: 140, pasos: 6, letrasPaso: 160, preguntas: 3, paraQue: 3 }
@@ -18,7 +20,7 @@ const sinComentarios = (t) => t.replace(/\/\*[\s\S]*?\*\//g, ' ').replace(/(^|[\
 const lista = (x) => (x ? [].concat(x) : [])
 
 // codigo: el texto de la pantalla (sin comentarios). app: el de App.jsx. Devuelve lo que está mal, en frases.
-export const revisarModulo = (m, c, codigo, app) => {
+export const revisarModulo = (m, c, codigo, app, armados = {}) => {
 	const mal = []
 	const falta = (si, que) => { if (!si) mal.push(que) }
 	const textos = []
@@ -79,6 +81,10 @@ export const revisarModulo = (m, c, codigo, app) => {
 		falta(!/["']/.test(t), `${donde}: los nombres de botones van entre “ ”`)
 		// El texto exacto, entero: 'Asignar cuentas', >Asignar cuentas<, "…" o el final de una plantilla.
 		for (const [, nombre] of t.matchAll(/“([^”]+)”/g)) {
+			if (armados[nombre]) {
+				falta(armados[nombre].every((x) => codigo.includes(x)), `${donde}: el botón “${nombre}” ya no se arma así en la pantalla`)
+				continue
+			}
 			falta(["'", '"', '`', '>'].some((a) => [`${a}${nombre}'`, `${a}${nombre}"`, `${a}${nombre}\``, `${a}${nombre}<`].some((x) => codigo.includes(x))), `${donde}: “${nombre}” no está escrito así en la pantalla`)
 		}
 	}
@@ -94,7 +100,7 @@ export const revisarTodo = async () => {
 	for (const m of MODULOS) {
 		const codigo = (CODIGO[m.modulo] ?? []).flatMap((c) => archivosDe(path.join(SRC, c))).map((p) => sinComentarios(leer(p))).join('\n')
 		const { default: contenido } = await m.cargar()
-		salida.push({ modulo: m.nombre, tareas: contenido.tareas.length, mal: codigo ? revisarModulo(m, contenido, codigo, app) : ['falta decir en check-ayuda.mjs dónde está su pantalla'] })
+		salida.push({ modulo: m.nombre, tareas: contenido.tareas.length, mal: codigo ? revisarModulo(m, contenido, codigo, app, ARMADOS[m.modulo]) : ['falta decir en check-ayuda.mjs dónde está su pantalla'] })
 	}
 	return salida
 }

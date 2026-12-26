@@ -1,5 +1,6 @@
 import React, { useEffect, useRef } from 'react';
 import mapboxgl from 'mapbox-gl';
+import '../../config/mapboxToken' // S21
 import Pin from '../../../public/icons8-pin.png' 
 
 const mapContainerStyle = {

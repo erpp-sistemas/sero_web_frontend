@@ -1,6 +1,7 @@
 import React, { useState, useEffect, useRef, useLayoutEffect } from 'react'
 import { Modal } from '@mui/material'
 import { Map } from "mapbox-gl"
+import '../../config/mapboxToken' // S21
 
 
 import Logo from '../../assets/ser0_space_fondoclaro.png'

@@ -96,6 +96,11 @@ test('el verificador detecta lo que se rompe', () => {
 		assert.ok(mal.some((x) => que.test(x)), `${que}: ${mal}`)
 	}
 	rompe(/no está escrito así/, (c) => { c.tareas[0].pasos = ['Toca “Guardar”.'] })
+	const armado = { 'Guardar…': ['`${verbo} ${n}`'] }
+	const conArmado = bueno()
+	conArmado.tareas[0].pasos = ['Toca “Guardar…”.']
+	assert.deepEqual(revisarModulo(modulo, conArmado, `${codigo} {\`\${verbo} \${n}\`}`, app, armado), [])
+	assert.ok(revisarModulo(modulo, conArmado, codigo, app, armado).some((x) => /ya no se arma así/.test(x)))
 	rompe(/marca z no está/, (c) => { c.recorrido[0].marca = 'z' })
 	rompe(/ninguna ayuda la usa/, (c) => { c.recorrido = c.recorrido.slice(0, 2) })
 	rompe(/no usa el permiso/, (c) => { c.tareas[0].permiso = 'x.delete' })
