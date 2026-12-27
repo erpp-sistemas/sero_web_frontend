@@ -7,7 +7,7 @@ import { mensajeDeError } from '../../../api/usuariosAdmin'
 import PanelLateral from '../../tableros/gerente/PanelLateral'
 import { ChipEstado } from '../../usuarios/componentes/comunes'
 import Correccion from './Correccion'
-import { CAMPOS, TIPO_ESTADO, cuando, distancia, fechaLarga, horaExacta, horas, tnum } from './utilidades'
+import { CAMPOS, cuando, distancia, fechaLarga, horaExacta, horas, tipoDia, tnum } from './utilidades'
 
 const Seccion = ({ titulo, descripcion, children }) => (
 	<Box component="section" sx={{ mb: 3 }}>
@@ -40,7 +40,7 @@ const PanelDia = ({ fecha, persona, pedirDatos, onCerrar, hacer, onPedir }) => {
 				<>
 					{dia && (
 						<Box sx={{ display: 'flex', flexWrap: 'wrap', gap: 1.5, alignItems: 'center', mb: 2 }}>
-							<ChipEstado tipo={TIPO_ESTADO[dia.estado]}>{dia.estado_texto}</ChipEstado>
+							<ChipEstado tipo={tipoDia(dia)}>{dia.estado_texto}</ChipEstado>
 							{dia.minutos !== null && <Typography sx={{ color: colores.tinta, ...tnum }}>{horas(dia.minutos)}{dia.minutos_comida ? `, ya sin ${horas(dia.minutos_comida)} de comida` : ''}</Typography>}
 							{dia.horario && <Typography sx={{ color: colores.texto2, ...tnum }}>Horario: {dia.horario}</Typography>}
 							{dia.notas.length > 0 && <Typography sx={{ color: colores.texto2, width: '100%' }}>{dia.notas.join(' ')}</Typography>}

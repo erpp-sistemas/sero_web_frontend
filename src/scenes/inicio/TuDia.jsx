@@ -24,7 +24,7 @@ const Coordinador = ({ d }) => {
 	const { modo, hora, fecha: dia, feriado, dia_inhabil: inhabil, ve, alertas } = d
 	const enCurso = modo === 'en_curso'
 	const gente = enCurso && inhabil ? [`${numero(i.trabajando)} trabajando`] : enCurso
-		? [`${numero(i.trabajando)} trabajando`, `${numero(i.sin_entrada)} sin entrada`, `${numero(i.sin_actividad)} sin actividad`, ...(d.conteos.aun_no_entra ? [`${numero(d.conteos.aun_no_entra)} aún no ${d.conteos.aun_no_entra === 1 ? 'entra' : 'entran'}`] : [])]
+		? [`${numero(i.trabajando)} trabajando`, ...(i.sin_entrada ? [`${numero(i.sin_entrada)} sin entrada`] : []), ...(i.sin_visitas ? [`${numero(i.sin_visitas)} todavía no ${i.sin_visitas === 1 ? 'hace' : 'hacen'} visitas`] : []), `${numero(i.sin_actividad)} sin actividad`, ...(d.conteos.aun_no_entra ? [`${numero(d.conteos.aun_no_entra)} aún no ${d.conteos.aun_no_entra === 1 ? 'entra' : 'entran'}`] : [])]
 		: [`${numero(i.trabajaron)} ${i.trabajaron === 1 ? 'trabajó' : 'trabajaron'}`, `${numero(i.no_trabajaron)} no ${i.no_trabajaron === 1 ? 'trabajó' : 'trabajaron'}`]
 	const normal = enCurso ? i.promedio_a_esta_hora : i.promedio_dia
 	const compara = i.variacion_pct !== null && i.variacion_pct !== undefined

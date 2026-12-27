@@ -14,7 +14,7 @@ import DialogoPedir from './DialogoPedir'
 import PanelDia from './PanelDia'
 import Periodo from './Periodo'
 import TablaDias from './TablaDias'
-import { horas, numero } from './utilidades'
+import { enLosQueDebia, horas, numero } from './utilidades'
 
 const DiasPersona = ({ periodo, onPeriodo, pedirPersona, pedirDia, pedirCorreccion, hacer, propia, onPersona }) => {
 	const clave = `${periodo.desde}|${periodo.hasta}`
@@ -63,12 +63,12 @@ const DiasPersona = ({ periodo, onPeriodo, pedirPersona, pedirDia, pedirCorrecci
 						<Box sx={{ display: 'grid', gridTemplateColumns: { xs: '1fr 1fr', md: 'repeat(4, 1fr)' }, gap: 2, mb: 2 }}>
 							<Cifra valor={numero(d.persona.resumen.dias)} etiqueta="Días con registro" detalle="Con entrada o salida" />
 							<Cifra valor={horas(d.persona.resumen.minutos)} etiqueta="Horas registradas" detalle={`De ${numero(d.persona.resumen.dias_con_horas)} días con entrada y salida`} />
-							<Cifra valor={numero(d.persona.resumen.sin_salida)} etiqueta="Días sin entrada o salida" detalle="No suman horas" />
-							<Cifra valor={numero(d.persona.resumen.sin_registro)} etiqueta="Días sin registro" detalle="Sin contar descansos ni feriados" />
+							<Cifra valor={numero(d.persona.resumen.sin_salida)} etiqueta="Días sin entrada o salida" detalle={`No suman horas${enLosQueDebia(d, 'sin_salida')}`} />
+							<Cifra valor={numero(d.persona.resumen.sin_registro)} etiqueta="Días sin registro" detalle={`Sin contar descansos ni feriados${enLosQueDebia(d, 'sin_registro')}`} />
 						</Box>
 					)}
 					<Tarjeta id="titulo-dias" titulo="Día por día" sx={{ mb: 2 }}
-						descripcion={`Lo que registró la app o el checador. Lo que falta no se rellena.${d && !d.persona.con_horario ? ' No hay horario por día capturado: solo se sabe que el domingo es descanso.' : ''}`}>
+						descripcion={`Lo que registró la app o el checador. Lo que falta no se rellena.${d?.checar.texto ? ` ${d.checar.texto}` : ''}${d && !d.persona.con_horario ? ' No hay horario por día capturado: solo se sabe que el domingo es descanso.' : ''}`}>
 						{!d ? <EsqueletoTabla dentro columnas={6} /> : d.dias.length === 0
 							? <EstadoPantalla dentro icono={EventNoteOutlinedIcon} titulo="Ese periodo todavía no llega" descripcion="Elige fechas de hoy hacia atrás." />
 							: <TablaDias dias={d.dias} pendientes={pendientes} onVer={setDia} />}

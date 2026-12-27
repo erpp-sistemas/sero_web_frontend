@@ -1,7 +1,7 @@
 // Generado por `npm run ayuda:imagenes -- direccion`. No se edita a mano.
 // codigo: huella de la pantalla cuando se tomaron; chrome: con qué versión.
 export default {
-	codigo: '9f93c09704da4b85',
+	codigo: 'df779437a15ea075',
 	chrome: '159.0.8154.113',
 	imagenes: {
 		'direccion-cifras': { ancho: 672, alto: 500, v: 'a2f958e2' },

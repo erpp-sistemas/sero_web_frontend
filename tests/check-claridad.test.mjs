@@ -1,0 +1,19 @@
+import assert from 'node:assert/strict'
+import test from 'node:test'
+import { revisar } from '../scripts/check-claridad.mjs'
+
+const que = (t) => revisar(t).map((h) => h.que)
+
+test('avisa de símbolos y abreviaturas en textos y en JSX', () => {
+	assert.deepEqual(que("const t = '4 min · 23 >45 min'"), ['·', 'comparación'])
+	assert.deepEqual(que('<span>máx. 6 min</span>'), ['abreviatura'])
+	assert.deepEqual(que('const t = `▲ ${n}% más`'), ['símbolo'])
+	assert.deepEqual(que("const t = '5.6 h'"), ['horas'])
+})
+
+test('no se confunde con código, comentarios ni frases bien escritas', () => {
+	assert.deepEqual(que('if (n > 45) x() // prom. · máx.'), [])
+	assert.deepEqual(que("const t = 'Tarda 4 minutos entre visitas'"), [])
+	assert.deepEqual(que("const t = '23 esperas de más de 45 minutos. Subió las fotos a las 17:08'"), [])
+	assert.deepEqual(que('<b>Ver todo ›</b>'), [])
+})

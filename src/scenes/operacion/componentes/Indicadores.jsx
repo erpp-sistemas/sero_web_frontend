@@ -66,7 +66,8 @@ const Indicadores = ({ indicadores: i, pagos, pagosError, dias, alCierre = false
 				etiqueta="Gestores trabajando / asignados"
 				detalle="Con una visita, o su entrada, en la última hora"
 				extra={unir(
-					`${numero(i.sin_entrada)} sin registrar entrada`,
+					i.sin_entrada > 0 && `${numero(i.sin_entrada)} sin registrar entrada`,
+					i.sin_visitas > 0 && `${numero(i.sin_visitas)} todavía no ${i.sin_visitas === 1 ? 'hace' : 'hacen'} visitas`,
 					`${numero(i.sin_actividad)} con más de 1 h sin visitas`,
 					conteos.termino > 0 && `${numero(conteos.termino)} ya ${conteos.termino === 1 ? 'salió' : 'salieron'}`,
 					conteos.aun_no_entra > 0 && `${numero(conteos.aun_no_entra)} aún no ${conteos.aun_no_entra === 1 ? 'entra' : 'entran'}`,

@@ -9,7 +9,10 @@ export const ESTADOS_GESTOR = {
 	termino: { tipo: 'info', texto: 'Terminó' },
 	no_trabajo: { tipo: 'advertencia', texto: 'No trabajó' },
 	aun_no_entra: { tipo: 'neutro', texto: 'Aún no entra' },
+	sin_visitas: { tipo: 'neutro', texto: 'Todavía no hace visitas' }, // S22-a: no tenía que checar, así que no es "sin entrada"
 }
+// Quien no tiene que checar solo se marca en ámbar si ya pasó la hora en que suele empezar.
+export const tipoEstado = (g) => (g.estado === 'sin_visitas' && g.tarde ? 'advertencia' : ESTADOS_GESTOR[g.estado]?.tipo ?? 'neutro')
 
 export const duracion = (minutos) => {
 	if (minutos === null || minutos === undefined) return ''
@@ -46,7 +49,7 @@ export const montoTablero = (monto) => pesos(monto)
 
 // Filtros de la tabla: estados + los que llegan desde "Requiere tu atención". Cada uno lleva su explicación visible
 // (DESIGN.md, regla e) con el criterio REAL de services/operacion.service.js y sp_operacion_hoy: si cambia allá, cambia aquí.
-// c = { alCierre, limiteEntrada: 'HH:MM' | null, diaInhabil, feriado: nombre | null, diaAnterior: 'jueves 19 de noviembre' | null, reglas }
+// c = { alCierre, checar: si a alguien le toca checar ese día (S22-a), limiteEntrada: 'HH:MM' | null, diaInhabil, feriado: nombre | null, diaAnterior: 'jueves 19 de noviembre' | null, reglas }
 const enHoras = (min) => (min === 60 ? '1 hora' : min % 60 === 0 ? `${min / 60} horas` : `${min} min`)
 export const FILTROS = [
 	{
@@ -60,6 +63,18 @@ export const FILTROS = [
 		texto: 'Sin entrada',
 		aplica: (g) => g.estado === 'sin_entrada',
 		explica: (c) => `No han registrado su entrada ni una visita hoy, y ya pasó la hora límite para entrar${c.limiteEntrada ? ` (${c.limiteEntrada})` : ''}.`,
+	},
+	{
+		clave: 'sin_visitas',
+		texto: 'Todavía no hacen visitas',
+		aplica: (g) => g.estado === 'sin_visitas',
+		explica: () => 'No han registrado visitas hoy. No es una falta: hoy no tienen que checar entrada.',
+	},
+	{
+		clave: 'sin_visitas_tarde',
+		texto: 'Ya pasó su hora de empezar',
+		aplica: (g) => g.estado === 'sin_visitas' && g.tarde,
+		explica: () => 'No han registrado visitas y ya pasó la hora a la que suelen tener la primera, según sus últimos días de trabajo.',
 	},
 	{
 		clave: 'sin_actividad',
@@ -134,7 +149,7 @@ export const ORDENES = [
 		texto: 'Necesitan atención',
 		explica: (c) => (c.alCierre
 			? 'Primero quienes no trabajaron; después, quienes tienen mayor porcentaje de visitas incompletas.'
-			: 'Primero quienes no han registrado entrada; después, quienes llevan más tiempo sin actividad; luego, quienes tienen mayor porcentaje de visitas incompletas.'),
+			: `Primero quienes ${c.checar ? 'no han registrado entrada' : 'todavía no hacen visitas y ya pasó la hora en que suelen empezar'}; después, quienes llevan más tiempo sin actividad; luego, quienes tienen mayor porcentaje de visitas incompletas.`),
 	},
 	{ clave: 'mejores', texto: 'Más visitas', explica: () => 'De más a menos visitas en el día. Si empatan, primero quien tiene menos incompletas.' },
 	{ clave: 'peores', texto: 'Menos visitas', explica: () => 'De menos a más visitas en el día. Si empatan, primero quien tiene más incompletas.' },

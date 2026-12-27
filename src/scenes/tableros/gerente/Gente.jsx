@@ -11,7 +11,7 @@ import { celda, fecha, numero, pct, pesos, plural, rangoTexto } from './comun'
 import { Accion, Pill, Seccion } from './piezas'
 
 const GRUPOS = [
-	{ clave: 'atencion', texto: 'Necesitan atención', chip: ['error', 'Atención'], explica: (u) => `Faltan ${u.jornadas_sin_visitas} días seguidos o más, no registran entrada ${u.sin_entrada_veces} veces o más, hacen pausas largas seguido o no llegaron las fotos de su último día (${u.sin_evidencia_pct}% o más).` },
+	{ clave: 'atencion', texto: 'Necesitan atención', chip: ['error', 'Atención'], explica: (u, checar) => `Faltan ${u.jornadas_sin_visitas} días seguidos o más, ${checar.obligatorio === 'nada' ? '' : `no checaron entrada ${u.sin_entrada_veces} días o más de los que les tocaba, `}hacen pausas largas seguido o no llegaron las fotos de su último día (${u.sin_evidencia_pct}% o más).${checar.texto ? ` ${checar.texto}` : ''}` },
 	{ clave: 'apoyo', texto: 'Necesitan apoyo', chip: ['advertencia', 'Apoyo'], explica: (u) => `Trabajan pero rinden menos: bajo ${u.ritmo_pct_equipo}% del equipo, ${u.localizados_puntos} puntos menos localizados, ${u.baja_propia_pct}% menos que antes o menos de ${u.completas_pct}% completas.` },
 	{ clave: 'bien', texto: 'Van bien', chip: ['exito', 'Bien'], explica: () => 'Sin ninguna de las señales de atención o apoyo.' },
 	{ clave: 'pocos_datos', texto: 'Pocos datos', chip: ['neutro', 'Pocos datos'], explica: (u) => `Trabajaron menos de ${u.min_jornadas} días: no alcanza para comparar.` },
@@ -48,7 +48,7 @@ const Gente = ({ d, filtro, onFiltro, todos, onTodos, inactivos, onInactivos, ve
 						<Pill activo={!filtro} onClick={() => onFiltro('')}>Todos · {numero(d.gestores.length)}</Pill>
 						{GRUPOS.filter((g) => cuantos(g.clave) || g.clave === filtro).map((g) => <Pill key={g.clave} activo={filtro === g.clave} onClick={() => onFiltro(filtro === g.clave ? '' : g.clave)}>{g.texto} · {numero(cuantos(g.clave))}</Pill>)}
 					</Box>
-					<Typography role="status" sx={{ fontSize: letra.apoyo, color: colores.texto2, mt: 1.5, mb: grupo ? 1.5 : 0, maxWidth: 900 }}>{grupo?.explica(d.umbrales)}</Typography>
+					<Typography role="status" sx={{ fontSize: letra.apoyo, color: colores.texto2, mt: 1.5, mb: grupo ? 1.5 : 0, maxWidth: 900 }}>{grupo?.explica(d.umbrales, d.checar)}</Typography>
 					{lista.length === 0 && <Typography sx={{ color: colores.texto2 }}>Nadie en este grupo.</Typography>}
 					{conVisitas.length > 0 && (
 						<TableContainer sx={hayDebajo ? tablaEnTarjeta : tablaAlFinal}>

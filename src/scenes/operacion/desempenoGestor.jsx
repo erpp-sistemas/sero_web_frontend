@@ -189,7 +189,7 @@ const DesempenoGestor = () => {
 				<EncabezadoPagina
 					eyebrow="Operación · Desempeño"
 					titulo={d?.nombre ?? 'Gestor'}
-					descripcion={`Del ${fechaCompleta(desde)} al ${fechaCompleta(hasta)}. Clic en un día para ver sus visitas, ruta y fotos.`}
+					descripcion={`Del ${fechaCompleta(desde)} al ${fechaCompleta(hasta)}. Clic en un día para ver sus visitas, ruta y fotos.${d?.checar?.texto ? ` ${d.checar.texto}` : ''}`}
 					acciones={vieneDeDesempeno ? null : <Button variant="outlined" startIcon={<ArrowBackIcon />} onClick={volver}>Desempeño</Button>}
 				/>
 				{contenido}

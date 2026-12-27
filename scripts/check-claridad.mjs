@@ -1,0 +1,54 @@
+/* eslint-env node */
+// S22: avisa si una pantalla ya revisada tiene símbolos o abreviaturas donde debe haber frases (docs/DESIGN.md › "Claridad para cualquier persona").
+// Solo avisa: siempre termina bien. Uso: npm run check:claridad
+import fs from 'node:fs'
+import path from 'node:path'
+import { fileURLToPath, pathToFileURL } from 'node:url'
+
+const SRC = path.join(path.dirname(fileURLToPath(import.meta.url)), '..', 'src')
+
+// Cada etapa de S22 agrega aquí lo que deja revisado (archivo o carpeta).
+const REVISADAS = ['scenes/plazas-servicios/componentes/ChecadaPlaza.jsx']
+
+const REGLAS = [
+	{ que: '·', re: / · /g, usa: 'una frase o dos renglones (el · solo separa nombres: "Morelia · Predial")' },
+	{ que: 'comparación', re: /(?:&gt;|&lt;|[<>≥≤]=?)\s?\d/g, usa: '"más de" o "menos de"' },
+	{ que: 'símbolo', re: /[≈▲▼→]/g, usa: 'palabras: "unos", "más que", "menos que", "a"' },
+	{ que: 'abreviatura', re: /\b(?:prom|máx|mín|aprox|vs|hrs?)\./gi, usa: 'la palabra completa' },
+	{ que: 'horas', re: /\d\s?h\b(?!\w)|\}\s?h(?=['"`<\s])/g, usa: '"horas"' },
+]
+
+const sinComentarios = (t) => t
+	.replace(/\/\*[\s\S]*?\*\//g, (x) => x.replace(/[^\n]/g, ' '))
+	.replace(/(^|[\s;{}(),])\/\/.*$/gm, '$1')
+
+// Lo que se lee en pantalla: textos entre comillas y texto suelto de JSX. En las plantillas se quita lo calculado (${…}).
+const TEXTOS = /'(?:[^'\\\n]|\\.)*'|"(?:[^"\\\n]|\\.)*"|`(?:[^`\\]|\\.)*`|(?<=[>}])[^<>{}`'"=;]+(?=[<{])/g
+
+export const revisar = (codigo) => {
+	const limpio = sinComentarios(codigo.replace(/\r\n/g, '\n'))
+	const hallazgos = []
+	for (const m of limpio.matchAll(TEXTOS)) {
+		const texto = m[0].replace(/\$\{[^}]*\}/g, '…')
+		for (const { que, re, usa } of REGLAS) {
+			for (const x of texto.matchAll(re)) hallazgos.push({ linea: limpio.slice(0, m.index).split('\n').length, que, texto: x[0].trim(), en: texto.trim().replace(/\s+/g, ' ').slice(0, 80), usa })
+		}
+	}
+	return hallazgos
+}
+
+const archivosDe = (p) => (fs.statSync(p).isDirectory() ? fs.readdirSync(p).flatMap((n) => archivosDe(path.join(p, n))) : /\.jsx?$/.test(p) ? [p] : [])
+
+const principal = () => {
+	const archivos = REVISADAS.flatMap((c) => archivosDe(path.join(SRC, c)))
+	let total = 0
+	for (const p of archivos) {
+		for (const h of revisar(fs.readFileSync(p, 'utf8'))) {
+			total++
+			console.log(`src/${path.relative(SRC, p).split(path.sep).join('/')}:${h.linea}  "${h.texto}" en ${h.en}  →  usa ${h.usa}`)
+		}
+	}
+	console.log(total ? `\ncheck:claridad: ${total} texto(s) por revisar. Es un aviso: no impide compilar.` : `check:claridad: ${archivos.length} archivo(s) revisado(s), todo en frases.`)
+}
+
+if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) principal()

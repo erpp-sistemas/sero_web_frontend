@@ -3,6 +3,8 @@ export const CAMPOS = [
 	{ clave: 'entrada', texto: 'Entrada' }, { clave: 'comida_inicio', texto: 'Salida a comer' }, { clave: 'comida_fin', texto: 'Regreso de comer' }, { clave: 'salida', texto: 'Salida' },
 ]
 export const TIPO_ESTADO = { completo: 'exito', en_curso: 'info', sin_salida: 'advertencia', sin_entrada: 'advertencia', sin_registro: 'advertencia', revisar: 'error', descanso: 'neutro', feriado: 'neutro', fuera: 'neutro', baja: 'neutro', sin_jornada: 'neutro', no_cuenta: 'neutro' }
+// S22-a: lo que falta solo se marca en los días en que le tocaba checar; en los demás se dice igual, en gris.
+export const tipoDia = (d) => (d.debe_checar === false && ['sin_salida', 'sin_entrada', 'sin_registro'].includes(d.estado) ? 'neutro' : TIPO_ESTADO[d.estado])
 export const TIPO_CORRECCION = { pendiente: 'advertencia', aprobada: 'exito', rechazada: 'error', cancelada: 'neutro', anulada: 'neutro' }
 export const tnum = { fontVariantNumeric: 'tabular-nums' }
 
@@ -13,6 +15,8 @@ export const fechaCorta = (f) => `${f.slice(8, 10)}/${f.slice(5, 7)}/${f.slice(0
 export const cuando = (t) => (t ? `${fechaCorta(t)} a las ${t.slice(11, 16)}` : '')
 export const horas = (m) => (m === null || m === undefined ? '—' : `${Math.floor(m / 60).toLocaleString('es-MX')} h ${String(m % 60).padStart(2, '0')} min`)
 export const numero = (n) => Number(n ?? 0).toLocaleString('es-MX')
+// Con una fecha capturada (S22-a), cuántos de esos días le tocaba checar. Sin ella no se dice nada: no hay qué atender.
+export const enLosQueDebia = (d, campo) => (d.checar.obligatorio === 'parte' ? `. En ${numero(d.por_atender[campo])} era obligatorio checar` : '')
 export const distancia = (m) => (m >= 1000 ? `${(m / 1000).toFixed(1)} km` : `${numero(m)} m`)
 export const fechaLarga = (f) => new Intl.DateTimeFormat('es-MX', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' }).format(new Date(`${f}T12:00:00Z`))
 

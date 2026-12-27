@@ -19,7 +19,7 @@ import CambiosFuera from './componentes/CambiosFuera'
 import Periodo from './componentes/Periodo'
 import PorAprobar from './componentes/PorAprobar'
 import Reporte from './componentes/Reporte'
-import { horas, numero, periodoDe, tnum } from './componentes/utilidades'
+import { enLosQueDebia, horas, numero, periodoDe, tnum } from './componentes/utilidades'
 
 const LISTAS = [
 	{ clave: '', texto: 'Todas', si: () => true, explica: 'Personas activas y quien tenga registro en el periodo. Solo cuentas de tipo Persona.' },
@@ -127,12 +127,12 @@ const Asistencia = () => {
 					<>
 						<Cifra valor={numero(d.totales.personas)} etiqueta={d.ve_todas ? 'Personas' : 'Personas de tu equipo'} detalle={`${numero(d.totales.dias)} días con registro entre todas`} />
 						<Cifra valor={horas(d.totales.minutos)} etiqueta="Horas registradas" detalle="Solo días con entrada y salida" />
-						<Cifra valor={numero(d.totales.sin_salida)} etiqueta="Días sin entrada o salida" detalle="No suman horas" />
-						<Cifra valor={numero(d.totales.sin_registro)} etiqueta="Días sin registro" detalle="Sin contar feriados ni descansos" />
+						<Cifra valor={numero(d.totales.sin_salida)} etiqueta="Días sin entrada o salida" detalle={`No suman horas${enLosQueDebia({ checar: d.checar, por_atender: d.totales.por_atender }, 'sin_salida')}`} />
+						<Cifra valor={numero(d.totales.sin_registro)} etiqueta="Días sin registro" detalle={`Sin contar feriados ni descansos${enLosQueDebia({ checar: d.checar, por_atender: d.totales.por_atender }, 'sin_registro')}`} />
 					</>
 				)}
 			</Box>
-			<Tarjeta id="personas" titulo="Personas" descripcion="Abre a una persona para ver sus días y pedir correcciones.">
+			<Tarjeta id="personas" titulo="Personas" descripcion={`Abre a una persona para ver sus días y pedir correcciones.${d?.checar.texto ? ` ${d.checar.texto}` : ''}`}>
 				<Box sx={{ display: 'flex', flexWrap: 'wrap', gap: 1, mb: 1.5 }}>
 					<OutlinedInput type="search" value={buscar} onChange={(e) => setBuscar(e.target.value)} placeholder="Buscar persona" inputProps={{ 'aria-label': 'Buscar persona' }} sx={{ ...estiloInput, width: { xs: '100%', sm: 220 } }} />
 					{filtro('plaza', 'Plaza', f.plaza, iguales(unicos((d?.personas ?? []).flatMap((p) => p.plazas))), 'Todas las plazas')}

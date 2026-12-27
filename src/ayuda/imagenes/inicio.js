@@ -1,7 +1,7 @@
 // Generado por `npm run ayuda:imagenes -- inicio`. No se edita a mano.
 // codigo: huella de la pantalla cuando se tomaron; chrome: con qué versión.
 export default {
-	codigo: '4d80269e42b5e48d',
+	codigo: '9f64bb285f24ee7a',
 	chrome: '159.0.8154.113',
 	imagenes: {
 		'inicio-pendientes': { ancho: 648, alto: 617, v: '0a14bb44' },

@@ -218,6 +218,7 @@ const Operacion = () => {
 				{ header: 'Estado', key: 'estado', width: 26 },
 				{ header: 'Entrada', key: 'entrada', width: 10 },
 				{ header: 'Salida', key: 'salida', width: 10 },
+				{ header: '¿Le tocaba checar?', key: 'debe_checar', width: 18 },
 				{ header: 'Primera visita', key: 'primera', width: 14 },
 				{ header: 'Última visita', key: 'ultima', width: 14 },
 				{ header: 'Horas entre ellas', key: 'entre', width: 16 },
@@ -240,6 +241,7 @@ const Operacion = () => {
 				estado: textoEstado(f),
 				entrada: f.entrada ? hora(f.entrada) : f.sin_registro_entrada ? 'Sin registro' : '',
 				salida: hora(f.salida),
+				debe_checar: f.debe_checar ? 'Sí' : 'No',
 				primera: hora(f.primera_visita),
 				ultima: hora(f.ultima_visita),
 				llegada: hora(f.ultima_llegada_fotos),
@@ -325,6 +327,7 @@ const Operacion = () => {
 	const diaAnterior = d?.alertas.find((a) => a.tipo === 'sin_sincronizar_anterior')?.fecha
 	const contextoExplica = {
 		alCierre,
+		checar: Boolean(d?.checar?.obligatorio),
 		limiteEntrada: d?.horario?.tolerancia ? String(d.horario.tolerancia).slice(0, 5) : null,
 		diaInhabil: Boolean(d?.dia_inhabil),
 		feriado: d?.feriado ?? null,
@@ -368,6 +371,7 @@ const Operacion = () => {
 					alertas={d.alertas}
 					diaInhabil={d.dia_inhabil && !alCierre}
 					feriado={d.feriado ?? undefined}
+					checar={d.checar?.texto ?? undefined}
 					onFiltrar={filtrar}
 					titulo={alCierre ? 'Resumen del día' : undefined}
 					vacio={alCierre ? 'Todos trabajaron y nadie pasó del 20% de visitas incompletas' : undefined}

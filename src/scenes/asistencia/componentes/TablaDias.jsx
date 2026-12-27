@@ -5,7 +5,7 @@ import { colores, letra } from '../../../tema/nombres'
 import { ORILLA, RELLENO, compacta, fijaDerecha, fijaDerechaEncabezado, fijaIzquierda, fijaIzquierdaEncabezado, filaSolida, tablaAlFinal } from '../../../components/piezas/estilos'
 import { Accion } from '../../tableros/gerente/piezas'
 import { ChipEstado } from '../../usuarios/componentes/comunes'
-import { TIPO_ESTADO, fechaCorta, hora, horas, tnum } from './utilidades'
+import { fechaCorta, hora, horas, tipoDia, tnum } from './utilidades'
 
 const Hora = ({ d, campo }) => {
 	const corregida = d.corregidos.includes(campo)
@@ -25,7 +25,7 @@ Comida.propTypes = { d: PropTypes.object }
 const Estado = ({ d, espera }) => (
 	<>
 		<Box sx={{ display: 'flex', flexWrap: 'wrap', gap: 0.5 }}>
-			<ChipEstado tipo={TIPO_ESTADO[d.estado]}>{d.estado_texto}</ChipEstado>
+			<ChipEstado tipo={tipoDia(d)}>{d.estado_texto}</ChipEstado>
 			{espera && <ChipEstado tipo="info">Corrección por aprobar</ChipEstado>}
 		</Box>
 		{d.notas.length > 0 && <Typography sx={{ fontSize: letra.nota, color: colores.texto2, mt: 0.25 }}>{d.notas.join(' ')}</Typography>}

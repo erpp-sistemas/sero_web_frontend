@@ -7,7 +7,7 @@ import { colores, esquinas, iconos, letra } from '../../../tema/nombres'
 import { Pill, Tarjeta } from '../../../components/piezas'
 import { compacta, fijaIzquierda, fijaIzquierdaEncabezado, filaSolida, tablaEnTarjeta } from '../../../components/piezas/estilos'
 import { ChipEstado } from '../../usuarios/componentes/comunes'
-import { ESTADOS_GESTOR, FILTROS, ORDENES, duracion, haceMinutos, hora, numero, ordenarGestores, textoEstado, tiempoCorto } from './utilidades'
+import { FILTROS, ORDENES, duracion, haceMinutos, hora, numero, ordenarGestores, textoEstado, tiempoCorto, tipoEstado } from './utilidades'
 
 const FILAS_INICIALES = 10
 
@@ -102,11 +102,12 @@ const TablaGestores = ({ gestores, filtro, onFiltro, verTodos, onVerTodos, onAbr
 										)}
 									</TableCell>
 									<TableCell>
-										<ChipEstado tipo={ESTADOS_GESTOR[g.estado]?.tipo ?? 'neutro'}>{textoEstado(g)}</ChipEstado>
+										<ChipEstado tipo={tipoEstado(g)}>{textoEstado(g)}</ChipEstado>
+										{g.tarde && g.suele_empezar && <Typography component="span" sx={{ display: 'block', fontSize: letra.nota, color: colores.texto2 }}>Suele empezar a las {g.suele_empezar}</Typography>}
 									</TableCell>
 									<TableCell sx={{ fontFeatureSettings: '"tnum"', whiteSpace: 'nowrap' }}>
 										{g.entrada ? hora(g.entrada) : g.sin_registro_entrada ? (
-											<Box component="span" sx={{ color: colores.error }}>Sin registro</Box>
+											<Box component="span" sx={{ color: g.debe_checar ? colores.error : colores.texto3 }}>Sin registro</Box>
 										) : (
 											<Box component="span" sx={{ color: colores.texto3 }}>—</Box>
 										)}

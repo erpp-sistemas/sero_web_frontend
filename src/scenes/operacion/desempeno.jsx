@@ -190,6 +190,8 @@ const Desempeno = () => {
 				{ header: 'Monto de pagos válidos', key: 'monto', width: 20 },
 				{ header: 'Días con entrada', key: 'con_entrada', width: 15 },
 				{ header: 'Días hábiles', key: 'dias_habiles', width: 12 },
+				{ header: 'Días que le tocaba checar', key: 'le_tocaba', width: 22 },
+				{ header: 'Días que checó de los que le tocaba', key: 'cumplio', width: 30 },
 				{ header: 'Días sin salida', key: 'sin_salida', width: 14 },
 				{ header: 'Para revisar', key: 'revisar', width: 60 },
 			]
@@ -203,6 +205,8 @@ const Desempeno = () => {
 					monto: p?.data ? pg?.monto ?? 0 : '',
 					con_entrada: g.asistencia.con_entrada,
 					dias_habiles: g.asistencia.dias_habiles,
+					le_tocaba: g.asistencia.le_tocaba,
+					cumplio: g.asistencia.cumplio,
 					sin_salida: g.asistencia.sin_salida,
 					revisar: g.para_revisar.join('; '),
 				})
@@ -296,8 +300,12 @@ const Desempeno = () => {
 	)
 }
 
+// S22-a: solo se marca a quien le tocaba checar 3 días o más y no llega al mínimo; antes de la fecha capturada nadie sale en ámbar.
+const bajaChecada = (a, u) => a.le_tocaba >= u.asistencia_minimo && a.pct < u.asistencia_pct
+
 const Contenido = ({ d, pagos, dias, pagosDe, verGestor, verTodos, setVerTodos, soloIncompletas, onIncompletas }) => {
 	const i = d.indicadores
+	const exige = d.checar.obligatorio !== 'nada' // S22-a: si en todo el periodo no era obligatorio checar, solo se informa
 	const revisar = d.gestores.filter((g) => g.para_revisar.length > 0)
 	const conIncompletas = d.gestores.filter((g) => g.incompletas > 0)
 	const lista = soloIncompletas ? [...conIncompletas].sort((a, b) => b.incompletas - a.incompletas || a.nombre.localeCompare(b.nombre, 'es')) : d.gestores
@@ -421,9 +429,7 @@ const Contenido = ({ d, pagos, dias, pagosDe, verGestor, verTodos, setVerTodos, 
 								</TableCell>
 								<TableCell sx={celdaNumero}>Entre visitas</TableCell>
 								<TableCell sx={celdaNumero}>Pagos válidos</TableCell>
-								<TableCell sx={celdaNumero}>
-									<Tooltip title="Días con registro de entrada / días hábiles del periodo"><span>Asistencia</span></Tooltip>
-								</TableCell>
+								<TableCell sx={celdaNumero}>Checó entrada</TableCell>
 							</TableRow>
 						</TableHead>
 						<TableBody>
@@ -459,10 +465,9 @@ const Contenido = ({ d, pagos, dias, pagosDe, verGestor, verTodos, setVerTodos, 
 										<TableCell sx={celdaNumero}>
 											{pagos?.data ? (pg ? <Tooltip title={`${numero(pg.pagos)} pagos · ${numero(pg.cuentas)} cuentas`}><span>{montoCompleto(pg.monto)}</span></Tooltip> : tenue(pesos(0))) : pagos?.error ? tenue() : tenue('Calculando…')}
 										</TableCell>
-										<TableCell sx={{ ...celdaNumero, color: a.pct !== null && g.asignado && a.pct < d.umbrales.asistencia_pct ? colores.aviso : colores.tinta }}>
-											<Tooltip title={`Entrada en ${a.con_entrada} de ${a.dias_habiles} días hábiles · ${a.sin_salida} sin salida · ${a.sin_entrada} con visitas sin entrada`}>
-												<span>{numero(a.con_entrada)} / {numero(a.dias_habiles)}</span>
-											</Tooltip>
+										<TableCell sx={{ ...celdaNumero, color: g.asignado && bajaChecada(a, d.umbrales) ? colores.aviso : a.le_tocaba ? colores.tinta : colores.texto2 }}>
+											{a.le_tocaba ? `${numero(a.cumplio)} de ${numero(a.le_tocaba)}` : g.dias_trabajados ? `${numero(a.entro_trabajados)} de ${numero(g.dias_trabajados)}` : tenue()}
+											{(a.le_tocaba > 0 || g.dias_trabajados > 0) && <Box component="span" sx={{ display: 'block', fontSize: letra.nota, color: colores.texto3 }}>días que {a.le_tocaba ? 'le tocaba' : 'trabajó'}</Box>}
 										</TableCell>
 									</TableRow>
 								)
@@ -483,32 +488,38 @@ const Contenido = ({ d, pagos, dias, pagosDe, verGestor, verTodos, setVerTodos, 
 				)}
 			</Seccion>
 
-			<Seccion id="titulo-asistencia" titulo="Asistencia" descripcion="Registro de entrada y salida en los días hábiles del periodo (gestores asignados al proceso).">
+			{/* S22-a: mientras no sea obligatorio, solo se informa. Con la fecha capturada, la tabla cuenta únicamente los días en que a cada quien le tocaba checar. */}
+			<Seccion id="titulo-asistencia" titulo="Asistencia" descripcion={exige ? `De los días en que le tocaba checar a cada gestor asignado a este proceso.${d.checar.texto ? ` ${d.checar.texto}` : ''}` : `Qué días hábiles checaron entrada y salida los gestores asignados a este proceso. ${d.checar.texto}`}>
 				<TableContainer sx={tablaAlFinal}>
 					<Table size="small" aria-label="Asistencia por gestor" sx={{ minWidth: 640, ...compacta }}>
 						<TableHead>
 							<TableRow>
 								<TableCell sx={fijaIzquierdaEncabezado}>Gestor</TableCell>
-								<TableCell sx={celdaNumero}>Con entrada</TableCell>
-								<TableCell sx={celdaNumero}>Entrada y salida</TableCell>
-								<TableCell sx={celdaNumero}>Sin salida</TableCell>
-								<TableCell sx={celdaNumero}>Visitas sin entrada</TableCell>
-								<TableCell sx={celdaNumero}>Sin asistencia</TableCell>
-								<TableCell sx={celdaNumero}>Asistencia</TableCell>
+								{(exige ? ['Le tocaba checar', 'Checó entrada', 'No checó entrada', 'Le faltó la salida', '% de entradas'] : ['Checó entrada', 'Checó entrada y salida', 'Sin salida', 'Visitas sin entrada']).map((x) => <TableCell key={x} sx={celdaNumero}>{x}</TableCell>)}
 							</TableRow>
 						</TableHead>
 						<TableBody>
-							{d.gestores.filter((g) => g.asignado).sort((a, b) => (a.asistencia.pct ?? 0) - (b.asistencia.pct ?? 0)).map((g) => (
-								<TableRow key={g.id_usuario} hover sx={filaSolida}>
-									<TableCell sx={{ ...fijaIzquierda, fontWeight: 500 }}>{g.nombre}</TableCell>
-									<TableCell sx={celdaNumero}>{numero(g.asistencia.con_entrada)}</TableCell>
-									<TableCell sx={celdaNumero}>{numero(g.asistencia.completas)}</TableCell>
-									<TableCell sx={{ ...celdaNumero, color: g.asistencia.sin_salida ? colores.aviso : colores.tinta }}>{numero(g.asistencia.sin_salida)}</TableCell>
-									<TableCell sx={{ ...celdaNumero, color: g.asistencia.sin_entrada ? colores.aviso : colores.tinta }}>{numero(g.asistencia.sin_entrada)}</TableCell>
-									<TableCell sx={{ ...celdaNumero, color: g.asistencia.sin_asistencia ? colores.error : colores.tinta }}>{numero(g.asistencia.sin_asistencia)}</TableCell>
-									<TableCell sx={{ ...celdaNumero, color: g.asistencia.pct !== null && g.asistencia.pct < d.umbrales.asistencia_pct ? colores.aviso : colores.tinta }}>{pctTexto(g.asistencia.pct)}</TableCell>
-								</TableRow>
-							))}
+							{d.gestores.filter((g) => g.asignado).sort((a, b) => (a.asistencia.pct ?? 101) - (b.asistencia.pct ?? 101)).map((g) => {
+								const a = g.asistencia
+								const marca = (n, color) => ({ ...celdaNumero, color: n ? color : colores.tinta })
+								return (
+									<TableRow key={g.id_usuario} hover sx={filaSolida}>
+										<TableCell sx={{ ...fijaIzquierda, fontWeight: 500 }}>{g.nombre}</TableCell>
+										{exige && !a.le_tocaba ? <TableCell colSpan={5} sx={{ color: colores.texto2 }}>No le tocaba checar en estos días</TableCell> : exige ? (
+											<>
+												<TableCell sx={celdaNumero}>{numero(a.le_tocaba)}</TableCell>
+												<TableCell sx={celdaNumero}>{numero(a.cumplio)}</TableCell>
+												<TableCell sx={marca(a.sin_asistencia, colores.error)}>
+													{numero(a.sin_asistencia)}
+													{a.falto_con_visitas > 0 && <Box component="span" sx={{ display: 'block', fontSize: letra.nota, color: colores.texto2 }}>{a.falto_con_visitas === a.sin_asistencia ? 'pero hizo visitas' : `en ${numero(a.falto_con_visitas)} hizo visitas`}</Box>}
+												</TableCell>
+												<TableCell sx={marca(a.falto_salida, colores.aviso)}>{numero(a.falto_salida)}</TableCell>
+												<TableCell sx={marca(bajaChecada(a, d.umbrales), colores.aviso)}>{pctTexto(a.pct)}</TableCell>
+											</>
+										) : [a.con_entrada, a.completas, a.sin_salida, a.sin_entrada].map((n, k) => <TableCell key={k} sx={celdaNumero}>{numero(n)}</TableCell>)}
+									</TableRow>
+								)
+							})}
 						</TableBody>
 					</Table>
 				</TableContainer>

@@ -82,7 +82,7 @@ export const respuestas = {
 	'GET /tablero/gerente/gente': {
 		...COMUN, gestores, equipo: { por_jornada: 12, pct_completas: 93.6, pct_localizados: 77.1 },
 		umbrales: { jornadas_sin_visitas: 3, jornada_equipo_pct: 50, sin_entrada_veces: 3, sin_entrada_pct: 30, huecos_por_jornada: 1, sin_evidencia_pct: 20, sin_evidencia_min_visitas: 5, ritmo_pct_equipo: 70, completas_pct: 80, completas_min_evaluadas: 10, localizados_puntos: 20, baja_propia_pct: 30, min_jornadas: 3 },
-		jornadas_equipo: 8, dia_cierre: '2027-01-12', id_proceso_principal: PLAZA.id_proceso, otros_pagos: { gestores: 0, n: 0, monto: 0 },
+		checar: { obligatorio: 'nada', texto: 'En estos días no era obligatorio checar.' }, jornadas_equipo: 8, dia_cierre: '2027-01-12', id_proceso_principal: PLAZA.id_proceso, otros_pagos: { gestores: 0, n: 0, monto: 0 },
 	},
 	'GET /tablero/gerente/territorio': {
 		...COMUN, fecha: HOY, colonia_chica: 20, descarga_directa: 5000, primera_visita: '2026-08-03', adeudo: { ...ADEUDO, total: total.adeudo },

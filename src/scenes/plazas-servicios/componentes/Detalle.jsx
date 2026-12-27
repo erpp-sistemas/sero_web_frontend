@@ -31,6 +31,7 @@ import { tablaAlFinal, tablaEnTarjeta } from '../../../components/piezas/estilos
 import { ChipEstado, Campo } from '../../usuarios/componentes/comunes'
 import { estiloInput } from '../../usuarios/componentes/utilidades'
 import { mensajeDeError } from '../../../api/usuariosAdmin'
+import ChecadaPlaza from './ChecadaPlaza'
 import ComisionPlaza from './ComisionPlaza'
 import { TIPOS, plural, textoHorario } from './utilidadesCatalogo'
 
@@ -527,6 +528,12 @@ const Detalle = ({ tipo, elemento, nuevo, catalogo, idPlazaContexto, puede, pued
 			{!nuevo && tipo === 'plaza' && puedeComision && (
 				<Seccion titulo="Porcentaje de comisión">
 					<ComisionPlaza key={elemento.id_plaza} idPlaza={elemento.id_plaza} plaza={elemento.nombre} servicioInicial={servicioComision} />
+				</Seccion>
+			)}
+
+			{!nuevo && tipo === 'plaza' && puedeComision && (
+				<Seccion titulo="¿Desde cuándo es obligatorio checar?">
+					<ChecadaPlaza key={elemento.id_plaza} idPlaza={elemento.id_plaza} plaza={elemento.nombre} />
 				</Seccion>
 			)}
 

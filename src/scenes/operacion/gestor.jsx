@@ -362,7 +362,7 @@ const DetalleGestor = () => {
 		<Box component="span" sx={{ display: 'flex', flexWrap: 'wrap', columnGap: 1.5 }}>
 			<Box component="span" sx={{ '&::first-letter': { textTransform: 'uppercase' } }}>{fechaLarga(d.fecha)}</Box>
 			<Box component="span" sx={{ color: colores.texto3 }}>
-				Entrada {d.gestor.entrada ? hora(d.gestor.entrada) : 'sin registro'}{d.gestor.salida ? ` · Salida ${hora(d.gestor.salida)}` : ''}
+				Entrada {d.gestor.entrada ? hora(d.gestor.entrada) : `sin registro${d.gestor.debe_checar ? '' : ' (no era obligatorio)'}`}{d.gestor.salida ? ` · Salida ${hora(d.gestor.salida)}` : ''}
 				{d.hora_simulada ? ` · hora simulada ${hora(d.generado_en)}` : ''}
 				{d.sincronizacion?.evaluando && (
 					d.sincronizacion.ultima_llegada
