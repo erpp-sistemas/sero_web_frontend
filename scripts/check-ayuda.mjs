@@ -12,18 +12,27 @@ import { archivosDe, huellaDe, leer, sinComentarios } from './ayuda/huella.mjs'
 const SRC = path.join(path.dirname(fileURLToPath(import.meta.url)), '..', 'src')
 const PUBLICO = path.join(SRC, '..', 'public', 'ayuda')
 // Dónde vive la pantalla de cada módulo. Al agregar un módulo a indice.js se agrega aquí.
-export const CODIGO = { asignacion: ['scenes/asignacion'] }
+export const CODIGO = { asignacion: ['scenes/asignacion'], inicio: ['scenes/inicio'], gerente: ['scenes/tableros/gerente'], direccion: ['scenes/tableros/direccion'] }
+// Lo que la pantalla toma de otra carpeta: de ahí valen los nombres de botones y los permisos, pero no las marcas.
+export const COMPARTIDO = { gerente: ['components/pagos'], direccion: ['components/pagos', 'scenes/tableros/gerente'] }
+// Permisos que decide el servidor y la pantalla no pregunta por su nombre.
+const DEL_SERVIDOR = { direccion: ['tablero_comision.read'] }
+export const carpetasDe = (modulo) => [...(CODIGO[modulo] ?? []), ...(COMPARTIDO[modulo] ?? [])]
 // Botones cuyo texto se arma al vuelo (llevan un número): el nombre que usa la ayuda y lo que debe seguir en el código.
 export const ARMADOS = { asignacion: { 'Asignar…': ["asignar: 'Asignar'", '`${verbo} ${cuentas(n)}`'] } }
 
 const PROHIBIDAS = /\b(base de datos|json|endpoint|backend|frontend|api|sql|token|cach[eé]|servidor|payload|query|script|id_\w+|\w+_\w+|null|undefined|deploy|lote|beta)\b/i
+// “beta” es técnica, salvo en el nombre con que una pantalla sale en el menú.
+const NOMBRES_DEL_MENU = ['Asignación (beta)']
+const tecnicaEn = (t) => NOMBRES_DEL_MENU.reduce((s, n) => s.replaceAll(n, ''), String(t ?? '')).match(PROHIBIDAS)
 const LIMITE = { recorrido: [3, 5], letras: 140, pasos: 6, letrasPaso: 160, preguntas: 3, paraQue: 3 }
 
 const lista = (x) => (x ? [].concat(x) : [])
 
 // codigo: el texto de la pantalla (sin comentarios). app: el de App.jsx. imagenes: los archivos que hay publicados del módulo.
 // Devuelve lo que está mal, en frases.
-export const revisarModulo = (m, c, codigo, app, armados = {}, imagenes = []) => {
+export const revisarModulo = (m, c, codigo, app, armados = {}, imagenes = [], compartido = '') => {
+	const escrito = `${codigo}\n${compartido}`
 	const mal = []
 	const falta = (si, que) => { if (!si) mal.push(que) }
 	const textos = []
@@ -38,7 +47,7 @@ export const revisarModulo = (m, c, codigo, app, armados = {}, imagenes = []) =>
 	const marca = (x, donde) => { usadas.add(x); falta(marcas.has(x), `${donde}: la marca ${x} no está en la pantalla`) }
 	const permiso = (x, donde) => lista(x).forEach((p) => {
 		const [recurso, accion] = p.split('.')
-		falta(codigo.includes(`'${p}'`) || codigo.includes(`puede('${recurso}', '${accion}')`), `${donde}: la pantalla no usa el permiso ${p}`)
+		falta(DEL_SERVIDOR[m.modulo]?.includes(p) || escrito.includes(`'${p}'`) || escrito.includes(`puede('${recurso}', '${accion}')`), `${donde}: la pantalla no usa el permiso ${p}`)
 	})
 
 	falta(app.includes(`path="${m.ruta}"`), `la ruta ${m.ruta} no está en App.jsx`)
@@ -86,16 +95,16 @@ export const revisarModulo = (m, c, codigo, app, armados = {}, imagenes = []) =>
 	falta(c.tareas?.length >= 1, 'faltan las tareas')
 
 	for (const [t, donde] of textos) {
-		const tecnica = t.match(PROHIBIDAS)
+		const tecnica = tecnicaEn(t)
 		falta(!tecnica, `${donde}: "${tecnica?.[0]}" es una palabra técnica`)
 		falta(!/["']/.test(t), `${donde}: los nombres de botones van entre “ ”`)
 		// El texto exacto, entero: 'Asignar cuentas', >Asignar cuentas<, "…" o el final de una plantilla.
 		for (const [, nombre] of t.matchAll(/“([^”]+)”/g)) {
 			if (armados[nombre]) {
-				falta(armados[nombre].every((x) => codigo.includes(x)), `${donde}: el botón “${nombre}” ya no se arma así en la pantalla`)
+				falta(armados[nombre].every((x) => escrito.includes(x)), `${donde}: el botón “${nombre}” ya no se arma así en la pantalla`)
 				continue
 			}
-			falta(["'", '"', '`', '>'].some((a) => [`${a}${nombre}'`, `${a}${nombre}"`, `${a}${nombre}\``, `${a}${nombre}<`].some((x) => codigo.includes(x))), `${donde}: “${nombre}” no está escrito así en la pantalla`)
+			falta(["'", '"', '`', '>'].some((a) => [`${a}${nombre}'`, `${a}${nombre}"`, `${a}${nombre}\``, `${a}${nombre}<`].some((x) => escrito.includes(x))), `${donde}: “${nombre}” no está escrito así en la pantalla`)
 		}
 	}
 	for (const x of marcas) falta(usadas.has(x), `la marca ${x} está en la pantalla y ninguna ayuda la usa`)
@@ -116,9 +125,10 @@ export const revisarNovedades = (novedades, tareas) => {
 		falta(tareas[n.modulo], `${donde}: el módulo ${n.modulo} no tiene ayuda`)
 		falta(/^\d{4}-\d{2}-\d{2}$/.test(n.fecha ?? '') && !Number.isNaN(Date.parse(n.fecha)), `${donde}: la fecha va como 2026-01-31`)
 		falta(!n.tarea || tareas[n.modulo]?.includes(n.tarea), `${donde}: la tarea ${n.tarea} no existe`)
+		falta(!n.antes || ['recientes', 'entrada'].includes(n.antes), `${donde}: antes es recientes o entrada`)
 		for (const [texto, maximo] of [[n.titulo, 40], [n.texto, 120]]) {
 			falta(typeof texto === 'string' && texto.trim() && texto.length <= maximo, `${donde}: falta un texto o pasa de ${maximo} letras`)
-			const tecnica = String(texto ?? '').match(PROHIBIDAS)
+			const tecnica = tecnicaEn(texto)
 			falta(!tecnica, `${donde}: "${tecnica?.[0]}" es una palabra técnica`)
 		}
 	}
@@ -129,16 +139,17 @@ export const revisarTodo = async () => {
 	const app = leer(path.join(SRC, 'App.jsx'))
 	const salida = []
 	for (const m of MODULOS) {
-		const codigo = (CODIGO[m.modulo] ?? []).flatMap((c) => archivosDe(path.join(SRC, c))).map((p) => sinComentarios(leer(p))).join('\n')
+		const texto = (carpetas) => (carpetas ?? []).flatMap((c) => archivosDe(path.join(SRC, c))).map((p) => sinComentarios(leer(p))).join('\n')
+		const codigo = texto(CODIGO[m.modulo])
 		const { default: contenido } = await m.cargar()
 		const carpeta = path.join(PUBLICO, m.modulo)
 		const imagenes = fs.existsSync(carpeta) ? fs.readdirSync(carpeta) : []
 		// Si la pantalla cambió después de tomar las imágenes, se avisa: no detiene nada, porque no siempre se ve distinta.
 		const manifiesto = path.join(SRC, 'ayuda', 'imagenes', `${m.modulo}.js`)
 		const tomadas = fs.existsSync(manifiesto) ? (await import(pathToFileURL(manifiesto))).default : null
-		const viejas = codigo && tomadas && tomadas.codigo !== huellaDe(SRC, CODIGO[m.modulo]) ? Object.keys(tomadas.imagenes).length : 0
+		const viejas = codigo && tomadas && tomadas.codigo !== huellaDe(SRC, carpetasDe(m.modulo)) ? Object.keys(tomadas.imagenes).length : 0
 		const aviso = viejas ? `${viejas} imágenes de ${m.nombre} pueden estar viejas: su pantalla cambió. Corre npm run ayuda:imagenes -- ${m.modulo}` : null
-		salida.push({ modulo: m.nombre, tareas: contenido.tareas.length, imagenes: imagenes.length, aviso, mal: codigo ? revisarModulo(m, contenido, codigo, app, ARMADOS[m.modulo], imagenes) : ['falta decir en check-ayuda.mjs dónde está su pantalla'] })
+		salida.push({ modulo: m.nombre, tareas: contenido.tareas.length, imagenes: imagenes.length, aviso, mal: codigo ? revisarModulo(m, contenido, codigo, app, ARMADOS[m.modulo], imagenes, texto(COMPARTIDO[m.modulo])) : ['falta decir en check-ayuda.mjs dónde está su pantalla'] })
 	}
 	const tareas = Object.fromEntries(await Promise.all(MODULOS.map(async (m) => [m.modulo, (await m.cargar()).default.tareas.map((t) => t.clave)])))
 	const novedades = revisarNovedades(NOVEDADES, tareas)

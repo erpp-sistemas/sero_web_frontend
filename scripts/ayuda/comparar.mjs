@@ -3,7 +3,8 @@
 import fs from 'node:fs'
 import path from 'node:path'
 
-export const TOLERANCIA = 0.001 // menos de 0.1 % de puntos distintos = la misma imagen
+// Dos tomas de lo mismo salen idénticas. Con 0.1 % se quedaban imágenes viejas: cambiar un número o dos palabras mueve de 0.01 a 0.05 %.
+export const TOLERANCIA = 0.00001
 
 // pagina: una pestaña en blanco. Devuelve { igual, proporcion, diferencia (PNG en base64, solo si cambió) }.
 export const comparar = (pagina, antes, despues) => pagina.evaluate(async (a, b, tolerancia) => {

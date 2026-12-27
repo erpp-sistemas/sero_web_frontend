@@ -24,8 +24,8 @@ export const Tarjeta = ({ id, ancla, titulo, descripcion, acciones, children, sx
 Tarjeta.propTypes = { id: PropTypes.string, ancla: PropTypes.string, titulo: PropTypes.node, descripcion: PropTypes.node, acciones: PropTypes.node, children: PropTypes.node, sx: PropTypes.object }
 
 // Cifra en su tarjeta: número, etiqueta debajo y una o dos líneas de apoyo. Con `onValor`, el número también es un botón.
-export const Cifra = ({ valor, etiqueta, detalle, extra, onValor, etiquetaValor, children, sx }) => (
-	<Box sx={{ ...estiloTarjeta, p: RELLENO, minWidth: 0, ...sx }}>
+export const Cifra = ({ valor, etiqueta, detalle, extra, onValor, etiquetaValor, children, sx, ...resto }) => (
+	<Box sx={{ ...estiloTarjeta, p: RELLENO, minWidth: 0, ...sx }} {...resto}>
 		<Typography component="div" sx={{ fontSize: { xs: letra.cifraChica, md: letra.cifraMedia }, fontWeight: pesoLetra.titulo, lineHeight: 1.1, letterSpacing: '-0.02em', color: colores.tinta, fontFeatureSettings: '"tnum"', overflowWrap: 'anywhere' }}>
 			{onValor ? (
 				<ButtonBase onClick={onValor} aria-label={etiquetaValor} sx={{ font: 'inherit', letterSpacing: 'inherit', color: 'inherit', borderRadius: esquinas.control, '&:hover': { textDecoration: 'underline' } }}>

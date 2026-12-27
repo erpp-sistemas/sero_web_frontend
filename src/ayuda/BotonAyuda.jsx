@@ -11,7 +11,7 @@ import { colores, esquinas, letra, pesoLetra, sombras } from '../tema/nombres'
 import PanelAyuda from './PanelAyuda'
 import Recorrido from './Recorrido'
 import { anotarContestado, anotarOfrecido, guardarAyuda, leerAyuda, sePuedeOfrecer } from './estado'
-import { MODULOS } from './indice'
+import { MODULOS, frasesDe } from './indice'
 import { NOVEDADES, claveNoAplica, hoyEnMexico, vigente } from './novedades'
 import { EVENTO_AYUDA } from './pedir'
 import { algoAbierto, cargando, enPantalla } from './pantalla'
@@ -125,7 +125,8 @@ const AyudaDe = ({ modulo, tiene, idUsuario, pedido, alTomar }) => {
 	}
 	const cerrarY = (hacer) => { despues.current = hacer; control.current.cerrar() }
 
-	const nombre = `Ayuda de ${modulo.nombre}`
+	const frases = frasesDe(modulo)
+	const nombre = `Ayuda ${frases.de}`
 	return (
 		<>
 			<Tooltip title={nombre}>
@@ -135,7 +136,7 @@ const AyudaDe = ({ modulo, tiene, idUsuario, pedido, alTomar }) => {
 			{oferta > 0 && !recorrido && (
 				<Paper component="section" aria-labelledby="oferta-titulo" elevation={0} data-recorrido="oferta"
 					sx={{ position: 'fixed', zIndex: 1100, right: { xs: 12, sm: 24 }, left: { xs: 12, sm: 'auto' }, bottom: { xs: 12, sm: 24 }, width: { sm: 340 }, p: 2.5, bgcolor: colores.flotante, border: `1px solid ${colores.linea}`, borderRadius: esquinas.tarjeta, boxShadow: sombras.menu }}>
-					<Typography id="oferta-titulo" component="h2" sx={{ fontSize: letra.destacado, fontWeight: pesoLetra.titulo, color: colores.tinta }}>Conoce {modulo.nombre} en {oferta} pasos</Typography>
+					<Typography id="oferta-titulo" component="h2" sx={{ fontSize: letra.destacado, fontWeight: pesoLetra.titulo, color: colores.tinta }}>Conoce {frases.el} en {oferta} pasos</Typography>
 					<Typography sx={{ color: colores.texto2, mt: 0.5 }}>Te muestra dónde está cada cosa. No cambia nada.</Typography>
 					<Box sx={{ display: 'flex', justifyContent: 'flex-end', gap: 1, mt: 2 }}>
 						<Button onClick={() => contestar('saltado')}>Saltar</Button>
@@ -143,12 +144,12 @@ const AyudaDe = ({ modulo, tiene, idUsuario, pedido, alTomar }) => {
 					</Box>
 				</Paper>
 			)}
-			<Box role="status" sx={OCULTO}>{aviso || (oferta > 0 && !recorrido ? `Hay un recorrido de ${oferta} pasos por ${modulo.nombre}. Está junto al botón ${nombre}.` : '')}</Box>
+			<Box role="status" sx={OCULTO}>{aviso || (oferta > 0 && !recorrido ? `Hay un recorrido de ${oferta} pasos por ${frases.el}. Está junto al botón ${nombre}.` : '')}</Box>
 			<Popper open={Boolean(aviso)} anchorEl={boton.current} placement="bottom-end" modifiers={[{ name: 'offset', options: { offset: [0, 8] } }]} sx={{ zIndex: 1250 }}>
 				<Paper aria-hidden elevation={0} sx={{ px: 2, py: 1.25, maxWidth: 300, bgcolor: colores.flotante, color: colores.tinta, border: `1px solid ${colores.linea}`, borderRadius: esquinas.control, boxShadow: sombras.menu, fontSize: letra.cuerpo }}>{aviso}</Paper>
 			</Popper>
 			{panel && (
-				<PanelAyuda modulo={modulo.modulo} nombre={modulo.nombre} contenido={contenido} error={error} control={control} onCerrar={alCerrarPanel} tiene={tiene} busqueda={search}
+				<PanelAyuda modulo={modulo.modulo} frases={frases} contenido={contenido} error={error} control={control} onCerrar={alCerrarPanel} tiene={tiene} busqueda={search}
 					tarea={pedida?.tarea} vez={pedida?.n}
 					conRecorrido={Boolean(contenido) && contenido.recorrido.filter((p) => alcanza(p.permiso, tiene)).length >= MINIMO}
 					onDonde={(paso) => cerrarY(() => setRecorrido({ pasos: [paso], suelto: true }))} onRecorrido={() => cerrarY(volverAVer)} />
@@ -185,7 +186,7 @@ const PanelAparte = ({ modulo, pedido, tiene, onCerrar }) => {
 		control.current.cerrar()
 	}
 	return (
-		<PanelAyuda modulo={modulo.modulo} nombre={modulo.nombre} contenido={contenido} error={error} control={control} onCerrar={alCerrar}
+		<PanelAyuda modulo={modulo.modulo} frases={frasesDe(modulo)} contenido={contenido} error={error} control={control} onCerrar={alCerrar}
 			tiene={tiene} tarea={pedido.tarea} vez={pedido.n} onIr={ir} />
 	)
 }

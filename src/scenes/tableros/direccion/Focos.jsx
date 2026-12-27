@@ -27,7 +27,7 @@ const Foco = ({ f, plaza, onAbrir }) => (
 Foco.propTypes = { f: PropTypes.object.isRequired, plaza: PropTypes.string.isRequired, onAbrir: PropTypes.func }
 
 const Focos = ({ plazas, abrirGerente }) => (
-	<Seccion id="focos" titulo="Focos rojos" descripcion="Lo que hoy cuesta dinero en cada plaza, lo más urgente primero.">
+	<Seccion id="focos" data-ayuda="direccion-focos" titulo="Focos rojos" descripcion="Lo que hoy cuesta dinero en cada plaza, lo más urgente primero.">
 		<Box sx={{ display: 'grid', gap: 3 }}>
 			{plazas.map((p) => {
 				const abrir = abrirGerente(p)

@@ -160,7 +160,7 @@ const Plazas = (props) => {
 	const compara = d.plazas.some((p) => p.estado === 'ok' && p.pagos.pagos && p.pagos.anterior.monto)
 	const hayPagos = d.plazas.some((p) => p.estado === 'ok' && p.pagos.pagos)
 	return (
-		<Seccion id="plazas" titulo="Plazas" descripcion={`${d.pagos.otro_mes ? `Pagos de ${nombrePeriodo(d.pagos.periodo)}; visitas y gestores de ${nombrePeriodo(d.periodo)}` : `Pagos, visitas y gestores de ${nombrePeriodo(d.periodo)}`}; cartera y semáforo, de hoy. Cartera vigente: si la cuenta paga hoy, el pago es válido. Gestores: promedio por día hábil, personas distintas en el periodo (aunque ya no estén asignadas) y asignados hoy.`}>
+		<Seccion id="plazas" data-ayuda="direccion-plazas" titulo="Plazas" descripcion={`${d.pagos.otro_mes ? `Pagos de ${nombrePeriodo(d.pagos.periodo)}; visitas y gestores de ${nombrePeriodo(d.periodo)}` : `Pagos, visitas y gestores de ${nombrePeriodo(d.periodo)}`}; cartera y semáforo, de hoy. Cartera vigente: si la cuenta paga hoy, el pago es válido. Gestores: promedio por día hábil, personas distintas en el periodo (aunque ya no estén asignadas) y asignados hoy.`}>
 			{d.plazas.length > 0 && <Vista {...props} compara={compara} conNota={(hayPagos && !compara) || d.sin_conectar.length > 0} />}
 			{hayPagos && !compara && <Typography sx={{ fontSize: letra.apoyo, color: colores.texto2, mt: 1.5 }}>Sin comparación con el periodo anterior ({contra}): no tiene pagos válidos cargados.</Typography>}
 			{d.sin_conectar.length > 0 && <Typography sx={{ fontSize: letra.apoyo, color: colores.texto2, mt: d.plazas.length ? 1.5 : 0 }}>Sin conectar ({numero(d.sin_conectar.length)}): {d.sin_conectar.join(', ')}. Todavía no mandan datos a este tablero.</Typography>}

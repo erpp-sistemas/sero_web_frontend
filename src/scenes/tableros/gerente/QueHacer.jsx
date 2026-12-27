@@ -8,7 +8,7 @@ import { tnum } from './comun'
 import { Accion, Seccion } from './piezas'
 
 const QueHacer = ({ tareas, cargando, conError }) => (
-	<Seccion id="que-hacer" titulo="Qué hacer esta semana" descripcion="Lo más urgente primero.">
+	<Seccion id="que-hacer" data-ayuda="gerente-que-hacer" titulo="Qué hacer esta semana" descripcion="Lo más urgente primero.">
 		{cargando ? (
 			<Box aria-busy="true" aria-label="Cargando qué hacer" sx={{ display: 'grid', gap: 1 }}>{[0, 1, 2].map((i) => <Skeleton key={i} variant="rounded" height={64} />)}</Box>
 		) : (

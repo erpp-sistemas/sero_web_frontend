@@ -81,7 +81,7 @@ const Pendientes = ({ ctx, lugar, base, onClaves }) => {
 			onClick={() => guardarAbierto({ base, clave: f.clave, titulo: f.titulo })} />
 	)
 	return (
-		<Tarjeta id="inicio-pendientes" titulo="Lo que espera de ti"
+		<Tarjeta id="inicio-pendientes" data-ayuda="inicio-pendientes" titulo="Lo que espera de ti"
 			acciones={d && <Typography sx={{ fontSize: letra.apoyo, color: colores.texto2 }}>{resumenAsuntos(resolver)}</Typography>}>
 			{cargando && <EsqueletoRenglones />}
 			{error && <NoSePudo texto={error} onReintentar={reintentar} />}
@@ -101,14 +101,14 @@ const Pendientes = ({ ctx, lugar, base, onClaves }) => {
 							<Typography>No tienes pendientes{d.plaza === 'ok' && lugar ? ` en ${lugar}` : ''}.</Typography>
 						</Box>
 					)}
-					{resolver.length > 0 && <Lista etiqueta="Por resolver">{visibles.map(renglon)}</Lista>}
+					{resolver.length > 0 && <Box data-ayuda="inicio-resolver"><Lista etiqueta="Por resolver">{visibles.map(renglon)}</Lista></Box>}
 					{resolver.length > A_LA_VISTA && (
 						<Button size="small" aria-expanded={todos} onClick={() => setBusqueda((p) => { const n = new URLSearchParams(p); if (todos) n.delete('todos'); else n.set('todos', '1'); return n }, { replace: true })} sx={{ mt: 0.5, ml: '-10px' }}>
 							{todos ? 'Ver menos' : `Ver ${resolver.length - A_LA_VISTA} más`}
 						</Button>
 					)}
 					{planear.length > 0 && (
-						<Box sx={{ mt: 1.5, pt: 1, borderTop: `1px solid ${colores.linea}`, mx: ORILLA, px: RELLENO }}>
+						<Box data-ayuda="inicio-planear" sx={{ mt: 1.5, pt: 1, borderTop: `1px solid ${colores.linea}`, mx: ORILLA, px: RELLENO }}>
 							<Button size="small" aria-expanded={planeando} onClick={() => { guardarPlanear(idUsuario, !planeando); setPlaneando(!planeando) }} sx={{ ml: '-10px' }}>
 								{planeando ? 'Ocultar los temas para planear' : `Ver ${plural(planear.length, 'tema', 'temas')} para planear`}
 							</Button>

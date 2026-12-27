@@ -41,7 +41,7 @@ const Gente = ({ d, filtro, onFiltro, todos, onTodos, inactivos, onInactivos, ve
 	const hayDebajo = conVisitas.length > FILAS || sinVisitas.length > 0 || d.otros_pagos.n > 0
 	const conPagos = d.gestores.some((g) => g.pagos_validos > 0)
 	return (
-		<Seccion id="gente" titulo="Gente" descripcion={`Con quién hablar y a quién apoyar${d.dia_cierre ? `, según sus días terminados (hasta el ${fecha(d.dia_cierre)})` : ''}. Toca un nombre para ver sus días.`}>
+		<Seccion id="gente" data-ayuda="gerente-gente" titulo="Gente" descripcion={`Con quién hablar y a quién apoyar${d.dia_cierre ? `, según sus días terminados (hasta el ${fecha(d.dia_cierre)})` : ''}. Toca un nombre para ver sus días.`}>
 			{d.gestores.length === 0 ? <Typography sx={{ color: colores.texto2 }}>Nadie está asignado ni registró visitas en el periodo.</Typography> : (
 				<>
 					<Box role="group" aria-label="Grupo de gestores" sx={{ display: 'flex', flexWrap: 'wrap', gap: 1 }}>

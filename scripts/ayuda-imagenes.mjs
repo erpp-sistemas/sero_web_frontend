@@ -7,7 +7,7 @@ import { createHash } from 'node:crypto'
 import fs from 'node:fs'
 import path from 'node:path'
 import { fileURLToPath, pathToFileURL } from 'node:url'
-import { CODIGO } from './check-ayuda.mjs'
+import { CODIGO, carpetasDe } from './check-ayuda.mjs'
 import { comparar, reporte } from './ayuda/comparar.mjs'
 import { huellaDe } from './ayuda/huella.mjs'
 import { WEB, abrirChrome, abrirPagina, compilar } from './ayuda/navegador.mjs'
@@ -56,7 +56,7 @@ try {
 				await p.page.goto(`${WEB}${toma.ruta}`, { waitUntil: 'networkidle0' })
 				await quieta(p.page)
 				await hallar(p.page, toma.listo, `Imagen ${toma.nombre}`)
-				for (const [i, paso] of (toma.antes ?? []).entries()) await hacer(p.page, paso, `Imagen ${toma.nombre}, paso previo ${i + 1}`)
+				for (const [i, paso] of (toma.antes ?? []).entries()) await hacer(p.page, paso, `Imagen ${toma.nombre}, paso previo ${i + 1}`, modo)
 				const recorte = await marcar(p.page, toma, modo)
 				sinDatos()
 				if (p.errores.length) throw new Error(`Imagen ${toma.nombre}: la pantalla falló: ${p.errores[0]}`)
@@ -89,7 +89,7 @@ try {
 
 	const usadas = new Set(tomas.flatMap((t) => MODOS.map((m) => `${t.nombre}.${m}.webp`)))
 	const sinUso = fs.readdirSync(destino).filter((f) => !usadas.has(f))
-	const huella = huellaDe(path.join(RAIZ, 'src'), CODIGO[modulo])
+	const huella = huellaDe(path.join(RAIZ, 'src'), carpetasDe(modulo))
 	const sinCambios = !cambios.length && anterior.codigo === huella && JSON.stringify(anterior.imagenes) === JSON.stringify(imagenes)
 	if (!sinCambios) {
 		const lineas = Object.entries(imagenes).map(([nombre, m]) => `\t\t'${nombre}': { ancho: ${m.ancho}, alto: ${m.alto}, v: '${m.v}' },`)

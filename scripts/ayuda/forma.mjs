@@ -2,6 +2,7 @@
 // S21-b: ¿los datos inventados tienen la misma forma que lo que contesta el servidor? Solo compara nombres de campo y tipos; no guarda
 // ni muestra ningún dato real. Solo contra un servidor de esta computadora y solo lee (GET), salvo el inicio de sesión.
 // Variables: AYUDA_USUARIO y AYUDA_CLAVE (una cuenta de pruebas local); AYUDA_API, AYUDA_PLAZA y AYUDA_SERVICIO si no son las de siempre.
+// AYUDA_MES (AAAA-MM): para los tableros, un mes que tenga visitas y pagos en la copia local.
 const LOCALES = ['localhost', '127.0.0.1', '[::1]']
 
 const tipo = (v) => (v === null ? 'null' : Array.isArray(v) ? 'lista' : typeof v)
@@ -33,7 +34,7 @@ export const diferencias = (inventado, real, ruta, salida) => {
 }
 
 export const compararForma = async (respuestas) => {
-	const { AYUDA_API: API = 'http://localhost:3001/sero-web/api', AYUDA_USUARIO, AYUDA_CLAVE, AYUDA_PLAZA = '10', AYUDA_SERVICIO = '2' } = process.env // en la copia local: Morelia, predial
+	const { AYUDA_API: API = 'http://localhost:3001/sero-web/api', AYUDA_USUARIO, AYUDA_CLAVE, AYUDA_PLAZA = '10', AYUDA_SERVICIO = '2', AYUDA_MES } = process.env // en la copia local: Morelia, predial
 	if (!LOCALES.includes(new URL(API).hostname)) throw new Error(`--forma solo se corre contra un servidor de esta computadora, no contra ${new URL(API).host}.`)
 	if (!AYUDA_USUARIO || !AYUDA_CLAVE) throw new Error('--forma necesita las variables AYUDA_USUARIO y AYUDA_CLAVE (una cuenta de pruebas local).')
 
@@ -45,7 +46,7 @@ export const compararForma = async (respuestas) => {
 	const { token } = await pedir('/login', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ username: AYUDA_USUARIO, password: AYUDA_CLAVE }) })
 	if (!token) throw new Error('No se pudo iniciar sesión en el servidor local.')
 	// Plaza y servicio van solo donde la web los manda: otras rutas rechazan parámetros de más.
-	const CON_CONTEXTO = /^\/(asignacion-beta|pagos-dias)\b/
+	const CON_CONTEXTO = /^\/(asignacion-beta|pagos-dias|inicio|tablero\/gerente)\b/
 	const leer = (ruta) => pedir(CON_CONTEXTO.test(ruta) ? `${ruta}${ruta.includes('?') ? '&' : '?'}place_id=${AYUDA_PLAZA}&service_id=${AYUDA_SERVICIO}` : ruta, { headers: { authorization: `Bearer ${token}` } })
 
 	// Los números de las direcciones inventadas se cambian por uno que exista: un movimiento aplicado y un gestor con cuentas.
@@ -53,7 +54,18 @@ export const compararForma = async (respuestas) => {
 	const movimiento = (movimientos.find((m) => m.estado === 'aplicada') ?? movimientos[0])?.id
 	const gestores = respuestas['GET /asignacion-beta/cuentas'] ? (await leer('/asignacion-beta/gestores?dias=60&sin_tocar=30')).gestores : []
 	const gestor = gestores.find((g) => g.asignadas > 0)?.id_usuario
-	const PARAMETROS = { '/asignacion-beta/gestores': '?dias=60&sin_tocar=30', '/asignacion-beta/cuentas': `?dias=60&id_usuario=${gestor}`, '/asignacion-beta/movimientos': '?pagina=1' }
+	const PARAMETROS = { '/asignacion-beta/gestores': '?dias=60&sin_tocar=30', '/asignacion-beta/cuentas': `?dias=60&id_usuario=${gestor}`, '/asignacion-beta/movimientos': '?pagina=1', '/inicio/tu-dia': '?dia=gerente' }
+	// Los tableros, con el mes pedido; las cuentas y el mapa, además, con la primera colonia que exista.
+	const periodo = `?dias=90${AYUDA_MES ? `&desde=${AYUDA_MES}&hasta=${AYUDA_MES}` : ''}`
+	for (const clave of Object.keys(respuestas)) {
+		const ruta = clave.split(' ')[1]
+		if (/^\/tablero\/(gerente\/|direccion$)/.test(ruta)) PARAMETROS[ruta] = periodo
+	}
+	if (respuestas['GET /tablero/gerente/territorio/cuentas']) {
+		const colonia = encodeURIComponent((await leer(`/tablero/gerente/territorio${periodo}`)).colonias[0]?.colonia ?? '')
+		PARAMETROS['/tablero/gerente/territorio/cuentas'] = `${periodo}&colonia=${colonia}&pagina=1`
+		PARAMETROS['/tablero/gerente/territorio/puntos'] = `${periodo}&colonia=${colonia}`
+	}
 
 	const salida = { distintos: [], sinDatos: [], noSePiden: [] }
 	let comparadas = 0

@@ -62,9 +62,36 @@ const elegir = async (page, elemento, opcion, donde) => {
 	await li.asElement().click()
 }
 
-export const hacer = async (page, paso, donde) => {
+// El mapa real pide sus calles a un servicio externo, con una llave que aquí no hay: donde sale el aviso se dibuja un plano inventado,
+// con los círculos que diga la toma. Calles y manzanas no son de ningún lugar.
+const PAPEL = { claro: { fondo: '#EDEFF1', calle: '#FFFFFF', verde: '#DCE9D8', borde: '#FFFFFF' }, oscuro: { fondo: '#1F2328', calle: '#343A42', verde: '#22301F', borde: '#15181C' } }
+const dibujarPlano = async (page, puntos, modo, donde) => {
+	const aviso = await hallar(page, { texto: 'Mapa no disponible' }, donde)
+	await aviso.evaluate((el, datos) => {
+		const caja = el.closest('[role="status"]')
+		const { puntos, papel } = datos
+		const ancho = Math.round(caja.clientWidth)
+		const alto = Math.round(caja.clientHeight)
+		const calle = (d, grosor) => `<path d="${d}" stroke="${papel.calle}" stroke-width="${grosor}" fill="none"/>`
+		const calles = [
+			...[0.18, 0.43, 0.69, 0.9].map((y, i) => calle(`M0 ${alto * y} L${ancho} ${alto * (y + (i % 2 ? -0.06 : 0.04))}`, i === 1 ? 10 : 5)),
+			...[0.1, 0.22, 0.34, 0.51, 0.66, 0.79, 0.93].map((x, i) => calle(`M${ancho * x} 0 L${ancho * (x + (i % 3 ? 0.03 : -0.02))} ${alto}`, i === 3 ? 9 : 4)),
+		].join('')
+		const circulos = puntos.map((p) => {
+			const [x, y, r] = [(ancho * p.x) / 100, (alto * p.y) / 100, 10 + Math.sqrt(p.n)]
+			return `<circle cx="${x}" cy="${y}" r="${r}" fill="${p.relleno}" fill-opacity="0.9" stroke="${papel.borde}" stroke-width="1.5"/><text x="${x}" y="${y + 4}" text-anchor="middle" font-size="11" font-weight="600" fill="${p.tinta}">${p.n}</text>`
+		}).join('')
+		caja.setAttribute('data-plano', '')
+		caja.style.padding = '0'
+		caja.style.overflow = 'hidden'
+		caja.innerHTML = `<svg width="${ancho}" height="${alto}" viewBox="0 0 ${ancho} ${alto}" style="display:block;font-family:'Geist Variable',Geist,system-ui,sans-serif"><rect width="${ancho}" height="${alto}" fill="${papel.fondo}"/><rect x="${ancho * 0.54}" y="${alto * 0.46}" width="${ancho * 0.11}" height="${alto * 0.2}" fill="${papel.verde}"/><rect x="${ancho * 0.12}" y="${alto * 0.72}" width="${ancho * 0.09}" height="${alto * 0.16}" fill="${papel.verde}"/>${calles}${circulos}</svg>`
+	}, { puntos, papel: PAPEL[modo] })
+}
+
+export const hacer = async (page, paso, donde, modo) => {
 	await quieta(page)
-	if (paso.clic) await (await hallar(page, paso.clic, donde)).click()
+	if (paso.plano) await dibujarPlano(page, paso.plano, modo, donde)
+	else if (paso.clic) await (await hallar(page, paso.clic, donde)).click()
 	else if (paso.escribir) await escribir(await hallar(page, paso.escribir, donde), paso.texto)
 	else if (paso.elegir) await elegir(page, await hallar(page, paso.elegir, donde), paso.opcion, donde)
 	else if (paso.esperar) await hallar(page, paso.esperar, donde)
@@ -85,7 +112,11 @@ export const marcar = async (page, toma, modo) => {
 	for (const que of toma.recorte) recortes.push(await hallar(page, que, `${donde}, recorte`))
 	const marcas = []
 	for (const m of toma.marcas) marcas.push({ n: m.n, lado: m.lado, el: await hallar(page, m.en, `${donde}, marca ${m.n}`) })
-	await recortes[0].evaluate((el) => el.scrollIntoView({ block: 'nearest' }))
+	// toma.arriba: una parte alta se sube al inicio de la ventana, debajo de las barras fijas.
+	await recortes[0].evaluate((el, arriba) => {
+		if (arriba) el.style.scrollMarginTop = '140px'
+		el.scrollIntoView({ block: arriba ? 'start' : 'nearest' })
+	}, Boolean(toma.arriba))
 	const cajas = await Promise.all(recortes.map((el) => el.evaluate((x) => x.getBoundingClientRect().toJSON())))
 	const { width, height } = page.viewport()
 	const orilla = toma.orilla ?? 12
@@ -112,8 +143,10 @@ export const marcar = async (page, toma, modo) => {
 			const caja = document.createElement('div')
 			caja.style.cssText = `position:absolute;left:${r.left - 3}px;top:${r.top - 3}px;width:${r.width + 6}px;height:${r.height + 6}px;border:2px solid ${color.borde};border-radius:10px;box-sizing:border-box`
 			const num = document.createElement('div')
-			const izq = Math.min(Math.max(lado === 'derecha' ? r.right - 8 : r.left - 14, zona.x + 2), zona.x + zona.width - 24)
-			const arriba = Math.min(Math.max(r.top - 14, zona.y + 2), zona.y + zona.height - 24)
+			// 'costado': a un lado y a media altura, para un enlace que tiene texto encima.
+			const costado = lado === 'costado'
+			const izq = Math.min(Math.max(costado ? r.right + 6 : lado === 'derecha' ? r.right - 8 : r.left - 14, zona.x + 2), zona.x + zona.width - 24)
+			const arriba = Math.min(Math.max(costado ? r.top + r.height / 2 - 11 : r.top - 14, zona.y + 2), zona.y + zona.height - 24)
 			num.style.cssText = `position:absolute;left:${izq}px;top:${arriba}px;width:22px;height:22px;border-radius:50%;background:${color.borde};color:${color.letra};font:600 13px/22px 'Geist Variable',Geist,system-ui,sans-serif;text-align:center`
 			num.textContent = String(numero)
 			capa.append(caja, num)

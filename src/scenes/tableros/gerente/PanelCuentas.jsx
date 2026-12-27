@@ -77,7 +77,7 @@ const PanelCuentas = ({ filtro, pagina, onPagina, ctx, clave, d, onFiltro, onCer
 				{puedeExportar && (
 					<Box sx={{ mb: 2 }}>
 						<Button variant="contained" startIcon={<FileDownloadOutlinedIcon />} disabled={!l?.total || Boolean(bajando) || (muchas && grande.enCurso)} onClick={() => bajarCuentas(filtro, { total: l.total, directa: l.descarga_directa, que: filtro.colonia ?? deQue })}>{bajando ? 'Preparando…' : 'Descargar para asignar'}</Button>
-						<Typography sx={{ fontSize: letra.apoyo, color: colores.texto3, mt: 0.75 }}>Un Excel con {l?.total ? `estas ${plural(l.total, 'cuenta', 'cuentas')}` : 'estas cuentas'}: eliges el gestor y la tarea de una lista y lo subes en Asignación › Manual.{muchas && ' Son muchas: se prepara aparte y te avisa aquí cuando esté; puedes seguir usando el tablero.'}</Typography>
+						<Typography sx={{ fontSize: letra.apoyo, color: colores.texto3, mt: 0.75 }}>Un Excel con {l?.total ? `estas ${plural(l.total, 'cuenta', 'cuentas')}` : 'estas cuentas'}: eliges el gestor y la tarea de una lista y lo subes en Asignación (beta).{muchas && ' Son muchas: se prepara aparte y te avisa aquí cuando esté; puedes seguir usando el tablero.'}</Typography>
 						<DescargaGrande grande={grande} />
 					</Box>
 				)}

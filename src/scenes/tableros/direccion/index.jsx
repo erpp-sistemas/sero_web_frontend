@@ -196,12 +196,12 @@ const Cifras = ({ d, contra, onCapturar, verComision, verSemaforo }) => {
 	const origenes = [...new Set(con.map((p) => p.comision.origen))]
 	const falta = listas.find((p) => !p.comision)
 	return (
-		<Box component="section" aria-label="Cifras principales">
+		<Box data-ayuda="direccion-cifras" component="section" aria-label="Cifras principales">
 			<Box sx={d.ve_comision ? CINCO_CIFRAS : CUATRO_CIFRAS}>
 				<Cifra valor={hay ? pesos(s.monto) : 'Sin pagos'} etiqueta={`Pagos válidos${mes}`}
 					detalle={hay ? <>{pagos.otro_mes && <>{mayuscula(nombrePeriodo(d.periodo))} aún sin pagos cargados<br /></>}{plural(s.validos, 'pago', 'pagos')} de {numero(s.pagos)} cargados<br /><Cambio actual={s.monto} anterior={s.anterior.monto} contra={contra} dinero sinAntes="Sin pagos en el periodo anterior" /></> : `No hay pagos cargados de ${nombrePeriodo(d.periodo)} ni antes`} />
 				{d.ve_comision && (
-					<Cifra valor={!s.comision ? <Box component="span" sx={{ display: 'block', fontSize: letra.seccion, fontWeight: 400, lineHeight: 1.35, letterSpacing: 0, color: colores.texto2 }}>{textoSinPorcentaje(listas.length === 1 ? falta : null, d.comision_falla)}</Box> : hay ? pesos(s.comision.comision) : '—'} etiqueta={`Comisión estimada${mes}, sin IVA`}
+					<Cifra data-ayuda="direccion-comision" valor={!s.comision ? <Box component="span" sx={{ display: 'block', fontSize: letra.seccion, fontWeight: 400, lineHeight: 1.35, letterSpacing: 0, color: colores.texto2 }}>{textoSinPorcentaje(listas.length === 1 ? falta : null, d.comision_falla)}</Box> : hay ? pesos(s.comision.comision) : '—'} etiqueta={`Comisión estimada${mes}, sin IVA`}
 						detalle={<>{s.comision && hay && <>IVA aparte: {pesos(s.comision.iva)}<br /></>}{s.comision && <>{origenes.length === 1 ? origenes[0] : 'Con el porcentaje capturado de cada plaza'}<br /></>}{s.comision && s.sin_porcentaje.length > 0 && <>No incluye {s.sin_porcentaje.join(', ')}: sin porcentaje capturado<br /></>}
 							{con.map((p) => mesesSinPorcentaje(p.comision)).some(Boolean) && <>{con.length === 1 ? mesesSinPorcentaje(con[0].comision) : `Con meses sin porcentaje capturado, que no entran: ${s.con_meses_sin_porcentaje.join(', ')}`}<br /></>}
 							{!s.comision && !d.comision_falla && (listas.length === 1 ? <Capturar p={falta} onCapturar={onCapturar} /> : <Accion onClick={verComision}>Ver por plaza ›</Accion>)}{s.comision && hay && <Accion onClick={verComision}>Ver por plaza ›</Accion>}</>} />

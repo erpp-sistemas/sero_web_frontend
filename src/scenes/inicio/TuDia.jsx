@@ -132,9 +132,9 @@ const TuDia = ({ ctx, base, tiene, pendientes }) => {
 	const bloque = suyos.find((b) => b.clave === busqueda.get('dia')) ?? suyos[0]
 	const elegir = (clave) => setBusqueda((p) => { const n = new URLSearchParams(p); n.set('dia', clave); return n }, { replace: true })
 	return (
-		<Tarjeta id="inicio-dia" titulo="Tu día">
+		<Tarjeta id="inicio-dia" data-ayuda="inicio-dia" titulo="Tu día">
 			{suyos.length > 1 && (
-				<Box role="group" aria-label="Bloques de tu día" sx={{ display: 'flex', flexWrap: 'wrap', gap: 0.75, mb: 2 }}>
+				<Box data-ayuda="inicio-bloques" role="group" aria-label="Bloques de tu día" sx={{ display: 'flex', flexWrap: 'wrap', gap: 0.75, mb: 2 }}>
 					{suyos.map((b) => <Pill key={b.clave} activo={b.clave === bloque.clave} texto={b.texto} onClick={() => elegir(b.clave)} />)}
 				</Box>
 			)}

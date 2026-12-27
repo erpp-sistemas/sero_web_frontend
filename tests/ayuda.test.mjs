@@ -106,6 +106,10 @@ test('el verificador detecta lo que se rompe', () => {
 	rompe(/no usa el permiso/, (c) => { c.tareas[0].permiso = 'x.delete' })
 	rompe(/letras/, (c) => { c.recorrido[1].texto = 'a'.repeat(141) })
 	rompe(/palabra técnica/, (c) => { c.queEs = 'Lee la base de datos.' })
+	rompe(/"beta" es una palabra técnica/, (c) => { c.queEs = 'Es una versión beta.' })
+	const conNombre = bueno()
+	conNombre.queEs = 'Súbelo en Asignación (beta).'
+	assert.deepEqual(revisarModulo(modulo, conNombre, codigo, app), [], 'el nombre del menú sí se puede decir')
 	rompe(/formas de preguntarla/, (c) => { c.tareas[0].preguntas = ['1', '1', '1'] })
 	rompe(/pasos/, (c) => { c.tareas[0].pasos = Array(7).fill('Uno.') })
 	assert.ok(revisarModulo(modulo, bueno(), codigo, '').some((x) => /App\.jsx/.test(x)))

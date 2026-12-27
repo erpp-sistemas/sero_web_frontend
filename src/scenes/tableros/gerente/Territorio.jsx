@@ -106,7 +106,7 @@ const Contenido = ({ d, ctx, color, onColor, colonia, abrirLista, verFuera, clav
 	if (t.cuentas === 0) return <Typography sx={{ color: colores.texto2 }}>No hay cuentas en el padrón de este servicio.</Typography>
 	return (
 		<>
-			<Box role="group" aria-label="Semáforo de cuentas" sx={{ display: 'grid', gridTemplateColumns: { xs: 'repeat(2, minmax(0, 1fr))', md: 'repeat(4, minmax(0, 1fr))' }, gap: 1.5 }}>
+			<Box data-ayuda="gerente-semaforo" role="group" aria-label="Semáforo de cuentas" sx={{ display: 'grid', gridTemplateColumns: { xs: 'repeat(2, minmax(0, 1fr))', md: 'repeat(4, minmax(0, 1fr))' }, gap: 1.5 }}>
 				{ORDEN_SEMAFORO.map((k) => (
 					<Tarjeta key={k} k={k} d={d} dinero={dinero} activa={color === k} onClick={() => onColor(color === k ? '' : k)} onVer={() => abrirLista({ color: k })}
 						onBajar={puedeExportar ? () => bajar({ color: k }, { total: t[k], directa: d.descarga_directa, que: `Cuentas ${SEMAFORO[k].frase}` }) : undefined}
@@ -135,7 +135,7 @@ const Contenido = ({ d, ctx, color, onColor, colonia, abrirLista, verFuera, clav
 				{deChicas.length > 0 && !texto && <Pill activo={chicas} onClick={() => onVista({ chicas: !chicas, pagina: 1 })}>Colonias con menos de {d.colonia_chica} cuentas · {numero(deChicas.length)}</Pill>}
 			</Box>
 			{filas.length === 0 ? <Typography sx={{ color: colores.texto2 }}>{texto ? `Ninguna colonia coincide con “${busca.trim()}”.` : 'Ninguna colonia tiene cuentas de este color.'}</Typography> : (
-				<TableContainer sx={filas.length > FILAS ? tablaEnTarjeta : tablaAlFinal}>
+				<TableContainer data-ayuda="gerente-colonias" sx={filas.length > FILAS ? tablaEnTarjeta : tablaAlFinal}>
 					<Table size="small" aria-label="Colonias" sx={{ '& td, & th': { fontSize: letra.apoyo, px: '3px', py: '6px' }, '& th': { fontSize: letra.chicaMas, letterSpacing: 0 } }}>
 						<TableHead>
 							<TableRow>
@@ -174,7 +174,7 @@ const Territorio = ({ parte, fechaRef, hoy, onFecha, dias, ...resto }) => {
 	const cuando = fechaRef === hoy ? `hoy (${fecha(hoy)})` : `el ${fecha(fechaRef)}`
 	const d = parte.data
 	return (
-		<Seccion id="territorio" titulo="Territorio: semáforo de cuentas"
+		<Seccion id="territorio" data-ayuda="gerente-territorio" titulo="Territorio: semáforo de cuentas"
 			descripcion={<>
 				El semáforo muestra cómo está la cartera en una fecha; lo demás del tablero, lo que pasó en el periodo.
 				<Box component="span" sx={{ display: 'block' }}>Cada cuenta {cuando}, según su última visita{fechaRef === hoy ? '' : ' hasta ese día'}{dias ? ` y ${enDias(dias)} de validez` : ''}. Toca un color para ver solo esas cuentas.</Box>

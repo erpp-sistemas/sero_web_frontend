@@ -10,11 +10,11 @@ export const esPregunta = (texto) => /[¿?]/.test(String(texto ?? '')) || PREGUN
 
 // Palabras que no distinguen una tarea de otra.
 const VACIAS = new Set(('como donde quien quienes cuando cuanto cuantos cuantas que puedo puede se hago hacer debo quiero necesito un una unos unas uno el la los las '
-	+ 'a al de del mi mis me su sus para en con por lo le les y o es esta estan hay ya no si otro otra otros otras funciona funcionan sirve usa usar uso ayuda').split(' '))
+	+ 'a al de del mi mis me tu tus su sus para en con por lo le les y o es esta estan hay ya no si otro otra otros otras funciona funcionan sirve usa usar uso ayuda').split(' '))
 
 // La raíz de una palabra: "asigno", "asignar", "asigné" y "asignación" son la misma.
-const APARTE = { dar: 'dar', doy: 'dar', da: 'dar', das: 'dar', darle: 'dar', darles: 'dar', ver: 'ver', veo: 'ver', verlo: 'ver', verlas: 'ver', verlos: 'ver' }
-const CAMBIAN = { muev: 'mov', tien: 'ten', teng: 'ten', deshag: 'deshac', deshic: 'deshac', equivoqu: 'equivoc' }
+const APARTE = { dar: 'dar', doy: 'dar', da: 'dar', das: 'dar', darle: 'dar', darles: 'dar', ver: 'ver', veo: 'ver', verlo: 'ver', verlas: 'ver', verlos: 'ver', leer: 'leer', leo: 'leer', lee: 'leer', leerlo: 'leer' }
+const CAMBIAN = { muev: 'mov', tien: 'ten', teng: 'ten', deshag: 'deshac', deshic: 'deshac', equivoqu: 'equivoc', pong: 'pon', regres: 'volv', vuelv: 'volv' }
 const TERMINACIONES = ['amiento', 'imiento', 'acion', 'icion', 'iendo', 'ando', 'ado', 'ada', 'ido', 'ida', 'ar', 'er', 'ir', 'an', 'en', 'a', 'e', 'o', 'i']
 export const raiz = (palabra) => {
 	if (APARTE[palabra]) return APARTE[palabra]
@@ -67,7 +67,9 @@ export const buscarAyuda = (indice, texto, maximo = MAXIMO) => {
 			const parte = juntas.reduce((x, b) => x + peso[pedidas.indexOf(b)], 0) / peso.reduce((x, y) => x + y, 0)
 			return parte + 0.5 * (juntas.length / f.length) + (n === 0 && juntas.length ? 0.2 : 0)
 		}))
-		return { ...t, puntos: cubierto + enFrase + (esSuVerbo ? 0.3 : 0), orden }
+		// Para desempatar: la palabra tal cual se escribió ("días" del tablero no es "Tu día").
+		const talCual = pedidas.filter((b) => t.frases.some((f) => f.some((p) => p.palabra === b.palabra))).length
+		return { ...t, puntos: cubierto + enFrase + (esSuVerbo ? 0.3 : 0) + 0.01 * talCual, orden }
 	}).filter(Boolean).sort((a, b) => b.puntos - a.puntos || a.orden - b.orden).slice(0, maximo)
 		.map(({ modulo, nombre, tarea, titulo }) => ({ modulo, nombre, tarea, titulo }))
 }

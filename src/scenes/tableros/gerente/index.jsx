@@ -166,7 +166,7 @@ const TableroGerente = () => {
 				<IndiceSecciones secciones={SECCIONES} />
 				<Parte parte={resumen} nombre="las cifras principales" esqueleto={<EsqueletoCifras />}>
 					{(d) => (
-						<Box component="section" aria-label="Cifras principales" sx={CUATRO_CIFRAS}>
+						<Box data-ayuda="gerente-cifras" component="section" aria-label="Cifras principales" sx={CUATRO_CIFRAS}>
 							<CifraPagos d={d} contra={contra} />
 							<Cifra valor={numero(d.cartera.visitadas)} etiqueta="Cuentas visitadas" detalle={<>{pct(d.cartera.pct)} de las {numero(d.cartera.cuentas)} de la cartera<br />{plural(d.visitas.visitas, 'visita', 'visitas')} · <Cambio actual={d.visitas.visitas} anterior={d.visitas.anterior.visitas} contra={contra} sinAntes="sin visitas en el periodo anterior" /></>} />
 							<Cifra valor={pct(d.visitas.pct_completas)} etiqueta="Visitas completas" detalle={<>{plural(d.visitas.incompletas, 'incompleta', 'incompletas')}{d.visitas.por_sincronizar ? ` · ${numero(d.visitas.por_sincronizar)} esperan fotos` : ''}{d.visitas.anterior.pct_completas !== null && d.visitas.pct_completas !== null && <><br /><Cambio actual={d.visitas.pct_completas} anterior={d.visitas.anterior.pct_completas} contra={contra} puntos /></>}</>} />
@@ -197,7 +197,7 @@ const TableroGerente = () => {
 			<Box ref={caja} sx={estiloPagina}>
 				<EncabezadoPagina eyebrow="Tableros · beta" titulo="Gerente" descripcion="Cómo va el servicio, quién necesita apoyo y a dónde mandar a la gente." />
 				{puedeVer && base && !fallo && (
-					<Tarjeta sx={{ mb: 2, py: { xs: 1.5, md: 1.75 }, display: 'grid', gap: 2 }}>
+					<Tarjeta data-ayuda="gerente-filtros" sx={{ mb: 2, py: { xs: 1.5, md: 1.75 }, display: 'grid', gap: 2 }}>
 						<Box role="group" aria-label="Periodo" sx={{ display: 'flex', flexWrap: 'wrap', gap: 1, alignItems: 'center' }}>
 							{atajos.map((a) => <Pill key={a.clave} activo={atajo === a.clave && !eligiendo} onClick={() => { setEligiendo(false); cambiar({ desde: a.desde, hasta: a.hasta }) }}>{a.texto}</Pill>)}
 							<Pill activo={elegirMeses} onClick={() => setEligiendo(true)}>Elegir meses</Pill>
@@ -216,7 +216,7 @@ const TableroGerente = () => {
 									{servicio.procesos.map((p) => <MenuItem key={p.id_proceso} value={p.id_proceso}>{p.nombre_proceso}</MenuItem>)}
 								</TextField>
 							)}
-							<SelectorDias key={dias.clave} preferencia={dias} valor={dias.dias} onCambio={dias.elegir} conBoton etiqueta="Días válidos después de la visita (todo el tablero)" />
+							<Box data-ayuda="gerente-dias"><SelectorDias key={dias.clave} preferencia={dias} valor={dias.dias} onCambio={dias.elegir} conBoton etiqueta="Días válidos después de la visita (todo el tablero)" /></Box>
 						</Box>
 						{idProceso && <Typography sx={{ fontSize: letra.apoyo, color: colores.texto2 }}>El proceso filtra visitas y gente; pagos y semáforo son de todo el servicio.</Typography>}
 					</Tarjeta>

@@ -32,7 +32,7 @@ const PorDias = ({ opciones, dias }) => {
 PorDias.propTypes = { opciones: PropTypes.array.isRequired, dias: PropTypes.number.isRequired }
 
 const MasGente = ({ d, plazas }) => (
-	<Seccion id="mas-gente" titulo="¿Conviene más gente?" descripcion={`Cuántos gestores hacen falta para que ninguna cuenta pase más de ${enDias(d.dias)} sin visita.${plazas.some((p) => p.gente.por_dias.some((o) => o.corta)) ? ` Arriba, la respuesta con cada opción de días; abajo, la cuenta con ${enDias(d.dias)}.` : ''}`}>
+	<Seccion id="mas-gente" data-ayuda="direccion-mas-gente" titulo="¿Conviene más gente?" descripcion={`Cuántos gestores hacen falta para que ninguna cuenta pase más de ${enDias(d.dias)} sin visita.${plazas.some((p) => p.gente.por_dias.some((o) => o.corta)) ? ` Arriba, la respuesta con cada opción de días; abajo, la cuenta con ${enDias(d.dias)}.` : ''}`}>
 		<Box sx={{ display: 'grid', gap: 4 }}>
 			{plazas.map((p) => {
 				const g = p.gente
