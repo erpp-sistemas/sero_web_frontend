@@ -1,0 +1,125 @@
+/* eslint-env node, browser */
+// S21-b: cómo las tomas encuentran, tocan y señalan las cosas de la pantalla. Se busca como lo haría una persona (por lo que dice el
+// botón o el campo), así que si un nombre cambia o desaparece, el comando falla y dice cuál.
+
+const ESPERA = 15000
+
+// Corre en la página. Con un panel abierto, los botones y textos se buscan dentro de él.
+const buscarEnPagina = (que) => {
+	const visible = (el) => { const r = el.getBoundingClientRect(); return r.width > 0 && r.height > 0 && getComputedStyle(el).visibility !== 'hidden' }
+	const texto = (el) => (el.textContent ?? '').replace(/\s+/g, ' ').trim()
+	const igual = (el, t) => (que.prefijo ? texto(el).startsWith(t) : texto(el) === t)
+	const primero = (sel, en = document) => [...en.querySelectorAll(sel)].find(visible) ?? null
+	const panel = [...document.querySelectorAll('[role="dialog"]')].filter(visible).at(-1) ?? document
+	if (que.marca) return primero(`[data-ayuda="${que.marca}"]`)
+	if (que.css) return primero(que.css)
+	if (que.boton) return [...panel.querySelectorAll('button, [role="tab"], a')].find((el) => visible(el) && igual(el, que.boton)) ?? null
+	// Un campo, por su etiqueta o por lo que dice vacío.
+	if (que.campo) return ([...panel.querySelectorAll('label')].find((el) => visible(el) && texto(el).replace(/\s*\*$/, '') === que.campo)
+		?? [...panel.querySelectorAll('input, textarea')].find((el) => visible(el) && el.placeholder === que.campo))?.closest('.MuiFormControl-root') ?? null
+	if (que.encabezado) return [...panel.querySelectorAll('th')].find((el) => visible(el) && texto(el).startsWith(que.encabezado)) ?? null
+	// El elemento más chico cuya línea empieza así.
+	if (que.texto) return [...panel.querySelectorAll('p, span, h1, h2, h3, h4, h5, h6, li, td, div, button')].filter((el) => visible(el) && texto(el).startsWith(que.texto)).sort((a, b) => texto(a).length - texto(b).length || (a.contains(b) ? 1 : -1))[0] ?? null
+	// La tarjeta que tiene ese título.
+	if (que.seccion) return [...panel.querySelectorAll('h1, h2, h3, h4, h5, h6')].find((el) => visible(el) && texto(el) === que.seccion)?.closest('.MuiPaper-root, section') ?? null
+	return null
+}
+
+const NOMBRES = { marca: 'la marca', css: 'el elemento', boton: 'el botón', campo: 'el campo', encabezado: 'la columna', texto: 'el texto', seccion: 'la tarjeta' }
+const nombrar = (que) => Object.entries(que).filter(([k]) => k !== 'prefijo').map(([k, v]) => `${NOMBRES[k] ?? k} “${v}”`).join(' ')
+
+export const hallar = async (page, que, donde) => {
+	try {
+		const h = await page.waitForFunction(buscarEnPagina, { timeout: ESPERA, polling: 100 }, que)
+		return h.asElement()
+	} catch {
+		throw new Error(`${donde}: no encontré ${nombrar(que)} en la pantalla`)
+	}
+}
+
+export const quieta = async (page) => {
+	await page.waitForFunction(() => !document.querySelector('.MuiSkeleton-root, [role="progressbar"]') && document.fonts.status === 'loaded', { timeout: ESPERA })
+	await new Promise((r) => setTimeout(r, 500))
+}
+
+const escribir = (elemento, texto) => elemento.evaluate((el, valor) => {
+	const campo = el.matches('input, textarea') ? el : el.querySelector('input, textarea')
+	Object.getOwnPropertyDescriptor(campo.tagName === 'TEXTAREA' ? HTMLTextAreaElement.prototype : HTMLInputElement.prototype, 'value').set.call(campo, valor)
+	campo.dispatchEvent(new Event('input', { bubbles: true }))
+}, texto)
+
+const elegir = async (page, elemento, opcion, donde) => {
+	const abridor = await elemento.evaluateHandle((el) => (el.matches('input, select, [role="combobox"], [role="button"]') ? el : el.querySelector('input, select, [role="combobox"], [role="button"]')))
+	if (await abridor.evaluate((el) => el.tagName === 'SELECT')) {
+		await abridor.evaluate((el, t) => {
+			el.value = [...el.options].find((o) => o.textContent.trim().startsWith(t)).value
+			el.dispatchEvent(new Event('change', { bubbles: true }))
+		}, opcion)
+		return
+	}
+	await abridor.click()
+	const li = await hallar(page, { css: '[role="listbox"]' }, donde).then(() => page.waitForFunction((t) => [...document.querySelectorAll('[role="option"]')].find((o) => o.textContent.includes(t)), { timeout: ESPERA }, opcion))
+	await li.asElement().click()
+}
+
+export const hacer = async (page, paso, donde) => {
+	await quieta(page)
+	if (paso.clic) await (await hallar(page, paso.clic, donde)).click()
+	else if (paso.escribir) await escribir(await hallar(page, paso.escribir, donde), paso.texto)
+	else if (paso.elegir) await elegir(page, await hallar(page, paso.elegir, donde), paso.opcion, donde)
+	else if (paso.esperar) await hallar(page, paso.esperar, donde)
+	// Una tabla más ancha que la pantalla se recorre hasta el final, como lo haría la persona.
+	else if (paso.deslizar) await (await hallar(page, paso.deslizar, donde)).evaluate((el) => [el, ...el.querySelectorAll('*')].forEach((x) => { if (x.scrollWidth > x.clientWidth + 1) x.scrollLeft = x.scrollWidth }))
+}
+
+// Color de las marcas: naranja que se distingue del marino de los botones, con contraste de sobra en su número.
+const MARCA = { claro: { borde: '#C2410C', letra: '#FFFFFF' }, oscuro: { borde: '#FB923C', letra: '#1C1917' } }
+
+// Dibuja los números sobre los controles reales y devuelve el recorte (en px de la ventana).
+export const marcar = async (page, toma, modo) => {
+	const donde = `Imagen ${toma.nombre}`
+	await page.mouse.move(0, 0)
+	await page.evaluate(() => document.activeElement?.blur?.())
+	await quieta(page)
+	const recortes = []
+	for (const que of toma.recorte) recortes.push(await hallar(page, que, `${donde}, recorte`))
+	const marcas = []
+	for (const m of toma.marcas) marcas.push({ n: m.n, lado: m.lado, el: await hallar(page, m.en, `${donde}, marca ${m.n}`) })
+	await recortes[0].evaluate((el) => el.scrollIntoView({ block: 'nearest' }))
+	const cajas = await Promise.all(recortes.map((el) => el.evaluate((x) => x.getBoundingClientRect().toJSON())))
+	const { width, height } = page.viewport()
+	const orilla = toma.orilla ?? 12
+	const x = Math.max(0, Math.floor(Math.min(...cajas.map((c) => c.left)) - orilla))
+	const y = Math.max(0, Math.floor(Math.min(...cajas.map((c) => c.top)) - orilla))
+	const derecha = Math.min(width, Math.ceil(Math.max(...cajas.map((c) => c.right)) + orilla))
+	let abajo = Math.min(height, Math.ceil(Math.max(...cajas.map((c) => c.bottom)) + orilla))
+	if (toma.alto) abajo = Math.min(abajo, y + toma.alto)
+	const recorte = { x, y, width: derecha - x, height: abajo - y }
+
+	for (const { n, lado, el } of marcas) {
+		const fuera = await el.evaluate((objetivo, datos) => {
+			const { numero, color, zona, lado } = datos
+			let capa = document.getElementById('ayuda-marcas')
+			if (!capa) {
+				capa = document.createElement('div')
+				capa.id = 'ayuda-marcas'
+				capa.style.cssText = 'position:fixed;inset:0;pointer-events:none;z-index:2147483647'
+				document.body.appendChild(capa)
+			}
+			// Una casilla o un campo se señalan completos, con su área de toque o su borde.
+			const r = (objetivo.closest('.MuiCheckbox-root') ?? objetivo).getBoundingClientRect()
+			if (r.bottom > zona.y + zona.height + 1 || r.top < zona.y - 1) return true
+			const caja = document.createElement('div')
+			caja.style.cssText = `position:absolute;left:${r.left - 3}px;top:${r.top - 3}px;width:${r.width + 6}px;height:${r.height + 6}px;border:2px solid ${color.borde};border-radius:10px;box-sizing:border-box`
+			const num = document.createElement('div')
+			const izq = Math.min(Math.max(lado === 'derecha' ? r.right - 8 : r.left - 14, zona.x + 2), zona.x + zona.width - 24)
+			const arriba = Math.min(Math.max(r.top - 14, zona.y + 2), zona.y + zona.height - 24)
+			num.style.cssText = `position:absolute;left:${izq}px;top:${arriba}px;width:22px;height:22px;border-radius:50%;background:${color.borde};color:${color.letra};font:600 13px/22px 'Geist Variable',Geist,system-ui,sans-serif;text-align:center`
+			num.textContent = String(numero)
+			capa.append(caja, num)
+			return false
+		}, { numero: n, color: MARCA[modo], zona: recorte, lado })
+		if (fuera) throw new Error(`${donde}: la marca ${n} quedó fuera del recorte`)
+	}
+	return recorte
+}

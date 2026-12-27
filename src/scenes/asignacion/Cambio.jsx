@@ -209,7 +209,7 @@ const Cambio = ({ ctx, id, inicial = null, puede, onCambio, onCancelar, textoCan
 			</Box>
 			{operacion !== 'quitar' && n > 0 && !deshecho && d.estado !== 'vencida' && (
 				<Typography sx={{ color: colores.texto2, mb: 1.5, ...tnum }}>
-					{previa ? 'Recibe' : 'Recibió'}{d.para.length === 1 ? '' : previa ? 'n' : ''}{d.para.length > 1 && !previa ? 'eron' : ''}: {listaGente(d.para, '+')}.
+					{d.para.length === 1 ? (previa ? 'Recibe' : 'Recibió') : previa ? 'Reciben' : 'Recibieron'}: {listaGente(d.para, '+')}.
 					{reciente && !d.adeudo_app?.falta && ` La app ${previa ? 'mostrará' : 'muestra'} ${numero(c.en_app)}${n > c.en_app ? `; ${numero(n - c.en_app)} no, porque no tienen adeudo en el último corte` : ''}.`}
 				</Typography>
 			)}

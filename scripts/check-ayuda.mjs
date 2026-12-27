@@ -6,8 +6,10 @@ import fs from 'node:fs'
 import path from 'node:path'
 import { fileURLToPath, pathToFileURL } from 'node:url'
 import { MODULOS } from '../src/ayuda/indice.js'
+import { archivosDe, huellaDe, leer, sinComentarios } from './ayuda/huella.mjs'
 
 const SRC = path.join(path.dirname(fileURLToPath(import.meta.url)), '..', 'src')
+const PUBLICO = path.join(SRC, '..', 'public', 'ayuda')
 // Dónde vive la pantalla de cada módulo. Al agregar un módulo a indice.js se agrega aquí.
 export const CODIGO = { asignacion: ['scenes/asignacion'] }
 // Botones cuyo texto se arma al vuelo (llevan un número): el nombre que usa la ayuda y lo que debe seguir en el código.
@@ -16,11 +18,11 @@ export const ARMADOS = { asignacion: { 'Asignar…': ["asignar: 'Asignar'", '`${
 const PROHIBIDAS = /\b(base de datos|json|endpoint|backend|frontend|api|sql|token|cach[eé]|servidor|payload|query|script|id_\w+|\w+_\w+|null|undefined|deploy|lote|beta)\b/i
 const LIMITE = { recorrido: [3, 5], letras: 140, pasos: 6, letrasPaso: 160, preguntas: 3, paraQue: 3 }
 
-const sinComentarios = (t) => t.replace(/\/\*[\s\S]*?\*\//g, ' ').replace(/(^|[\s;{}(),])\/\/.*$/gm, '$1')
 const lista = (x) => (x ? [].concat(x) : [])
 
-// codigo: el texto de la pantalla (sin comentarios). app: el de App.jsx. Devuelve lo que está mal, en frases.
-export const revisarModulo = (m, c, codigo, app, armados = {}) => {
+// codigo: el texto de la pantalla (sin comentarios). app: el de App.jsx. imagenes: los archivos que hay publicados del módulo.
+// Devuelve lo que está mal, en frases.
+export const revisarModulo = (m, c, codigo, app, armados = {}, imagenes = []) => {
 	const mal = []
 	const falta = (si, que) => { if (!si) mal.push(que) }
 	const textos = []
@@ -59,6 +61,7 @@ export const revisarModulo = (m, c, codigo, app, armados = {}) => {
 	})
 
 	const claves = new Set()
+	const fotos = new Set()
 	c.tareas?.forEach((t) => {
 		const donde = `Tarea ${t.clave}`
 		falta(/^[a-z0-9-]+$/.test(t.clave ?? '') && !claves.has(t.clave), `${donde}: clave repetida o mal escrita`)
@@ -72,6 +75,12 @@ export const revisarModulo = (m, c, codigo, app, armados = {}) => {
 		falta(t.donde?.length >= 1, `${donde}: falta dónde`)
 		t.donde?.forEach((d) => { marca(d.marca, `${donde}, dónde`); frase(d.texto, `${donde}, dónde`, LIMITE.letras) })
 		if (t.en) Object.values(t.en).forEach((v) => falta(codigo.includes(`'${v}'`), `${donde}: la pantalla no tiene la pestaña ${v}`))
+		t.imagenes?.forEach(({ nombre, alt }) => {
+			fotos.add(nombre)
+			frase(alt, `${donde}, descripción de ${nombre}`, 160)
+			falta(c.fotos?.[nombre], `${donde}: la imagen ${nombre} no se ha generado`)
+			for (const tema of ['claro', 'oscuro']) falta(imagenes.includes(`${nombre}.${tema}.webp`), `${donde}: falta el archivo ${nombre}.${tema}.webp`)
+		})
 	})
 	falta(c.tareas?.length >= 1, 'faltan las tareas')
 
@@ -89,18 +98,25 @@ export const revisarModulo = (m, c, codigo, app, armados = {}) => {
 		}
 	}
 	for (const x of marcas) falta(usadas.has(x), `la marca ${x} está en la pantalla y ninguna ayuda la usa`)
+	for (const x of Object.keys(c.fotos ?? {})) falta(fotos.has(x), `la imagen ${x} se genera y ninguna tarea la muestra`)
+	for (const x of imagenes) falta(fotos.has(x.replace(/\.(claro|oscuro)\.webp$/, '')), `el archivo ${x} está publicado y ninguna tarea lo usa`)
 	return mal
 }
 
-const leer = (p) => fs.readFileSync(p, 'utf8').replace(/\r\n/g, '\n')
-const archivosDe = (dir) => fs.readdirSync(dir, { withFileTypes: true }).flatMap((e) => (e.isDirectory() ? archivosDe(path.join(dir, e.name)) : /\.jsx?$/.test(e.name) ? [path.join(dir, e.name)] : []))
 export const revisarTodo = async () => {
 	const app = leer(path.join(SRC, 'App.jsx'))
 	const salida = []
 	for (const m of MODULOS) {
 		const codigo = (CODIGO[m.modulo] ?? []).flatMap((c) => archivosDe(path.join(SRC, c))).map((p) => sinComentarios(leer(p))).join('\n')
 		const { default: contenido } = await m.cargar()
-		salida.push({ modulo: m.nombre, tareas: contenido.tareas.length, mal: codigo ? revisarModulo(m, contenido, codigo, app, ARMADOS[m.modulo]) : ['falta decir en check-ayuda.mjs dónde está su pantalla'] })
+		const carpeta = path.join(PUBLICO, m.modulo)
+		const imagenes = fs.existsSync(carpeta) ? fs.readdirSync(carpeta) : []
+		// Si la pantalla cambió después de tomar las imágenes, se avisa: no detiene nada, porque no siempre se ve distinta.
+		const manifiesto = path.join(SRC, 'ayuda', 'imagenes', `${m.modulo}.js`)
+		const tomadas = fs.existsSync(manifiesto) ? (await import(pathToFileURL(manifiesto))).default : null
+		const viejas = codigo && tomadas && tomadas.codigo !== huellaDe(SRC, CODIGO[m.modulo]) ? Object.keys(tomadas.imagenes).length : 0
+		const aviso = viejas ? `${viejas} imágenes de ${m.nombre} pueden estar viejas: su pantalla cambió. Corre npm run ayuda:imagenes -- ${m.modulo}` : null
+		salida.push({ modulo: m.nombre, tareas: contenido.tareas.length, imagenes: imagenes.length, aviso, mal: codigo ? revisarModulo(m, contenido, codigo, app, ARMADOS[m.modulo], imagenes) : ['falta decir en check-ayuda.mjs dónde está su pantalla'] })
 	}
 	return salida
 }
@@ -108,9 +124,10 @@ export const revisarTodo = async () => {
 if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
 	const todo = await revisarTodo()
 	todo.forEach(({ modulo, mal }) => mal.forEach((x) => console.log(`${modulo} · ${x}`)))
+	todo.forEach(({ aviso }) => aviso && console.log(`Aviso: ${aviso}`))
 	const errores = todo.reduce((n, x) => n + x.mal.length, 0)
 	if (errores) {
 		console.log(`\ncheck:ayuda: ${errores} por corregir.`)
 		process.exitCode = 1
-	} else console.log(`check:ayuda: ${todo.map((x) => `${x.modulo}, ${x.tareas} tareas`).join('; ')}. Todo coincide con la pantalla.`)
+	} else console.log(`check:ayuda: ${todo.map((x) => `${x.modulo}, ${x.tareas} tareas y ${x.imagenes} imágenes`).join('; ')}. Todo coincide con la pantalla.`)
 }

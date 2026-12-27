@@ -5,13 +5,14 @@ import { Accordion, AccordionDetails, AccordionSummary, Alert, Box, Button, Skel
 import ExpandMoreIcon from '@mui/icons-material/ExpandMore'
 import PanelLateral from '../scenes/tableros/gerente/PanelLateral'
 import { colores, letra, pesoLetra } from '../tema/nombres'
+import ImagenAyuda from './ImagenAyuda'
 import { enPantalla } from './pantalla'
 import { puntosDe, tareasDe } from './reglas'
 
 const Titulo = ({ children, sx }) => <Typography component="h3" sx={{ fontSize: letra.destacado, fontWeight: pesoLetra.titulo, color: colores.tinta, mt: 3, mb: 1, ...sx }}>{children}</Typography>
 Titulo.propTypes = { children: PropTypes.node, sx: PropTypes.object }
 
-const Tarea = ({ tarea, abierta, onAbrir, onDonde }) => {
+const Tarea = ({ tarea, modulo, fotos, abierta, onAbrir, onDonde }) => {
 	const donde = abierta ? tarea.donde.find((d) => enPantalla(d.marca)) : null // si no hay a dónde señalar, no se ofrece
 	const id = `ayuda-${tarea.clave}`
 	return (
@@ -26,13 +27,19 @@ const Tarea = ({ tarea, abierta, onAbrir, onDonde }) => {
 				</Box>
 				{tarea.cuidado && <Typography sx={{ mt: 1.5, color: colores.texto2 }}><Box component="strong" sx={{ fontWeight: 500, color: colores.tinta }}>Ten en cuenta:</Box> {tarea.cuidado}</Typography>}
 				{donde && <Button variant="outlined" size="small" sx={{ mt: 2 }} onClick={() => onDonde({ marca: donde.marca, titulo: tarea.titulo, texto: donde.texto })}>Muéstrame dónde</Button>}
+				{tarea.imagenes?.length > 0 && (
+					<Box sx={{ mt: 2, display: 'grid', gap: 1.5 }}>
+						{tarea.imagenes.map((i) => <ImagenAyuda key={i.nombre} modulo={modulo} nombre={i.nombre} alt={i.alt} medida={fotos?.[i.nombre]} />)}
+						<Typography sx={{ fontSize: letra.nota, color: colores.texto3 }}>Imagen de ejemplo, con datos inventados. Los números son los de los pasos. Tócala para verla grande.</Typography>
+					</Box>
+				)}
 			</AccordionDetails>
 		</Accordion>
 	)
 }
-Tarea.propTypes = { tarea: PropTypes.object.isRequired, abierta: PropTypes.bool.isRequired, onAbrir: PropTypes.func.isRequired, onDonde: PropTypes.func.isRequired }
+Tarea.propTypes = { tarea: PropTypes.object.isRequired, modulo: PropTypes.string.isRequired, fotos: PropTypes.object, abierta: PropTypes.bool.isRequired, onAbrir: PropTypes.func.isRequired, onDonde: PropTypes.func.isRequired }
 
-const Contenido = ({ contenido, tiene, busqueda, conRecorrido, onDonde, onRecorrido }) => {
+const Contenido = ({ modulo, contenido, tiene, busqueda, conRecorrido, onDonde, onRecorrido }) => {
 	const { tareas, abierta: primera } = useMemo(() => tareasDe(contenido.tareas, tiene, busqueda), [contenido, tiene, busqueda])
 	const [abierta, setAbierta] = useState(primera)
 	return (
@@ -43,20 +50,20 @@ const Contenido = ({ contenido, tiene, busqueda, conRecorrido, onDonde, onRecorr
 				{puntosDe(contenido.paraQue, tiene).map((x) => <li key={x}><Typography component="span">{x}</Typography></li>)}
 			</Box>
 			<Titulo sx={{ mb: 0 }}>Cómo se hace</Titulo>
-			{tareas.map((t) => <Tarea key={t.clave} tarea={t} abierta={t.clave === abierta} onAbrir={setAbierta} onDonde={onDonde} />)}
+			{tareas.map((t) => <Tarea key={t.clave} tarea={t} modulo={modulo} fotos={contenido.fotos} abierta={t.clave === abierta} onAbrir={setAbierta} onDonde={onDonde} />)}
 			{conRecorrido && <Button onClick={onRecorrido} sx={{ mt: 2, ml: -1 }}>Volver a ver el recorrido</Button>}
 		</>
 	)
 }
-Contenido.propTypes = { contenido: PropTypes.object.isRequired, tiene: PropTypes.func.isRequired, busqueda: PropTypes.string, conRecorrido: PropTypes.bool, onDonde: PropTypes.func.isRequired, onRecorrido: PropTypes.func.isRequired }
+Contenido.propTypes = { modulo: PropTypes.string.isRequired, contenido: PropTypes.object.isRequired, tiene: PropTypes.func.isRequired, busqueda: PropTypes.string, conRecorrido: PropTypes.bool, onDonde: PropTypes.func.isRequired, onRecorrido: PropTypes.func.isRequired }
 
-const PanelAyuda = ({ nombre, contenido, error, control, onCerrar, ...resto }) => (
+const PanelAyuda = ({ modulo, nombre, contenido, error, control, onCerrar, ...resto }) => (
 	<PanelLateral titulo={`Ayuda de ${nombre}`} onCerrar={onCerrar} control={control}>
-		{contenido ? <Contenido contenido={contenido} {...resto} /> : error
+		{contenido ? <Contenido modulo={modulo} contenido={contenido} {...resto} /> : error
 			? <Alert severity="error">No se pudo cargar la ayuda. Vuelve a cargar la página e intenta de nuevo.</Alert>
 			: <Box aria-busy="true" aria-label="Cargando la ayuda">{[0, 1, 2, 3, 4].map((i) => <Skeleton key={i} height={40} />)}</Box>}
 	</PanelLateral>
 )
-PanelAyuda.propTypes = { nombre: PropTypes.string.isRequired, contenido: PropTypes.object, error: PropTypes.bool, control: PropTypes.object, onCerrar: PropTypes.func.isRequired }
+PanelAyuda.propTypes = { modulo: PropTypes.string.isRequired, nombre: PropTypes.string.isRequired, contenido: PropTypes.object, error: PropTypes.bool, control: PropTypes.object, onCerrar: PropTypes.func.isRequired }
 
 export default PanelAyuda

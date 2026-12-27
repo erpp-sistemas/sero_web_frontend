@@ -128,7 +128,7 @@ const AyudaDe = ({ modulo, tiene, idUsuario }) => {
 				<Paper aria-hidden elevation={0} sx={{ px: 2, py: 1.25, maxWidth: 300, bgcolor: colores.flotante, color: colores.tinta, border: `1px solid ${colores.linea}`, borderRadius: esquinas.control, boxShadow: sombras.menu, fontSize: letra.cuerpo }}>{aviso}</Paper>
 			</Popper>
 			{panel && (
-				<PanelAyuda nombre={modulo.nombre} contenido={contenido} error={error} control={control} onCerrar={alCerrarPanel} tiene={tiene} busqueda={search}
+				<PanelAyuda modulo={modulo.modulo} nombre={modulo.nombre} contenido={contenido} error={error} control={control} onCerrar={alCerrarPanel} tiene={tiene} busqueda={search}
 					conRecorrido={Boolean(contenido) && contenido.recorrido.filter((p) => alcanza(p.permiso, tiene)).length >= MINIMO}
 					onDonde={(paso) => cerrarY(() => setRecorrido({ pasos: [paso], suelto: true }))} onRecorrido={() => cerrarY(volverAVer)} />
 			)}

@@ -1,6 +1,10 @@
 // S21-a: ayuda de Asignación (beta). Textos: los corrige y aprueba el usuario antes de publicar.
 // Lo que va entre “ ” debe existir igual en la pantalla (lo revisa npm run check:ayuda).
+// Las imágenes de cada tarea se generan con npm run ayuda:imagenes -- asignacion (tomas en ayuda-datos/asignacion.mjs).
+import manifiesto from '../imagenes/asignacion.js'
+
 export default {
+	fotos: manifiesto.imagenes,
 	queEs: 'Aquí se ve y se decide qué cuentas visita cada gestor.',
 	paraQue: [
 		'Ver cuántas cuentas tiene cada gestor y a quién le caben más.',
@@ -34,6 +38,10 @@ export default {
 				'Confirma con el botón “Asignar…”, que dice cuántas cuentas son.',
 			],
 			cuidado: 'El gestor las ve la próxima vez que actualice la app. Si te equivocas, se deshace en “Movimientos”.',
+			imagenes: [
+				{ nombre: 'asignar-lista', alt: 'Las cuentas pegadas en la lista, con el gestor y la tarea elegidos. Están señalados “Lista”, “Excel” y “Ver qué va a cambiar”.' },
+				{ nombre: 'asignar-cambio', alt: 'El resumen de lo que va a cambiar, con el botón para asignar 4 cuentas y la que no se asigna.' },
+			],
 		},
 		{
 			clave: 'reasignar',
@@ -51,6 +59,7 @@ export default {
 				'Toca “Reasignar”, revisa qué va a cambiar y confirma.',
 			],
 			cuidado: 'Si son de hoy, el gestor anterior puede traerlas ya en el teléfono: avísale que actualice la app.',
+			imagenes: [{ nombre: 'reasignar', alt: 'Las cuentas de un gestor con dos marcadas, el nombre de quien las recibe y el botón “Reasignar”.' }],
 		},
 		{
 			clave: 'quitar',
@@ -67,6 +76,7 @@ export default {
 				'Toca “Dejar sin gestor”, revisa qué va a cambiar y confirma.',
 			],
 			cuidado: 'La cuenta no se borra: solo deja de tener gestor.',
+			imagenes: [{ nombre: 'quitar', alt: 'Las cuentas de un gestor con dos marcadas y el botón “Dejar sin gestor”.' }],
 		},
 		{
 			clave: 'quien-tiene-lugar',
@@ -82,6 +92,7 @@ export default {
 				'Revisa “Vencidas” y “Sin tocar”: si tiene muchas, quizá conviene moverlas antes de darle más.',
 			],
 			cuidado: 'Con “Sin visitas” no se puede calcular; al ordenar, esas personas salen primero.',
+			imagenes: [{ nombre: 'quien-tiene-lugar', alt: 'La tabla de gestores ordenada por “Le alcanza para”, con los de menos días arriba.' }],
 		},
 		{
 			clave: 'deshacer',
@@ -99,6 +110,11 @@ export default {
 				'Confirma.',
 			],
 			cuidado: 'Las que ya se visitaron o cambiaron otra vez se quedan como están. Solo puede deshacer quien hizo el movimiento o un Superadmin.',
+			imagenes: [
+				{ nombre: 'deshacer-lista', alt: 'La lista de movimientos, con el primero señalado.' },
+				{ nombre: 'deshacer-confirmar', alt: 'El movimiento abierto, con el botón “Deshacer…”.' },
+				{ nombre: 'deshacer-dialogo', alt: 'La confirmación: dice cuántas cuentas regresan y cuáles se quedan igual.' },
+			],
 		},
 	],
 }

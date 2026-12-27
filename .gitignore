@@ -29,3 +29,6 @@ src/config/credentials.js
 
 # Sólo URLs públicas, sin credenciales; asegura el destino del build de producción.
 !.env.production
+
+# S21: antes, después y diferencia de las imágenes de la ayuda (se arma en cada corrida)
+ayuda-reporte
