@@ -3,6 +3,7 @@
 import { guardarAyudaRequest, misAyudasRequest } from '../api/ayuda'
 
 let leido = null // { idUsuario, promesa }
+export const EVENTO_ESTADO = 'sero:ayuda-estado' // cambió lo visto (S21-c: la campana lo vuelve a leer)
 
 export const leerAyuda = (id) => {
 	const idUsuario = Number(id)
@@ -15,6 +16,7 @@ export const leerAyuda = (id) => {
 }
 export const guardarAyuda = (idUsuario, clave, datos) => guardarAyudaRequest(clave, datos).then(({ data }) => {
 	leido = { idUsuario: Number(idUsuario), promesa: Promise.resolve(data) }
+	window.dispatchEvent(new Event(EVENTO_ESTADO))
 	return data
 })
 

@@ -1,5 +1,6 @@
 // S02-H2.1 / S13-2b: buscador global (Ctrl+K / ⌘K). Pantallas del menú de la persona (con las recientes) y, con permiso, cuentas de la plaza y
 // el servicio elegidos arriba. Plan: docs/sprints/S13-tema-y-barra-lateral-plan.md, 4.2.
+// S21-c: además, "Ayuda": cómo se hace algo en las pantallas que tienen ayuda. Va arriba si parece pregunta.
 // Teclado: el foco se queda en el campo; ↑ ↓ eligen el renglón, ← → a dónde ir con una cuenta, Enter abre y Esc cierra.
 import { useEffect, useMemo, useRef, useState } from 'react'
 import PropTypes from 'prop-types'
@@ -8,16 +9,20 @@ import { useLocation, useNavigate } from 'react-router-dom'
 import { Box, Button, ButtonBase, Dialog, IconButton, InputBase, Skeleton, Typography } from '@mui/material'
 import SearchIcon from '@mui/icons-material/Search'
 import CloseIcon from '@mui/icons-material/Close'
+import HelpOutlineIcon from '@mui/icons-material/HelpOutline'
 import useContexto from '../../hooks/useContexto'
 import useMisPermisos from '../../hooks/useMisPermisos'
 import IconoMenu from './IconoMenu'
 import useBuscarCuentas from './useBuscarCuentas'
+import { abrirAyuda } from '../../ayuda/pedir'
+import useBuscarAyuda from '../../ayuda/useBuscarAyuda'
 import { DESTINOS, EVENTO_ABRIR, MINIMO_CUENTA, agruparPantallas, pantallasRecientes, recordarPantalla, rutaDeCuenta } from './buscador'
 import { colores, esquinas, fuentes, iconos, letra, sombras } from '../../tema/nombres'
 
 const esMac = typeof navigator !== 'undefined' && /Mac|iPhone|iPad/.test(navigator.platform)
 const ID_LISTA = 'buscador-lista'
 const cuantas = (n, una, varias) => `${n} ${n === 1 ? una : varias}`
+const SIN_AYUDA = 'No hay ayuda sobre eso todavía.'
 
 const estiloTecla = {
 	fontFamily: fuentes.mono, fontSize: letra.chica, px: 0.75, py: 0.25, borderRadius: esquinas.control,
@@ -45,7 +50,7 @@ const BuscadorPantallas = ({ pantallas }) => {
 	const location = useLocation()
 	const idUsuario = useSelector((state) => state.user.user_id)
 	const { plaza, servicio } = useContexto()
-	const { puede } = useMisPermisos()
+	const { puede, tiene } = useMisPermisos()
 	const [abierto, setAbierto] = useState(false)
 	const [texto, setTexto] = useState('')
 	const [elegido, setElegido] = useState({ clave: null, destino: 0 })
@@ -56,6 +61,7 @@ const BuscadorPantallas = ({ pantallas }) => {
 	const lugar = [plaza?.nombre_plaza, servicio?.nombre_servicio].filter(Boolean).join(' · ')
 	const cuentas = useBuscarCuentas({ texto, idPlaza: plaza?.id_plaza, idServicio: servicio?.id_servicio, activo: abierto && buscaCuentas })
 	const destinos = DESTINOS.filter((d) => cuentas.destinos.includes(d.clave))
+	const ayuda = useBuscarAyuda(texto, abierto, tiene)
 
 	useEffect(() => {
 		const alPresionar = (e) => {
@@ -82,10 +88,14 @@ const BuscadorPantallas = ({ pantallas }) => {
 	}, [abierto, pantallas, texto, idUsuario, location.pathname])
 
 	// Renglones en el orden en que se ven: es lo que recorren ↑ y ↓.
-	const renglones = useMemo(() => [
-		...secciones.flatMap((s) => s.items.map((p) => ({ clave: `${s.clave}|${p.id}|${p.ruta}`, pantalla: p }))),
-		...cuentas.cuentas.map((c) => ({ clave: `c:${c.cuenta}`, cuenta: c.cuenta })),
-	], [secciones, cuentas.cuentas])
+	const renglones = useMemo(() => {
+		const deAyuda = ayuda.resultados.map((a) => ({ clave: `a:${a.modulo}:${a.tarea}`, ayuda: a }))
+		const resto = [
+			...secciones.flatMap((s) => s.items.map((p) => ({ clave: `${s.clave}|${p.id}|${p.ruta}`, pantalla: p }))),
+			...cuentas.cuentas.map((c) => ({ clave: `c:${c.cuenta}`, cuenta: c.cuenta })),
+		]
+		return ayuda.pregunta ? [...deAyuda, ...resto] : [...resto, ...deAyuda]
+	}, [secciones, cuentas.cuentas, ayuda.resultados, ayuda.pregunta])
 	const indice = Math.max(0, renglones.findIndex((r) => r.clave === elegido.clave))
 	const actual = renglones[indice] ?? null
 	const destino = Math.min(elegido.destino, Math.max(0, destinos.length - 1))
@@ -120,6 +130,10 @@ const BuscadorPantallas = ({ pantallas }) => {
 	}))
 	const abrirRenglon = (r, d = destino) => {
 		if (r.pantalla) irA(r.pantalla.ruta, { state: { desdeMenu: true } })
+		else if (r.ayuda) {
+			cerrar()
+			abrirAyuda(r.ayuda.modulo, r.ayuda.tarea)
+		}
 		else if (destinos[d]) abrirCuenta(r.cuenta, destinos[d].clave)
 	}
 
@@ -144,13 +158,42 @@ const BuscadorPantallas = ({ pantallas }) => {
 	}
 
 	const hayPantallas = secciones.length > 0
-	const nada = !hayPantallas && cuentas.estado === 'nada'
+	const nada = !hayPantallas && cuentas.estado === 'nada' && !ayuda.resultados.length && !ayuda.pregunta
 	const etiqueta = buscaCuentas ? 'Buscar pantalla o cuenta' : 'Buscar pantalla'
 	const nPantallas = secciones.filter((s) => !s.recientes).reduce((n, s) => n + s.items.length, 0)
 	const resumen = !abierto || !texto.trim() ? '' : [
 		cuantas(nPantallas, 'pantalla', 'pantallas'),
 		{ cargando: 'buscando cuentas', listo: cuantas(cuentas.cuentas.length, 'cuenta', 'cuentas'), error: cuentas.mensaje, no_disponible: cuentas.mensaje, corto: `escribe al menos ${MINIMO_CUENTA} caracteres para buscar cuentas` }[cuentas.estado],
+		ayuda.resultados.length ? cuantas(ayuda.resultados.length, 'tema de ayuda', 'temas de ayuda') : ayuda.sinRespuesta && SIN_AYUDA,
 	].filter(Boolean).join(', ')
+
+	const grupoAyuda = (ayuda.resultados.length > 0 || ayuda.sinRespuesta) && (
+		<Box role="group" aria-label="Ayuda">
+			<Encabezado>Ayuda</Encabezado>
+			{ayuda.sinRespuesta && <Aviso>{SIN_AYUDA}</Aviso>}
+			{ayuda.resultados.map((a) => {
+				const clave = `a:${a.modulo}:${a.tarea}`
+				const i = numeroDe.get(clave)
+				const activo = i === indice
+				return (
+					<Box
+						key={clave}
+						id={idDe(i)}
+						data-renglon
+						role="option"
+						aria-selected={activo}
+						onMouseMove={alPasar(clave)}
+						onClick={() => abrirRenglon(renglones[i])}
+						sx={{ ...estiloRenglon(activo), minHeight: 36, py: 0.5, display: 'flex', alignItems: 'center', gap: 1.25, color: activo ? colores.tinta : colores.texto2 }}
+					>
+						<HelpOutlineIcon sx={{ fontSize: iconos.normal }} />
+						<Typography component="span" sx={{ fontSize: letra.cuerpo, color: colores.tinta, minWidth: 0 }}>{a.titulo}</Typography>
+						<Typography component="span" noWrap sx={{ fontSize: letra.nota, color: colores.texto3, ml: 'auto', pl: 1 }}>{a.nombre}</Typography>
+					</Box>
+				)
+			})}
+		</Box>
+	)
 
 	return (
 		<>
@@ -222,6 +265,8 @@ const BuscadorPantallas = ({ pantallas }) => {
 							{buscaCuentas && pantallas.length > 0 && ' Para buscar una cuenta, escribe su número desde el inicio.'}
 						</Typography>
 					)}
+
+					{ayuda.pregunta && grupoAyuda}
 
 					{secciones.map((s) => (
 						<Box key={s.clave} role="group" aria-label={s.nombre}>
@@ -308,6 +353,7 @@ const BuscadorPantallas = ({ pantallas }) => {
 					{cuentas.estado === 'listo' && cuentas.hayMas && <Aviso>Hay más cuentas que empiezan así. Escribe más caracteres para encontrar la tuya.</Aviso>}
 					{cuentas.estado === 'no_disponible' && <Aviso>{cuentas.mensaje}</Aviso>}
 					{cuentas.estado === 'error' && <Aviso accion={<Button size="small" variant="outlined" onClick={cuentas.reintentar}>Reintentar</Button>}>{cuentas.mensaje}</Aviso>}
+					{!ayuda.pregunta && grupoAyuda}
 				</Box>
 
 				<Box sx={{ display: { xs: 'none', sm: 'flex' }, alignItems: 'center', gap: 2, px: 2, py: 1, flexShrink: 0, borderTop: `1px solid ${colores.linea}`, fontSize: letra.nota, color: colores.texto2 }}>

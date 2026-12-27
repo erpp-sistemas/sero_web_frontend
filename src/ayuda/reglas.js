@@ -17,11 +17,11 @@ export const pasosDe = (recorrido, tiene, enPantalla) => {
 	return pasos.length >= MINIMO ? pasos : []
 }
 
-// Tareas que puede hacer. La de la pestaña donde está va primero y abierta: { tareas, abierta }.
-export const tareasDe = (tareas, tiene, busqueda) => {
+// Tareas que puede hacer. La que pidió (desde Ctrl+K) o, si no, la de la pestaña donde está va primero y abierta: { tareas, abierta }.
+export const tareasDe = (tareas, tiene, busqueda, pedida) => {
 	const suyas = tareas.filter((t) => alcanza(t.permiso, tiene))
 	const params = new URLSearchParams(busqueda)
-	const aqui = suyas.find((t) => t.en && Object.entries(t.en).every(([k, v]) => params.get(k) === v))
+	const aqui = suyas.find((t) => t.clave === pedida) ?? suyas.find((t) => t.en && Object.entries(t.en).every(([k, v]) => params.get(k) === v))
 	return { tareas: aqui ? [aqui, ...suyas.filter((t) => t !== aqui)] : suyas, abierta: aqui?.clave ?? null }
 }
 

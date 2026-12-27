@@ -6,6 +6,7 @@ import fs from 'node:fs'
 import path from 'node:path'
 import { fileURLToPath, pathToFileURL } from 'node:url'
 import { MODULOS } from '../src/ayuda/indice.js'
+import { NOVEDADES } from '../src/ayuda/novedades.js'
 import { archivosDe, huellaDe, leer, sinComentarios } from './ayuda/huella.mjs'
 
 const SRC = path.join(path.dirname(fileURLToPath(import.meta.url)), '..', 'src')
@@ -103,6 +104,27 @@ export const revisarModulo = (m, c, codigo, app, armados = {}, imagenes = []) =>
 	return mal
 }
 
+// S21-c: las novedades. tareas: las claves de cada módulo.
+export const revisarNovedades = (novedades, tareas) => {
+	const mal = []
+	const falta = (si, que) => { if (!si) mal.push(que) }
+	const claves = new Set()
+	for (const n of novedades) {
+		const donde = `Novedad ${n.clave}`
+		falta(/^[a-z0-9]+(-[a-z0-9]+)*$/.test(n.clave ?? '') && n.clave.length <= 40 && !claves.has(n.clave), `${donde}: clave repetida, larga o mal escrita`)
+		claves.add(n.clave)
+		falta(tareas[n.modulo], `${donde}: el módulo ${n.modulo} no tiene ayuda`)
+		falta(/^\d{4}-\d{2}-\d{2}$/.test(n.fecha ?? '') && !Number.isNaN(Date.parse(n.fecha)), `${donde}: la fecha va como 2026-01-31`)
+		falta(!n.tarea || tareas[n.modulo]?.includes(n.tarea), `${donde}: la tarea ${n.tarea} no existe`)
+		for (const [texto, maximo] of [[n.titulo, 40], [n.texto, 120]]) {
+			falta(typeof texto === 'string' && texto.trim() && texto.length <= maximo, `${donde}: falta un texto o pasa de ${maximo} letras`)
+			const tecnica = String(texto ?? '').match(PROHIBIDAS)
+			falta(!tecnica, `${donde}: "${tecnica?.[0]}" es una palabra técnica`)
+		}
+	}
+	return mal
+}
+
 export const revisarTodo = async () => {
 	const app = leer(path.join(SRC, 'App.jsx'))
 	const salida = []
@@ -118,6 +140,9 @@ export const revisarTodo = async () => {
 		const aviso = viejas ? `${viejas} imágenes de ${m.nombre} pueden estar viejas: su pantalla cambió. Corre npm run ayuda:imagenes -- ${m.modulo}` : null
 		salida.push({ modulo: m.nombre, tareas: contenido.tareas.length, imagenes: imagenes.length, aviso, mal: codigo ? revisarModulo(m, contenido, codigo, app, ARMADOS[m.modulo], imagenes) : ['falta decir en check-ayuda.mjs dónde está su pantalla'] })
 	}
+	const tareas = Object.fromEntries(await Promise.all(MODULOS.map(async (m) => [m.modulo, (await m.cargar()).default.tareas.map((t) => t.clave)])))
+	const novedades = revisarNovedades(NOVEDADES, tareas)
+	if (novedades.length) salida.push({ modulo: 'Novedades', tareas: 0, imagenes: 0, aviso: null, mal: novedades })
 	return salida
 }
 

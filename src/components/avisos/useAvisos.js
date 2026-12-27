@@ -2,9 +2,12 @@
 // Si falla, la campana sigue con lo último que supo: nunca afecta a la pestaña de SOS y soporte.
 // `activo` = se ve la pestaña: con los avisos llegando (estado 'activo') y, además, a quien administra los avisos aunque estén
 // apagados, en prueba o el servidor no conteste, para que la pestaña diga por qué está vacía.
+// S21-c: las novedades de la ayuda salen en la misma pestaña y suman al mismo número, aunque los avisos estén apagados o la persona
+// no tenga avisos.read. `delServidor` = además hay que pedir y mostrar los avisos.
 import { useCallback, useEffect, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { avisosNuevosRequest, ligarEquipoRequest } from '../../api/avisos'
+import useNovedades from '../../ayuda/useNovedades'
 import useMisPermisos from '../../hooks/useMisPermisos'
 import { huellaDeEsteEquipo } from './equipo'
 
@@ -57,7 +60,12 @@ const useAvisos = () => {
 		return () => navigator.serviceWorker.removeEventListener('message', alMensaje)
 	}, [ver, leer, navegar])
 
+	const novedades = useNovedades()
 	const llegan = dato.estado === 'activo'
-	return { activo: ver && (llegan || (administra && dato.estado !== null)), estado: dato.estado, nuevos: ver && llegan ? dato.nuevos : 0 }
+	const delServidor = ver && (llegan || (administra && dato.estado !== null))
+	return {
+		activo: delServidor || novedades.lista.length > 0, delServidor, novedades,
+		estado: dato.estado, nuevos: (ver && llegan ? dato.nuevos : 0) + novedades.sinLeer,
+	}
 }
 export default useAvisos

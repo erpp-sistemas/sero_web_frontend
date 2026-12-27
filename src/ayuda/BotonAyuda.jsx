@@ -1,5 +1,6 @@
 // S21-a: el botón "?" de la barra superior, con su panel y el recorrido de bienvenida. Plan: docs/sprints/S21-ayuda-en-los-modulos-plan.md, 3.
 // Solo sale en los módulos de indice.js que la persona puede ver. Si el servicio falla, no se ofrece el recorrido y nada más cambia.
+// S21-c: también atiende lo que se pide desde Ctrl+K o una novedad (pedir.js), en la pantalla del módulo o en cualquier otra.
 import { useCallback, useEffect, useRef, useState } from 'react'
 import PropTypes from 'prop-types'
 import { useLocation, useNavigate } from 'react-router-dom'
@@ -11,6 +12,8 @@ import PanelAyuda from './PanelAyuda'
 import Recorrido from './Recorrido'
 import { anotarContestado, anotarOfrecido, guardarAyuda, leerAyuda, sePuedeOfrecer } from './estado'
 import { MODULOS } from './indice'
+import { NOVEDADES, claveNoAplica, hoyEnMexico, vigente } from './novedades'
+import { EVENTO_AYUDA } from './pedir'
 import { algoAbierto, cargando, enPantalla } from './pantalla'
 import { MINIMO, alcanza, falta, moduloDe, pasosDe } from './reglas'
 
@@ -19,7 +22,7 @@ const ESPERA_MS = 10 * 1000
 const RECORDAR_MS = 6 * 1000
 const OCULTO = { position: 'absolute', width: 1, height: 1, overflow: 'hidden', clip: 'rect(0 0 0 0)', whiteSpace: 'nowrap' }
 
-const AyudaDe = ({ modulo, tiene, idUsuario }) => {
+const AyudaDe = ({ modulo, tiene, idUsuario, pedido, alTomar }) => {
 	const { pathname, search } = useLocation()
 	const navegar = useNavigate()
 	const [contenido, setContenido] = useState(null)
@@ -27,6 +30,7 @@ const AyudaDe = ({ modulo, tiene, idUsuario }) => {
 	const [porOfrecer, setPorOfrecer] = useState(false)
 	const [oferta, setOferta] = useState(0) // de cuántos pasos es el recorrido que se ofrece; 0 = no se ofrece
 	const [panel, setPanel] = useState(false)
+	const [pedida, setPedida] = useState(null) // { tarea, n } cuando se abrió desde Ctrl+K o una novedad
 	const [recorrido, setRecorrido] = useState(null) // { pasos, suelto }
 	const [aviso, setAviso] = useState('') // debajo del botón, unos segundos
 	const boton = useRef(null)
@@ -46,6 +50,16 @@ const AyudaDe = ({ modulo, tiene, idUsuario }) => {
 			cargar()
 		}).catch(() => {}) // sin saber qué ha visto, no se ofrece
 	}, [idUsuario, modulo, cargar])
+
+	useEffect(() => {
+		if (!pedido) return
+		setAviso('')
+		setRecorrido(null)
+		setPedida(pedido)
+		setPanel(true)
+		if (!contenido) cargar()
+		alTomar()
+	}, [pedido]) // eslint-disable-line react-hooks/exhaustive-deps
 
 	// Se ofrece cuando la pantalla ya cargó y no hay nada abierto. Si se va a otra pestaña del módulo, la cuenta de pasos se ajusta.
 	useEffect(() => {
@@ -75,7 +89,13 @@ const AyudaDe = ({ modulo, tiene, idUsuario }) => {
 		setOferta(0)
 		setRecorrido(null)
 		anotarContestado(idUsuario, modulo.modulo)
-		guardarAyuda(idUsuario, `recorrido:${modulo.modulo}`, { version: modulo.version, estado }).catch(() => {}) // se vuelve a ofrecer otro día
+		// S21-c: si es la primera vez que contesta el recorrido, las novedades de ahora no son para él (antes de guardar el recorrido,
+		// para que no alcancen a salirle). Si algo falla, se vuelve a ofrecer otro día.
+		const deAhora = NOVEDADES.filter((n) => n.modulo === modulo.modulo && vigente(n, hoyEnMexico()))
+		leerAyuda(idUsuario).then(async (visto) => {
+			if (!visto.visto[`recorrido:${modulo.modulo}`]) for (const n of deAhora) await guardarAyuda(idUsuario, claveNoAplica(n), { estado: 'leida' })
+			await guardarAyuda(idUsuario, `recorrido:${modulo.modulo}`, { version: modulo.version, estado })
+		}).catch(() => {})
 		setAviso('Lo encuentras de nuevo aquí, en el botón\u00a0?')
 		boton.current?.focus()
 	}
@@ -109,7 +129,7 @@ const AyudaDe = ({ modulo, tiene, idUsuario }) => {
 	return (
 		<>
 			<Tooltip title={nombre}>
-				<IconButton ref={boton} aria-label={nombre} aria-haspopup="dialog" onClick={() => { setAviso(''); setPanel(true); if (!contenido) cargar() }} sx={{ color: colores.accion }}><HelpOutlineIcon /></IconButton>
+				<IconButton ref={boton} aria-label={nombre} aria-haspopup="dialog" onClick={() => { setAviso(''); setPedida(null); setPanel(true); if (!contenido) cargar() }} sx={{ color: colores.accion }}><HelpOutlineIcon /></IconButton>
 			</Tooltip>
 			{/* Va junto al botón en el orden de Tab. No toma el foco ni tapa la pantalla: se puede seguir trabajando. */}
 			{oferta > 0 && !recorrido && (
@@ -129,6 +149,7 @@ const AyudaDe = ({ modulo, tiene, idUsuario }) => {
 			</Popper>
 			{panel && (
 				<PanelAyuda modulo={modulo.modulo} nombre={modulo.nombre} contenido={contenido} error={error} control={control} onCerrar={alCerrarPanel} tiene={tiene} busqueda={search}
+					tarea={pedida?.tarea} vez={pedida?.n}
 					conRecorrido={Boolean(contenido) && contenido.recorrido.filter((p) => alcanza(p.permiso, tiene)).length >= MINIMO}
 					onDonde={(paso) => cerrarY(() => setRecorrido({ pasos: [paso], suelto: true }))} onRecorrido={() => cerrarY(volverAVer)} />
 			)}
@@ -136,13 +157,59 @@ const AyudaDe = ({ modulo, tiene, idUsuario }) => {
 		</>
 	)
 }
-AyudaDe.propTypes = { modulo: PropTypes.object.isRequired, tiene: PropTypes.func.isRequired, idUsuario: PropTypes.number.isRequired }
+AyudaDe.propTypes = { modulo: PropTypes.object.isRequired, tiene: PropTypes.func.isRequired, idUsuario: PropTypes.number.isRequired, pedido: PropTypes.object, alTomar: PropTypes.func.isRequired }
+
+// El panel encima de una pantalla que no es la suya: la respuesta y "Ir a …".
+const PanelAparte = ({ modulo, pedido, tiene, onCerrar }) => {
+	const navegar = useNavigate()
+	const [contenido, setContenido] = useState(null)
+	const [error, setError] = useState(false)
+	const control = useRef(null)
+	const despues = useRef(null)
+	useEffect(() => {
+		let vivo = true
+		modulo.cargar().then((m) => { if (vivo) setContenido(m.default) }).catch(() => { if (vivo) setError(true) })
+		return () => { vivo = false }
+	}, [modulo])
+
+	const alCerrar = () => {
+		const hacer = despues.current
+		despues.current = null
+		onCerrar()
+		hacer?.()
+	}
+	// Con la pestaña de la tarea, si tiene una.
+	const ir = (tarea) => {
+		const pestana = tarea?.en ? `?${new URLSearchParams(tarea.en)}` : ''
+		despues.current = () => navegar(`${modulo.ruta}${pestana}`, { state: { desdeMenu: true } })
+		control.current.cerrar()
+	}
+	return (
+		<PanelAyuda modulo={modulo.modulo} nombre={modulo.nombre} contenido={contenido} error={error} control={control} onCerrar={alCerrar}
+			tiene={tiene} tarea={pedido.tarea} vez={pedido.n} onIr={ir} />
+	)
+}
+PanelAparte.propTypes = { modulo: PropTypes.object.isRequired, pedido: PropTypes.object.isRequired, tiene: PropTypes.func.isRequired, onCerrar: PropTypes.func.isRequired }
 
 const BotonAyuda = () => {
 	const { pathname } = useLocation()
 	const { tiene, idUsuario } = useMisPermisos()
+	const [pedido, setPedido] = useState(null) // { modulo, tarea, n }
+	useEffect(() => {
+		const alPedir = ({ detail }) => setPedido(detail)
+		window.addEventListener(EVENTO_AYUDA, alPedir)
+		return () => window.removeEventListener(EVENTO_AYUDA, alPedir)
+	}, [])
+	const atendido = useCallback(() => setPedido(null), [])
 	const modulo = moduloDe(MODULOS, pathname, tiene)
-	return modulo && idUsuario ? <AyudaDe key={`${idUsuario}|${modulo.modulo}`} modulo={modulo} tiene={tiene} idUsuario={idUsuario} /> : null
+	const aqui = pedido?.modulo === modulo?.modulo
+	const otro = pedido && !aqui ? MODULOS.find((m) => m.modulo === pedido.modulo && tiene(m.permiso)) : null
+	return (
+		<>
+			{modulo && idUsuario ? <AyudaDe key={`${idUsuario}|${modulo.modulo}`} modulo={modulo} tiene={tiene} idUsuario={idUsuario} pedido={aqui ? pedido : null} alTomar={atendido} /> : null}
+			{otro && <PanelAparte key={otro.modulo} modulo={otro} pedido={pedido} tiene={tiene} onCerrar={atendido} />}
+		</>
+	)
 }
 
 export default BotonAyuda

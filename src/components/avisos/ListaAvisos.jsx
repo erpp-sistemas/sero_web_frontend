@@ -1,4 +1,5 @@
 // S20-c Lista de avisos de los últimos 30 días, dentro de la campana. El más reciente sale abierto; los demás, al tocarlos.
+// S21-c: arriba van las novedades de la ayuda. Sin avisos del servidor (`delServidor` falso) salen solas.
 import { useState } from 'react'
 import PropTypes from 'prop-types'
 import { Link as RouterLink } from 'react-router-dom'
@@ -10,6 +11,7 @@ import { diaYHora } from '../../scenes/mi-cuenta/fechas'
 import useLeer from '../../scenes/mi-cuenta/useLeer'
 import { colores, iconos, letra } from '../../tema/nombres'
 import ContenidoAviso from './ContenidoAviso'
+import Novedades from './Novedades'
 import { avisarCambio } from './useAvisos'
 
 const conMayuscula = (t) => t.replace(/^el /, '').replace(/^./, (c) => c.toUpperCase())
@@ -39,7 +41,11 @@ const Aviso = ({ a, abierto, onAbrir, onLeido, onIr }) => (
 )
 Aviso.propTypes = { a: PropTypes.object.isRequired, abierto: PropTypes.bool, onAbrir: PropTypes.func, onLeido: PropTypes.func, onIr: PropTypes.func }
 
-const ListaAvisos = ({ onIr }) => {
+const SIN_NOVEDADES = { lista: [], sinLeer: 0, leer: () => Promise.resolve() }
+const NO_MARCADO = 'No se pudo marcar como leído. Intenta de nuevo.'
+
+// Avisos del servidor. novedades: para que "Marcar todos" las incluya y vayan arriba de la lista.
+const DelServidor = ({ onIr, novedades, arriba }) => {
 	const { datos, error, leer, poner } = useLeer(misAvisosRequest)
 	const [abiertos, setAbiertos] = useState({}) // { id: bool }; sin tocar, solo el primero
 	const [fallo, setFallo] = useState('')
@@ -48,11 +54,12 @@ const ListaAvisos = ({ onIr }) => {
 	const leidos = async (ids) => {
 		setFallo('')
 		try {
+			if (!ids) await novedades.leer(novedades.lista)
 			const { data } = await marcarLeidosRequest(ids)
 			poner({ ...datos, avisos: avisos.map((a) => (!ids || ids.includes(a.id) ? { ...a, leido: true } : a)) })
 			avisarCambio(data.nuevos)
 		} catch (e) {
-			setFallo(mensajeDeError(e, 'No se pudo marcar como leído. Intenta de nuevo.'))
+			setFallo(mensajeDeError(e, NO_MARCADO))
 		}
 	}
 	return (
@@ -60,10 +67,11 @@ const ListaAvisos = ({ onIr }) => {
 			{!sinLlegar && (
 				<Box sx={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 1, px: 2, py: 1, minHeight: 48 }}>
 					<Typography sx={{ fontSize: letra.nota, color: colores.texto2 }}>Tus avisos de los últimos 30 días.</Typography>
-					{avisos.some((a) => !a.leido) && <Button size="small" onClick={() => leidos(null)} sx={{ flexShrink: 0, whiteSpace: 'nowrap' }}>Marcar todos como leídos</Button>}
+					{(avisos.some((a) => !a.leido) || novedades.sinLeer > 0) && <Button size="small" onClick={() => leidos(null)} sx={{ flexShrink: 0, whiteSpace: 'nowrap' }}>Marcar todos como leídos</Button>}
 				</Box>
 			)}
 			{fallo && <Alert severity="error" sx={{ mx: 2, mb: 1 }}>{fallo}</Alert>}
+			{arriba}
 			{error ? <Alert severity="error" sx={{ mx: 2, mb: 2 }} action={<Button size="small" onClick={leer}>Reintentar</Button>}>{error}</Alert>
 				: !datos ? <Box sx={{ px: 2, pb: 2 }} aria-busy="true" aria-label="Cargando tus avisos">{[80, 60, 70].map((w) => <Skeleton key={w} width={`${w}%`} height={36} />)}</Box>
 					: sinLlegar ? (
@@ -71,7 +79,11 @@ const ListaAvisos = ({ onIr }) => {
 							<Typography sx={{ fontSize: letra.cuerpo, color: colores.tinta }}>{sinLlegar}</Typography>
 							<Link component={RouterLink} to="/configuracion/avisos" onClick={onIr} sx={{ display: 'inline-block', mt: 1, fontSize: letra.apoyo }}>Ver cómo están</Link>
 						</Box>
-					) : !avisos.length ? <Typography sx={{ px: 2, pb: 2.5, color: colores.texto2 }}>Aún no tienes avisos. Tu resumen llega solo cuando hay algo por resolver.</Typography>
+					) : !avisos.length ? (
+						<Typography sx={{ px: 2, pt: novedades.lista.length ? 1.5 : 0, pb: 2.5, color: colores.texto2 }}>
+							{novedades.lista.length ? 'Tu resumen llega solo cuando hay algo por resolver.' : 'Aún no tienes avisos. Tu resumen llega solo cuando hay algo por resolver.'}
+						</Typography>
+					)
 						: (
 							<Box component="ul" sx={{ listStyle: 'none', m: 0, p: 0, maxHeight: 420, overflowY: 'auto' }}>
 								{avisos.map((a, i) => {
@@ -87,5 +99,21 @@ const ListaAvisos = ({ onIr }) => {
 		</Box>
 	)
 }
-ListaAvisos.propTypes = { onIr: PropTypes.func }
+DelServidor.propTypes = { onIr: PropTypes.func, novedades: PropTypes.object.isRequired, arriba: PropTypes.node }
+
+const ListaAvisos = ({ onIr, novedades = SIN_NOVEDADES, delServidor = true }) => {
+	const [fallo, setFallo] = useState('')
+	const leer = (cuales) => {
+		setFallo('')
+		novedades.leer(cuales).catch((e) => setFallo(mensajeDeError(e, NO_MARCADO)))
+	}
+	const arriba = novedades.lista.length > 0 && (
+		<>
+			{fallo && <Alert severity="error" sx={{ mx: 2, mb: 1 }}>{fallo}</Alert>}
+			<Novedades lista={novedades.lista} onLeer={leer} onIr={onIr} />
+		</>
+	)
+	return delServidor ? <DelServidor onIr={onIr} novedades={novedades} arriba={arriba} /> : <Box>{arriba}</Box>
+}
+ListaAvisos.propTypes = { onIr: PropTypes.func, novedades: PropTypes.object, delServidor: PropTypes.bool }
 export default ListaAvisos

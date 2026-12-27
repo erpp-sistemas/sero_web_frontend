@@ -1,4 +1,5 @@
 // S13-2b: reglas de Ctrl+K que no dibujan nada (las revisa tests/buscador.test.mjs).
+import { esPregunta } from '../../ayuda/buscar.js'
 
 export const MINIMO_CUENTA = 4
 export const ESPERA_MS = 300
@@ -75,9 +76,11 @@ export const DESTINOS = [
 	{ clave: 'pagos', texto: 'Pagos válidos (beta)', permiso: ['pagos_validos_beta', 'read'] },
 ]
 // Una cuenta siempre lleva algún número: "usuarios" no se busca como cuenta. null = no se busca; 'corto' = faltan caracteres.
+// S21-c: tampoco una pregunta ("cómo asigno 20 cuentas") ni una frase: varias palabras con alguna de cuatro letras o más.
+const esFrase = (t) => esPregunta(t) || (/\s/.test(t) && t.split(/\s+/).some((p) => /^\p{L}{4,}[.,;:!]*$/u.test(p)))
 export const textoDeCuenta = (texto) => {
 	const t = String(texto || '').trim()
-	if (!/\d/.test(t) || t.length > 50) return null
+	if (!/\d/.test(t) || t.length > 50 || esFrase(t)) return null
 	return t.length < MINIMO_CUENTA ? 'corto' : t
 }
 // Mientras llega la respuesta se dejan las cuentas de la anterior que siguen empezando así.
