@@ -6,7 +6,7 @@ const ESTADOS_GESTOR = {
 	sin_entrada: { tipo: 'error', texto: 'Sin entrada' },
 	sin_actividad: { tipo: 'advertencia', texto: 'Sin actividad' },
 	trabajando: { tipo: 'exito', texto: 'Trabajando' },
-	termino: { tipo: 'info', texto: 'Terminó' },
+	termino: { tipo: 'neutro', texto: 'Terminó su día' },
 	no_trabajo: { tipo: 'advertencia', texto: 'No trabajó' },
 	aun_no_entra: { tipo: 'neutro', texto: 'Aún no entra' },
 	sin_visitas: { tipo: 'neutro', texto: 'Todavía no hace visitas' }, // S22-a: no tenía que checar, así que no es "sin entrada"
@@ -73,19 +73,19 @@ export const etiquetaFoto = (tipo) => {
 export const cuandoTexto = (t) => (t ? `${t.slice(8, 10)}/${t.slice(5, 7)} ${t.slice(11, 16)}` : '')
 
 // S05-H5.9: una corrección de ubicación en palabras (motivo, fuente y distancia a la original).
-export const textoCorreccion = (c) => {
+export const textoCorreccion = (c, separador = ' · ') => {
 	if (c.accion === 'restaurar') return 'Volver a la ubicación original'
 	const partes = [`${c.motivo_texto}${c.descripcion ? `: ${c.descripcion}` : ''}`, c.fuente === 'domicilio' ? 'ubicación del domicilio, no del gestor' : c.fuente_texto]
 	if (c.metros_desde_original !== null && c.metros_desde_original !== undefined) partes.push(`a ${distanciaTexto(c.metros_desde_original).replace('≈ ', '')} de la original`)
 	else partes.push('la visita no tenía ubicación')
-	return partes.join(' · ')
+	return partes.join(separador)
 }
 
 // S06-H6 (D3 b): por qué los pagos válidos dan $0, en lugar de un "$0" sin explicación. null si hay monto o no se sabe.
 export const motivoSinPagos = (data, { periodo = 'este periodo' } = {}) => {
 	if (!data || Number(data.monto) > 0 || !data.motivo_vacio) return null
 	const ultimo = data.ultimo_pago ? `${data.ultimo_pago.slice(8, 10)}/${data.ultimo_pago.slice(5, 7)}/${data.ultimo_pago.slice(0, 4)}` : null
-	if (data.motivo_vacio === 'sin_pagos') return `Aún no hay pagos cargados de ${periodo}${ultimo ? ` · último pago cargado: ${ultimo}` : ''}`
+	if (data.motivo_vacio === 'sin_pagos') return `Aún no hay pagos cargados de ${periodo}${ultimo ? `; el último cargado es del ${ultimo}` : ''}`
 	if (data.motivo_vacio === 'sin_gestiones') return 'Este proceso no tiene visitas en el periodo; elige otro proceso en el selector'
 	const n = Number(data.pagos_en_periodo) || 0
 	return `Hay ${new Intl.NumberFormat('es-MX').format(n)} ${n === 1 ? 'pago' : 'pagos'} en el periodo, pero ninguno con gestión válida`

@@ -40,7 +40,7 @@ const DialogoPendientes = ({ abierto, contexto, idUsuario, nombre, onCerrar }) =
 			<DialogTitle id="titulo-pendientes" sx={{ pr: 6 }}>
 				<Typography component="span" sx={{ fontSize: letra.subtitulo, fontWeight: 500, color: colores.tinta, display: 'block' }}>Cuentas asignadas sin visitar</Typography>
 				<Typography component="span" sx={{ fontSize: letra.apoyo, color: colores.texto2, display: 'block' }}>
-					{nombre} · asignadas y todavía sin gestión registrada{datos ? ` · ${numero(datos.total)} ${datos.total === 1 ? 'cuenta' : 'cuentas'}` : ''}
+					{nombre}: cuentas asignadas y todavía sin visita registrada{datos ? ` (${numero(datos.total)} ${datos.total === 1 ? 'cuenta' : 'cuentas'})` : ''}
 				</Typography>
 				<IconButton onClick={onCerrar} aria-label="Cerrar" sx={{ position: 'absolute', top: 12, right: 12 }}>
 					<CloseIcon />

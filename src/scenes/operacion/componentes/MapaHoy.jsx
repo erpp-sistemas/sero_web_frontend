@@ -175,7 +175,7 @@ const MapaHoy = ({ puntos, claveEncuadre, titulo = '¿Dónde andan?', subtitulo 
 			<Box sx={{ display: 'flex', flexWrap: 'wrap', gap: 2, mt: 1.5 }}>
 				<Leyenda estado="trabajando" texto="Trabajando" />
 				<Leyenda estado="sin_actividad" texto="Más de una hora sin visitas" />
-				<Leyenda estado="termino" texto="Terminó" />
+				<Leyenda estado="termino" texto="Terminó su día" />
 				{puntos.length === 0 && <Typography component="span" sx={{ fontSize: letra.nota, color: colores.texto3 }}>Aún no hay visitas hoy.</Typography>}
 			</Box>
 		</Tarjeta>

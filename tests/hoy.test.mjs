@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
-import { avisoDeFiltro, comparacionEnFrase, cuanto, estadoEnPalabras, notasHoraFoto, ordenar, pintarAlertas, queLeFalta, ritmoEnFrase, rutaCompletar, siguienteOrden, ultimaVisita } from '../src/scenes/operacion/componentes/hoy.js'
+import { avisoDeFiltro, comparacionEnFrase, cuanto, estadoEnPalabras, notasHoraFoto, ordenar, pintarAlertas, queLeFalta, ritmoEnFrase, rutaCompletar, siguienteOrden, tipoDeEstado, ultimaVisita } from '../src/scenes/operacion/componentes/hoy.js'
 
 test('duraciones sin abreviaturas', () => {
 	assert.equal(cuanto(1), '1 minuto')
@@ -45,6 +45,8 @@ test('hora de la foto (D11)', () => {
 test('estado y color', () => {
 	assert.equal(estadoEnPalabras({ estado: 'sin_actividad', minutos_sin_actividad: 302 }), 'Sin visitas desde hace 5 horas y 2 minutos')
 	assert.equal(estadoEnPalabras({ estado: 'termino' }, true), 'Trabajó')
+	assert.equal(estadoEnPalabras({ estado: 'termino' }), 'Terminó su día')
+	assert.equal(tipoDeEstado({ estado: 'termino' }), 'neutro')
 	assert.equal(pintarAlertas([{ estado: 'sin_actividad' }, { estado: 'trabajando' }]), true)
 	assert.equal(pintarAlertas([{ estado: 'sin_actividad' }, { estado: 'sin_actividad' }, { estado: 'trabajando' }]), false)
 })

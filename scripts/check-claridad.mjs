@@ -15,6 +15,8 @@ const REVISADAS = [
 	'scenes/operacion/completar.jsx', 'scenes/operacion/componentes/porCompletar.js', 'components/visitas/TablaVisitas.jsx', // etapa c
 	'scenes/operacion/index.jsx', 'scenes/operacion/componentes/RequiereAtencion.jsx', 'scenes/operacion/componentes/PanelAviso.jsx', // etapa d
 	'scenes/operacion/componentes/Indicadores.jsx', 'scenes/operacion/componentes/TablaGestores.jsx', 'scenes/operacion/componentes/MapaHoy.jsx', 'scenes/operacion/componentes/hoy.js',
+	'scenes/operacion/desempeno.jsx', 'scenes/operacion/desempenoGestor.jsx', 'scenes/operacion/componentes/ContenidoDesempeno.jsx', 'scenes/operacion/componentes/desempeno.js', // etapa e
+	'scenes/operacion/componentes/PanelEsperas.jsx', 'scenes/operacion/componentes/PanelCasos.jsx', 'scenes/operacion/gestor.jsx', 'scenes/operacion/componentes/LineaTiempo.jsx', 'scenes/operacion/componentes/filtrosVisitas.js', 'scenes/operacion/componentes/DialogoPendientes.jsx',
 ]
 
 const REGLAS = [

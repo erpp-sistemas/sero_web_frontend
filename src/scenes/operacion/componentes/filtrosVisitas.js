@@ -48,19 +48,19 @@ export const FILTROS_VISITAS = [
 		clave: 'lejos',
 		texto: 'Lejos de la posición del predio',
 		aplica: (v) => v.lejos_domicilio,
-		explica: 'Lejos de la posición del predio: la visita quedó a más de 500 m de la posición del predio. Solo se marca si conocemos bien dónde está el predio: si comparte su punto con otras 4 cuentas o más, está fuera de la plaza o no tiene punto, no se marca.',
+		explica: 'Lejos de la posición del predio: la visita quedó a más de 500 metros de la posición del predio. Solo se marca si conocemos bien dónde está el predio: si comparte su punto con otras 4 cuentas o más, está fuera de la plaza o no tiene punto, no se marca.',
 	},
 	{
 		clave: 'rapidas',
 		texto: 'Muy rápido y lejos de la anterior',
 		aplica: (v) => v.rapida,
-		explica: 'Muy rápido y lejos de la anterior: la visita se registró menos de 2 min después de la anterior y a más de 300 m de ella; es difícil recorrer esa distancia en ese tiempo.',
+		explica: 'Muy rápido y lejos de la anterior: la visita se registró menos de 2 minutos después de la anterior y a más de 300 metros de ella; es difícil recorrer esa distancia en ese tiempo.',
 	},
 	{
 		clave: 'huecos',
-		texto: 'Tras más de 45 min sin visitas',
+		texto: 'Tras más de 45 minutos sin visitas',
 		aplica: (v) => v.hueco_previo_minutos !== null,
-		explica: 'Tras más de 45 min sin visitas: antes de esta visita pasaron más de 45 min sin registrar ninguna. No se descuenta la comida.',
+		explica: 'Tras más de 45 minutos sin visitas: antes de esta visita pasaron más de 45 minutos sin registrar ninguna. No quiere decir que no trabajó: puede ser un traslado, la comida o falta de señal.',
 	},
 ]
 

@@ -37,7 +37,9 @@ import DialogoUbicacion from './componentes/DialogoUbicacion'
 import DialogoDeshacer from './componentes/DialogoDeshacer'
 import { FILTROS_VISITAS, filtroVisitas } from './componentes/filtrosVisitas'
 import useAnterior from '../../hooks/useAnterior'
-import { distanciaTexto, duracion, fechaLarga, hora, numero } from './componentes/utilidades'
+import { fechaLarga, hora, numero } from './componentes/utilidades'
+import { cuanto } from './componentes/hoy'
+import { distanciaEnPalabras } from './componentes/desempeno'
 
 const CADA_MS = 2 * 60 * 1000
 
@@ -152,6 +154,7 @@ const DetalleGestor = () => {
 			hoja.columns = [
 				{ header: 'N.º', key: 'numero', width: 6 },
 				{ header: 'Hora', key: 'hora', width: 8 },
+				{ header: 'Hora guardada (si se usó la de la foto)', key: 'guardada', width: 34 },
 				{ header: 'Cuenta', key: 'cuenta', width: 18 },
 				{ header: 'Estatus del predio', key: 'estatus', width: 22 },
 				{ header: 'Resultado', key: 'resultado', width: 14 },
@@ -162,6 +165,7 @@ const DetalleGestor = () => {
 			filas.forEach((v) => hoja.addRow({
 				numero: v.numero,
 				hora: hora(v.hora),
+				guardada: hora(v.hora_guardada),
 				cuenta: v.cuenta,
 				estatus: v.estatus_predio ?? '',
 				resultado: v.estado === 'completa' ? 'Completa' : v.estado === 'por_sincronizar' ? 'Fotos por sincronizar' : 'Incompleta',
@@ -243,6 +247,11 @@ const DetalleGestor = () => {
 			<>
 				{aviso && <Alert severity="warning" onClose={() => setAviso('')} sx={{ mb: 2 }}>{aviso}</Alert>}
 				{hecho && <Alert severity="success" onClose={() => setHecho('')} sx={{ mb: 2 }}>{hecho}</Alert>}
+				{r.horas_movidas > 0 && (
+					<Alert severity="info" sx={{ mb: 2 }}>
+						{r.horas_movidas === 1 ? 'Una visita se guardó' : `${numero(r.horas_movidas)} visitas se guardaron`} horas después de su foto. El orden, las horas y las esperas de este día usan la hora de la foto.
+					</Alert>
+				)}
 				<Box component="section" aria-label="Resumen del día" sx={{ display: 'grid', gridTemplateColumns: { xs: '1fr', sm: '1fr 1fr', lg: 'repeat(4, minmax(0, 1fr))' }, gap: 2, mb: 3 }}>
 					<Cifra
 						valor={numero(r.visitas)}
@@ -251,25 +260,23 @@ const DetalleGestor = () => {
 						etiqueta="Visitas"
 						detalle={
 							<>
-								<Enlace onClick={() => setFiltro('completas')} etiqueta="Ver las visitas completas">{numero(r.completas)} completas</Enlace>
-								{' · '}
-								<Enlace onClick={() => setFiltro('incompletas')} etiqueta="Ver las visitas incompletas">{numero(r.incompletas)} incompletas</Enlace>
+								<Box component="span" sx={{ display: 'block' }}><Enlace onClick={() => setFiltro('completas')} etiqueta="Ver las visitas completas">{numero(r.completas)} {r.completas === 1 ? 'completa' : 'completas'}</Enlace></Box>
+								<Box component="span" sx={{ display: 'block' }}><Enlace onClick={() => setFiltro('incompletas')} etiqueta="Ver las visitas incompletas">{numero(r.incompletas)} {r.incompletas === 1 ? 'incompleta' : 'incompletas'}</Enlace></Box>
 								{r.por_sincronizar ? (
-									<>
-										{' · '}
+									<Box component="span" sx={{ display: 'block' }}>
 										<Enlace onClick={() => setFiltro('por_sincronizar')} etiqueta="Ver las visitas que esperan sus fotos">{numero(r.por_sincronizar)} {r.por_sincronizar === 1 ? 'espera' : 'esperan'} sus fotos</Enlace>
-									</>
+									</Box>
 								) : ''}
-								{r.completas_web ? ` · ${numero(r.completas_web)} completas con una foto agregada en la web` : ''}
+								{r.completas_web ? <Box component="span" sx={{ display: 'block' }}>{numero(r.completas_web)} completas con una foto agregada en la web</Box> : ''}
 							</>
 						}
 					/>
 					<Cifra
-						valor={r.minutos_entre_visitas === null ? '—' : duracion(r.minutos_entre_visitas)}
+						valor={r.minutos_entre_visitas === null ? 'Sin datos' : cuanto(r.minutos_entre_visitas)}
 						etiqueta="Entre la primera y la última visita"
 						detalle={
 							r.primera_visita
-								? `${hora(r.primera_visita)} – ${hora(r.ultima_visita)} · Recorrió ${distanciaTexto(r.metros_recorridos_aprox)} en línea recta entre visitas`
+								? `De las ${hora(r.primera_visita)} a las ${hora(r.ultima_visita)}. Recorrió ${distanciaEnPalabras(r.metros_recorridos_aprox)} en línea recta entre visitas.`
 								: 'Sin visitas'
 						}
 					/>
@@ -281,8 +288,8 @@ const DetalleGestor = () => {
 						detalle={
 							<>
 								<Enlace onClick={() => setPendientesAbierto(true)} etiqueta="Ver las cuentas asignadas sin visitar">Ver la lista</Enlace>
-								{d.en_curso ? '' : ' · a la fecha de hoy'}
-								{` · ${d.en_curso ? 'Hoy' : 'Ese día'} visitó ${numero(a.atendidas_hoy)} de las que tiene asignadas`}
+								{d.en_curso ? '.' : ', a la fecha de hoy.'}
+								{` ${d.en_curso ? 'Hoy' : 'Ese día'} visitó ${numero(a.atendidas_hoy)} de las que tiene asignadas.`}
 							</>
 						}
 					/>
@@ -292,9 +299,9 @@ const DetalleGestor = () => {
 						detalle={
 							<>
 								{[
-									['lejos', r.lejos_domicilio, 'a más de 500 m del predio'],
+									['lejos', r.lejos_domicilio, 'a más de 500 metros del predio'],
 									['rapidas', r.rapidas, 'muy rápido y lejos de la anterior'],
-									['huecos', r.huecos, 'tras más de 45 min sin visitas'],
+									['huecos', r.huecos, 'tras más de 45 minutos sin visitas'],
 								].filter(([, n]) => n > 0).map(([c, n, texto]) => (
 									<Box key={c}><Enlace onClick={() => setFiltro(c)} etiqueta={`Ver las visitas ${texto}`}>{numero(n)} {texto}</Enlace></Box>
 								))}
@@ -331,7 +338,7 @@ const DetalleGestor = () => {
 							</Box>
 							<Tarjeta
 								id="titulo-linea"
-								titulo={`Línea de tiempo${filtro === 'todas' ? '' : ` · ${definicion.texto.toLowerCase()} (${visitasFiltradas.length})`}`}
+								titulo={`Línea de tiempo${filtro === 'todas' ? '' : `: ${definicion.texto.toLowerCase()} (${visitasFiltradas.length})`}`}
 								descripcion="Principal: la foto de cada tipo que usan Pagos Válidos y las fichas nuevas (la de hora más reciente del día). “Hora asignada”: la foto no traía su hora y el sistema le puso una para ordenarla."
 							>
 								<LineaTiempo
@@ -362,12 +369,12 @@ const DetalleGestor = () => {
 		<Box component="span" sx={{ display: 'flex', flexWrap: 'wrap', columnGap: 1.5 }}>
 			<Box component="span" sx={{ '&::first-letter': { textTransform: 'uppercase' } }}>{fechaLarga(d.fecha)}</Box>
 			<Box component="span" sx={{ color: colores.texto3 }}>
-				Entrada {d.gestor.entrada ? hora(d.gestor.entrada) : `sin registro${d.gestor.debe_checar ? '' : ' (no era obligatorio)'}`}{d.gestor.salida ? ` · Salida ${hora(d.gestor.salida)}` : ''}
-				{d.hora_simulada ? ` · hora simulada ${hora(d.generado_en)}` : ''}
+				{d.gestor.entrada ? `Entró a las ${hora(d.gestor.entrada)}` : `Sin registro de entrada${d.gestor.debe_checar ? '' : ' (no era obligatorio)'}`}{d.gestor.salida ? ` y salió a las ${hora(d.gestor.salida)}` : ''}.
+				{d.hora_simulada ? ` Hora simulada: ${hora(d.generado_en)}.` : ''}
 				{d.sincronizacion?.evaluando && (
 					d.sincronizacion.ultima_llegada
-						? ` · Subió fotos a las ${hora(d.sincronizacion.ultima_llegada)}`
-						: ` · Todavía no sube las fotos ${d.en_curso ? 'de hoy' : 'de ese día'}`
+						? ` Subió fotos a las ${hora(d.sincronizacion.ultima_llegada)}.`
+						: ` Todavía no sube las fotos ${d.en_curso ? 'de hoy' : 'de ese día'}.`
 				)}
 			</Box>
 		</Box>
@@ -376,7 +383,7 @@ const DetalleGestor = () => {
 	return (
 		<TemaSero>
 			<Box sx={estiloPagina}>
-				<EncabezadoPagina eyebrow="Operación · beta · Detalle del gestor" titulo={d?.gestor.nombre ?? 'Detalle del gestor'} descripcion={descripcion} acciones={acciones} />
+				<EncabezadoPagina eyebrow="Detalle del día" titulo={d?.gestor.nombre ?? 'Detalle del gestor'} descripcion={descripcion} acciones={acciones} />
 				{contenido}
 			</Box>
 			<VisorFotos

@@ -14,7 +14,7 @@ const ESTADOS = {
 	sin_entrada: { tipo: 'error', texto: 'Sin entrada' },
 	sin_actividad: { tipo: 'advertencia', texto: 'Sin visitas' },
 	trabajando: { tipo: 'exito', texto: 'Trabajando' },
-	termino: { tipo: 'info', texto: 'Terminó' },
+	termino: { tipo: 'neutro', texto: 'Terminó su día' }, // S22-e: checó salida o ya pasó la hora de su última visita; en gris
 	no_trabajo: { tipo: 'advertencia', texto: 'No trabajó' },
 	aun_no_entra: { tipo: 'neutro', texto: 'Aún no entra' },
 	sin_visitas: { tipo: 'neutro', texto: 'Todavía no hace visitas' }, // S22-a: no tenía que checar, así que no es "sin entrada"

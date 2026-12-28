@@ -50,6 +50,9 @@ export const operacionArchivoDescargaRequest = (id) =>
 export const operacionDesempenoRequest = (ctx, desde, hasta) => axios.get('/operacion/desempeno', { params: { ...params(ctx), desde, hasta } })
 export const operacionDesempenoGestorRequest = (ctx, idUsuario, desde, hasta) =>
 	axios.get(`/operacion/desempeno/gestor/${encodeURIComponent(idUsuario)}`, { params: { ...params(ctx), desde, hasta } })
+// S22-e: las esperas de más de 45 minutos de un gestor en el periodo.
+export const operacionEsperasRequest = (ctx, idUsuario, desde, hasta) =>
+	axios.get(`/operacion/desempeno/gestor/${encodeURIComponent(idUsuario)}/esperas`, { params: { ...params(ctx), desde, hasta } })
 export const operacionPagosPeriodoRequest = (ctx, desde, hasta, dias) =>
 	axios.get('/operacion/desempeno/pagos', { params: { ...params(ctx), desde, hasta, dias }, timeout: 300000 })
 
