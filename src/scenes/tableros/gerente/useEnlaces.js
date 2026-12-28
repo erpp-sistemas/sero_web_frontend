@@ -50,6 +50,8 @@ const useEnlaces = ({ idPlaza, idServicio, procesos, idProcesoOperacion, dias, p
 		desempeno: operacion && periodo ? (filtro) => enProceso(null, ruta('/operacion/desempeno', { desde: inicioDesempeno(), hasta: periodo.hasta, filtro })) : null,
 		gestor: operacion && periodo ? (g) => enProceso(g.id_proceso, ruta(`/operacion/desempeno/gestor/${g.id_usuario}`, { desde: inicioDesempeno(), hasta: periodo.hasta })) : null,
 		dia: operacion ? (g, fecha) => enProceso(g.id_proceso, ruta(`/operacion/gestor/${g.id_usuario}`, { fecha })) : null,
+		completar: puede('operacion_completar', 'read') ? (g, fecha) => enProceso(g.id_proceso, ruta('/operacion/completar', { dia: fecha, gestor: String(g.id_usuario) })) : null,
+		completarPeriodo: puede('operacion_completar', 'read') && periodo ? () => enProceso(null, ruta('/operacion/completar', { hasta: periodo.hasta })) : null,
 		descargas: puede('operacion', 'export') && periodo ? () => enProceso(null, ruta('/operacion/descargas', { desde: periodo.desde, hasta: periodo.hasta })) : null,
 		posiciones: posiciones ? (vista, filtros = {}) => ir(ruta('/operacion/posiciones', { vista, ...filtros })) : null,
 		fotos: puede('operacion_fotos', 'read') ? () => enProceso(null, '/operacion/fotos') : null,

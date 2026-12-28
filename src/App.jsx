@@ -55,6 +55,7 @@ const Dispositivos = pagina(() => import('./scenes/dispositivos'))
 const Seguimiento = pagina(() => import('./scenes/seguimiento'))
 const Sos = pagina(() => import('./scenes/sos'))
 const DetalleGestorOperacion = pagina(() => import('./scenes/operacion/gestor')) // S05-H5.2
+const CompletarOperacion = pagina(() => import('./scenes/operacion/completar')) // S22-c
 const DescargasOperacion = pagina(() => import('./scenes/operacion/descargas')) // S05-H5.5
 const DesempenoOperacion = pagina(() => import('./scenes/operacion/desempeno')) // S05-H5.6
 const DesempenoGestorOperacion = pagina(() => import('./scenes/operacion/desempenoGestor')) // S05-H5.6
@@ -285,6 +286,7 @@ function App() {
                         <Route path="/servicios-publicos" element={<PublicServices />} />
                         <Route path="/operacion/gestor/:id_usuario" element={<DetalleGestorOperacion />} />
                         <Route path="/operacion/descargas" element={<DescargasOperacion />} />
+                        <Route path="/operacion/completar" element={<CompletarOperacion />} />
                         <Route path="/operacion/desempeno" element={<DesempenoOperacion />} />
                         <Route path="/operacion/desempeno/gestor/:id_usuario" element={<DesempenoGestorOperacion />} />
                         <Route path="/operacion/fotos" element={<FotosVisitasOperacion />} />

@@ -65,7 +65,7 @@ const Contenido = ({ ctx, puede }) => { // eslint-disable-line react/prop-types
 			)}
 			{vista === 'asignar' && (
 				<Asignar ctx={ctx} opciones={opciones.data} errorOpciones={opciones.error} modo={busqueda.get('modo') === 'lista' ? 'lista' : 'excel'} onModo={(m) => poner({ modo: m === 'excel' ? null : m })}
-					idLote={entero(busqueda.get('lote'))} onLote={(id) => poner({ lote: id })} puede={puede} onCambio={huboCambio} />
+					cuentasIniciales={(busqueda.get('cuentas') ?? '').slice(0, 2000).split(',').filter(Boolean).join('\n')} idLote={entero(busqueda.get('lote'))} onLote={(id) => poner({ lote: id })} puede={puede} onCambio={huboCambio} />
 			)}
 			{vista === 'movimientos' && <Movimientos ctx={ctx} pagina={pagina} onPagina={(p) => poner({ pagina: p > 1 ? p : null })} onAbrir={(id) => poner({ movimiento: id })} version={version} />}
 			{vista === 'gestores' && gestor && (

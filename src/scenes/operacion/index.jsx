@@ -22,6 +22,7 @@ import { mensajeDeError } from '../../api/usuariosAdmin'
 import { operacionExportarRequest, operacionHoyRequest, operacionPagosMesRequest } from '../../api/operacion'
 import { EncabezadoPagina, EstadoPantalla } from '../usuarios/componentes/comunes'
 import RequiereAtencion from './componentes/RequiereAtencion'
+import { destinoDeAlerta } from './componentes/porCompletar'
 import Indicadores from './componentes/Indicadores'
 import TablaGestores from './componentes/TablaGestores'
 import MapaHoy from './componentes/MapaHoy'
@@ -374,6 +375,10 @@ const Operacion = () => {
 					checar={d.checar?.texto ?? undefined}
 					onFiltrar={filtrar}
 					onIncidencias={puede('asistencia_incidencia', 'read') && puede('asistencia_beta', 'read') ? (a) => navigate(`/asistencia-beta?vista=incidencias&desde=${d.fecha}&hasta=${d.fecha}${a.tipo === 'falla_app' ? '&estado=en_aviso' : ''}`) : undefined}
+					completar={puede('operacion_completar', 'read') ? (a) => {
+						const destino = destinoDeAlerta(a, d.fecha)
+						return destino ? { texto: destino.texto, abrir: () => navigate(destino.ruta) } : null
+					} : undefined}
 					titulo={alCierre ? 'Resumen del día' : undefined}
 					vacio={alCierre ? 'Todos trabajaron y nadie pasó del 20% de visitas incompletas' : undefined}
 				/>

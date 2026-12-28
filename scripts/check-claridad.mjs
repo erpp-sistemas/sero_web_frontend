@@ -12,6 +12,7 @@ const A = 'scenes/asistencia/componentes/'
 const REVISADAS = [
 	'scenes/plazas-servicios/componentes/ChecadaPlaza.jsx',
 	`${A}Incidencias.jsx`, `${A}IncidenciasDia.jsx`, `${A}DialogoJustificar.jsx`, `${A}DialogoPedir.jsx`, `${A}Opciones.jsx`, `${A}pedir.js`, 'scenes/operacion/componentes/PanelIncidencias.jsx', // etapa b
+	'scenes/operacion/completar.jsx', 'scenes/operacion/componentes/porCompletar.js', 'components/visitas/TablaVisitas.jsx', // etapa c
 ]
 
 const REGLAS = [

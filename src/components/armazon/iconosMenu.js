@@ -181,6 +181,7 @@ export const ICONOS_MENU = {
 	PhotoLibraryOutlined: PhotoLibraryOutlined,
 	PinDropTwoTone: PinDropOutlined,
 	PlaceOutlined: PlaceOutlined,
+	PlaylistAddCheckOutlined: PlaylistAddCheckOutlined,
 	PlaylistAddCheck: PlaylistAddCheckOutlined,
 	Public: PublicOutlined,
 	PushPinRounded: PushPinOutlined,

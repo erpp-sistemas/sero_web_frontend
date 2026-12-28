@@ -64,8 +64,8 @@ const PorExcel = ({ ctx, opciones, onLote }) => {
 }
 PorExcel.propTypes = { ctx: PropTypes.object.isRequired, opciones: PropTypes.object, onLote: PropTypes.func.isRequired }
 
-const PorLista = ({ ctx, opciones, onLote }) => {
-	const [texto, setTexto] = useState('')
+const PorLista = ({ ctx, opciones, onLote, cuentasIniciales = '' }) => {
+	const [texto, setTexto] = useState(cuentasIniciales) // S22-c: "Volver a visitar" llega con la cuenta puesta
 	const [gestor, setGestor] = useState(null)
 	const [tarea, setTarea] = useState('')
 	const [enviando, setEnviando] = useState(false)
@@ -108,19 +108,19 @@ const PorLista = ({ ctx, opciones, onLote }) => {
 		</Box>
 	)
 }
-PorLista.propTypes = PorExcel.propTypes
+PorLista.propTypes = { ...PorExcel.propTypes, cuentasIniciales: PropTypes.string }
 
-const Asignar = ({ ctx, opciones, errorOpciones, modo, onModo, idLote, onLote, puede, onCambio }) => {
+const Asignar = ({ ctx, opciones, errorOpciones, modo, onModo, idLote, onLote, puede, onCambio, cuentasIniciales }) => {
 	const [lote, setLote] = useState(null)
 	if (idLote) return <Tarjeta><Cambio key={idLote} ctx={ctx} id={idLote} inicial={lote} puede={puede} onCambio={onCambio} onCancelar={() => onLote(null)} textoCancelar="Elegir otras" /></Tarjeta>
 	const recibir = (l) => { setLote(l); onLote(l.id) }
 	return (
 		<Tarjeta id="titulo-asignar" data-ayuda="asignacion-elegir" titulo="Elige las cuentas" acciones={<SelectorVista etiqueta="Cómo elegir las cuentas" actual={modo} vistas={[{ clave: 'excel', texto: 'Excel', onClick: () => onModo('excel') }, { clave: 'lista', texto: 'Lista', onClick: () => onModo('lista') }]} />}>
 			{errorOpciones && <Alert severity="error" sx={{ mb: 2 }}>{errorOpciones.mensaje}</Alert>}
-			{modo === 'lista' ? <PorLista ctx={ctx} opciones={opciones} onLote={recibir} /> : <PorExcel ctx={ctx} opciones={opciones} onLote={recibir} />}
+			{modo === 'lista' ? <PorLista ctx={ctx} opciones={opciones} onLote={recibir} cuentasIniciales={cuentasIniciales} /> : <PorExcel ctx={ctx} opciones={opciones} onLote={recibir} />}
 		</Tarjeta>
 	)
 }
-Asignar.propTypes = { ctx: PropTypes.object.isRequired, opciones: PropTypes.object, errorOpciones: PropTypes.object, modo: PropTypes.string.isRequired, onModo: PropTypes.func.isRequired, idLote: PropTypes.number, onLote: PropTypes.func.isRequired, puede: PropTypes.func.isRequired, onCambio: PropTypes.func.isRequired }
+Asignar.propTypes = { cuentasIniciales: PropTypes.string, ctx: PropTypes.object.isRequired, opciones: PropTypes.object, errorOpciones: PropTypes.object, modo: PropTypes.string.isRequired, onModo: PropTypes.func.isRequired, idLote: PropTypes.number, onLote: PropTypes.func.isRequired, puede: PropTypes.func.isRequired, onCambio: PropTypes.func.isRequired }
 
 export default Asignar

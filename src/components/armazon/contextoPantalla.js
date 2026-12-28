@@ -4,7 +4,7 @@
 // Pantallas que trabajan con el selector. Al rehacer una vieja, se le quita el suyo y su ruta se mueve aquí.
 // Las que terminan en "/" valen por prefijo.
 const USAN_SELECTOR = [
-	'/operacion', '/operacion/gestor/', '/operacion/descargas', '/operacion/desempeno', '/operacion/desempeno/gestor/', '/operacion/fotos',
+	'/operacion', '/operacion/gestor/', '/operacion/completar', '/operacion/descargas', '/operacion/desempeno', '/operacion/desempeno/gestor/', '/operacion/fotos',
 	'/operacion/posiciones', '/administracion/auditoria-evidencia', '/pagos-validos-beta', '/tablero/gerente',
 	'/cuenta', '/cuenta/', '/asignacion', '/inicio',
 ]

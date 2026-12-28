@@ -103,3 +103,6 @@ export const operacionCatalogoDescargaRequest = (ctx) => axios.get('/operacion/d
 export const operacionCrearPlantillaRequest = (ctx, cuerpo) => axios.post('/operacion/descargas/plantillas', cuerpo, { params: params(ctx) })
 export const operacionCambiarPlantillaRequest = (ctx, id, cuerpo) => axios.put(`/operacion/descargas/plantillas/${encodeURIComponent(id)}`, cuerpo, { params: params(ctx) })
 export const operacionQuitarPlantillaRequest = (ctx, id) => axios.post(`/operacion/descargas/plantillas/${encodeURIComponent(id)}/quitar`, {}, { params: params(ctx) })
+// S22-c: Gestiones por completar. fecha: el día; hasta: el último día con pendientes hasta esa fecha; incluir: gestores a conservar.
+export const operacionPorCompletarRequest = (ctx, { fecha, hasta, incluir } = {}) =>
+	axios.get('/operacion/completar', { params: { ...params(ctx), ...(fecha ? { fecha } : {}), ...(hasta ? { hasta } : {}), ...(incluir?.length ? { incluir: incluir.join(',') } : {}) } })

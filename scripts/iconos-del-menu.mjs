@@ -81,6 +81,7 @@ export const NOMBRES = [
 	'PhotoLibraryOutlined',
 	'PinDropTwoTone',
 	'PlaceOutlined',
+	'PlaylistAddCheckOutlined',
 	'PlaylistAddCheck',
 	'Public',
 	'PushPinRounded',

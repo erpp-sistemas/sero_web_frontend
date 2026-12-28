@@ -13,7 +13,7 @@ const ICONO = {
 	advertencia: { Icono: WarningAmberOutlinedIcon, color: colores.aviso },
 }
 
-const RequiereAtencion = ({ alertas, diaInhabil, feriado, checar, onFiltrar, onIncidencias, titulo = 'Requiere tu atención', vacio = 'Todo en orden por ahora' }) => (
+const RequiereAtencion = ({ alertas, diaInhabil, feriado, checar, onFiltrar, onIncidencias, completar, titulo = 'Requiere tu atención', vacio = 'Todo en orden por ahora' }) => (
 	<Box component="section" aria-labelledby="titulo-atencion" sx={{ ...estiloTarjeta, mb: 2, overflow: 'hidden' }}>
 		<Typography id="titulo-atencion" variant="h2" component="h2" sx={{ color: colores.tinta, px: { xs: 2, md: 2.5 }, pt: { xs: 2, md: 2.5 }, pb: 1 }}>
 			{titulo}
@@ -57,6 +57,14 @@ const RequiereAtencion = ({ alertas, diaInhabil, feriado, checar, onFiltrar, onI
 									Justificar o corregir ›
 								</ButtonBase>
 							)}
+							{completar?.(a) && (
+								<ButtonBase
+									onClick={completar(a).abrir}
+									sx={{ color: colores.marino, fontSize: letra.apoyo, fontWeight: 500, px: 1, minHeight: 32, ml: { xs: 4, sm: 0 }, borderRadius: esquinas.control, '&:hover': { bgcolor: colores.accionSuave } }}
+								>
+									{completar(a).texto}
+								</ButtonBase>
+							)}
 							<ButtonBase
 								onClick={() => onFiltrar(a.filtro)}
 								sx={{ color: colores.marino, fontSize: letra.apoyo, fontWeight: 500, px: 1, minHeight: 32, ml: { xs: 4, sm: 0 }, borderRadius: esquinas.control, '&:hover': { bgcolor: colores.accionSuave } }}
@@ -78,6 +86,7 @@ RequiereAtencion.propTypes = {
 	checar: PropTypes.string, // S22-a: "Hoy no es obligatorio checar.", una sola vez
 	onFiltrar: PropTypes.func.isRequired,
 	onIncidencias: PropTypes.func, // S22-b: solo para quien puede ver las incidencias de asistencia
+	completar: PropTypes.func, // S22-c: (alerta) => { texto, abrir } si se arregla en Gestiones por completar
 	titulo: PropTypes.string,
 	vacio: PropTypes.string,
 }

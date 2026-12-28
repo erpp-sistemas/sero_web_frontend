@@ -9,7 +9,7 @@ import { colores, letra } from '../../../tema/nombres'
 import { celda, fecha, nombrePeriodo, numero, pct, plural, tnum } from './comun'
 import PanelLateral from './PanelLateral'
 import { Accion, Pill } from './piezas'
-import EnlaceFicha from '../../../components/cuenta/EnlaceFicha'
+import TablaVisitas from '../../../components/visitas/TablaVisitas'
 
 const QUE = {
 	incompletas: { titulo: 'Visitas incompletas', campo: 'incompletas', estado: 'incompleta', columna: 'Incompletas', chip: 'Incompletas' },
@@ -103,25 +103,13 @@ const Dia = ({ d, q, todos, onTodos }) => {
 				</Box>
 			)}
 			{lista.length === 0 ? <Typography sx={{ color: colores.texto2 }}>Ninguna.</Typography> : (
-				<Table size="small" aria-label="Visitas" sx={tabla}>
-					<TableHead><TableRow><TableCell sx={{ width: 64 }}>Hora</TableCell><TableCell>Cuenta</TableCell><TableCell>Cómo quedó</TableCell></TableRow></TableHead>
-					<TableBody>
-						{lista.map((v, i) => (
-							<TableRow key={`${v.hora}-${v.cuenta}-${i}`}>
-								<TableCell sx={tnum}>{v.hora}</TableCell>
-								<TableCell sx={{ overflowWrap: 'anywhere' }}>
-									<Box component="span" sx={{ fontWeight: 500, color: colores.tinta, ...tnum }}>{v.cuenta}</Box>
-									<EnlaceFicha cuenta={v.cuenta} sx={{ ml: 1 }} />
-									<Typography sx={{ fontSize: letra.nota, color: colores.texto2 }}>{[v.estatus, v.tarea].filter(Boolean).join(' · ')}</Typography>
-								</TableCell>
-								<TableCell>
-									<Box component="span" sx={{ color: v.estado === 'incompleta' ? colores.error : colores.tinta }}>{ESTADO[v.estado] ?? v.estado}</Box>
-									{v.falta.length > 0 && <Typography sx={{ fontSize: letra.nota, color: colores.texto2 }}>Falta: {v.falta.join(' y ')}</Typography>}
-								</TableCell>
-							</TableRow>
-						))}
-					</TableBody>
-				</Table>
+				<TablaVisitas etiqueta="Visitas" filas={lista.map((v, i) => ({ ...v, clave: `${v.hora}-${v.cuenta}-${i}` }))}
+					como={(v) => (
+						<>
+							<Box component="span" sx={{ color: v.estado === 'incompleta' ? colores.error : colores.tinta }}>{ESTADO[v.estado] ?? v.estado}</Box>
+							{v.falta.length > 0 && <Typography sx={{ fontSize: letra.nota, color: colores.texto2 }}>Falta: {v.falta.join(' y ')}</Typography>}
+						</>
+					)} />
 			)}
 		</>
 	)
@@ -158,8 +146,10 @@ const PanelVisitas = ({ que, idGestor, dia, todos, ctx, clave, periodo, onCambia
 			{parte.data && (
 				<Box sx={{ mt: 2 }}>
 					{nivel === 'lista' && que === 'esperan' && <Typography sx={{ fontSize: letra.apoyo, color: colores.texto3 }}>El gestor todavía no las sube desde su teléfono. No cuentan como incompletas hasta el día siguiente.</Typography>}
-					{nivel === 'dia' && enlaces.dia && <Accion onClick={() => enlaces.dia({ id_usuario: idGestor, id_proceso: proceso }, dia)} sx={{ mx: 0 }}>Ver fotos, mapa y corregir en Operación ›</Accion>}
+					{nivel === 'dia' && enlaces.completar && que !== 'esperan' && <Accion onClick={() => enlaces.completar({ id_usuario: idGestor, id_proceso: proceso }, dia)} sx={{ mx: 0 }}>Completar estas visitas ›</Accion>}
+					{nivel === 'dia' && enlaces.dia && <Accion onClick={() => enlaces.dia({ id_usuario: idGestor, id_proceso: proceso }, dia)} sx={{ mx: 0 }}>Ver fotos y mapa de ese día ›</Accion>}
 					{nivel === 'gestor' && enlaces.gestor && <Accion onClick={() => enlaces.gestor({ id_usuario: idGestor, id_proceso: proceso })} sx={{ mx: 0 }}>Ver su desempeño completo ›</Accion>}
+					{nivel === 'lista' && que === 'incompletas' && enlaces.completarPeriodo && <Accion onClick={() => enlaces.completarPeriodo()} sx={{ mx: 0 }}>Completar visitas ›</Accion>}
 					{nivel === 'lista' && que === 'incompletas' && enlaces.desempeno && <Accion onClick={() => enlaces.desempeno('incompletas')} sx={{ mx: 0 }}>Abrir en Desempeño ›</Accion>}
 					{nivel === 'lista' && que === 'esperan' && enlaces.hoyEnCampo && <Accion onClick={() => enlaces.hoyEnCampo()} sx={{ mx: 0 }}>Abrir Hoy en campo ›</Accion>}
 				</Box>

@@ -5,8 +5,8 @@
 // vienen aparte del SP oficial (tarda) y se muestran "Calculando…" mientras tanto. Permiso operacion.read.
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import PropTypes from 'prop-types'
-import { useNavigate, useSearchParams } from 'react-router-dom'
-import { Alert, Box, Button, ButtonBase, Skeleton, Table, TableBody, TableCell, TableContainer, TableHead, TableRow, TextField, Tooltip, Typography } from '@mui/material'
+import { Link as RouterLink, useNavigate, useSearchParams } from 'react-router-dom'
+import { Alert, Box, Button, ButtonBase, Skeleton, Table, TableBody, TableCell, TableContainer, TableHead, TableRow, TextField, Tooltip, Typography, Link } from '@mui/material'
 import FileDownloadOutlinedIcon from '@mui/icons-material/FileDownloadOutlined'
 import ErrorOutlineIcon from '@mui/icons-material/ErrorOutline'
 import LockOutlinedIcon from '@mui/icons-material/LockOutlined'
@@ -300,7 +300,7 @@ const Desempeno = () => {
 	else if (d.gestores.length === 0) {
 		contenido = <EstadoPantalla icono={GroupsOutlinedIcon} titulo="Sin gestiones en este periodo" descripcion="Nadie está asignado a este proceso ni registró visitas en esas fechas. Prueba con otro periodo." />
 	} else {
-		contenido = <Contenido d={d} pagos={p} dias={dias} pagosDe={pagosDe} incidenciasDe={incidenciasDe} desde={desde} hasta={hasta} verGestor={verGestor} verTodos={verTodos} setVerTodos={setVerTodos} soloIncompletas={soloIncompletas} onIncompletas={filtrarIncompletas} />
+		contenido = <Contenido d={d} pagos={p} dias={dias} pagosDe={pagosDe} incidenciasDe={incidenciasDe} desde={desde} hasta={hasta} verGestor={verGestor} verTodos={verTodos} setVerTodos={setVerTodos} soloIncompletas={soloIncompletas} onIncompletas={filtrarIncompletas} puedeCompletar={puede('operacion_completar', 'read')} />
 	}
 
 	return (
@@ -337,7 +337,7 @@ Checadas.propTypes = { gestor: PropTypes.object.isRequired, lista: PropTypes.arr
 // S22-b: las que todavía hay que aclarar (sin las justificadas, las que esperan aprobación ni las de un aviso del día).
 const porRevisar = (lista = []) => lista.filter((x) => x.estado === 'por_revisar').length
 
-const Contenido = ({ d, pagos, dias, pagosDe, incidenciasDe, desde, hasta, verGestor, verTodos, setVerTodos, soloIncompletas, onIncompletas }) => {
+const Contenido = ({ d, pagos, dias, pagosDe, incidenciasDe, desde, hasta, verGestor, verTodos, setVerTodos, soloIncompletas, onIncompletas, puedeCompletar }) => {
 	const [panel, setPanel] = useState(null)
 	const i = d.indicadores
 	const exige = d.checar.obligatorio !== 'nada' // S22-a: si en todo el periodo no era obligatorio checar, solo se informa
@@ -386,11 +386,16 @@ const Contenido = ({ d, pagos, dias, pagosDe, incidenciasDe, desde, hasta, verGe
 					valor={pctTexto(i.pct_completas)}
 					etiqueta="Visitas completas"
 					detalle={
-						<Tooltip title="Predio localizado: fachada, evidencia y ubicación. Otro estatus: evidencia y ubicación.">
-							<span>
-								{numero(i.completas)} completas · {numero(i.incompletas)} incompletas{i.por_sincronizar ? ` · ${numero(i.por_sincronizar)} esperan fotos` : ''}
-							</span>
-						</Tooltip>
+						<>
+							<Tooltip title="Predio localizado: fachada, evidencia y ubicación. Otro estatus: evidencia y ubicación.">
+								<span>
+									{numero(i.completas)} completas · {numero(i.incompletas)} incompletas{i.por_sincronizar ? ` · ${numero(i.por_sincronizar)} esperan fotos` : ''}
+								</span>
+							</Tooltip>
+							{i.incompletas > 0 && puedeCompletar && (
+								<Link component={RouterLink} to={`/operacion/completar?hasta=${hasta}`} underline="hover" sx={{ display: 'block', mt: 0.5, fontWeight: 500 }}>Completar visitas ›</Link>
+							)}
+						</>
 					}
 				/>
 				<Cifra valor={numero(i.localizados)} etiqueta="Predios localizados" detalle={`${numero(i.no_localizados)} no localizados · ${numero(i.domicilios_verificados)} domicilios verificados`} />
@@ -619,6 +624,7 @@ const Contenido = ({ d, pagos, dias, pagosDe, incidenciasDe, desde, hasta, verGe
 	)
 }
 Contenido.propTypes = {
+	puedeCompletar: PropTypes.bool,
 	d: PropTypes.object.isRequired,
 	pagos: PropTypes.object,
 	dias: PropTypes.object.isRequired,

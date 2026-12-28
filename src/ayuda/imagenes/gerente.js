@@ -1,7 +1,7 @@
 // Generado por `npm run ayuda:imagenes -- gerente`. No se edita a mano.
 // codigo: huella de la pantalla cuando se tomaron; chrome: con qué versión.
 export default {
-	codigo: '82bce8582a365e68',
+	codigo: '39a47aff4957fd52',
 	chrome: '159.0.8154.113',
 	imagenes: {
 		'gerente-semaforo': { ancho: 638, alto: 805, v: '0fb7c822' },

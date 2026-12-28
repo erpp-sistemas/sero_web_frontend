@@ -1,7 +1,7 @@
 // Generado por `npm run ayuda:imagenes -- asignacion`. No se edita a mano.
 // codigo: huella de la pantalla cuando se tomaron; chrome: con qué versión.
 export default {
-	codigo: '426858a0384007ae',
+	codigo: '89eee7985bb05976',
 	chrome: '159.0.8154.113',
 	imagenes: {
 		'asignar-lista': { ancho: 672, alto: 614, v: '65da22e1' },
