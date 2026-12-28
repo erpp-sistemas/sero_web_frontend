@@ -20,7 +20,7 @@ export const NOVEDADES = [
 	{
 		clave: 'ayuda-direccion', modulo: 'direccion', fecha: '2026-12-26', antes: 'recientes',
 		titulo: 'El Tablero de Dirección ya tiene ayuda',
-		texto: 'Toca ? en ese tablero: las cifras, los focos rojos y si conviene más gente.',
+		texto: 'Toca ? en ese tablero: las cifras, qué hay que resolver y si conviene más gente.',
 	},
 ]
 

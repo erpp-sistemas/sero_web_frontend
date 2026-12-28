@@ -33,10 +33,11 @@ export const tareasDe = ({ resumen, gente, territorio, evidencia, enlaces, abrir
 	if (gente) {
 		const g = gente.gestores.filter((x) => x.grupo === 'atencion')
 		if (g.length) {
+			const resto = g.length > 2 ? ` Y ${numero(g.length - 2)} más.` : ''
 			t.push({
 				clave: 'gente',
 				titulo: `Habla con ${plural(g.length, 'gestor', 'gestores')}`,
-				detalle: `${g.slice(0, 2).map((x) => `${x.nombre}: ${x.atencion[0].charAt(0).toLowerCase()}${x.atencion[0].slice(1)}`).join('. ')}.${g.length > 2 ? ` Y ${numero(g.length - 2)} más.` : ''}`,
+				detalle: `${g.slice(0, 2).map((x) => `${x.nombre}: ${x.atencion[0].charAt(0).toLowerCase()}${x.atencion[0].slice(1)}`).join('. ')}.${resto}`,
 				acciones: [{ texto: 'Ver quiénes y por qué', hacer: () => verGente('atencion') }],
 			})
 		}

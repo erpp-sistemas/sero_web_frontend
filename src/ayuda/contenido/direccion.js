@@ -15,9 +15,9 @@ export default {
 	recorrido: [
 		{ marca: 'direccion-cifras', titulo: 'Las cifras principales', texto: 'La cartera es la de hoy; el adeudo, el del último corte.' },
 		{ marca: 'direccion-comision', permiso: 'tablero_comision.read', titulo: 'Comisión estimada', texto: 'Sale del porcentaje capturado en cada plaza. Sin captura no hay cifra.' },
-		{ marca: 'direccion-focos', titulo: 'Focos rojos', texto: 'Lo que hoy cuesta dinero en cada plaza, lo más urgente primero.' },
-		{ marca: 'direccion-plazas', titulo: 'Comparar plazas', texto: 'Cada plaza en su renglón, con su semáforo.', conPermiso: { permiso: 'tablero_gerente.read', texto: 'Cada plaza con su semáforo. Toca su nombre para abrir su Tablero de Gerente.' } },
-		{ marca: 'direccion-mas-gente', titulo: '¿Conviene más gente?', texto: 'La cuenta completa y la conclusión, en palabras.' },
+		{ marca: 'direccion-focos', titulo: 'Qué hay que resolver', texto: 'Lo que hoy cuesta dinero en cada plaza, lo más urgente primero.' },
+		{ marca: 'direccion-plazas', titulo: 'Comparar plazas', texto: 'Cada plaza en su renglón. En “Ver detalle” sale su semáforo.', conPermiso: { permiso: 'tablero_gerente.read', texto: 'Toca el nombre de una plaza para abrir su Tablero de Gerente. En “Ver detalle” sale su semáforo.' } },
+		{ marca: 'direccion-mas-gente', titulo: '¿Conviene más gente?', texto: 'La respuesta en una frase. La cuenta está en “¿Cómo se calcula?”.' },
 	],
 	tareas: [
 		{
@@ -56,16 +56,29 @@ export default {
 		{
 			clave: 'mas-gente',
 			titulo: 'Entender “¿Conviene más gente?”',
-			donde: [{ marca: 'direccion-mas-gente', texto: 'La cuenta está aquí.' }],
+			donde: [{ marca: 'direccion-mas-gente', texto: 'La respuesta está aquí.' }],
 			preguntas: ['conviene contratar gestores', 'cuántos gestores hacen falta', 'falta gente', 'más gestores'],
 			pasos: [
+				'Primero está la respuesta: cuántos gestores faltan, o que no falta gente. Debajo, lo mismo con las otras opciones de días.',
+				'Para ver la cuenta, toca “¿Cómo se calcula?”.',
 				'Calcula cuántas visitas al día hacen falta para que ninguna cuenta pase los días elegidos sin visita.',
 				'Las divide entre las que hace un gestor al día: esos son los gestores que hacen falta.',
 				'Los compara con los que salieron, en promedio, por día hábil.',
-				'La conclusión lo dice en palabras. Arriba está la respuesta con cada opción de días.',
 			],
 			cuidado: 'Se calcula con lo del periodo: con pocos días de visitas, tómala con reserva.',
-			imagenes: [{ nombre: 'direccion-mas-gente', alt: 'La cuenta de una plaza, con sus tres pasos y la conclusión señalada.' }],
+			imagenes: [{ nombre: 'direccion-mas-gente', alt: 'La respuesta de una plaza y la cuenta abierta en “¿Cómo se calcula?”, que está señalado.' }],
+		},
+		{
+			clave: 'detalle-plaza',
+			titulo: 'Comparar las plazas',
+			donde: [{ marca: 'direccion-plazas', texto: 'Las plazas están aquí.' }],
+			preguntas: ['comparar plazas', 'detalle de una plaza', 'semáforo de una plaza', 'qué tan al día está'],
+			pasos: [
+				'Cada plaza tiene sus pagos válidos, qué tan al día está y cuántos asuntos tiene por resolver.',
+				'“Qué tan al día está” dice cuántas cuentas, si pagan hoy, tendrían un pago válido.',
+				'Toca “Ver detalle” para ver sus gestores, su semáforo y cómo le fue contra el periodo anterior.',
+			],
+			imagenes: [{ nombre: 'direccion-detalle', alt: 'La comparación de plazas con el detalle de una abierto. Está señalado “Ocultar detalle”.' }],
 		},
 		{
 			clave: 'ir-plaza',
@@ -73,16 +86,16 @@ export default {
 			permiso: 'tablero_gerente.read',
 			donde: [
 				{ marca: 'direccion-plazas', texto: 'Toca el nombre de la plaza.' },
-				{ marca: 'direccion-focos', texto: 'O toca uno de sus focos rojos.' },
+				{ marca: 'direccion-focos', texto: 'O toca uno de sus asuntos por resolver.' },
 			],
-			preguntas: ['ver el tablero de una plaza', 'abrir el tablero de gerente', 'volver a dirección', 'detalle de una plaza'],
+			preguntas: ['ver el tablero de una plaza', 'abrir el tablero de gerente', 'volver a dirección', 'abrir una plaza'],
 			pasos: [
-				'Toca el nombre de la plaza, o uno de sus focos rojos para ir directo a esa sección.',
+				'Toca el nombre de la plaza, o uno de sus asuntos en “Qué hay que resolver” para ir directo a esa sección.',
 				'Se abre su Tablero de Gerente con el mismo periodo y los mismos días.',
 				'Para volver, toca ‹ Volver al Tablero de Dirección, arriba, o Atrás del navegador.',
 			],
 			cuidado: 'Solo se abren las plazas que tienes asignadas.',
-			imagenes: [{ nombre: 'direccion-plaza', alt: 'Los focos rojos de una plaza, con uno señalado.' }, { nombre: 'direccion-plaza-nombre', alt: 'La comparación de plazas, con el nombre de una plaza señalado.' }],
+			imagenes: [{ nombre: 'direccion-plaza', alt: 'La lista “Qué hay que resolver” de una plaza, con un asunto señalado.' }, { nombre: 'direccion-plaza-nombre', alt: 'La comparación de plazas, con el nombre de una plaza señalado.' }],
 		},
 	],
 }

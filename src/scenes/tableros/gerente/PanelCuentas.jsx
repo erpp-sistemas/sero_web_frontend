@@ -54,22 +54,22 @@ const PanelCuentas = ({ filtro, pagina, onPagina, ctx, clave, d, onFiltro, onCer
 
 	return (
 		<PanelLateral titulo={filtro.colonia ?? deQue} onCerrar={onCerrar} contenido={contenido}
-			subtitulo={`${filtro.colonia && filtro.color ? `${deQue} · ` : ''}${pasada ? `al ${fecha(d.fecha)} · ` : ''}${l ? (l.error ? '' : plural(l.total, 'cuenta', 'cuentas')) : 'Cargando…'}`}>
+			subtitulo={[filtro.colonia && filtro.color && deQue, pasada && `al ${fecha(d.fecha)}`, l ? !l.error && plural(l.total, 'cuenta', 'cuentas') : 'Cargando…'].filter(Boolean).join(', ')}>
 			<>
 				{colonia && (
 					<Typography sx={{ fontSize: letra.apoyo, color: colores.texto2, mb: 1.5, ...tnum }}>
-						{numero(colonia.visitadas)} de {plural(colonia.cuentas, 'cuenta visitada', 'cuentas visitadas')} en el periodo ({pct(pctDe(colonia.visitadas, colonia.cuentas))})
-						{colonia.pagos_validos > 0 && ` · ${plural(colonia.pagos_validos, 'pago válido', 'pagos válidos')}${d.ve_dinero ? ` por ${pesos(colonia.monto_valido)}` : ''}`}
-						{d.adeudo?.mes && ` · adeudo ${pesos(colonia.adeudo)}`}
-						{colonia.sin_posicion > 0 && ` · ${numero(colonia.sin_posicion)} sin posición`}
+						{numero(colonia.visitadas)} de {plural(colonia.cuentas, 'cuenta visitada', 'cuentas visitadas')} en el periodo ({pct(pctDe(colonia.visitadas, colonia.cuentas))}).
+						{colonia.pagos_validos > 0 && ` ${plural(colonia.pagos_validos, 'pago válido', 'pagos válidos')}${d.ve_dinero ? ` por ${pesos(colonia.monto_valido)}` : ''}.`}
+						{d.adeudo?.mes && ` Adeudo de ${pesos(colonia.adeudo)}.`}
+						{colonia.sin_posicion > 0 && ` ${numero(colonia.sin_posicion)} sin posición en el mapa.`}
 						{colonia.sin_posicion > 0 && enlaces.posiciones && <> <Accion onClick={() => enlaces.posiciones('sin_posicion', { colonia: colonia.colonia })} sx={{ minHeight: 24, mx: 0 }}>Corregir ›</Accion></>}
 					</Typography>
 				)}
 				{base && filtro.colonia && (
 					<Box role="group" aria-label="Color de las cuentas" sx={{ display: 'flex', flexWrap: 'wrap', gap: 1, mb: 1.5 }}>
-						<Pill activo={!filtro.color} onClick={() => onFiltro({ colonia: filtro.colonia })}>Todas · {numero(base.cuentas)}</Pill>
+						<Pill activo={!filtro.color} onClick={() => onFiltro({ colonia: filtro.colonia })}>Todas ({numero(base.cuentas)})</Pill>
 						{ORDEN_SEMAFORO.filter((k) => base[k] || filtro.color === k).map((k) => (
-							<Pill key={k} activo={filtro.color === k} onClick={() => onFiltro({ colonia: filtro.colonia, color: k })}><Punto color={k} lado={8} />{SEMAFORO[k].texto} · {numero(base[k])}</Pill>
+							<Pill key={k} activo={filtro.color === k} onClick={() => onFiltro({ colonia: filtro.colonia, color: k })}><Punto color={k} lado={8} />{SEMAFORO[k].texto} ({numero(base[k])})</Pill>
 						))}
 					</Box>
 				)}
@@ -101,7 +101,7 @@ const PanelCuentas = ({ filtro, pagina, onPagina, ctx, clave, d, onFiltro, onCer
 												</TableCell>
 												<TableCell>
 													<Box component="span" sx={{ display: 'inline-flex', alignItems: 'center', gap: 0.75, color: colores.tinta }}><Punto color={c.color} lado={8} />{SEMAFORO[c.color].texto}</Box>
-													{c.ultima_visita && <Typography sx={{ fontSize: letra.nota, color: colores.texto2, ...tnum }}>{fecha(c.ultima_visita)}{lugar(c) && ` · ${lugar(c)}`}</Typography>}
+													{c.ultima_visita && <Typography sx={{ fontSize: letra.nota, color: colores.texto2, ...tnum }}>{fecha(c.ultima_visita)}{lugar(c) && `, ${lugar(c)}`}</Typography>}
 													{c.gestor && <Typography sx={{ fontSize: letra.nota, color: colores.texto3 }}>{c.gestor}</Typography>}
 													{c.asignada_a && <Typography sx={{ fontSize: letra.nota, color: colores.texto3 }}>Asignada a {c.asignada_a}</Typography>}
 												</TableCell>
@@ -127,7 +127,7 @@ export const DescargaGrande = ({ grande }) => {
 	if (!grande.enCurso) return <Alert severity="error" sx={{ mt: 1.5 }} onClose={grande.quitar}>No se pudo preparar “{d.que}”. {d.error}</Alert>
 	return (
 		<Box role="status" sx={{ mt: 1.5, maxWidth: 420 }}>
-			<Typography sx={{ fontSize: letra.apoyo, color: colores.texto2, ...tnum }}>{d.estado === 'en_cola' ? 'En espera' : `Preparando… ${d.avance ?? 0}%`} · {d.que}</Typography>
+			<Typography sx={{ fontSize: letra.apoyo, color: colores.texto2, ...tnum }}>{d.estado === 'en_cola' ? `En espera: ${d.que}` : `Preparando ${d.que}: ${d.avance ?? 0}%`}</Typography>
 			<LinearProgress variant={d.avance ? 'determinate' : 'indeterminate'} value={d.avance ?? 0} aria-label="Avance de la descarga" sx={{ mt: 0.5 }} />
 		</Box>
 	)

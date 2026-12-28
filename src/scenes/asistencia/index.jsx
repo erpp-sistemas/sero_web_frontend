@@ -126,10 +126,10 @@ const Asistencia = () => {
 			<Box sx={{ display: 'grid', gridTemplateColumns: { xs: '1fr 1fr', md: 'repeat(4, 1fr)' }, gap: 2, mb: 2 }}>
 				{!d ? [1, 2, 3, 4].map((n) => <Skeleton key={n} variant="rounded" height={118} />) : (
 					<>
-						<Cifra valor={numero(d.totales.personas)} etiqueta={d.ve_todas ? 'Personas' : 'Personas de tu equipo'} detalle={`${numero(d.totales.dias)} días con registro entre todas`} />
+						<Cifra valor={numero(d.totales.personas)} etiqueta={`${d.totales.personas === 1 ? 'Persona' : 'Personas'}${d.ve_todas ? '' : ' de tu equipo'}`} detalle={d.totales.dias === 1 ? '1 día con registro' : `${numero(d.totales.dias)} días con registro entre todas`} />
 						<Cifra valor={horas(d.totales.minutos)} etiqueta="Horas registradas" detalle="Solo días con entrada y salida" />
-						<Cifra valor={numero(d.totales.sin_salida)} etiqueta="Días sin entrada o salida" detalle={`No suman horas${enLosQueDebia({ checar: d.checar, por_atender: d.totales.por_atender }, 'sin_salida')}`} />
-						<Cifra valor={numero(d.totales.sin_registro)} etiqueta="Días sin registro" detalle={`Sin contar feriados ni descansos${enLosQueDebia({ checar: d.checar, por_atender: d.totales.por_atender }, 'sin_registro')}`} />
+						<Cifra valor={numero(d.totales.sin_salida)} etiqueta={d.totales.sin_salida === 1 ? 'Día sin entrada o salida' : 'Días sin entrada o salida'} detalle={`No suman horas${enLosQueDebia({ checar: d.checar, por_atender: d.totales.por_atender }, 'sin_salida')}`} />
+						<Cifra valor={numero(d.totales.sin_registro)} etiqueta={d.totales.sin_registro === 1 ? 'Día sin registro' : 'Días sin registro'} detalle={`Sin contar feriados ni descansos${enLosQueDebia({ checar: d.checar, por_atender: d.totales.por_atender }, 'sin_registro')}`} />
 					</>
 				)}
 			</Box>

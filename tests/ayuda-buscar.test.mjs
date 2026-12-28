@@ -100,6 +100,7 @@ test('S21-d: preguntas del Inicio y los tableros, como las escribe una persona',
 		'direccion/mas-gente': ['conviene mas gente', 'necesito mas gestores'],
 		'direccion/ir-plaza': ['como regreso a direccion', 'como veo una plaza'],
 		'direccion/cifras': ['que es la recaudacion reportada'],
+		'direccion/detalle-plaza': ['como comparo las plazas', 'semaforo de una plaza'],
 	}
 	for (const [esperada, preguntas] of Object.entries(banco)) {
 		for (const p of preguntas) {
@@ -110,7 +111,7 @@ test('S21-d: preguntas del Inicio y los tableros, como las escribe una persona',
 })
 test('S21-d: sin permiso no salen sus respuestas; lo ajeno sigue sin contestar', () => {
 	const sin = indiceDe(MODULOS, CONTENIDOS, con('tablero_direccion.read'))
-	assert.deepEqual(sin.map((x) => x.tarea), ['cifras', 'mas-gente'], 'sin comisión ni Tablero de Gerente')
+	assert.deepEqual(sin.map((x) => x.tarea), ['cifras', 'mas-gente', 'detalle-plaza'], 'sin comisión ni Tablero de Gerente')
 	for (const t of ['como borro una foto', 'como cambio mi contraseña', 'como subo fotos', 'usuarios', 'hoy en campo', 'fotos', 'inventario', 'asistencia', '101-1-16', 'como']) {
 		assert.deepEqual(buscarAyuda(completo, t), [], t)
 	}

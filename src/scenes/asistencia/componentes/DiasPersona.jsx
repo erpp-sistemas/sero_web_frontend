@@ -61,10 +61,10 @@ const DiasPersona = ({ periodo, onPeriodo, pedirPersona, pedirDia, pedirCorrecci
 				<>
 					{d && (
 						<Box sx={{ display: 'grid', gridTemplateColumns: { xs: '1fr 1fr', md: 'repeat(4, 1fr)' }, gap: 2, mb: 2 }}>
-							<Cifra valor={numero(d.persona.resumen.dias)} etiqueta="Días con registro" detalle="Con entrada o salida" />
-							<Cifra valor={horas(d.persona.resumen.minutos)} etiqueta="Horas registradas" detalle={`De ${numero(d.persona.resumen.dias_con_horas)} días con entrada y salida`} />
-							<Cifra valor={numero(d.persona.resumen.sin_salida)} etiqueta="Días sin entrada o salida" detalle={`No suman horas${enLosQueDebia(d, 'sin_salida')}`} />
-							<Cifra valor={numero(d.persona.resumen.sin_registro)} etiqueta="Días sin registro" detalle={`Sin contar descansos ni feriados${enLosQueDebia(d, 'sin_registro')}`} />
+							<Cifra valor={numero(d.persona.resumen.dias)} etiqueta={d.persona.resumen.dias === 1 ? 'Día con registro' : 'Días con registro'} detalle="Con entrada o salida" />
+							<Cifra valor={horas(d.persona.resumen.minutos)} etiqueta="Horas registradas" detalle={d.persona.resumen.dias_con_horas === 1 ? 'De 1 día con entrada y salida' : `De ${numero(d.persona.resumen.dias_con_horas)} días con entrada y salida`} />
+							<Cifra valor={numero(d.persona.resumen.sin_salida)} etiqueta={d.persona.resumen.sin_salida === 1 ? 'Día sin entrada o salida' : 'Días sin entrada o salida'} detalle={`No suman horas${enLosQueDebia(d, 'sin_salida')}`} />
+							<Cifra valor={numero(d.persona.resumen.sin_registro)} etiqueta={d.persona.resumen.sin_registro === 1 ? 'Día sin registro' : 'Días sin registro'} detalle={`Sin contar descansos ni feriados${enLosQueDebia(d, 'sin_registro')}`} />
 						</Box>
 					)}
 					<Tarjeta id="titulo-dias" titulo="Día por día" sx={{ mb: 2 }}

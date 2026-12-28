@@ -50,7 +50,7 @@ const Cambia = ({ v, grupo, plaza }) => {
 					{unas(e.incidencias_al_dia) > 0
 						? `Si checan como en ${MESES[Number(e.mes.slice(5, 7)) - 1]}, saldrían unas ${unas(e.incidencias_al_dia)} checadas por revisar cada día${partes.length ? `: ${partes.join(', ')}` : ''}.`
 						: `Si checan como en ${MESES[Number(e.mes.slice(5, 7)) - 1]}, casi no habría checadas por revisar.`}
-					{unas(e.sin_nada) > 0 && ` Aparte, unas ${unas(e.sin_nada)} personas al día no checaron${grupo.grupo === 'oficina' ? '' : ' ni hicieron visitas'}.`}
+					{unas(e.sin_nada) > 0 && ` Aparte, ${unas(e.sin_nada) === 1 ? 'una persona al día no checó' : `unas ${unas(e.sin_nada)} personas al día no checaron`}${grupo.grupo === 'oficina' ? '' : unas(e.sin_nada) === 1 ? ' ni hizo visitas' : ' ni hicieron visitas'}.`}
 				</Typography>
 			)}
 			{!e && v.cambia.some((t) => t.despues) && v.personas > 0 && (

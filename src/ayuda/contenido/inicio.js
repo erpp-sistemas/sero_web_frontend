@@ -68,7 +68,7 @@ export default {
 				{ marca: 'inicio-bloques', texto: 'Con estos botones cambias de bloque.' },
 				{ marca: 'inicio-dia', texto: 'Es esta tarjeta.' },
 			],
-			preguntas: ['cambiar tu día', 'ver mi gente hoy', 'ver el resumen de hoy', 'focos rojos en el inicio'],
+			preguntas: ['cambiar tu día', 'ver mi gente hoy', 'ver el resumen de hoy', 'qué hay que resolver en el inicio', 'focos rojos en el inicio'],
 			pasos: [
 				'“Tu día” resume lo de hoy. Solo trae los bloques que alcanzan tus permisos.',
 				'Si tienes más de uno, cámbialo con los botones de arriba, como “Dirección” o “Gerente”.',

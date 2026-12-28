@@ -46,7 +46,7 @@ const PorGestor = ({ d, q, abrir }) => {
 					<TableRow key={g.id_usuario} hover>
 						<TableCell><Accion onClick={() => abrir(g.id_usuario)} sx={{ minHeight: 24 }}>{g.nombre}</Accion></TableCell>
 						<TableCell sx={{ ...celda, fontWeight: 500 }}>{numero(g[q.campo])}</TableCell>
-						{incompletas && <TableCell sx={{ color: colores.texto2, ...tnum }}>{[[g.sin_evidencia, 'sin evidencia'], [g.sin_fachada, 'sin fachada'], [g.sin_ubicacion, 'sin ubicación']].filter(([n]) => n > 0).map(([n, t]) => `${numero(n)} ${t}`).join(' · ')}</TableCell>}
+						{incompletas && <TableCell sx={{ color: colores.texto2, ...tnum }}>{[[g.sin_evidencia, 'sin evidencia'], [g.sin_fachada, 'sin fachada'], [g.sin_ubicacion, 'sin ubicación']].filter(([n]) => n > 0).map(([n, t]) => `${numero(n)} ${t}`).join(', ')}</TableCell>}
 						<TableCell sx={celda}>{incompletas ? pct(g.pct_completas) : numero(g.visitas)}</TableCell>
 					</TableRow>
 				))}
@@ -63,8 +63,8 @@ const Dias = ({ d, q, todos, onTodos, abrir }) => {
 		<>
 			{q && (
 				<Box role="group" aria-label="Qué días" sx={{ display: 'flex', flexWrap: 'wrap', gap: 1, mb: 1.5 }}>
-					<Pill activo={!todos} onClick={() => onTodos(false)}>Con {q.columna.toLowerCase()} · {numero(con.length)}</Pill>
-					<Pill activo={todos} onClick={() => onTodos(true)}>Todos sus días · {numero(d.dias.length)}</Pill>
+					<Pill activo={!todos} onClick={() => onTodos(false)}>Con {q.columna.toLowerCase()} ({numero(con.length)})</Pill>
+					<Pill activo={todos} onClick={() => onTodos(true)}>Todos sus días ({numero(d.dias.length)})</Pill>
 				</Box>
 			)}
 			{lista.length === 0 ? <Typography sx={{ color: colores.texto2 }}>{d.dias.length ? 'Ningún día con esto.' : 'Sin visitas en el periodo.'}</Typography> : (
@@ -75,7 +75,7 @@ const Dias = ({ d, q, todos, onTodos, abrir }) => {
 							<TableRow key={x.fecha} hover>
 								<TableCell>
 									<Accion onClick={() => abrir(x.fecha)} sx={{ minHeight: 24 }} aria-label={`Ver las visitas del ${fecha(x.fecha)}`}>{fecha(x.fecha)}</Accion>
-									<Typography sx={{ fontSize: letra.nota, color: colores.texto3, ...tnum }}>{x.primera} a {x.ultima}{x.huecos > 0 && ` · ${plural(x.huecos, 'vez', 'veces')} más de 45 min sin registrar`}</Typography>
+									<Typography sx={{ fontSize: letra.nota, color: colores.texto3, ...tnum }}>{x.primera} a {x.ultima}{x.huecos > 0 && `. ${plural(x.huecos, 'vez', 'veces')} pasaron más de 45 minutos sin registrar.`}</Typography>
 								</TableCell>
 								<TableCell sx={celda}>{numero(x.visitas)}</TableCell>
 								<TableCell sx={celda}>{numero(x.completas)}</TableCell>
@@ -98,8 +98,8 @@ const Dia = ({ d, q, todos, onTodos }) => {
 		<>
 			{q && (
 				<Box role="group" aria-label="Qué visitas" sx={{ display: 'flex', flexWrap: 'wrap', gap: 1, mb: 1.5 }}>
-					<Pill activo={!todos} onClick={() => onTodos(false)}>{q.chip} · {numero(con.length)}</Pill>
-					<Pill activo={todos} onClick={() => onTodos(true)}>Todas · {numero(d.visitas.length)}</Pill>
+					<Pill activo={!todos} onClick={() => onTodos(false)}>{q.chip} ({numero(con.length)})</Pill>
+					<Pill activo={todos} onClick={() => onTodos(true)}>Todas ({numero(d.visitas.length)})</Pill>
 				</Box>
 			)}
 			{lista.length === 0 ? <Typography sx={{ color: colores.texto2 }}>Ninguna.</Typography> : (
@@ -131,8 +131,8 @@ const PanelVisitas = ({ que, idGestor, dia, todos, ctx, clave, periodo, onCambia
 	const suma = q && porGestor.data ? porGestor.data.gestores.reduce((s, g) => s + g[q.campo], 0) : null
 	const conCuantos = q && porGestor.data ? porGestor.data.gestores.filter((g) => g[q.campo] > 0).length : 0
 	const encabezado = {
-		lista: { titulo: q?.titulo ?? 'Visitas', subtitulo: porGestor.data ? `${numero(suma)} de ${plural(conCuantos, 'gestor', 'gestores')} · ${deQuePeriodo}` : deQuePeriodo },
-		gestor: { titulo: nombre, subtitulo: q ? `${q.titulo} · ${deQuePeriodo}` : deQuePeriodo, atras: q ? { texto: 'Todos los gestores', hacer: () => onCambiar({ gestor: '', dia: '', todos: '' }) } : null },
+		lista: { titulo: q?.titulo ?? 'Visitas', subtitulo: porGestor.data ? `${plural(suma, 'visita', 'visitas')} de ${plural(conCuantos, 'gestor', 'gestores')}, ${deQuePeriodo}` : deQuePeriodo },
+		gestor: { titulo: nombre, subtitulo: q ? `${q.titulo}, ${deQuePeriodo}` : deQuePeriodo, atras: q ? { texto: 'Todos los gestores', hacer: () => onCambiar({ gestor: '', dia: '', todos: '' }) } : null },
 		dia: { titulo: `${nombre}, ${fecha(dia)}`, subtitulo: delDia.data ? plural(delDia.data.visitas.length, 'visita', 'visitas') : '', atras: { texto: 'Sus días', hacer: () => onCambiar({ dia: '', todos: '' }) } },
 	}[nivel]
 	const proceso = (nivel === 'dia' && delDia.data?.id_proceso) || dias.data?.id_proceso

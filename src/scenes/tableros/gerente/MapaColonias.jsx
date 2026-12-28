@@ -28,7 +28,7 @@ const geojson = (colonias, color, elegida) => {
 				type: 'Feature',
 				geometry: { type: 'Point', coordinates: [c.lon, c.lat] },
 				// El área (no el radio) crece con las cuentas.
-				properties: { colonia: c.colonia, n, radio: 4 + 26 * Math.sqrt(n / mayor), relleno: SEMAFORO[color || colorDominante(c)].hex, elegida: c.colonia === elegida ? 1 : 0, texto: ORDEN_SEMAFORO.filter((k) => c[k]).map((k) => `${numero(c[k])} ${SEMAFORO[k].frase}`).join(' · ') },
+				properties: { colonia: c.colonia, n, radio: 4 + 26 * Math.sqrt(n / mayor), relleno: SEMAFORO[color || colorDominante(c)].hex, elegida: c.colonia === elegida ? 1 : 0, texto: ORDEN_SEMAFORO.filter((k) => c[k]).map((k) => `${numero(c[k])} ${SEMAFORO[k].frase}`).join(', ') },
 			}
 		}),
 	}

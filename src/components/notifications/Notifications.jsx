@@ -424,7 +424,7 @@ function NotificationCenter({ userId, avisos }) {
     <>
       <Tooltip
         title={
-          total ? `${total} avisos sin leer` : "Notificaciones"
+          total ? `${total} ${total === 1 ? "aviso" : "avisos"} sin leer` : "Notificaciones"
         }
       >
         <IconButton

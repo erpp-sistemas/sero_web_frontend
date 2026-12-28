@@ -32,6 +32,17 @@ export const comparacionAnterior = (actual, anterior) => {
 	return `${numero(Math.abs(v))}% ${v > 0 ? 'más' : 'menos'} que en el periodo anterior, que tuvo ${numero(anterior)}.`
 }
 
+// "Hubo visitas en 11 de los 12 días de trabajo y en 2 que no lo eran." Los que no lo eran cuentan solo para quien salió.
+export const diasConVisitasEnFrase = ({ dias_con_visitas: con, dias_habiles: de, dias_extra: extra }) => {
+	const base = de === 0 ? 'No hubo días de trabajo en el periodo'
+		: de === 1 ? `${con ? 'Hubo' : 'No hubo'} visitas en el único día de trabajo`
+			: con === 0 ? `No hubo visitas en los ${numero(de)} días de trabajo`
+				: `Hubo visitas en ${numero(con)} de los ${numero(de)} días de trabajo`
+	if (!extra) return `${base}.`
+	const fuera = plural(extra, 'día que no lo era', 'días que no lo eran')
+	return de > 0 && con ? `${base} y en ${fuera}.` : `${base}. Hubo visitas en ${fuera}.`
+}
+
 export const visitasAlDia = (visitas, dias) => (dias > 1 ? `unas ${numero(visitas / dias)} al día` : '')
 
 export const ritmoCorto = (g) => {
@@ -138,7 +149,7 @@ export const frasesDelDia = (d) => {
 	if (d.bateria_primera !== null && d.bateria_primera !== undefined && d.bateria_ultima !== null && d.bateria_ultima !== undefined) {
 		frases.push(`El teléfono tenía ${d.bateria_primera}% de batería en la primera visita y ${d.bateria_ultima}% en la última.`)
 	}
-	if (d.visitas > 0) frases.push(`En ${numero(d.localizados)} visitas encontró el predio y en ${numero(d.visitas - d.localizados)} no.`)
+	if (d.visitas > 0) frases.push(`En ${plural(d.localizados, 'visita', 'visitas')} encontró el predio y en ${numero(d.visitas - d.localizados)} no.`)
 	if (d.por_sincronizar > 0) frases.push(`${plural(d.por_sincronizar, 'visita todavía espera', 'visitas todavía esperan')} sus fotos.`)
 	if (d.horas_movidas > 0) frases.push(`${plural(d.horas_movidas, 'visita se guardó', 'visitas se guardaron')} horas después de su foto: se cuenta con la hora de la foto.`)
 	return frases

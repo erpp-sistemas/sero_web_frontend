@@ -8,13 +8,13 @@ export default {
 	queEs: 'Cómo va el servicio, quién necesita apoyo y a dónde mandar a la gente.',
 	paraQue: [
 		'Ver pagos válidos, visitas y gente del periodo que elijas.',
-		'Saber qué conviene hacer esta semana.',
+		'Ver qué hay que resolver esta semana.',
 		{ permiso: 'tablero_gerente.export', texto: 'Descargar las cuentas de un color o de una colonia para asignarlas.' },
 	],
 	recorrido: [
 		{ marca: 'gerente-filtros', titulo: 'Elige qué ver', texto: 'El periodo y los días válidos. Todo el tablero se calcula con lo que elijas aquí.' },
 		{ marca: 'gerente-cifras', titulo: 'Cómo va el periodo', texto: 'Pagos válidos, cuentas visitadas, visitas completas y gestores en campo.' },
-		{ marca: 'gerente-que-hacer', titulo: 'Qué hacer esta semana', texto: 'Lo más urgente primero. Cuando se puede, trae el botón que lleva a resolverlo.' },
+		{ marca: 'gerente-que-hacer', titulo: 'Qué hay que resolver', texto: 'Lo de esta semana, lo más urgente primero. Cuando se puede, trae el botón que lleva a resolverlo.' },
 		{ marca: 'gerente-gente', titulo: 'La gente', texto: 'Quién necesita atención o apoyo, y por qué.' },
 		{ marca: 'gerente-semaforo', titulo: 'El semáforo', texto: 'Cada cuenta según su última visita. Toca un color para ver solo esas.' },
 	],
@@ -39,17 +39,17 @@ export default {
 		},
 		{
 			clave: 'foco-rojo',
-			titulo: 'Qué urge en la plaza (focos rojos)',
-			donde: [{ marca: 'gerente-que-hacer', texto: 'Lo urgente de esta plaza está aquí.' }],
-			preguntas: ['qué es un foco rojo', 'focos rojos', 'alertas de la plaza', 'qué urge en mi plaza'],
+			titulo: 'Saber qué hay que resolver en la plaza',
+			donde: [{ marca: 'gerente-que-hacer', texto: 'Lo de esta plaza está aquí.' }],
+			preguntas: ['qué hay que resolver', 'qué urge en mi plaza', 'alertas de la plaza', 'qué es un foco rojo', 'focos rojos'],
 			pasos: [
-				'En este tablero, lo urgente está en “Qué hacer esta semana”, lo primero arriba.',
-				'Un foco rojo es algo que hoy cuesta dinero. Se ven en el Inicio y en Dirección, si tienes acceso.',
+				'Está en “Qué hay que resolver”, con lo más urgente arriba.',
+				'Es lo que hoy cuesta dinero. También se ve en el Inicio y en Dirección, si tienes acceso.',
 				'Puede ser: faltan pagos por cargar, bajaron los pagos válidos o llegaron pagos tarde.',
 				'También: pagos válidos sin evidencia completa, colonias grandes casi sin visitar o pocos gestores con visitas.',
 				'Al tocar uno llegas a la sección de este tablero que lo explica.',
 			],
-			imagenes: [{ nombre: 'gerente-que-hacer', alt: 'La lista “Qué hacer esta semana”, con lo más urgente señalado.' }],
+			imagenes: [{ nombre: 'gerente-que-hacer', alt: 'La lista “Qué hay que resolver”, con lo más urgente señalado.' }],
 		},
 		{
 			clave: 'descargar-cuentas',
@@ -82,6 +82,7 @@ export default {
 			],
 			preguntas: ['detalle de una colonia', 'ver el mapa de una colonia', 'cuentas de una colonia', 'qué colonia está sin visitar'],
 			pasos: [
+				'La tabla junta los colores en “Sin visitar o vencidas” y “Vencen en 14 días”. Los ocho salen al abrir la colonia.',
 				'En la tabla de colonias, toca su nombre. También puedes tocar su círculo en el mapa.',
 				'Ves su mapa y sus cuentas, las más urgentes primero.',
 				'Con los botones de color dejas solo las de un color.',

@@ -190,7 +190,7 @@ const Cambio = ({ ctx, id, inicial = null, puede, onCambio, onCancelar, textoCan
 			{d.estado === 'vencida' && <Alert severity="info" sx={{ mb: 2 }}>Esta revisión ya venció y no cambió nada. Vuelve a hacerla.</Alert>}
 			<Typography component="h3" sx={{ fontSize: letra.destacado, fontWeight: 500, color: colores.tinta }}>{previa ? 'Qué va a cambiar' : d.estado === 'vencida' ? 'Lo que iba a cambiar' : 'Qué cambió'}</Typography>
 			<Typography sx={{ fontSize: letra.apoyo, color: colores.texto2, ...tnum }}>
-				{cuentas(d.filas)}{d.archivo ? ` del archivo ${d.archivo}` : ''}{d.detalle ? ` · ${d.detalle}` : ''}{d.sin_cuenta ? ` · ${numero(d.sin_cuenta)} filas sin cuenta no se toman` : ''}
+				{cuentas(d.filas)}{d.archivo ? ` del archivo ${d.archivo}` : ''}{d.detalle ? ` · ${d.detalle}` : ''}{d.sin_cuenta ? ` · ${d.sin_cuenta === 1 ? '1 fila sin cuenta no se toma' : `${numero(d.sin_cuenta)} filas sin cuenta no se toman`}` : ''}
 				{d.aplicado_en && ` · ${cuandoFue(d.aplicado_en)}, ${d.quien ?? 'sin nombre'}`}
 			</Typography>
 			<Box component="ul" sx={{ listStyle: 'none', p: 0, my: 1.5 }}>

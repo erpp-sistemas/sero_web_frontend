@@ -33,7 +33,7 @@ const Indicadores = ({ indicadores: i, modo }) => {
 		<Box component="section" aria-label="Cifras del día" sx={{ display: 'grid', gridTemplateColumns: { xs: '1fr', md: 'repeat(3, minmax(0, 1fr))' }, gap: 2, mb: 2 }}>
 			<Cifra
 				valor={<>{numero(i.con_visitas)}<Box component="span" sx={{ color: colores.texto3 }}> de {numero(i.asignados)}</Box></>}
-				etiqueta={`gestores ${alCierre ? 'hicieron' : 'ya hicieron'} visitas`}
+				etiqueta={`gestores ${alCierre ? '' : 'ya '}${i.con_visitas === 1 ? 'hizo' : 'hicieron'} visitas`}
 				detalle={otros > 0 ? `Además, ${numero(otros)} que no ${plural(otros, 'está asignado', 'están asignados')} a este proceso.` : null}
 			/>
 			<Cifra

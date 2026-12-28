@@ -1,4 +1,4 @@
-// S08-b "Qué hacer esta semana": hasta 5 cosas, ordenadas por lo que cuesta no hacerlas, cada una con el botón que lleva a resolverla.
+// S08-b "Qué hay que resolver" (antes "Qué hacer esta semana"; S22-f, D8: un solo nombre con Dirección y el Inicio): hasta 5 cosas, ordenadas por lo que cuesta no hacerlas, cada una con el botón que lleva a resolverla.
 // Se arman en tareas.js.
 import PropTypes from 'prop-types'
 import { Box, Skeleton, Typography } from '@mui/material'
@@ -8,9 +8,9 @@ import { tnum } from './comun'
 import { Accion, Seccion } from './piezas'
 
 const QueHacer = ({ tareas, cargando, conError }) => (
-	<Seccion id="que-hacer" data-ayuda="gerente-que-hacer" titulo="Qué hacer esta semana" descripcion="Lo más urgente primero.">
+	<Seccion id="que-hacer" data-ayuda="gerente-que-hacer" titulo="Qué hay que resolver" descripcion="Lo de esta semana, lo más urgente primero.">
 		{cargando ? (
-			<Box aria-busy="true" aria-label="Cargando qué hacer" sx={{ display: 'grid', gap: 1 }}>{[0, 1, 2].map((i) => <Skeleton key={i} variant="rounded" height={64} />)}</Box>
+			<Box aria-busy="true" aria-label="Cargando qué hay que resolver" sx={{ display: 'grid', gap: 1 }}>{[0, 1, 2].map((i) => <Skeleton key={i} variant="rounded" height={64} />)}</Box>
 		) : (
 			<>
 				{tareas.length === 0 && !conError && (

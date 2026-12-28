@@ -35,7 +35,7 @@ export const Renglon = ({ cifra, marca, titulo, detalle, enlaces = [], gravedad,
 				<Typography component={Link} to={a} onClick={onClick} aria-label={`${marca ? `${marca}:` : cifra} ${titulo}`}
 					sx={{ display: 'block', color: 'inherit', textDecoration: 'none', '&:focus-visible': { outline: 'none' }, '&::after': { content: '""', position: 'absolute', inset: 0 } }}>{titulo}</Typography>
 				<Typography component="span" sx={{ display: 'block', fontSize: letra.apoyo, color: colores.texto2, mt: 0.25, ...tnum }}>
-					{etiqueta && <Box component="span" sx={{ color: colores.texto3 }}>{etiqueta} · </Box>}{conEnlaces(detalle, enlaces, onClick)}
+					{etiqueta && <Box component="span" sx={{ color: colores.texto3 }}>{etiqueta}. </Box>}{conEnlaces(detalle, enlaces, onClick)}
 				</Typography>
 			</Box>
 			{gravedad && (

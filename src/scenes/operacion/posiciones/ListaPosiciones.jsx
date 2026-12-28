@@ -241,7 +241,7 @@ const ListaPosiciones = ({ tipo, contexto, motivos, puedeCorregir, puedeExportar
 	) : (
 		<Box sx={{ display: 'flex', gap: 1.5, alignItems: 'center', flexWrap: 'wrap', mb: 1.5 }}>
 			<Typography sx={{ fontSize: letra.apoyo, color: colores.texto2, fontFeatureSettings: '"tnum"', flex: 1 }}>
-				{d ? `${new Intl.NumberFormat('es-MX').format(d.total)} cuentas` : ''}{puedeCorregir && d?.total ? ' · Marca las casillas para usar la posición sugerida en varias a la vez' : ''}
+				{d ? `${new Intl.NumberFormat('es-MX').format(d.total)} ${d.total === 1 ? 'cuenta' : 'cuentas'}` : ''}{puedeCorregir && d?.total ? ' · Marca las casillas para usar la posición sugerida en varias a la vez' : ''}
 			</Typography>
 			{puedeExportar && (
 				<Button variant="outlined" startIcon={<FileDownloadOutlinedIcon />} onClick={exportar} disabled={exportando || !d?.total}>{exportando ? 'Descargando…' : 'Descargar esta lista'}</Button>

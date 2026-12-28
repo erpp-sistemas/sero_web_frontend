@@ -17,6 +17,7 @@ const REVISADAS = [
 	'scenes/operacion/componentes/Indicadores.jsx', 'scenes/operacion/componentes/TablaGestores.jsx', 'scenes/operacion/componentes/MapaHoy.jsx', 'scenes/operacion/componentes/hoy.js',
 	'scenes/operacion/desempeno.jsx', 'scenes/operacion/desempenoGestor.jsx', 'scenes/operacion/componentes/ContenidoDesempeno.jsx', 'scenes/operacion/componentes/desempeno.js', // etapa e
 	'scenes/operacion/componentes/PanelEsperas.jsx', 'scenes/operacion/componentes/PanelCasos.jsx', 'scenes/operacion/gestor.jsx', 'scenes/operacion/componentes/LineaTiempo.jsx', 'scenes/operacion/componentes/filtrosVisitas.js', 'scenes/operacion/componentes/DialogoPendientes.jsx',
+	'scenes/inicio', 'scenes/tableros/gerente', 'scenes/tableros/direccion', // etapa f
 ]
 
 const REGLAS = [
@@ -31,16 +32,26 @@ const sinComentarios = (t) => t
 	.replace(/\/\*[\s\S]*?\*\//g, (x) => x.replace(/[^\n]/g, ' '))
 	.replace(/(^|[\s;{}(),])\/\/.*$/gm, '$1')
 
+// El · sí separa nombres: el de la pantalla y "beta" o su acción, o dos nombres que se juntan en una línea marcada "claridad: nombres".
+const SEPARA_NOMBRES = /\S · beta['"`]?$|\(beta\) · Ver/
+const MARCA = 'claridad: nombres'
+
 // Lo que se lee en pantalla: textos entre comillas y texto suelto de JSX. En las plantillas se quita lo calculado (${…}).
 const TEXTOS = /'(?:[^'\\\n]|\\.)*'|"(?:[^"\\\n]|\\.)*"|`(?:[^`\\]|\\.)*`|(?<=[>}])[^<>{}`'"=;]+(?=[<{])/g
 
 export const revisar = (codigo) => {
-	const limpio = sinComentarios(codigo.replace(/\r\n/g, '\n'))
+	const original = codigo.replace(/\r\n/g, '\n')
+	const marcadas = original.split('\n').map((l) => l.includes(MARCA))
+	const limpio = sinComentarios(original)
 	const hallazgos = []
 	for (const m of limpio.matchAll(TEXTOS)) {
 		const texto = m[0].replace(/\$\{[^}]*\}/g, '…')
 		for (const { que, re, usa } of REGLAS) {
-			for (const x of texto.matchAll(re)) hallazgos.push({ linea: limpio.slice(0, m.index).split('\n').length, que, texto: x[0].trim(), en: texto.trim().replace(/\s+/g, ' ').slice(0, 80), usa })
+			for (const x of texto.matchAll(re)) {
+				const linea = limpio.slice(0, m.index).split('\n').length
+				if (que === '·' && (marcadas[linea - 1] || SEPARA_NOMBRES.test(texto))) continue
+				hallazgos.push({ linea, que, texto: x[0].trim(), en: texto.trim().replace(/\s+/g, ' ').slice(0, 80), usa })
+			}
 		}
 	}
 	return hallazgos

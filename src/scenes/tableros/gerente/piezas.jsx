@@ -54,9 +54,10 @@ export const Cambio = ({ actual, anterior, contra, puntos = false, dinero = fals
 	if (actual === null || actual === undefined) return null
 	const v = puntos ? Math.round((actual - anterior) * 10) / 10 : Math.round(((actual - anterior) / anterior) * 100)
 	const antes = puntos ? pct(anterior) : dinero ? pesos(anterior) : numero(anterior)
+	const cuanto = `${numero(Math.abs(v))}${puntos ? (Math.abs(v) === 1 ? ' punto' : ' puntos') : '%'} ${v > 0 ? 'más' : 'menos'}`
 	return (
 		<span>
-			{v === 0 ? 'Igual que' : <><Box component="span" sx={{ color: v > 0 ? colores.exito : colores.error, fontWeight: 500 }}>{v > 0 ? '▲' : '▼'} {numero(Math.abs(v))}{puntos ? ' puntos' : '%'}</Box> contra</>} {contra} ({antes})
+			{v === 0 ? 'Igual' : <Box component="span" sx={{ color: v > 0 ? colores.exito : colores.error, fontWeight: 500 }}>{cuanto}</Box>} que en {contra} ({antes})
 		</span>
 	)
 }

@@ -17,3 +17,10 @@ test('no se confunde con código, comentarios ni frases bien escritas', () => {
 	assert.deepEqual(que("const t = '23 esperas de más de 45 minutos. Subió las fotos a las 17:08'"), [])
 	assert.deepEqual(que('<b>Ver todo ›</b>'), [])
 })
+
+test('el · sí separa nombres', () => {
+	assert.deepEqual(que('<E eyebrow="Inicio · beta" />'), [])
+	assert.deepEqual(que("const t = 'Pide el permiso “Gerente (beta) · Ver”.'"), [])
+	assert.deepEqual(que("const lugar = [plaza, servicio].join(' · ') // claridad: nombres"), [])
+	assert.deepEqual(que("const t = [a, b].join(' · ')"), ['·'])
+})

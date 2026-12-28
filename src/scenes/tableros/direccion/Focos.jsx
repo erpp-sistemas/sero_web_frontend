@@ -1,4 +1,4 @@
-// S08-e Focos rojos por plaza, en orden de urgencia y con su monto. Cada uno abre el Tablero de Gerente de esa plaza en la sección que lo explica.
+// S08-e "Qué hay que resolver" (antes "Focos rojos"; S22-f, D8: un solo nombre con el Tablero de Gerente y el Inicio), por plaza, en orden de urgencia y con su monto. Cada uno abre el Tablero de Gerente de esa plaza en la sección que lo explica.
 // Los textos y las reglas vienen del servidor (config/focosDireccion.js).
 import PropTypes from 'prop-types'
 import { Box, ButtonBase, Typography } from '@mui/material'
@@ -27,14 +27,14 @@ const Foco = ({ f, plaza, onAbrir }) => (
 Foco.propTypes = { f: PropTypes.object.isRequired, plaza: PropTypes.string.isRequired, onAbrir: PropTypes.func }
 
 const Focos = ({ plazas, abrirGerente }) => (
-	<Seccion id="focos" data-ayuda="direccion-focos" titulo="Focos rojos" descripcion="Lo que hoy cuesta dinero en cada plaza, lo más urgente primero.">
+	<Seccion id="focos" data-ayuda="direccion-focos" titulo="Qué hay que resolver" descripcion="Lo que hoy cuesta dinero en cada plaza, lo más urgente primero.">
 		<Box sx={{ display: 'grid', gap: 3 }}>
 			{plazas.map((p) => {
 				const abrir = abrirGerente(p)
 				return (
 					<Box key={`${p.id_plaza}-${p.id_servicio}`}>
 						<Typography component="h3" sx={{ fontWeight: 500, color: colores.tinta, pb: 0.5, borderBottom: `1px solid ${colores.linea}` }}>
-							{p.nombre} <Box component="span" sx={{ fontWeight: 400, fontSize: letra.apoyo, color: colores.texto2 }}>· {p.focos.length ? plural(p.focos.length, 'foco', 'focos') : 'sin focos'}</Box>
+							{p.nombre} <Box component="span" sx={{ fontWeight: 400, fontSize: letra.apoyo, color: colores.texto2, ml: 1 }}>{p.focos.length ? plural(p.focos.length, 'asunto', 'asuntos') : 'nada por resolver'}</Box>
 						</Typography>
 						{p.focos.length ? p.focos.map((f) => <Foco key={f.clave} f={f} plaza={p.nombre} onAbrir={abrir ? () => abrir(f.seccion) : undefined} />)
 							: <Box sx={{ display: 'flex', gap: 1, alignItems: 'center', color: colores.texto2, py: 1.25 }}><CheckCircleOutlineIcon aria-hidden sx={{ fontSize: iconos.normal, color: colores.exito }} /> Nada urgente por ahora.</Box>}

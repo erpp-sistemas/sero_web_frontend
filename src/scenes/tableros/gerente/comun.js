@@ -1,6 +1,6 @@
 // S08-b Tablero de Gerente: formatos, meses, colores del semáforo y descarga de archivos.
-import { pesos } from '../../../utils/dinero'
-import { semaforo } from '../../../tema/tokens'
+import { pesos } from '../../../utils/dinero.js'
+import { semaforo } from '../../../tema/tokens.js'
 
 export { pesos }
 export const numero = (n) => (n === null || n === undefined ? '—' : new Intl.NumberFormat('es-MX', { maximumFractionDigits: 1 }).format(n))

@@ -51,8 +51,8 @@ const Gestores = ({ lectura, preferencia, sinTocar, onSinTocar, orden, onOrden, 
 			{filtros}
 			<Box sx={{ opacity: actual ? 1 : 0.45, transition: 'opacity 150ms' }}>
 				<Box data-ayuda="asignacion-carga" sx={REJILLA}>
-					<Cifra valor={numero(total.asignadas)} etiqueta="cuentas asignadas" detalle={`a ${plural(conCuentas, 'persona', 'personas')}`} onValor={total.asignadas ? () => onAbrir('todos') : undefined} etiquetaValor="Ver todas las cuentas asignadas" />
-					<Cifra valor={numero(total.vencidas)} etiqueta="vencidas" detalle={`más de ${d.dias} días desde la última visita: si pagan, ya no es válido`} onValor={total.vencidas ? () => onAbrir('todos', 'vencidas') : undefined} etiquetaValor="Ver las vencidas" />
+					<Cifra valor={numero(total.asignadas)} etiqueta={total.asignadas === 1 ? 'cuenta asignada' : 'cuentas asignadas'} detalle={`a ${plural(conCuentas, 'persona', 'personas')}`} onValor={total.asignadas ? () => onAbrir('todos') : undefined} etiquetaValor="Ver todas las cuentas asignadas" />
+					<Cifra valor={numero(total.vencidas)} etiqueta={total.vencidas === 1 ? 'vencida' : 'vencidas'} detalle={`más de ${d.dias} días desde la última visita: si pagan, ya no es válido`} onValor={total.vencidas ? () => onAbrir('todos', 'vencidas') : undefined} etiquetaValor="Ver las vencidas" />
 					<Cifra valor={numero(total.sin_tocar)} etiqueta={`sin tocar en más de ${d.sin_tocar_dias} días`} detalle="ni se visitaron ni se volvieron a asignar" onValor={total.sin_tocar ? () => onAbrir('todos', 'sin_tocar') : undefined} etiquetaValor="Ver las que nadie ha tocado" />
 					<Cifra valor={numero(total.no_vigentes)} etiqueta="de quien ya no puede trabajarlas" detalle="dadas de baja, de prueba, de sistema o sin este servicio" onValor={total.no_vigentes ? () => onAbrir('todos', 'no_vigentes') : undefined} etiquetaValor="Ver las de quien ya no puede trabajarlas" />
 				</Box>

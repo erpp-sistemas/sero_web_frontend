@@ -33,7 +33,7 @@ const clavePlanear = (idUsuario) => `sero.inicio.planear.${idUsuario}`
 const leerPlanear = (idUsuario) => { try { return localStorage.getItem(clavePlanear(idUsuario)) === '1' } catch { return false } }
 const guardarPlanear = (idUsuario, abierta) => { try { if (abierta) localStorage.setItem(clavePlanear(idUsuario), '1'); else localStorage.removeItem(clavePlanear(idUsuario)) } catch { /* sin almacenamiento: solo esta vez */ } }
 
-const hace = (min) => (min < 1 ? 'Revisado ahora' : `Revisado hace ${min} min`)
+const hace = (min) => (min < 1 ? 'Revisado ahora' : `Revisado hace ${plural(min, 'minuto', 'minutos')}`)
 const mayuscula = (t) => t.charAt(0).toUpperCase() + t.slice(1)
 
 const Pendientes = ({ ctx, lugar, base, onClaves }) => {
@@ -120,7 +120,7 @@ const Pendientes = ({ ctx, lugar, base, onClaves }) => {
 							)}
 						</Box>
 					)}
-					<Typography sx={{ fontSize: letra.nota, color: colores.texto3, mt: 1.5 }}>{mayuscula(hace(d.revisado_hace_min))}{d.dias ? ` · Pagos válidos con ${plural(d.dias, 'día', 'días')}` : ''}</Typography>
+					<Typography sx={{ fontSize: letra.nota, color: colores.texto3, mt: 1.5 }}>{mayuscula(hace(d.revisado_hace_min))}.{d.dias ? ` Los pagos válidos cuentan ${plural(d.dias, 'día', 'días')}.` : ''}</Typography>
 				</>
 			)}
 		</Tarjeta>

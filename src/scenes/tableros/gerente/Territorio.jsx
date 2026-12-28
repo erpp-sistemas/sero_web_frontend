@@ -2,7 +2,7 @@
 // días elegidos. Reglas y propuestas: docs/sprints/S08-tableros-gerente-direccion-plan.md, 3 c-2.
 import { useEffect, useMemo, useState } from 'react'
 import PropTypes from 'prop-types'
-import { Alert, Box, ButtonBase, MenuItem, Skeleton, Table, TableBody, TableCell, TableContainer, TableHead, TableRow, TextField, Tooltip, Typography } from '@mui/material'
+import { Alert, Box, ButtonBase, MenuItem, Skeleton, Table, TableBody, TableCell, TableContainer, TableHead, TableRow, TextField, Typography } from '@mui/material'
 import LimiteMapa from '../../../components/mapa/LimiteMapa'
 import { enDias } from '../../../hooks/useDiasPagos'
 import { fijaIzquierda, fijaIzquierdaEncabezado, filaSolida, tablaAlFinal, tablaEnTarjeta } from '../../../components/piezas/estilos'
@@ -13,14 +13,22 @@ import { Accion, Paginas, Parte, Pill, Punto, Seccion } from './piezas'
 import useBajarCuentas from './useBajarCuentas'
 
 const FILAS = 15
-const porVencer = (c) => c.rojo + c.naranja + c.amarillo + c.verde
+// La tabla junta los colores en lo que se puede hacer: ir ya (sin visitar o vencidas) y no dejar que venzan. Los ocho salen al abrir la colonia.
+const sinVisita = (c) => c.negro + c.gris
+const porVencer = (c) => c.rojo + c.naranja
+const GRUPOS = [
+	{ clave: 'sin', texto: 'Sin visitar o vencidas', colores: ['negro', 'gris'], valor: sinVisita },
+	{ clave: 'vencer', texto: 'Vencen en 14 días', colores: ['rojo', 'naranja'], valor: porVencer },
+]
 const ORDENES = [
-	{ clave: 'adeudo', texto: 'Más adeudo sin gestión o vencido', dinero: true, valor: (c) => c.adeudo_negro + c.adeudo_gris },
-	{ clave: 'sin', texto: 'Más cuentas sin gestión o vencidas', valor: (c) => c.negro + c.gris },
-	{ clave: 'vencer', texto: 'Más cuentas que vencen en 30 días o menos', valor: porVencer },
+	{ clave: 'adeudo', texto: 'Más adeudo sin visitar o vencido', dinero: true, valor: (c) => c.adeudo_negro + c.adeudo_gris },
+	{ clave: 'sin', texto: 'Más cuentas sin visitar o vencidas', valor: sinVisita },
+	{ clave: 'vencer', texto: 'Más cuentas que vencen en 14 días', valor: porVencer },
 	{ clave: 'cuentas', texto: 'Más cuentas', valor: (c) => c.cuentas },
 	{ clave: 'cobertura', texto: 'Menos visitadas en el periodo', valor: (c) => -(c.visitadas / c.cuentas) },
 ]
+const Debajo = ({ children }) => <Box component="span" sx={{ display: 'block', fontSize: letra.nota, color: colores.texto3 }}>{children}</Box>
+Debajo.propTypes = { children: PropTypes.node }
 const normal = (t) => t.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase()
 const alfabeto = new Intl.Collator('es')
 const esDia = (t) => /^20\d{2}-\d{2}-\d{2}$/.test(t)
@@ -60,7 +68,7 @@ const Tarjeta = ({ k, d, dinero, activa, onClick, onVer, onBajar, bajando, sinDe
 				<Box sx={{ display: 'flex', alignItems: 'baseline', gap: 0.75, fontSize: letra.cuerpo }}>
 					<Punto color={k} /><Box component="span" sx={{ fontWeight: 500, flex: 1, minWidth: 0 }}>{s.texto}</Box><Box component="span" sx={{ fontSize: letra.nota, color: colores.texto3 }}>{s.nombre}</Box>
 				</Box>
-				<Box component="span" sx={{ fontSize: letra.cifraChica, fontWeight: pesoLetra.titulo, lineHeight: 1.25, mt: 0.75, ...tnum }}>{numero(n)} <Box component="span" sx={{ fontSize: letra.apoyo, fontWeight: 400, color: colores.texto2, display: 'inline-block', whiteSpace: 'nowrap' }}>{n === 1 ? 'cuenta' : 'cuentas'} · {pct(pctDe(n, d.total.cuentas))}</Box></Box>
+				<Box component="span" sx={{ fontSize: letra.cifraChica, fontWeight: pesoLetra.titulo, lineHeight: 1.25, mt: 0.75, ...tnum }}>{numero(n)} <Box component="span" sx={{ fontSize: letra.apoyo, fontWeight: 400, color: colores.texto2, display: 'inline-block', whiteSpace: 'nowrap' }}>{n === 1 ? 'cuenta' : 'cuentas'} ({pct(pctDe(n, d.total.cuentas))})</Box></Box>
 				{dinero && <Box component="span" sx={{ fontSize: letra.apoyo, overflowWrap: 'anywhere', ...tnum }}>{pesos(d.total[`adeudo_${k}`])} de adeudo</Box>}
 				<Box component="span" sx={{ fontSize: letra.nota, mt: 0.5, color: colores.texto2 }}>{s.explica(d.dias, d.fecha, d.hoy)}</Box>
 			</ButtonBase>
@@ -132,36 +140,46 @@ const Contenido = ({ d, ctx, color, onColor, colonia, abrirLista, verFuera, clav
 				{color ? <Typography sx={{ fontSize: letra.apoyo, color: colores.texto2 }}>Ordenadas por cuentas {SEMAFORO[color].frase}.</Typography> : (
 					<TextField select size="small" label="Ordenar por" value={def.clave} onChange={(e) => onVista({ orden: e.target.value, pagina: 1 })} sx={{ minWidth: 290 }}>{ordenes.map((o) => <MenuItem key={o.clave} value={o.clave}>{o.texto}</MenuItem>)}</TextField>
 				)}
-				{deChicas.length > 0 && !texto && <Pill activo={chicas} onClick={() => onVista({ chicas: !chicas, pagina: 1 })}>Colonias con menos de {d.colonia_chica} cuentas · {numero(deChicas.length)}</Pill>}
+				{deChicas.length > 0 && !texto && <Pill activo={chicas} onClick={() => onVista({ chicas: !chicas, pagina: 1 })}>Colonias con menos de {d.colonia_chica} cuentas ({numero(deChicas.length)})</Pill>}
 			</Box>
 			{filas.length === 0 ? <Typography sx={{ color: colores.texto2 }}>{texto ? `Ninguna colonia coincide con “${busca.trim()}”.` : 'Ninguna colonia tiene cuentas de este color.'}</Typography> : (
-				<TableContainer data-ayuda="gerente-colonias" sx={filas.length > FILAS ? tablaEnTarjeta : tablaAlFinal}>
-					<Table size="small" aria-label="Colonias" sx={{ '& td, & th': { fontSize: letra.apoyo, px: '3px', py: '6px' }, '& th': { fontSize: letra.chicaMas, letterSpacing: 0 } }}>
-						<TableHead>
-							<TableRow>
-								<TableCell sx={fijaIzquierdaEncabezado}>Colonia</TableCell><TableCell sx={celda}>Cuentas</TableCell>
-								{ORDEN_SEMAFORO.map((k) => (
-									<TableCell key={k} aria-label={`${SEMAFORO[k].texto} (${SEMAFORO[k].nombre})`} sx={{ ...celda, whiteSpace: 'normal', lineHeight: 1.2, verticalAlign: 'bottom', minWidth: 42, bgcolor: color === k ? colores.seleccion : undefined, fontWeight: color === k ? 500 : undefined }}>
-										<Box component="span" sx={{ display: 'flex', flexDirection: 'column', alignItems: 'flex-end', gap: 0.5 }}><Punto color={k} />{SEMAFORO[k].texto}</Box>
-									</TableCell>
-								))}
-								<TableCell sx={celda}><Tooltip title="Cuentas de la colonia visitadas en el periodo elegido arriba"><span>Visitadas</span></Tooltip></TableCell>
-								{dinero && <TableCell sx={celda}>{color ? 'Adeudo de ese color' : 'Adeudo'}</TableCell>}
-							</TableRow>
-						</TableHead>
-						<TableBody>
-							{visibles.map((c) => (
-								<TableRow key={c.colonia} hover selected={c.colonia === colonia} sx={filaSolida}>
-									<TableCell sx={{ ...fijaIzquierda, minWidth: 104, maxWidth: { xs: 140, sm: 240 } }}><Accion onClick={() => abrirLista({ colonia: c.colonia, ...(color ? { color } : {}) })} sx={{ minHeight: 24 }}>{c.colonia}</Accion></TableCell>
-									<TableCell sx={celda}>{numero(c.cuentas)}</TableCell>
-									{ORDEN_SEMAFORO.map((k) => <TableCell key={k} sx={{ ...celda, color: c[k] ? colores.tinta : colores.texto3, bgcolor: color === k ? colores.seleccion : undefined, fontWeight: color === k ? 500 : 400 }}>{numero(c[k])}</TableCell>)}
-									<TableCell sx={celda}>{pct(pctDe(c.visitadas, c.cuentas))}</TableCell>
-									{dinero && <TableCell sx={celda}>{pesos(color ? c[`adeudo_${color}`] : c.adeudo)}</TableCell>}
+				<>
+					<Typography sx={{ fontSize: letra.apoyo, color: colores.texto2, mb: 1 }}>
+						{color ? 'Toca una colonia para ver sus ocho colores y sus cuentas.' : '“Sin visitar o vencidas” junta las negras y las grises; “Vencen en 14 días”, las rojas y las naranjas. Toca una colonia para ver sus ocho colores y sus cuentas.'}
+					</Typography>
+					<TableContainer data-ayuda="gerente-colonias" sx={filas.length > FILAS ? tablaEnTarjeta : tablaAlFinal}>
+						<Table size="small" aria-label="Colonias" sx={{ '& td, & th': { fontSize: letra.apoyo, px: { xs: '4px', sm: '8px' }, py: '6px', verticalAlign: 'top' }, '& th': { fontSize: letra.chicaMas, letterSpacing: 0, whiteSpace: 'normal', lineHeight: 1.25, verticalAlign: 'bottom' } }}>
+							<TableHead>
+								<TableRow>
+									<TableCell sx={fijaIzquierdaEncabezado}>Colonia</TableCell><TableCell sx={celda}>Cuentas</TableCell>
+									{(color ? [{ clave: color, texto: SEMAFORO[color].texto, colores: [color] }] : GRUPOS).map((g) => (
+										<TableCell key={g.clave} sx={{ textAlign: 'right' }}>
+											<Box component="span" sx={{ display: 'flex', flexDirection: 'column', alignItems: 'flex-end', gap: 0.5 }}>
+												<Box component="span" aria-hidden sx={{ display: 'flex', gap: 0.5 }}>{g.colores.map((k) => <Punto key={k} color={k} />)}</Box>
+												{g.texto}
+											</Box>
+										</TableCell>
+									))}
+									{dinero && <TableCell sx={{ textAlign: 'right' }}>{color ? 'Adeudo de ese color' : 'Adeudo'}</TableCell>}
 								</TableRow>
-							))}
-						</TableBody>
-					</Table>
-				</TableContainer>
+							</TableHead>
+							<TableBody>
+								{visibles.map((c) => (
+									<TableRow key={c.colonia} hover selected={c.colonia === colonia} sx={filaSolida}>
+										<TableCell sx={{ ...fijaIzquierda, minWidth: 104, maxWidth: { xs: 130, sm: 280 } }}><Accion onClick={() => abrirLista({ colonia: c.colonia, ...(color ? { color } : {}) })} sx={{ minHeight: 24 }}>{c.colonia}</Accion></TableCell>
+										<TableCell sx={celda}>{numero(c.cuentas)}{!color && def.clave === 'cobertura' && <Debajo>{pct(pctDe(c.visitadas, c.cuentas))} visitadas</Debajo>}</TableCell>
+										{color ? <TableCell sx={celda}>{numero(c[color])}</TableCell> : GRUPOS.map((g) => (
+											<TableCell key={g.clave} sx={{ ...celda, color: g.valor(c) ? colores.tinta : colores.texto3 }}>
+												{numero(g.valor(c))}{g.clave === 'sin' && def.clave === 'adeudo' && c.adeudo_negro + c.adeudo_gris > 0 && <Debajo>{pesos(c.adeudo_negro + c.adeudo_gris)}</Debajo>}
+											</TableCell>
+										))}
+										{dinero && <TableCell sx={celda}>{pesos(color ? c[`adeudo_${color}`] : c.adeudo)}</TableCell>}
+									</TableRow>
+								))}
+							</TableBody>
+						</Table>
+					</TableContainer>
+				</>
 			)}
 			<Paginas pagina={enPagina} porPagina={FILAS} total={filas.length} que="colonias" onPagina={(p) => onVista({ pagina: p })} />
 		</>

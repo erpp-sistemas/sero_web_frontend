@@ -8,8 +8,9 @@ import { tuDiaRequest } from '../../api/inicio'
 import { Pill, Tarjeta } from '../../components/piezas'
 import { colores, iconos, letra } from '../../tema/nombres'
 import { Variacion } from '../operacion/componentes/Indicadores'
-import { fecha, nombreMes, numero, pct, pesos, plural, tnum } from '../tableros/gerente/comun'
-import { Cambio } from '../tableros/gerente/piezas'
+import { rutaCompletar } from '../operacion/componentes/hoy'
+import { fecha, nombreMes, pct, pesos, plural, tnum } from '../tableros/gerente/comun'
+import { fraseComparacion, fraseGente, fraseVisitas } from './frases'
 import { focosSinRepetir } from './gravedad'
 import { EsqueletoRenglones, Lista, NoSePudo, VerMas } from './piezas'
 import Sistema from './Sistema'
@@ -19,48 +20,48 @@ import RenglonFoco from './RenglonFoco'
 const linea = { fontSize: letra.apoyo, color: colores.texto2, ...tnum }
 const nota = { fontSize: letra.apoyo, color: colores.texto3 }
 
-const Coordinador = ({ d }) => {
+const Coordinador = ({ d, tiene }) => {
 	const i = d.indicadores
 	const { modo, hora, fecha: dia, feriado, dia_inhabil: inhabil, ve, alertas } = d
 	const enCurso = modo === 'en_curso'
-	const gente = enCurso && inhabil ? [`${numero(i.trabajando)} trabajando`] : enCurso
-		? [`${numero(i.trabajando)} trabajando`, ...(i.sin_entrada ? [`${numero(i.sin_entrada)} sin entrada`] : []), ...(i.sin_visitas ? [`${numero(i.sin_visitas)} todavía no ${i.sin_visitas === 1 ? 'hace' : 'hacen'} visitas`] : []), `${numero(i.sin_actividad)} sin actividad`, ...(d.conteos.aun_no_entra ? [`${numero(d.conteos.aun_no_entra)} aún no ${d.conteos.aun_no_entra === 1 ? 'entra' : 'entran'}`] : [])]
-		: [`${numero(i.trabajaron)} ${i.trabajaron === 1 ? 'trabajó' : 'trabajaron'}`, `${numero(i.no_trabajaron)} no ${i.no_trabajaron === 1 ? 'trabajó' : 'trabajaron'}`]
+	const completa = tiene('operacion_completar.read')
+	// Las de visitas incompletas van directo a completarlas, como en Hoy en campo.
+	const rutaDe = (a) => (a.directo && a.destino && completa ? rutaCompletar(a.destino) : `/operacion?${new URLSearchParams({ aviso: a.tipo })}`)
 	const normal = enCurso ? i.promedio_a_esta_hora : i.promedio_dia
 	const compara = i.variacion_pct !== null && i.variacion_pct !== undefined
 	return (
 		<>
-			<Typography sx={{ fontWeight: 500 }}>{enCurso ? `Tu gente en campo${hora ? `, ${hora}` : ''}` : modo === 'resumen_anterior' ? `Último día con visitas: ${fecha(dia)}` : 'Cierre del día'}</Typography>
+			<Typography sx={{ fontWeight: 500 }}>{enCurso ? `Tu gente en campo${hora ? ` a las ${hora}` : ''}` : modo === 'resumen_anterior' ? `Último día con visitas: ${fecha(dia)}` : 'Cierre del día'}</Typography>
 			{inhabil && <Typography sx={nota}>Hoy es {feriado ? `descanso obligatorio (${feriado})` : 'día inhábil'}: no hay alertas de entrada.</Typography>}
-			<Typography sx={{ mt: 1, ...tnum }}>{gente.join(' · ')}, de {numero(i.asignados)}</Typography>
+			<Typography sx={{ mt: 1, ...tnum }}>{fraseGente({ enCurso, inhabil, indicadores: i, aunNoEntran: d.conteos.aun_no_entra })}</Typography>
 			<Typography sx={{ ...linea, mt: 0.5 }}>
-				{plural(i.visitas, 'visita', 'visitas')}{i.pct_completas !== null ? ` · ${pct(i.pct_completas)} completas` : ''}
+				{fraseVisitas({ enCurso, indicadores: i })}
 				{compara && <><br /><Variacion pct={i.variacion_pct} normal={normal} esDia={!enCurso} /></>}
 			</Typography>
 			{ve === 'sin_equipo' && <Typography sx={{ ...nota, mt: 0.5 }}>No tienes gente capturada a tu cargo: ves a todo el proceso.</Typography>}
 			{alertas.length > 0 && (
 				<Box sx={{ mt: 1.5 }}>
 					<Lista etiqueta="Requiere tu atención">
-						{alertas.slice(0, 4).map((a) => <RenglonFoco key={a.tipo} titulo={a.texto} a={`/operacion?${new URLSearchParams({ aviso: a.tipo })}`} />)}
+						{alertas.slice(0, 4).map((a) => <RenglonFoco key={a.tipo} titulo={a.texto} a={rutaDe(a)} />)}
 					</Lista>
 				</Box>
 			)}
 		</>
 	)
 }
-Coordinador.propTypes = { d: PropTypes.object.isRequired }
+Coordinador.propTypes = { d: PropTypes.object.isRequired, tiene: PropTypes.func.isRequired }
 
 const Gerente = ({ d, pendientes }) => {
 	const { estado, dias } = d
 	if (estado !== 'ok') return <Typography sx={{ color: colores.texto2 }}>{estado === 'preparando' ? 'Estamos preparando los datos de este servicio. Tarda unos minutos.' : 'No hay datos de este servicio por ahora.'}</Typography>
 	const focos = focosSinRepetir(d.focos, pendientes)
 	const repetidos = focos.length < d.focos.length
-	if (!focos.length && repetidos) return <Typography sx={{ color: colores.texto2 }}>Sin otros focos rojos: lo que hay está en “Lo que espera de ti”.</Typography>
-	if (!focos.length) return <Box sx={{ display: 'flex', gap: 1, alignItems: 'center' }}><CheckCircleOutlineIcon aria-hidden sx={{ fontSize: iconos.normal, color: colores.exito }} />Sin focos rojos por ahora.</Box>
+	if (!focos.length && repetidos) return <Typography sx={{ color: colores.texto2 }}>Nada más por resolver: lo demás está en “Lo que espera de ti”.</Typography>
+	if (!focos.length) return <Box sx={{ display: 'flex', gap: 1, alignItems: 'center' }}><CheckCircleOutlineIcon aria-hidden sx={{ fontSize: iconos.normal, color: colores.exito }} />Nada por resolver por ahora.</Box>
 	return (
 		<>
-			<Typography sx={{ fontWeight: 500, mb: 1 }}>{repetidos ? 'Tus otros focos rojos' : 'Tus focos rojos'}</Typography>
-			<Lista etiqueta="Focos rojos">
+			<Typography sx={{ fontWeight: 500, mb: 1 }}>{repetidos ? 'Qué más hay que resolver' : 'Qué hay que resolver'}</Typography>
+			<Lista etiqueta="Qué hay que resolver">
 				{focos.map((f) => <RenglonFoco key={f.clave} titulo={f.titulo} detalle={f.detalle} monto={f.monto === null ? undefined : `${pesos(f.monto)} ${f.monto_de}`} a={`/tablero/gerente?${new URLSearchParams({ seccion: f.seccion, dias: String(dias) })}`} />)}
 			</Lista>
 		</>
@@ -81,17 +82,17 @@ const Direccion = ({ d, ctx, pendientes }) => {
 					{p.estado !== 'ok' ? <Typography sx={linea}>{SIN_DATOS[p.estado] ?? SIN_DATOS.sin_datos}</Typography> : (
 						<>
 							<Typography sx={{ fontSize: letra.destacado, mt: 0.75, ...tnum }}>{p.pagos ? pesos(p.monto) : 'Sin pagos cargados'}</Typography>
-							{p.pagos > 0 && <Typography sx={linea}>{plural(p.validos, 'pago válido', 'pagos válidos')} de {nombreMes(pagos.mes_desde)}{pagos.otro_mes ? ', el último mes con pagos' : ''}<br /><Cambio actual={p.monto} anterior={p.anterior} contra={pagos.contra} dinero sinAntes={`Sin pagos en ${pagos.contra} para comparar`} /></Typography>}
-							{p.comision !== undefined && p.comision !== null && <Typography sx={linea}>{pesos(p.comision)} de comisión, sin IVA</Typography>}
-							<Typography sx={{ ...linea, mt: 0.75 }}>Cartera al día {pct(p.cartera.pct)} · {numero(p.gestores.en_campo)} de {plural(p.gestores.asignados, 'gestor', 'gestores')} con visitas este mes</Typography>
+							{p.pagos > 0 && <Typography sx={linea}>{plural(p.validos, 'pago válido', 'pagos válidos')} de {nombreMes(pagos.mes_desde)}{pagos.otro_mes ? ', el último mes con pagos' : ''}.<br />{fraseComparacion({ mes: pagos.mes_desde, monto: p.monto, anterior: p.anterior, contra: pagos.contra })}</Typography>}
+							{p.comision !== undefined && p.comision !== null && <Typography sx={linea}>{pesos(p.comision)} de comisión, sin IVA.</Typography>}
+							<Typography sx={{ ...linea, mt: 0.75 }}>El {pct(p.cartera.pct)} de la cartera está al día. {plural(p.gestores.en_campo, 'gestor tuvo', 'gestores tuvieron')} visitas este mes; hoy hay {plural(p.gestores.asignados, 'asignado', 'asignados')}.</Typography>
 							{p.otros.length > 0 ? (
 								<Box sx={{ mt: 1.5 }}>
-									<Typography component="h3" sx={{ fontSize: letra.apoyo, fontWeight: 500, mb: 1 }}>{p.otros.length < p.focos.length ? (p.otros.length === 1 ? 'Otro foco rojo' : `Otros ${numero(p.otros.length)} focos rojos`) : plural(p.focos.length, 'foco rojo', 'focos rojos')}</Typography>
-									<Lista etiqueta={`Focos rojos de ${p.nombre}`}>
+									<Typography component="h3" sx={{ fontSize: letra.apoyo, fontWeight: 500, mb: 1 }}>{p.otros.length < p.focos.length ? 'Qué más hay que resolver' : 'Qué hay que resolver'}</Typography>
+									<Lista etiqueta={`Qué hay que resolver en ${p.nombre}`}>
 										{p.otros.map((f) => <RenglonFoco key={f.clave} titulo={f.titulo} monto={f.monto === null ? undefined : `${pesos(f.monto)} ${f.monto_de}`} a="/tablero/direccion" />)}
 									</Lista>
 								</Box>
-							) : <Typography sx={{ ...linea, mt: 0.75 }}>{p.focos.length ? 'Sin otros focos rojos.' : 'Sin focos rojos.'}</Typography>}
+							) : <Typography sx={{ ...linea, mt: 0.75 }}>{p.focos.length ? 'Nada más por resolver.' : 'Nada por resolver.'}</Typography>}
 						</>
 					)}
 				</Box>
@@ -111,19 +112,19 @@ const BLOQUES = [
 ]
 const SIN_PLAZA = { sin_elegir: 'Elige una plaza en el selector para ver tu día.', no_disponible: 'Esta plaza aún no está conectada a los módulos nuevos.', sin_proceso: 'Elige un proceso de campo en el selector para ver a tu gente.' }
 
-const Bloque = ({ bloque, ctx, base, pendientes }) => {
+const Bloque = ({ bloque, ctx, base, tiene, pendientes }) => {
 	const { Vista } = bloque
 	const { data, error, cargando, reintentar } = useRenovar(`${bloque.clave}|${bloque.sinPlaza ? '' : base}`, () => tuDiaRequest(ctx, bloque.clave), 'No se pudo cargar tu día.')
 	return (
 		<>
 			{cargando && <EsqueletoRenglones n={3} />}
 			{error && <NoSePudo texto={error} onReintentar={reintentar} />}
-			{data && (data.plaza === 'ok' ? <Vista d={data.datos} ctx={ctx} pendientes={pendientes} /> : <Typography sx={{ color: colores.texto2 }}>{SIN_PLAZA[data.plaza] ?? SIN_PLAZA.no_disponible}</Typography>)}
+			{data && (data.plaza === 'ok' ? <Vista d={data.datos} ctx={ctx} tiene={tiene} pendientes={pendientes} /> : <Typography sx={{ color: colores.texto2 }}>{SIN_PLAZA[data.plaza] ?? SIN_PLAZA.no_disponible}</Typography>)}
 			<Box sx={{ mt: 0.5, mb: -1 }}><VerMas a={bloque.a}>{bloque.ver}</VerMas></Box>
 		</>
 	)
 }
-Bloque.propTypes = { bloque: PropTypes.object.isRequired, ctx: PropTypes.object, base: PropTypes.string.isRequired, pendientes: PropTypes.instanceOf(Set) }
+Bloque.propTypes = { bloque: PropTypes.object.isRequired, ctx: PropTypes.object, base: PropTypes.string.isRequired, tiene: PropTypes.func.isRequired, pendientes: PropTypes.instanceOf(Set) }
 
 const TuDia = ({ ctx, base, tiene, pendientes }) => {
 	const [busqueda, setBusqueda] = useSearchParams()
@@ -138,7 +139,7 @@ const TuDia = ({ ctx, base, tiene, pendientes }) => {
 					{suyos.map((b) => <Pill key={b.clave} activo={b.clave === bloque.clave} texto={b.texto} onClick={() => elegir(b.clave)} />)}
 				</Box>
 			)}
-			{bloque.clave === 'sistema' ? <Sistema /> : <Bloque key={bloque.clave} bloque={bloque} ctx={ctx} base={base} pendientes={pendientes} />}
+			{bloque.clave === 'sistema' ? <Sistema /> : <Bloque key={bloque.clave} bloque={bloque} ctx={ctx} base={base} tiene={tiene} pendientes={pendientes} />}
 		</Tarjeta>
 	)
 }

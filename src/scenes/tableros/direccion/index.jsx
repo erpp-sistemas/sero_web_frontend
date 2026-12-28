@@ -32,7 +32,7 @@ import Tendencia from './Tendencia'
 import { mesesSinPorcentaje, textoSinPorcentaje } from './textoComision'
 import useDireccion from './useDireccion'
 
-const SECCIONES = [['focos', 'Focos rojos'], ['tendencia', 'Tendencia'], ['plazas', 'Plazas'], ['mas-gente', '¿Más gente?']]
+const SECCIONES = [['focos', 'Qué hay que resolver'], ['tendencia', 'Tendencia'], ['plazas', 'Plazas'], ['mas-gente', '¿Más gente?']]
 const MESES_MAXIMO = 12
 const REVISAR_CADA_MS = 20000 // mientras una plaza se prepara por primera vez
 const esMes = (t) => (/^20\d{2}-(0[1-9]|1[0-2])$/.test(t ?? '') ? t : '')
@@ -143,7 +143,7 @@ const TableroDireccion = () => {
 				{listas.length > 0 && <Cifras d={d} contra={contra} onCapturar={capturarComision} verComision={() => cambiar({ panel: 'comision', plaza: '' })} verSemaforo={() => verSemaforo()} />}
 				{listas.length > 0 && <Focos plazas={listas} abrirGerente={abrirGerente} />}
 				{listas.length > 0 && <Tendencia d={d} />}
-				<Plazas d={d} contra={contra} abrirGerente={abrirGerente} verSemaforo={verSemaforo} onCapturar={capturarComision} onReintentar={t.recargar} />
+				<Plazas d={d} contra={contra} abierta={busqueda.get('detalle') ?? ''} onAbierta={(detalle) => cambiar({ detalle })} abrirGerente={abrirGerente} verSemaforo={verSemaforo} onCapturar={capturarComision} onReintentar={t.recargar} />
 				{listas.length > 0 && <MasGente d={d} plazas={listas} />}
 				{listas.length > 0 && <Actualizado plazas={listas} />}
 				{panel === 'semaforo' && listas.length > 0 && <PanelSemaforo d={d} plaza={dePanel} abrir={dePanel ? abrirGerente(dePanel) : null} onCerrar={cerrarPanel} />}
@@ -227,7 +227,7 @@ const Esqueleto = () => (
 		<Box sx={CINCO_CIFRAS}>
 			{[0, 1, 2, 3, 4].map((i) => <EsqueletoCifra key={i} />)}
 		</Box>
-		<Seccion id="focos" titulo="Focos rojos"><EsqueletoFilas filas={3} /></Seccion>
+		<Seccion id="focos" titulo="Qué hay que resolver"><EsqueletoFilas filas={3} /></Seccion>
 		<Seccion id="plazas" titulo="Plazas"><EsqueletoFilas filas={3} /></Seccion>
 	</Box>
 )

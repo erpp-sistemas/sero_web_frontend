@@ -28,7 +28,7 @@ const CambiosFuera = () => {
 		<>
 			{!d.copia.integra && <Alert severity="error" sx={{ mb: 2 }}>La copia de control no cuadra en {numero(d.copia.rotas)} {d.copia.rotas === 1 ? 'revisión' : 'revisiones'}: alguien la modificó por fuera. Avisa a Sistemas.</Alert>}
 			<Tarjeta id="cambios" titulo={`Registros que cambiaron o se borraron (${numero(d.cambios.length)})`} sx={{ mb: 2 }}
-				descripcion={`Horas que se movieron después de escritas, sin pasar por una corrección. Que la app complete la salida más tarde es normal y no sale aquí. ${d.copia.revisada_en ? `Última revisión: ${cuando(d.copia.revisada_en)}, ${numero(d.copia.registros)} registros.` : ''}`}>
+				descripcion={`Horas que se movieron después de escritas, sin pasar por una corrección. Que la app complete la salida más tarde es normal y no sale aquí. ${d.copia.revisada_en ? `Última revisión: ${cuando(d.copia.revisada_en)}, ${numero(d.copia.registros)} ${d.copia.registros === 1 ? 'registro' : 'registros'}.` : ''}`}>
 				{d.cambios.length === 0 ? <Typography sx={{ color: colores.tinta }}>Ninguno desde que se empezó a vigilar.</Typography> : (
 					<TableContainer sx={{ ...tablaAlFinal, ...compacta }}>
 						<Table size="small" aria-label="Registros que cambiaron" sx={{ minWidth: 680, ...tnum }}>

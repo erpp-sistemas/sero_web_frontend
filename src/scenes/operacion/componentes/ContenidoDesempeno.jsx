@@ -4,6 +4,7 @@ import { Fragment, useEffect, useRef, useState } from 'react'
 import PropTypes from 'prop-types'
 import { Link as RouterLink } from 'react-router-dom'
 import { Alert, Box, ButtonBase, Link, Skeleton, Table, TableBody, TableCell, TableContainer, TableHead, TableRow, Typography, useMediaQuery } from '@mui/material'
+import CheckCircleOutlineIcon from '@mui/icons-material/CheckCircleOutline'
 import KeyboardArrowDownIcon from '@mui/icons-material/KeyboardArrowDown'
 import KeyboardArrowRightIcon from '@mui/icons-material/KeyboardArrowRight'
 import { colores, esquinas, iconos, letra } from '../../../tema/nombres'
@@ -18,7 +19,7 @@ import PanelCasos from './PanelCasos'
 import PanelEsperas from './PanelEsperas'
 import PanelIncidencias from './PanelIncidencias'
 import {
-	checadaEnFrase, TIPOS_CASO, comparacionAnterior, conQuienHablar, conclusionDistribucion, conclusionPorDia, diaTexto, esperasTexto, jornadaEnFrase, periodoTexto,
+	checadaEnFrase, TIPOS_CASO, comparacionAnterior, conQuienHablar, conclusionDistribucion, conclusionPorDia, diaTexto, esperasTexto, jornadaEnFrase, periodoTexto, diasConVisitasEnFrase,
 	plural, porcentaje, ritmoCorto, visitasAlDia,
 } from './desempeno'
 import { motivoSinPagos, numero } from './utilidades'
@@ -60,13 +61,13 @@ const Cifras = ({ d, hasta, onCompletar }) => {
 	return (
 		<Box component="section" aria-label="Indicadores del periodo" sx={{ display: 'grid', gridTemplateColumns: { xs: '1fr', sm: '1fr 1fr', lg: 'repeat(4, minmax(0, 1fr))' }, gap: 2, mb: 2 }}>
 			<Cifra valor={numero(i.gestiones)} etiqueta={i.gestiones === 1 ? 'Visita' : 'Visitas'} detalle={comparacionAnterior(i.gestiones, i.gestiones_anterior)} />
-			<Cifra valor={numero(i.gestores_activos)} etiqueta={i.gestores_activos === 1 ? 'Gestor trabajó' : 'Gestores trabajaron'} detalle={`Hubo visitas en ${numero(d.por_dia.filter((x) => x.gestiones > 0).length)} de los ${plural(i.dias_habiles, 'día', 'días')} de trabajo.`} />
+			<Cifra valor={numero(i.gestores_activos)} etiqueta={i.gestores_activos === 1 ? 'Gestor trabajó' : 'Gestores trabajaron'} detalle={diasConVisitasEnFrase(i)} />
 			<Cifra
 				valor={cerradas ? porcentaje(i.pct_completas) : 'Sin datos'}
 				etiqueta="Visitas completas"
 				detalle={(
 					<>
-						{i.incompletas ? `${plural(i.incompletas, 'visita', 'visitas')} sin una foto o sin ubicación.` : 'A ninguna le falta nada.'}
+						{i.incompletas ? `${plural(i.incompletas, 'visita', 'visitas')} sin una foto o sin ubicación.` : i.gestiones > 0 && 'A ninguna le falta nada.'}
 						{i.por_sincronizar ? ` ${plural(i.por_sincronizar, 'espera', 'esperan')} sus fotos.` : ''}
 						{i.incompletas > 0 && onCompletar && (
 							<Link component={RouterLink} to={`/operacion/completar?hasta=${hasta}`} underline="hover" sx={{ display: 'block', mt: 0.5, fontWeight: 500 }}>Completar visitas ›</Link>
@@ -77,7 +78,7 @@ const Cifras = ({ d, hasta, onCompletar }) => {
 			<Cifra
 				valor={numero(i.localizados)}
 				etiqueta="Predios encontrados"
-				detalle={`${i.no_localizados ? `En ${plural(i.no_localizados, 'visita no se encontró', 'visitas no se encontró')}.` : 'Se encontraron todos.'} ${plural(i.domicilios_verificados, 'domicilio verificado', 'domicilios verificados')}.`}
+				detalle={i.gestiones ? `${i.no_localizados ? `En ${plural(i.no_localizados, 'visita no se encontró', 'visitas no se encontró')}.` : 'Se encontraron todos.'} ${plural(i.domicilios_verificados, 'domicilio verificado', 'domicilios verificados')}.` : ''}
 			/>
 		</Box>
 	)
@@ -93,10 +94,15 @@ const ConQuienHablar = ({ gestores, onPersona, onCasos }) => {
 		<Tarjeta
 			id="titulo-hablar"
 			titulo="¿Con quién hay que hablar?"
-			descripcion="Quien tiene muchas visitas a las que les falta una foto o la ubicación, o no checó varios días que le tocaba."
+			descripcion={lista.length ? 'Quien tiene muchas visitas a las que les falta una foto o la ubicación, o no checó varios días que le tocaba.' : undefined}
 			sx={{ mb: 2 }}
 		>
-			{lista.length === 0 && <Typography sx={{ color: colores.tinta }}>En este periodo no hay nada que hablar con nadie.</Typography>}
+			{lista.length === 0 && (
+				<Box sx={{ display: 'flex', gap: 1, alignItems: 'center' }}>
+					<CheckCircleOutlineIcon aria-hidden sx={{ fontSize: iconos.normal, color: colores.exito }} />
+					<Typography sx={{ color: colores.tinta }}>Nadie pasa de los límites este periodo.</Typography>
+				</Box>
+			)}
 			<Box component="ul" sx={{ m: 0, p: 0, listStyle: 'none' }}>
 				{visibles.map((g, k) => (
 					<Box component="li" key={g.id_usuario} sx={{ py: 1.25, borderTop: k ? `1px solid ${colores.linea}` : 'none' }}>

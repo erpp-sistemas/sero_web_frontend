@@ -9,14 +9,14 @@ export const GRAVEDAD = {
 	datos: { texto: 'Datos', color: colores.datoGris },
 }
 
-// "5 asuntos por resolver · 2 detienen cobros". Si ninguno detiene cobros, dice los que detienen campo.
+// "5 asuntos por resolver. 2 detienen cobros." Si ninguno detiene cobros, dice los que detienen campo.
 export const resumenAsuntos = (filas) => {
 	const n = (g) => filas.filter((f) => f.gravedad === g).length
 	const grave = ['cobros', 'campo'].find(n)
-	return filas.length ? [`${plural(filas.length, 'asunto', 'asuntos')} por resolver`, grave && GRAVEDAD[grave].cuenta(n(grave))].filter(Boolean).join(' · ') : ''
+	return filas.length ? [`${plural(filas.length, 'asunto', 'asuntos')} por resolver.`, grave && `${GRAVEDAD[grave].cuenta(n(grave))}.`].filter(Boolean).join(' ') : ''
 }
 
-// Focos rojos de los tableros que dicen lo mismo que un pendiente: si ese pendiente está en la lista, el foco no se repite en "Tu día".
+// Cosas de "Qué hay que resolver" (los tableros) que dicen lo mismo que un pendiente: si ese pendiente está en la lista, no se repiten en "Tu día".
 const MISMO_ASUNTO = { sin_pagos: 'pagos_faltan', incompletos: 'incompletos' }
 // pendientes = las claves de la lista; null = todavía cargan (no se enseña para no quitarlo un segundo después).
 export const focosSinRepetir = (focos, pendientes) => focos.filter((f) => !MISMO_ASUNTO[f.clave] || (pendientes && !pendientes.has(MISMO_ASUNTO[f.clave])))

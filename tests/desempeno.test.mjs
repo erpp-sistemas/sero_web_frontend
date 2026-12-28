@@ -2,7 +2,7 @@ import assert from 'node:assert/strict'
 import test from 'node:test'
 import {
 	checadaEnFrase, comparacionAnterior, conQuienHablar, conclusionDistribucion, diaTexto, distanciaEnPalabras, fraseEspera, frasesDelDia, notasEspera, periodoTexto,
-	resumenDeDias, ritmoCorto,
+	resumenDeDias, ritmoCorto, diasConVisitasEnFrase,
 } from '../src/scenes/operacion/componentes/desempeno.js'
 
 test('fechas y periodos en palabras', () => {
@@ -74,4 +74,11 @@ test('la checada en frase, también con un solo día', () => {
 	assert.equal(checadaEnFrase(1, 1, 'trabajó'), 'Checó entrada el día que trabajó')
 	assert.equal(checadaEnFrase(0, 10, 'trabajó'), 'No checó entrada ninguno de los 10 días que trabajó')
 	assert.equal(checadaEnFrase(8, 11, 'le tocaba'), 'Checó entrada 8 de los 11 días que le tocaba')
+})
+
+test('los días que no eran de trabajo se dicen aparte', () => {
+	assert.equal(diasConVisitasEnFrase({ dias_con_visitas: 11, dias_habiles: 12, dias_extra: 2 }), 'Hubo visitas en 11 de los 12 días de trabajo y en 2 días que no lo eran.')
+	assert.equal(diasConVisitasEnFrase({ dias_con_visitas: 1, dias_habiles: 1, dias_extra: 0 }), 'Hubo visitas en el único día de trabajo.')
+	assert.equal(diasConVisitasEnFrase({ dias_con_visitas: 0, dias_habiles: 0, dias_extra: 1 }), 'No hubo días de trabajo en el periodo. Hubo visitas en 1 día que no lo era.')
+	assert.equal(diasConVisitasEnFrase({ dias_con_visitas: 0, dias_habiles: 12, dias_extra: 0 }), 'No hubo visitas en los 12 días de trabajo.')
 })

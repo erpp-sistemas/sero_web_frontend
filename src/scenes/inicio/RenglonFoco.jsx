@@ -11,7 +11,7 @@ const RenglonFoco = ({ titulo, detalle, monto, a }) => (
 		<Box component={Link} to={a} sx={{ display: 'grid', gridTemplateColumns: 'minmax(0, 1fr) 12px', columnGap: 1.5, px: RELLENO, py: 1.25, color: colores.tinta, textDecoration: 'none', '&:hover': { bgcolor: colores.banda }, '&:focus-visible': { outline: `2px solid ${colores.accion}`, outlineOffset: '-2px' } }}>
 			<Box component="span" sx={{ minWidth: 0 }}>
 				<Typography component="span" sx={{ display: 'block' }}>{titulo}</Typography>
-				{(detalle || monto) && <Typography component="span" sx={{ display: 'block', fontSize: letra.apoyo, color: colores.texto2, ...tnum }}>{[monto, detalle].filter(Boolean).join(' · ')}</Typography>}
+				{[monto, detalle].filter(Boolean).map((t) => <Typography key={t} component="span" sx={{ display: 'block', fontSize: letra.apoyo, color: colores.texto2, ...tnum }}>{t}</Typography>)}
 			</Box>
 			<Box component="span" aria-hidden sx={{ color: colores.accion }}>›</Box>
 		</Box>

@@ -53,7 +53,7 @@ const etiqueta = (p, c) => {
 	titulo.textContent = p.cuenta ?? plural(n, 'cuenta', 'cuentas')
 	const detalle = document.createElement('div')
 	detalle.style.color = c.texto2
-	detalle.textContent = p.cuenta ? SEMAFORO[COLORES.find((k) => p[k])]?.texto ?? '' : COLORES.filter((k) => p[k]).map((k) => `${numero(p[k])} ${SEMAFORO[k].frase}`).join(' · ')
+	detalle.textContent = p.cuenta ? SEMAFORO[COLORES.find((k) => p[k])]?.texto ?? '' : COLORES.filter((k) => p[k]).map((k) => `${numero(p[k])} ${SEMAFORO[k].frase}`).join(', ')
 	nodo.append(titulo, detalle)
 	return nodo
 }

@@ -45,8 +45,8 @@ const Gente = ({ d, filtro, onFiltro, todos, onTodos, inactivos, onInactivos, ve
 			{d.gestores.length === 0 ? <Typography sx={{ color: colores.texto2 }}>Nadie está asignado ni registró visitas en el periodo.</Typography> : (
 				<>
 					<Box role="group" aria-label="Grupo de gestores" sx={{ display: 'flex', flexWrap: 'wrap', gap: 1 }}>
-						<Pill activo={!filtro} onClick={() => onFiltro('')}>Todos · {numero(d.gestores.length)}</Pill>
-						{GRUPOS.filter((g) => cuantos(g.clave) || g.clave === filtro).map((g) => <Pill key={g.clave} activo={filtro === g.clave} onClick={() => onFiltro(filtro === g.clave ? '' : g.clave)}>{g.texto} · {numero(cuantos(g.clave))}</Pill>)}
+						<Pill activo={!filtro} onClick={() => onFiltro('')}>Todos ({numero(d.gestores.length)})</Pill>
+						{GRUPOS.filter((g) => cuantos(g.clave) || g.clave === filtro).map((g) => <Pill key={g.clave} activo={filtro === g.clave} onClick={() => onFiltro(filtro === g.clave ? '' : g.clave)}>{g.texto} ({numero(cuantos(g.clave))})</Pill>)}
 					</Box>
 					<Typography role="status" sx={{ fontSize: letra.apoyo, color: colores.texto2, mt: 1.5, mb: grupo ? 1.5 : 0, maxWidth: 900 }}>{grupo?.explica(d.umbrales, d.checar)}</Typography>
 					{lista.length === 0 && <Typography sx={{ color: colores.texto2 }}>Nadie en este grupo.</Typography>}

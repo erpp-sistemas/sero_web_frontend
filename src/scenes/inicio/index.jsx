@@ -11,6 +11,7 @@ import { INICIO_ANTERIOR } from '../../hooks/rutaInicio'
 import TemaSero from '../../tema/TemaSero'
 import { estiloPagina } from '../../tema/nombres'
 import { EncabezadoPagina } from '../usuarios/componentes/comunes'
+import { mayuscula } from '../tableros/gerente/comun'
 import Accesos from './Accesos'
 import Pendientes from './Pendientes'
 import TuDia from './TuDia'
@@ -32,7 +33,7 @@ const Inicio = () => {
 	const { plaza, servicio, proceso } = useContexto()
 	const ctx = useMemo(() => (plaza && servicio ? { idPlaza: plaza.id_plaza, idServicio: servicio.id_servicio, idProceso: proceso?.id_proceso ?? null } : null), [plaza, servicio, proceso])
 	const base = ctx ? `${ctx.idPlaza}|${ctx.idServicio}|${ctx.idProceso}` : 'sin'
-	const lugar = [plaza?.nombre_plaza, servicioCorto(servicio?.nombre_servicio)].filter(Boolean).join(' · ')
+	const lugar = [plaza?.nombre_plaza, servicioCorto(servicio?.nombre_servicio)].filter(Boolean).join(' · ') // claridad: nombres
 	const [vistos, setVistos] = useState({ base: null, claves: null }) // las claves de los pendientes en pantalla; null mientras cargan
 	const alVer = useCallback((b, claves) => setVistos({ base: b, claves }), [])
 	if (error || (!cargando && !tiene('inicio_beta.read'))) return <Navigate to={INICIO_ANTERIOR} replace />
@@ -42,7 +43,7 @@ const Inicio = () => {
 		<TemaSero>
 			<Box sx={{ ...estiloPagina, minHeight: 0, pb: { xs: 3, md: 1 } }}>
 				<EncabezadoPagina eyebrow="Inicio · beta" titulo={`${saludo()}${primero ? `, ${primero}` : ''}`}
-					descripcion={`${enMexico({ weekday: 'long', day: 'numeric', month: 'long' }).replace(',', '')}${lugar ? ` · ${lugar}` : ''}`}
+					descripcion={`${mayuscula(enMexico({ weekday: 'long', day: 'numeric', month: 'long' }).replace(',', ''))}${lugar ? `. ${lugar}` : ''}`}
 					acciones={<Button component={Link} to={INICIO_ANTERIOR}>Ver el inicio anterior</Button>} />
 				{nota && <Alert severity="info" sx={{ mb: 2 }}>{nota}</Alert>}
 				<Box sx={{ display: 'grid', gap: 2, alignItems: 'start', gridTemplateColumns: 'minmax(0, 1fr)', '@media (min-width: 1280px)': { gridTemplateColumns: !cargando && !dia ? 'minmax(0, 1fr)' : 'minmax(0, 2fr) minmax(0, 1fr)' } }}>

@@ -47,7 +47,7 @@ const esDia = (t) => (/^20\d{2}-\d{2}-\d{2}$/.test(t ?? '') && !Number.isNaN(Dat
 
 // La primera cifra es la del dinero: necesita más ancho para verse en un renglón. En teléfono, ella y la última van a todo lo ancho.
 const CUATRO_CIFRAS = { display: 'grid', gap: 2, gridTemplateColumns: { xs: 'repeat(2, minmax(0, 1fr))', lg: 'minmax(300px, 1.5fr) repeat(3, minmax(0, 1fr))' }, '& > :first-of-type, & > :last-child': { gridColumn: { xs: 'span 2', sm: 'auto' } } }
-const SECCIONES = [['que-hacer', 'Qué hacer'], ['pagos', 'Pagos'], ['gente', 'Gente'], ['territorio', 'Territorio'], ['evidencia', 'Evidencia']]
+const SECCIONES = [['que-hacer', 'Qué hay que resolver'], ['pagos', 'Pagos'], ['gente', 'Gente'], ['territorio', 'Territorio'], ['evidencia', 'Evidencia']]
 
 const TableroGerente = () => {
 	const idUsuario = useSelector((s) => s.user.user_id)
@@ -168,9 +168,9 @@ const TableroGerente = () => {
 					{(d) => (
 						<Box data-ayuda="gerente-cifras" component="section" aria-label="Cifras principales" sx={CUATRO_CIFRAS}>
 							<CifraPagos d={d} contra={contra} />
-							<Cifra valor={numero(d.cartera.visitadas)} etiqueta="Cuentas visitadas" detalle={<>{pct(d.cartera.pct)} de las {numero(d.cartera.cuentas)} de la cartera<br />{plural(d.visitas.visitas, 'visita', 'visitas')} · <Cambio actual={d.visitas.visitas} anterior={d.visitas.anterior.visitas} contra={contra} sinAntes="sin visitas en el periodo anterior" /></>} />
-							<Cifra valor={pct(d.visitas.pct_completas)} etiqueta="Visitas completas" detalle={<>{plural(d.visitas.incompletas, 'incompleta', 'incompletas')}{d.visitas.por_sincronizar ? ` · ${numero(d.visitas.por_sincronizar)} esperan fotos` : ''}{d.visitas.anterior.pct_completas !== null && d.visitas.pct_completas !== null && <><br /><Cambio actual={d.visitas.pct_completas} anterior={d.visitas.anterior.pct_completas} contra={contra} puntos /></>}</>} />
-							<Cifra valor={numero(d.gestores.en_campo)} etiqueta="Gestores en campo" detalle={<>{plural(d.gestores.asignados, 'asignado', 'asignados')} hoy<br />{d.gestores.anterior ? `${numero(d.gestores.anterior)} en ${contra}` : 'Nadie en el periodo anterior'}</>} />
+							<Cifra valor={numero(d.cartera.visitadas)} etiqueta="Cuentas visitadas" detalle={<>{pct(d.cartera.pct)} de las {numero(d.cartera.cuentas)} de la cartera<br />{plural(d.visitas.visitas, 'visita', 'visitas')}<br /><Cambio actual={d.visitas.visitas} anterior={d.visitas.anterior.visitas} contra={contra} sinAntes="sin visitas en el periodo anterior" /></>} />
+							<Cifra valor={pct(d.visitas.pct_completas)} etiqueta="Visitas completas" detalle={<>{plural(d.visitas.incompletas, 'incompleta', 'incompletas')}{d.visitas.por_sincronizar ? `, y ${numero(d.visitas.por_sincronizar)} ${d.visitas.por_sincronizar === 1 ? 'espera' : 'esperan'} fotos` : ''}{d.visitas.anterior.pct_completas !== null && d.visitas.pct_completas !== null && <><br /><Cambio actual={d.visitas.pct_completas} anterior={d.visitas.anterior.pct_completas} contra={contra} puntos /></>}</>} />
+							<Cifra valor={numero(d.gestores.en_campo)} etiqueta={d.gestores.en_campo === 1 ? 'Gestor en campo' : 'Gestores en campo'} detalle={<>{plural(d.gestores.asignados, 'asignado', 'asignados')} hoy<br />{d.gestores.anterior ? `${numero(d.gestores.anterior)} en ${contra}` : 'Nadie en el periodo anterior'}</>} />
 						</Box>
 					)}
 				</Parte>
@@ -237,7 +237,7 @@ const CifraPagos = ({ d, contra }) => {
 		)
 	}
 	const u = p.ultimo_mes
-	const nota = `${mayuscula(nombrePeriodo(d.periodo))} aún sin pagos cargados${u ? ` · último pago del ${fecha(u.ultimo_pago)}` : ''}`
+	const nota = `${mayuscula(nombrePeriodo(d.periodo))} aún sin pagos cargados${u ? `. El último pago es del ${fecha(u.ultimo_pago)}` : ''}`
 	if (!u) return <Cifra valor="Sin pagos" etiqueta="Pagos válidos" detalle={nota} />
 	return <Cifra valor={d.ve_dinero ? pesos(u.monto) : numero(u.validos)} etiqueta={`Pagos válidos de ${nombreMes(u.mes, true)}`} detalle={nota} />
 }

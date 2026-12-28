@@ -27,9 +27,9 @@ const plazaUno = {
 	gestores: { al_dia: 18, en_campo: 19, asignados: 20, anterior: 19 },
 	cartera: { cuentas: cuentasDe(N1), vigentes: 7680, pct: 61.9 }, semaforo: semaforoDe(N1), adeudo: { ...ADEUDO, total: 26660000 },
 	gente: GENTE({
-		cuentas: cuentasDe(N1), visitas_al_dia: 295.2, necesarios: 21.1, salen: 18, distintos: 19, conclusion: 'si', faltan: 3, corta: 'faltan unos 3',
-		texto: 'Sí conviene: con estos días faltan unos 3 gestores para no dejar vencer cuentas.',
-		por_dias: [{ dias: 60, corta: 'faltan unos 3' }, { dias: 90, corta: 'no falta gente' }, { dias: 120, corta: 'no falta gente' }],
+		cuentas: cuentasDe(N1), visitas_al_dia: 296, necesarios: 22, salen: 18, distintos: 19, conclusion: 'si', faltan: 4, corta: 'faltan unos 4',
+		texto: 'Con 60 días faltan unos 4 gestores para no dejar vencer cuentas.',
+		por_dias: [{ dias: 60, corta: 'faltan unos 4' }, { dias: 90, corta: 'no falta gente' }, { dias: 120, corta: 'no falta gente' }],
 	}),
 	focos: [
 		{ clave: 'tarde', titulo: '14 pagos llegaron tarde', detalle: 'Más de 60 días después de la última visita: no cuentan.', monto: 38200, monto_de: 'pagado que no cuenta', seccion: 'pagos' },
@@ -45,8 +45,8 @@ const plazaDos = {
 	gestores: { al_dia: 9, en_campo: 10, asignados: 10, anterior: 10 },
 	cartera: { cuentas: cuentasDe(N2), vigentes: 2850, pct: 67.9 }, semaforo: semaforoDe(N2), adeudo: { ...ADEUDO, total: 9030000 },
 	gente: GENTE({
-		cuentas: cuentasDe(N2), visitas_al_dia: 100, necesarios: 7.7, salen: 9, distintos: 10, por_gestor: 13, sin_vigencia: 1350, conclusion: 'no', corta: 'no falta gente',
-		texto: 'Alcanza la gente. El problema es el reparto: 1,350 cuentas no tienen gestión vigente.',
+		cuentas: cuentasDe(N2), visitas_al_dia: 100, necesarios: 8, salen: 9, distintos: 10, por_gestor: 13, sin_vigencia: 1350, conclusion: 'no', corta: 'no falta gente',
+		texto: 'Con 60 días alcanza la gente. El problema es el reparto: 1,350 cuentas no tienen gestión vigente.',
 		por_dias: [{ dias: 60, corta: 'no falta gente' }, { dias: 90, corta: 'no falta gente' }, { dias: 120, corta: 'no falta gente' }],
 	}),
 	focos: [{ clave: 'baja', titulo: 'Pagos válidos 22% abajo', detalle: 'Enero de 2027, contra diciembre de 2026 al mismo día.', monto: 176600, monto_de: 'menos que antes', seccion: 'pagos' }],
@@ -99,13 +99,21 @@ export const tomas = [
 	},
 	{
 		nombre: 'direccion-mas-gente', ruta: '/tablero/direccion', listo: { marca: 'direccion-mas-gente' }, arriba: true,
-		recorte: [{ marca: 'direccion-mas-gente' }], orilla: 0, alto: 520,
+		antes: [{ clic: { boton: '¿Cómo se calcula?' } }],
+		recorte: [{ marca: 'direccion-mas-gente' }], orilla: 0, alto: 560,
 		marcas: [
-			{ n: 1, en: { css: `${AL('direccion-mas-gente')} ol li:nth-child(1)` } },
-			{ n: 2, en: { css: `${AL('direccion-mas-gente')} ol li:nth-child(2)` } },
-			{ n: 3, en: { css: `${AL('direccion-mas-gente')} ol li:nth-child(3)` } },
-			{ n: 4, en: { texto: 'Sí conviene' } },
+			{ n: 1, en: { texto: 'Con 60 días faltan' } },
+			{ n: 2, en: { boton: '¿Cómo se calcula?' } },
+			{ n: 3, en: { css: `${AL('direccion-mas-gente')} ol li:nth-child(1)` } },
+			{ n: 4, en: { css: `${AL('direccion-mas-gente')} ol li:nth-child(2)` } },
+			{ n: 5, en: { css: `${AL('direccion-mas-gente')} ol li:nth-child(3)` } },
 		],
+	},
+	{
+		nombre: 'direccion-detalle', ruta: '/tablero/direccion', listo: { marca: 'direccion-plazas' }, arriba: true,
+		antes: [{ clic: { boton: 'Ver detalle' } }],
+		recorte: [{ css: `${AL('direccion-plazas')} li:nth-child(1)` }], alto: 620,
+		marcas: [{ n: 3, en: { boton: 'Ocultar detalle' }, lado: 'costado' }],
 	},
 	{
 		nombre: 'direccion-plaza', ruta: '/tablero/direccion', listo: { marca: 'direccion-focos' }, arriba: true,
