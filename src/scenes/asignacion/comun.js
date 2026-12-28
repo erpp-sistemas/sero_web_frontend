@@ -6,7 +6,7 @@ import { fecha, guardarArchivo, errorDescarga, numero, plural } from '../tablero
 export { fecha, numero, plural }
 export const SIN_TOCAR = [15, 30, 60, 90]
 export const SIN_TOCAR_INICIAL = 30
-export const cuandoFue = (t) => (t ? `${fecha(t)} ${t.slice(11, 16)}` : '')
+export const cuandoFue = (t) => (t ? `${fecha(t)} a las ${t.slice(11, 16)}` : '')
 export const cuentas = (n) => plural(n, 'cuenta', 'cuentas')
 
 // Por qué no se le pueden asignar cuentas a alguien que todavía tiene.

@@ -20,7 +20,7 @@ export const Cambios = ({ c }) => (
 	<Box component="ul" sx={{ listStyle: 'none', m: 0, p: 0, ...tnum }}>
 		{CAMPOS.filter((x) => c.pedido[x.clave]).map((x) => (
 			<Typography component="li" key={x.clave} sx={{ color: colores.tinta }}>
-				{x.texto}: <Box component="span" sx={{ color: colores.texto2 }}>{hora(c.original[x.clave], c.fecha) ?? 'sin registro'}</Box> → <Box component="span" sx={{ fontWeight: 500 }}>{hora(c.pedido[x.clave], c.fecha)}</Box>
+				{x.texto}: pasa de <Box component="span" sx={{ color: colores.texto2 }}>{hora(c.original[x.clave], c.fecha) ?? 'sin registro'}</Box> a <Box component="span" sx={{ fontWeight: 500 }}>{hora(c.pedido[x.clave], c.fecha)}</Box>
 			</Typography>
 		))}
 	</Box>
@@ -50,7 +50,7 @@ const DialogoPaso = ({ c, paso, onCerrar, hacer }) => {
 			<form onSubmit={enviar} noValidate>
 				<DialogTitle id="titulo-paso" sx={{ fontSize: letra.subtitulo, fontWeight: 500, pb: 0.5 }}>{q.titulo}</DialogTitle>
 				<DialogContent>
-					<Typography sx={{ color: colores.texto2, mb: 1 }}>{c.persona} · {fechaCorta(c.fecha)}</Typography>
+					<Typography sx={{ color: colores.texto2, mb: 1 }}>{c.persona}, {fechaCorta(c.fecha)}</Typography>
 					<Cambios c={c} />
 					<Typography sx={{ fontSize: letra.apoyo, color: colores.texto2, my: 1.5 }}>{q.texto}</Typography>
 					{q.etiqueta && (
@@ -77,7 +77,7 @@ const Correccion = ({ c, conPersona = false, hacer }) => {
 	return (
 		<Box sx={{ py: 1.5, borderTop: `1px solid ${colores.linea}` }}>
 			<Box sx={{ display: 'flex', flexWrap: 'wrap', columnGap: 1.5, rowGap: 0.5, alignItems: 'center' }}>
-				<Typography component="h3" sx={{ fontSize: letra.cuerpo, fontWeight: 500, color: colores.tinta, ...tnum }}>{conPersona ? `${c.persona} · ` : ''}{fechaCorta(c.fecha)}</Typography>
+				<Typography component="h3" sx={{ fontSize: letra.cuerpo, fontWeight: 500, color: colores.tinta, ...tnum }}>{conPersona ? `${c.persona}, ` : ''}{fechaCorta(c.fecha)}</Typography>
 				<ChipEstado tipo={TIPO_CORRECCION[c.estado]}>{c.estado_texto}</ChipEstado>
 				{c.fuera_de_plazo && <ChipEstado tipo="neutro">Pedida {c.dias_despues} días después</ChipEstado>}
 			</Box>

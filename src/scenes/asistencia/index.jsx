@@ -21,6 +21,7 @@ import Periodo from './componentes/Periodo'
 import PorAprobar from './componentes/PorAprobar'
 import Reporte from './componentes/Reporte'
 import { enLosQueDebia, horas, numero, periodoDe, tnum } from './componentes/utilidades'
+import IncidenciasPersona from './componentes/IncidenciasPersona'
 
 const LISTAS = [
 	{ clave: '', texto: 'Todas', si: () => true, explica: 'Personas activas y quien tenga registro en el periodo. Solo cuentas de tipo Persona.' },
@@ -31,9 +32,6 @@ const LISTAS = [
 ]
 const unicos = (l) => [...new Set(l.filter(Boolean))].sort((a, b) => a.localeCompare(b, 'es'))
 const sinAcentos = (t) => t.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase()
-
-// Con menos de 1200 px no cabe esa columna: va como texto debajo del nombre.
-const soloAncha = { display: { xs: 'none', lg: 'table-cell' } }
 
 const Asistencia = () => {
 	const [busqueda, setBusqueda] = useSearchParams()
@@ -96,7 +94,7 @@ const Asistencia = () => {
 		<>
 			{d && ocultas.length > 0 && (
 				<Typography sx={{ fontSize: letra.cuerpo, color: colores.texto2, mb: 1.5 }}>
-					Mostrando {numero(visibles.length)} {visibles.length === 1 ? 'persona' : 'personas'} · {numero(ocultas.length)} {ocultas.length === 1 ? 'cuenta de prueba o sistema oculta' : 'cuentas de prueba o sistema ocultas'} ·{' '}
+					Se muestran {numero(visibles.length)} {visibles.length === 1 ? 'persona' : 'personas'}. Hay {numero(ocultas.length)} {ocultas.length === 1 ? 'cuenta de prueba o sistema oculta' : 'cuentas de prueba o sistema ocultas'}.{' '}
 					<Link component="button" type="button" aria-expanded={verOcultas} onClick={() => cambiar({ ocultas: verOcultas ? '' : '1' })} sx={{ verticalAlign: 'baseline', color: colores.accion, fontWeight: 500 }}>{verOcultas ? 'Ocultar' : 'Ver'}</Link>
 				</Typography>
 			)}
@@ -112,10 +110,11 @@ const Asistencia = () => {
 									<TableRow key={p.id} hover sx={filaSolida}>
 										<TableCell>
 											<Link component={RouterLink} to={`/asistencia-beta/persona/${p.id}?${conPeriodo}`} underline="hover" sx={{ color: colores.tinta, fontWeight: 500 }}>{p.nombre}</Link>
-											<Box sx={{ fontSize: letra.nota, color: colores.texto2 }}>{[p.puesto ?? p.rol, p.activo ? null : 'Inactiva'].filter(Boolean).join(' · ')}</Box>
+											<Box sx={{ fontSize: letra.nota, color: colores.texto2 }}>{p.puesto ?? p.rol}</Box>
+											{!p.activo && <Box sx={{ fontSize: letra.nota, color: colores.texto2 }}>Cuenta apagada</Box>}
 										</TableCell>
 										<TableCell>{p.tipo_texto}</TableCell>
-										<TableCell align="right">{numero(p.dias)}</TableCell><TableCell align="right" sx={{ whiteSpace: 'nowrap' }}>{p.dias_con_horas ? horas(p.minutos) : '—'}</TableCell>
+										<TableCell align="right">{numero(p.dias)}</TableCell><TableCell align="right" sx={{ whiteSpace: 'nowrap' }}>{p.dias_con_horas ? horas(p.minutos) : 'Sin horas'}</TableCell>
 									</TableRow>
 								))}
 							</TableBody>
@@ -144,13 +143,13 @@ const Asistencia = () => {
 					{LISTAS.map((l) => <Pill key={l.clave} texto={l.texto} conteo={d ? numero(base.filter(l.si).length) : undefined} activo={l === lista} onClick={() => cambiar({ lista: l.clave })} />)}
 				</Box>
 				<Typography sx={{ fontSize: letra.apoyo, color: colores.texto2, my: 1 }}>{lista.explica}</Typography>
-				{!d ? <EsqueletoTabla dentro columnas={6} /> : visibles.length === 0 ? <EstadoPantalla dentro icono={GroupOutlinedIcon} titulo={d.personas.length ? 'Nadie con esos filtros' : 'No tienes personas a tu cargo'} descripcion={d.personas.length ? 'Quita algún filtro o cambia el periodo.' : 'Tu equipo son las personas que te tienen como jefe directo en Usuarios.'} /> : (
+				{!d ? <EsqueletoTabla dentro columnas={5} /> : visibles.length === 0 ? <EstadoPantalla dentro icono={GroupOutlinedIcon} titulo={d.personas.length ? 'Nadie con esos filtros' : 'No tienes personas a tu cargo'} descripcion={d.personas.length ? 'Quita algún filtro o cambia el periodo.' : 'Tu equipo son las personas que te tienen como jefe directo en Usuarios.'} /> : (
 					<TableContainer sx={{ ...tablaAlFinal, ...compacta }}>
-						<Table size="small" aria-label="Personas" sx={{ minWidth: { xs: 700, lg: 860 }, ...tnum }}>
+						<Table size="small" aria-label="Personas" sx={{ minWidth: 700, ...tnum }}>
 							<TableHead>
 								<TableRow>
-									<TableCell sx={fijaIzquierdaEncabezado}>Persona</TableCell><TableCell sx={soloAncha}>Encargado</TableCell><TableCell align="right">Días con registro</TableCell><TableCell align="right">Horas</TableCell>
-									<TableCell align="right">Sin entrada o salida</TableCell><TableCell align="right">Sin registro</TableCell><TableCell align="right">Por revisar</TableCell><TableCell align="right">Corregidos</TableCell>
+									<TableCell sx={fijaIzquierdaEncabezado}>Persona</TableCell><TableCell align="right">Días que checó</TableCell><TableCell align="right">Horas</TableCell><TableCell>Incidencias</TableCell>
+									<TableCell><Box component="span" sx={{ position: 'absolute', width: 1, height: 1, overflow: 'hidden', clip: 'rect(0 0 0 0)' }}>Acción</Box></TableCell>
 								</TableRow>
 							</TableHead>
 							<TableBody>
@@ -158,13 +157,17 @@ const Asistencia = () => {
 									<TableRow key={p.id} hover sx={filaSolida}>
 										<TableCell sx={{ ...fijaIzquierda, maxWidth: { xs: 170, sm: 280 } }}>
 											<Link component={RouterLink} to={`/asistencia-beta/persona/${p.id}?${conPeriodo}`} underline="hover" sx={{ color: colores.tinta, fontWeight: 500 }}>{p.nombre}</Link>
-											<Box sx={{ fontSize: letra.nota, color: colores.texto2 }}>{[p.puesto ?? p.rol, p.activo ? null : 'Inactiva'].filter(Boolean).join(' · ')}{p.por_aprobar > 0 ? ` · ${p.por_aprobar} por aprobar` : ''}</Box>
+											<Box sx={{ fontSize: letra.nota, color: colores.texto2 }}>{p.puesto ?? p.rol}</Box>
+											{!p.activo && <Box sx={{ fontSize: letra.nota, color: colores.texto2 }}>Cuenta apagada</Box>}
 											{p.sin_jornada.map((v) => <Box key={v.desde} sx={{ fontSize: letra.nota, color: colores.texto2, overflowWrap: 'anywhere' }}>No lleva registro de jornada {textoVigencia(v)}: {v.motivo}</Box>)}
-											<Typography sx={{ display: { lg: 'none' }, fontSize: letra.nota, color: colores.texto2 }}>{p.jefe ? `Encargado: ${p.jefe}` : 'Sin jefe capturado'}</Typography>
+											<Typography sx={{ fontSize: letra.nota, color: colores.texto2 }}>{p.jefe ? `Encargado: ${p.jefe}` : 'Sin jefe capturado'}</Typography>
 										</TableCell>
-										<TableCell sx={{ ...soloAncha, color: p.jefe ? colores.tinta : colores.texto3 }}>{p.jefe ?? 'Sin jefe capturado'}</TableCell>
-										<TableCell align="right">{numero(p.dias)}</TableCell><TableCell align="right" sx={{ whiteSpace: 'nowrap' }}>{p.dias_con_horas ? horas(p.minutos) : '—'}</TableCell>
-										<TableCell align="right">{p.exento_todo ? '—' : numero(p.sin_salida)}</TableCell><TableCell align="right">{p.exento_todo ? '—' : numero(p.sin_registro)}</TableCell><TableCell align="right">{p.exento_todo ? '—' : numero(p.revisar)}</TableCell><TableCell align="right">{numero(p.corregidos)}</TableCell>
+										<TableCell align="right">{numero(p.dias)}</TableCell>
+										<TableCell align="right">{p.dias_con_horas ? horas(p.minutos) : <Box component="span" sx={{ color: colores.texto2 }}>Sin horas</Box>}</TableCell>
+										<TableCell><IncidenciasPersona persona={p} enParte={d.checar.obligatorio === 'parte'} /></TableCell>
+										<TableCell align="right" sx={{ whiteSpace: 'nowrap' }}>
+											<Link component={RouterLink} to={`/asistencia-beta/persona/${p.id}?${conPeriodo}`} underline="hover" aria-label={`Ver los días de ${p.nombre}`} sx={{ fontWeight: 500 }}>Ver sus días ›</Link>
+										</TableCell>
 									</TableRow>
 								))}
 							</TableBody>

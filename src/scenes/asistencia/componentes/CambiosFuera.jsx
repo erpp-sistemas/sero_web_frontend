@@ -37,7 +37,7 @@ const CambiosFuera = () => {
 								{d.cambios.map((c) => (
 									<TableRow key={c.id} sx={filaSolida}>
 										<TableCell>{c.persona}</TableCell><TableCell>{c.fecha && fechaCorta(c.fecha)}</TableCell>
-										<TableCell>{c.que}{c.detalle.map((x) => <Box key={x.campo} sx={{ color: colores.texto2 }}>{x.campo}: {x.antes} → {x.ahora}</Box>)}</TableCell>
+										<TableCell>{c.que}{c.detalle.map((x) => <Box key={x.campo} sx={{ color: colores.texto2 }}>{x.campo}: antes {x.antes ?? 'sin dato'}, ahora {x.ahora ?? 'sin dato'}</Box>)}</TableCell>
 										<TableCell>{cuando(c.visto_en)}</TableCell>
 									</TableRow>
 								))}

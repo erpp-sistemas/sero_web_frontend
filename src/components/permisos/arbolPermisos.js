@@ -109,10 +109,10 @@ export const ACCIONES = [
 
 // 2026-12-11: un permiso con nombre propio "<Pantalla> · <Acción>" (p. ej. "Posiciones de predios · Corregir") se
 // muestra con ese nombre; su acción propia ("Corregir") aclara la columna genérica ("Editar").
-export const nombrePropio = (a) => (typeof a?.nombre === 'string' && a.nombre.includes(' · ') ? a.nombre : null)
+export const nombrePropio = (a) => (typeof a?.nombre === 'string' && a.nombre.includes(' · ') ? a.nombre : null) // claridad: nombres
 export const accionPropia = (a, nombreColumna) => {
 	const propio = nombrePropio(a)
-	const corto = propio?.split(' · ').pop()
+	const corto = propio?.split(' · ').pop() // claridad: nombres
 	return corto && corto.toLowerCase() !== String(nombreColumna).toLowerCase() ? corto : null
 }
 
@@ -122,10 +122,10 @@ export const nombrePermiso = (codigo, grupos, acciones = ACCIONES) => {
 	let nombre = recurso
 	for (const g of grupos) {
 		const propio = nombrePropio([g, ...g.pantallas].flatMap((x) => x.acciones ?? []).find((x) => x.codigo === codigo))
-		if (propio) return propio
+		if (propio) return propio.replace(' · ', ': ') // claridad: nombres
 		if (g.codigo === recurso) nombre = g.nombre
 		const p = g.pantallas.find((x) => x.codigo === recurso)
-		if (p) nombre = `${g.nombre} › ${p.nombre}`
+		if (p) nombre = `${p.nombre} (${g.nombre})`
 	}
 	return `${nombre}: ${acciones.find((a) => a.codigo === accion)?.nombre ?? accion}`
 }

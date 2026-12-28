@@ -106,7 +106,7 @@ const DialogoUbicacion = ({ pedido, contexto, onCerrar, onHecho }) => {
 					{restaurar ? 'Volver a la ubicación original' : 'Corregir la ubicación de la visita'}
 				</Typography>
 				<Typography component="span" sx={{ fontSize: letra.apoyo, color: colores.texto2, display: 'block', mt: 0.5 }}>
-					Cuenta <Box component="span" sx={mono}>{pedido.visita.cuenta}</Box> · visita de las {hora(pedido.visita.hora)}
+					Cuenta <Box component="span" sx={mono}>{pedido.visita.cuenta}</Box>, visita de las {hora(pedido.visita.hora)}
 				</Typography>
 			</DialogTitle>
 			<DialogContent dividers sx={{ display: 'flex', flexDirection: 'column', gap: 2 }}>
@@ -151,15 +151,15 @@ const DialogoUbicacion = ({ pedido, contexto, onCerrar, onHecho }) => {
 							/>
 						</LimiteMapa>
 						<Typography sx={{ fontSize: letra.nota, color: colores.texto3 }}>
-							V = la visita hoy{datos.corregida ? ' (corregida)' : ''}{datos.original && datos.corregida ? ' · O = original del teléfono' : ''} · D = posición del predio (domicilio, la que ve la app){datos.predio ? ` · S = posición sugerida (${datos.predio.verificada ? 'confiable' : 'de una visita'})` : ''}{!restaurar ? ' · N = nueva' : ''}
-							{!restaurar && fuente === 'mapa' ? '. Haz clic donde fue la visita.' : '.'}
+							En el mapa, el punto V es la visita hoy{datos.corregida ? ' (corregida)' : ''}{datos.original && datos.corregida ? ', el O la original del teléfono' : ''}, el D la posición del predio (el domicilio, la que ve la app){datos.predio ? `, el S la posición sugerida (${datos.predio.verificada ? 'confiable' : 'de una visita'})` : ''}{!restaurar ? ' y el N la nueva' : ''}.
+							{!restaurar && fuente === 'mapa' ? ' Haz clic donde fue la visita.' : ''}
 						</Typography>
 						{errores.punto && <Typography sx={{ fontSize: letra.nota, color: colores.error }}>{errores.punto}</Typography>}
 						<Box sx={{ display: 'flex', gap: 3, flexWrap: 'wrap', fontSize: letra.apoyo, color: colores.texto2 }} aria-live="polite">
 							{!datos.tiene_original && <span>El teléfono no mandó ubicación.</span>}
-							{restaurar && datos.vigente && <span>Corrección de hoy: {datos.vigente.motivo_texto} · {datos.vigente.fuente_texto}{datos.vigente.metros_desde_original !== null ? `; a ${distanciaTexto(datos.vigente.metros_desde_original).replace('≈ ', '')} de la original` : ''}.</span>}
-							{!restaurar && punto && desdeActual !== null && <span>A {distanciaTexto(desdeActual).replace('≈ ', '')} de donde está hoy</span>}
-							{!restaurar && punto && alDomicilio !== null && <span>A {distanciaTexto(alDomicilio).replace('≈ ', '')} del domicilio</span>}
+							{restaurar && datos.vigente && <span>Corrección de hoy: {datos.vigente.motivo_texto} ({datos.vigente.fuente_texto}){datos.vigente.metros_desde_original !== null ? `, a ${distanciaTexto(datos.vigente.metros_desde_original).replace(/^≈ /, '')} de la original` : ''}.</span>}
+							{!restaurar && punto && desdeActual !== null && <span>A {distanciaTexto(desdeActual).replace(/^≈ /, '')} de donde está hoy</span>}
+							{!restaurar && punto && alDomicilio !== null && <span>A {distanciaTexto(alDomicilio).replace(/^≈ /, '')} del domicilio</span>}
 							{!restaurar && actual && punto && metrosEntre(actual, punto) > 5000 && <Box component="span" sx={{ color: colores.aviso }}>Más de 5 km: revisa que el punto sea correcto.</Box>}
 						</Box>
 						{restringido && (

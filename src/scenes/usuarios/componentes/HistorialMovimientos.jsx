@@ -10,7 +10,7 @@ const TEXTO = { alta: 'Alta', baja: 'Baja', reingreso: 'Reingreso' }
 const dia = (m) => (m.fecha ? fechaCorta(m.fecha) : `Fecha desconocida${m.motivo_sin_fecha ? ` (${m.motivo_sin_fecha})` : ''}`) // S19
 const ORIGEN = { grupo: 'en grupo', captura: 'capturada a mano', correccion: 'corrección' }
 const cuando = (t) => `${fechaCorta(t)} a las ${t.slice(11, 16)}`
-const autor = (m) => `${m.hecho_por || 'Sin nombre'} · ${cuando(m.hecho_en)}${ORIGEN[m.origen] ? ` · ${ORIGEN[m.origen]}` : ''}`
+const autor = (m) => `${m.hecho_por || 'Sin nombre'}, el ${cuando(m.hecho_en)}${ORIGEN[m.origen] ? ` (${ORIGEN[m.origen]})` : ''}`
 
 // Un renglón por movimiento vigente, con sus versiones anteriores; más lo que la cuenta ya traía.
 const armar = ({ movimientos = [], activo, fecha_baja: fechaBaja, fecha_ingreso: fechaIngreso }) => {
@@ -44,7 +44,7 @@ const HistorialMovimientos = ({ persona, puedeCorregir, onCorregir }) => {
 					<Box component="li" key={r.clave} sx={{ display: 'flex', gap: 2, alignItems: 'flex-start', py: 1.25, borderTop: `1px solid ${colores.linea}` }}>
 						<Box sx={{ flex: 1, minWidth: 0 }}>
 							<Typography sx={{ fontSize: letra.cuerpo, color: colores.tinta, fontFeatureSettings: '"tnum"' }}>
-								<Box component="span" sx={{ fontWeight: 500 }}>{r.titulo}</Box> · {dia(r.movimiento ?? r)}
+								<Box component="span" sx={{ fontWeight: 500 }}>{r.titulo}:</Box> {dia(r.movimiento ?? r)}
 							</Typography>
 							<Typography sx={{ fontSize: letra.nota, color: colores.texto2 }}>{r.sinAutor ? 'Ya estaba en la cuenta: no se sabe quién la anotó.' : autor(r.movimiento)}</Typography>
 							{r.movimiento?.comentario && <Typography sx={{ fontSize: letra.apoyo, color: colores.texto2, mt: 0.25, overflowWrap: 'anywhere' }}>{r.movimiento.comentario}</Typography>}

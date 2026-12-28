@@ -26,7 +26,7 @@ const fechaHora = (texto) => (texto ? `${String(texto).slice(8, 10)}/${String(te
 // De dónde viene una foto, en palabras (para el visor y las miniaturas). Nunca se presenta una foto de la web como de campo.
 export const origenFoto = (f) => {
 	if (f.origen === 'ajuste') {
-		return `Agregada desde Operación${f.subida_por ? ` por ${f.subida_por}` : ''}${f.aprobada_por ? ` · aprobada por ${f.aprobada_por}` : ''}${f.aprobada_en ? ` el ${fechaHora(f.aprobada_en)}` : ''}`
+		return `Agregada desde Operación${f.subida_por ? ` por ${f.subida_por}` : ''}${f.aprobada_por ? `, aprobada por ${f.aprobada_por}` : ''}${f.aprobada_en ? ` el ${fechaHora(f.aprobada_en)}` : ''}`
 	}
 	if (f.subida_web) return `Subida desde la web${f.subida_por ? ` por ${f.subida_por}` : ''} (no es de la app)`
 	return 'Foto de campo (app)'
@@ -34,7 +34,7 @@ export const origenFoto = (f) => {
 
 // S05-H5.16-a: hora en la visita y de dónde sale. Una hora asignada nunca se presenta como la hora real de la foto.
 export const horaSegundos = (texto) => (texto ? String(texto).slice(11, 19) : '')
-export const textoHoraFoto = (f) => `${horaSegundos(f.hora)}${f.hora_fuente === 'asignada' ? ' · hora asignada' : f.hora_fuente === 'camara' ? ' · hora de la cámara' : ''}`
+export const textoHoraFoto = (f) => `${horaSegundos(f.hora)}${f.hora_fuente === 'asignada' ? ' (hora asignada)' : f.hora_fuente === 'camara' ? ' (hora de la cámara)' : ''}`
 
 export const ACCIONES_AJUSTE = {
 	agregar: { titulo: 'Agregar la foto que falta', pideTipo: true, pideImagen: true },

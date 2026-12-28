@@ -369,7 +369,7 @@ const Detalle = ({ tipo, elemento, nuevo, catalogo, idPlazaContexto, puede, pued
 					<Box sx={{ minWidth: 0 }}>
 						<Typography variant="overline" component="p" sx={{ display: 'block' }}>
 							{t.nombre}
-							{plazaContexto && !nuevo ? ` · en ${plazaContexto.nombre}` : ''}
+							{plazaContexto && !nuevo ? ` en ${plazaContexto.nombre}` : ''}
 						</Typography>
 						<Typography component="h2" sx={{ fontSize: letra.seccionGrande, fontWeight: pesoLetra.titulo, letterSpacing: '-0.01em', color: colores.tinta, overflowWrap: 'anywhere' }}>
 							{titulo}
@@ -406,7 +406,7 @@ const Detalle = ({ tipo, elemento, nuevo, catalogo, idPlazaContexto, puede, pued
 				)}
 
 				<Box component="form" onSubmit={guardar} noValidate sx={{ mt: 3 }}>
-					<Box sx={{ display: 'grid', gridTemplateColumns: { xs: '1fr', sm: '1fr 1fr' }, gap: 2 }}>
+					<Box sx={{ display: 'grid', gridTemplateColumns: { xs: '1fr', sm: '1fr 1fr', md: '1fr', lg: '1fr 1fr' }, gap: 2 }}>
 						{entrada('nombre', 'Nombre', { obligatorio: true, sx: { gridColumn: { sm: '1 / -1' } } })}
 						{tipo === 'plaza' && (
 							<>
@@ -460,7 +460,7 @@ const Detalle = ({ tipo, elemento, nuevo, catalogo, idPlazaContexto, puede, pued
 						)}
 					</Box>
 					{(tipo === 'proceso' || tipo === 'servicio' || tipo === 'plaza') && !nuevo && (
-						<Typography sx={{ fontSize: letra.nota, color: colores.texto3, mt: 2 }}>La imagen se cambia más adelante (pendiente H0.7).</Typography>
+						<Typography sx={{ fontSize: letra.nota, color: colores.texto3, mt: 2 }}>La imagen todavía no se puede cambiar aquí.</Typography>
 					)}
 					{error && (
 						<Alert severity="error" sx={{ mt: 2 }} role="alert">

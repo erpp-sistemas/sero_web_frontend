@@ -280,6 +280,12 @@ const EditarUsuario = ({ idFijo, enPanel = false, salida, onPendientes, onGuarda
 		}
 	}, [esNuevo, idUsuario, misPermisos.cargando, intento])
 
+	// S22-g: "Tiene N permisos distintos a su rol" (lista de usuarios) abre la ficha en los permisos (?ver=permisos).
+	const verPermisos = new URLSearchParams(location.search).get('ver') === 'permisos'
+	useEffect(() => {
+		if (verPermisos && !carga.cargando && !misPermisos.cargando) document.getElementById('usuario-permisos')?.scrollIntoView({ block: 'start' })
+	}, [verPermisos, carga.cargando, misPermisos.cargando])
+
 	// Lleva la vista al aviso (éxito o error del servidor). Los errores de validación llevan el foco al campo.
 	useEffect(() => {
 		if (aviso && !aviso.validacion) avisoRef.current?.scrollIntoView({ behavior: 'smooth', block: 'center' })
@@ -843,11 +849,11 @@ const EditarUsuario = ({ idFijo, enPanel = false, salida, onPendientes, onGuarda
 												Ya existe alguien con ese nombre:{' '}
 												{sugerencia.parecidos.map((p, i) => (
 													<span key={p.id_usuario}>
-														{i > 0 && ' · '}
+														{i > 0 && ', '}
 														<Link component={RouterLink} to={`/usuarios/${p.id_usuario}`} target="_blank" rel="noopener">
 															{p.nombre}
 														</Link>{' '}
-														({p.activo ? 'activo' : 'inactivo'}{p.rol ? ` · ${p.rol}` : ''}{p.usuario ? ` · ${p.usuario}` : ''})
+														({p.activo ? 'activo' : 'inactivo'}{p.rol ? `, ${p.rol}` : ''}{p.usuario ? `, ${p.usuario}` : ''})
 													</span>
 												))}
 												. Si es la misma persona, ábrela{sugerencia.parecidos.some((p) => !p.activo) ? ' y actívala' : ''} en lugar de crear otra.
@@ -933,8 +939,8 @@ const EditarUsuario = ({ idFijo, enPanel = false, salida, onPendientes, onGuarda
 												<Box>
 													<Typography sx={{ fontSize: letra.cuerpo, fontWeight: 500, color: colores.tinta }}>
 														{r.nombre}
-														{r.es_heredado && <Typography component="span" sx={{ fontSize: letra.nota, color: colores.texto3, fontWeight: 400 }}> · heredado</Typography>}
-														{r.solo_app && <Typography component="span" sx={{ fontSize: letra.nota, color: colores.texto3, fontWeight: 400 }}> · solo app</Typography>}
+														{r.es_heredado && <Typography component="span" sx={{ fontSize: letra.nota, color: colores.texto3, fontWeight: 400 }}> (heredado)</Typography>}
+														{r.solo_app && <Typography component="span" sx={{ fontSize: letra.nota, color: colores.texto3, fontWeight: 400 }}> (solo app)</Typography>}
 													</Typography>
 													{r.descripcion && <Typography sx={{ fontSize: letra.apoyo, color: colores.texto2 }}>{r.descripcion}</Typography>}
 												</Box>
@@ -1080,19 +1086,22 @@ const EditarUsuario = ({ idFijo, enPanel = false, salida, onPendientes, onGuarda
 										onCambiar={(valor) => (esNuevo ? poner('dar_app')(valor) : setDialogo(valor ? 'app' : 'quitar_app'))}
 									/>
 								</Box>
-								{form.id_rol ? (
-									<ExcepcionesPermisos
-										permisos={catalogos?.permisos ?? []}
-										base={base}
-										excepciones={excepciones}
-										onCambiar={setExcepciones}
-										deshabilitado={soloLectura}
-										nombreBase={personalizadoElegido?.nombre ?? rolElegido?.nombre}
-										puedeDar={(codigo) => misPermisos.permisos.has(codigo) || base.has(codigo) || concedidosAntes.has(codigo)}
-									/>
-								) : (
-									<Typography sx={{ fontSize: letra.cuerpo, color: colores.texto2 }}>Elige un rol para ver sus permisos.</Typography>
-								)}
+								{/* El margen deja libre la navegación de Configuración, que queda fija arriba. */}
+								<Box id="usuario-permisos" sx={{ scrollMarginTop: 110 }}>
+									{form.id_rol ? (
+										<ExcepcionesPermisos
+											permisos={catalogos?.permisos ?? []}
+											base={base}
+											excepciones={excepciones}
+											onCambiar={setExcepciones}
+											deshabilitado={soloLectura}
+											nombreBase={personalizadoElegido?.nombre ?? rolElegido?.nombre}
+											puedeDar={(codigo) => misPermisos.permisos.has(codigo) || base.has(codigo) || concedidosAntes.has(codigo)}
+										/>
+									) : (
+										<Typography sx={{ fontSize: letra.cuerpo, color: colores.texto2 }}>Elige un rol para ver sus permisos.</Typography>
+									)}
+								</Box>
 							</Seccion>
 							{!esNuevo && original?.tipo_cuenta && (
 								<TipoCuenta key={original.id_usuario} idUsuario={original.id_usuario} cuenta={original.tipo_cuenta} onGuardado={tipoGuardado}
@@ -1346,7 +1355,7 @@ const DialogoCopiar = ({ abierto, excluir, onCerrar, onCopiar }) => {
 							setElegido(v)
 							setError('')
 						}}
-						getOptionLabel={(o) => `${nombreCompleto(o)} · ${o.rol ?? 'sin rol'}`}
+						getOptionLabel={(o) => `${nombreCompleto(o)} (${o.rol ?? 'sin rol'})`}
 						isOptionEqualToValue={(o, v) => o.id_usuario === v.id_usuario}
 						noOptionsText="Nadie coincide"
 						loadingText="Cargando…"

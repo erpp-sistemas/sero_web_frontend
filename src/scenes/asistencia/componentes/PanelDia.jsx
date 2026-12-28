@@ -53,15 +53,15 @@ const PanelDia = ({ fecha, persona, pedirDatos, onCerrar, hacer, onPedir, idPers
 					<Seccion titulo="Registro original" descripcion="Lo que guardó la app o el checador. No se modifica.">
 						{d.registros.length === 0 ? <Typography sx={{ color: colores.tinta }}>Sin registro: ese día no llegó nada de la app ni del checador.</Typography> : d.registros.map((r) => (
 							<Box key={r.id} sx={{ borderTop: `1px solid ${colores.linea}`, py: 1.25 }}>
-								<Typography sx={{ color: colores.texto2, mb: 0.5 }}>{r.como}{r.plaza ? ` · ${r.plaza}` : ''}</Typography>
+								<Typography sx={{ color: colores.texto2, mb: 0.5 }}>{r.como}{r.plaza ? ` en ${r.plaza}` : ''}</Typography>
 								<Box component="dl" sx={{ m: 0, display: 'grid', gridTemplateColumns: 'auto 1fr', columnGap: 2, rowGap: 0.25, ...tnum, '& dt': { color: colores.texto2 }, '& dd': { m: 0, color: colores.tinta } }}>
 									{CAMPOS.map((c) => (
 										<Box key={c.clave} sx={{ display: 'contents' }}>
 											<dt>{c.texto}</dt>
 											<dd>
 												{horaExacta(r[c.clave], fecha)}
-												{c.clave === 'entrada' && r.metros_primera_visita !== null && <Box component="span" sx={{ color: colores.texto2 }}> · a {distancia(r.metros_primera_visita)} de su primera visita ({d.visitas.primera.hora.slice(11, 16)})</Box>}
-												{c.clave === 'salida' && r.metros_ultima_visita !== null && <Box component="span" sx={{ color: colores.texto2 }}> · a {distancia(r.metros_ultima_visita)} de su última visita ({d.visitas.ultima.hora.slice(11, 16)})</Box>}
+												{c.clave === 'entrada' && r.metros_primera_visita !== null && <Box component="span" sx={{ color: colores.texto2 }}>, a {distancia(r.metros_primera_visita)} de su primera visita, de las {d.visitas.primera.hora.slice(11, 16)}</Box>}
+												{c.clave === 'salida' && r.metros_ultima_visita !== null && <Box component="span" sx={{ color: colores.texto2 }}>, a {distancia(r.metros_ultima_visita)} de su última visita, de las {d.visitas.ultima.hora.slice(11, 16)}</Box>}
 											</dd>
 										</Box>
 									))}
@@ -76,7 +76,7 @@ const PanelDia = ({ fecha, persona, pedirDatos, onCerrar, hacer, onPedir, idPers
 							{d.cambios.map((c) => (
 								<Box key={c.id} sx={{ borderTop: `1px solid ${colores.linea}`, py: 1, ...tnum }}>
 									<Typography sx={{ color: colores.tinta }}>{c.que}</Typography>
-									{c.detalle.map((x) => <Typography key={x.campo} sx={{ color: colores.texto2 }}>{x.campo}: {x.antes} → {x.ahora}</Typography>)}
+									{c.detalle.map((x) => <Typography key={x.campo} sx={{ color: colores.texto2 }}>{x.campo}: antes {x.antes ?? 'sin dato'}, ahora {x.ahora ?? 'sin dato'}</Typography>)}
 									<Typography sx={{ fontSize: letra.apoyo, color: colores.texto2 }}>Se detectó el {cuando(c.visto_en)}.</Typography>
 								</Box>
 							))}

@@ -51,7 +51,13 @@ const Empresa = ({ puedeEditar, onGuardada }) => {
 						<Button variant="outlined" onClick={() => { setForm(null); setError('') }} disabled={guardando}>Cancelar</Button>
 					</Box>
 				</form>
-			) : e === undefined ? <Skeleton width="60%" /> : <Typography sx={{ color: colores.tinta }}>{e ? `${e.razon_social} · RFC: ${e.rfc ?? 'sin capturar'} · Registro patronal: ${e.registro_patronal ?? 'sin capturar'}` : 'Sin capturar.'}</Typography>}
+			) : e === undefined ? <Skeleton width="60%" /> : e ? (
+				<Box sx={{ color: colores.tinta }}>
+					<Typography sx={{ fontWeight: 500 }}>{e.razon_social}</Typography>
+					<Typography>RFC: {e.rfc ?? 'sin capturar'}</Typography>
+					<Typography>Registro patronal: {e.registro_patronal ?? 'sin capturar'}</Typography>
+				</Box>
+			) : <Typography sx={{ color: colores.tinta }}>Sin capturar.</Typography>}
 		</Tarjeta>
 	)
 }
@@ -59,7 +65,8 @@ Empresa.propTypes = { puedeEditar: PropTypes.bool, onGuardada: PropTypes.func }
 
 const Falta = ({ r }) => {
 	const de = (n) => (r.personas === 1 ? '' : ` a ${numero(n)} de ${numero(r.personas)} personas`)
-	const nombres = (l) => (r.personas === 1 ? '' : `: ${l.slice(0, 5).join(', ')}${l.length > 5 ? ` y ${l.length - 5} más` : ''}`)
+	const yMas = (l) => (l.length > 5 ? ` y ${l.length - 5} más` : '')
+	const nombres = (l) => (r.personas === 1 ? '' : `: ${l.slice(0, 5).join(', ')}${yMas(l)}`)
 	const lista = [
 		!r.empresa && 'No están capturados los datos de la empresa.',
 		r.sin_curp.length && `Falta la CURP${de(r.sin_curp.length)}${nombres(r.sin_curp)}. Se captura en Usuarios.`,

@@ -136,7 +136,7 @@ const DialogoDeshacer = ({ pedido, contexto, motivos, onCerrar, onHecho }) => {
 		contenido = (
 			<>
 				<Typography sx={{ fontSize: letra.cuerpo, color: colores.tinta }}>
-					{previa.que ?? c.que} <Typography component="span" sx={{ fontSize: letra.apoyo, color: colores.texto2 }}>· {pedido.cuenta} · {c.hecho_por ?? '—'}</Typography>
+					{previa.que ?? c.que} <Typography component="span" sx={{ fontSize: letra.apoyo, color: colores.texto2 }}>En la cuenta {pedido.cuenta}; lo hizo {c.hecho_por ?? 'alguien'}.</Typography>
 				</Typography>
 				{previa.puede && <Typography sx={{ fontSize: letra.cuerpo, color: colores.tinta }}>Al deshacerlo: {efecto ?? 'vuelve al valor anterior.'}</Typography>}
 				{!previa.puede && (

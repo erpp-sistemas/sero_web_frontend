@@ -18,6 +18,7 @@ const REVISADAS = [
 	'scenes/operacion/desempeno.jsx', 'scenes/operacion/desempenoGestor.jsx', 'scenes/operacion/componentes/ContenidoDesempeno.jsx', 'scenes/operacion/componentes/desempeno.js', // etapa e
 	'scenes/operacion/componentes/PanelEsperas.jsx', 'scenes/operacion/componentes/PanelCasos.jsx', 'scenes/operacion/gestor.jsx', 'scenes/operacion/componentes/LineaTiempo.jsx', 'scenes/operacion/componentes/filtrosVisitas.js', 'scenes/operacion/componentes/DialogoPendientes.jsx',
 	'scenes/inicio', 'scenes/tableros/gerente', 'scenes/tableros/direccion', // etapa f
+	'scenes/asistencia', 'scenes/pagos-validos-beta', 'scenes/asignacion', 'scenes/cuenta-beta', 'scenes/usuarios', 'scenes/roles-permisos', 'scenes/plazas-servicios', 'components/permisos', // etapa g
 ]
 
 const REGLAS = [
@@ -25,6 +26,9 @@ const REGLAS = [
 	{ que: 'comparación', re: /(?:&gt;|&lt;|[<>≥≤]=?)\s?\d/g, usa: '"más de" o "menos de"' },
 	{ que: 'símbolo', re: /[≈▲▼→]/g, usa: 'palabras: "unos", "más que", "menos que", "a"' },
 	{ que: 'abreviatura', re: /\b(?:prom|máx|mín|aprox|vs|hrs?)\./gi, usa: 'la palabra completa' },
+	// S22-g: "3 / 5" y "Plaza > Servicio" (se salvan los valores de estilo como '1 / -1').
+	{ que: '/', re: /(?<![-\d]) \/ (?![-\d])/g, usa: '"de" ("3 de 5") o una frase' },
+	{ que: '>', re: /(?<![.&_\w])(?:[A-Za-zÁÉÍÓÚáéíóúñ]+|…) (?:&gt;|>) (?=[A-ZÁÉÍÓÚ…“])/g, usa: 'una frase o "›" si lleva a otra parte' },
 	{ que: 'horas', re: /\d\s?h\b(?!\w)|\}\s?h(?=['"`<\s])/g, usa: '"horas"' },
 ]
 

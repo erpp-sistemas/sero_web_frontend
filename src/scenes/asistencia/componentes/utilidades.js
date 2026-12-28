@@ -1,4 +1,6 @@
 // S14-a1 Asistencia (beta): textos y formatos. Las horas llegan como 'AAAA-MM-DDTHH:MM:SS' en hora de México y se leen como texto (regla 11).
+import { cuanto } from '../../operacion/componentes/hoy.js'
+
 export const CAMPOS = [
 	{ clave: 'entrada', texto: 'Entrada' }, { clave: 'comida_inicio', texto: 'Salida a comer' }, { clave: 'comida_fin', texto: 'Regreso de comer' }, { clave: 'salida', texto: 'Salida' },
 ]
@@ -17,7 +19,7 @@ export const hora = (t, fecha) => (!t ? null : !fecha || t.slice(0, 10) === fech
 export const horaExacta = (t, fecha) => (!t ? 'Sin registro' : t.slice(0, 10) === fecha ? t.slice(11, 19) : `${fechaCorta(t)} ${t.slice(11, 19)}`)
 export const fechaCorta = (f) => `${f.slice(8, 10)}/${f.slice(5, 7)}/${f.slice(0, 4)}`
 export const cuando = (t) => (t ? `${fechaCorta(t)} a las ${t.slice(11, 16)}` : '')
-export const horas = (m) => (m === null || m === undefined ? '—' : `${Math.floor(m / 60).toLocaleString('es-MX')} h ${String(m % 60).padStart(2, '0')} min`)
+export const horas = (m) => (m === null || m === undefined ? '—' : cuanto(m)) // "8 horas y 5 minutos", como en Hoy en campo
 export const numero = (n) => Number(n ?? 0).toLocaleString('es-MX')
 // Con una fecha capturada (S22-a), cuántos de esos días le tocaba checar. Sin ella no se dice nada: no hay qué atender.
 export const enLosQueDebia = (d, campo) => (d.checar.obligatorio === 'parte' ? `. En ${numero(d.por_atender[campo])} era obligatorio checar` : '')

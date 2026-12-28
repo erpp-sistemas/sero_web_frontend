@@ -13,7 +13,8 @@ import { colores, esquinas, fuentes, letra } from '../../tema/nombres'
 import useColores from '../../tema/useColores'
 import { pesos } from '../../utils/dinero'
 import { ChipEstado, EsqueletoTabla, EstadoPantalla } from '../usuarios/componentes/comunes'
-import { cuantos, fecha, hora, mesCorto, nombreMes } from './comun'
+import { fecha, hora, mesCorto, nombreMes } from './comun'
+import { enFrases, frasePagos } from './frases'
 
 const tnum = { fontFeatureSettings: '"tnum"' }
 // En el teléfono estas columnas no caben.
@@ -43,7 +44,7 @@ const Notas = ({ notas }) => notas.map((n) => (
 	<Box key={n.id} sx={{ mt: 0.75, pl: 1.25, borderLeft: `2px solid ${colores.borde}`, fontSize: letra.apoyo, color: colores.tinta, whiteSpace: 'pre-wrap', overflowWrap: 'anywhere' }}>
 		{(n.motivo_no_pago || n.otro_motivo) && <div><Box component="span" sx={{ color: colores.texto2 }}>Motivo de no pago: </Box>{[n.motivo_no_pago, n.otro_motivo].filter(Boolean).join(': ')}</div>}
 		{n.observaciones && <div><Box component="span" sx={{ color: colores.texto2 }}>Observaciones: </Box>{n.observaciones}</div>}
-		<Box sx={{ fontSize: letra.nota, color: colores.texto3 }}>{n.gestor} · {fecha(n.hora)} {hora(n.hora)}</Box>
+		<Box sx={{ fontSize: letra.nota, color: colores.texto3 }}>{n.gestor}, el {fecha(n.hora)} a las {hora(n.hora)}</Box>
 	</Box>
 ))
 const notasDe = (observaciones, idVisita) => observaciones?.observaciones.filter((n) => n.id_visita === idVisita) ?? []
@@ -51,9 +52,9 @@ const notasDe = (observaciones, idVisita) => observaciones?.observaciones.filter
 // ---------------------------------------------------------------------------------------------------------------
 // Resumen: una sola línea de tiempo con visitas, pagos, asignaciones y correcciones.
 const eventos = ({ visitas, pagos, historial, observaciones }) => [
-	...(visitas?.visitas ?? []).map((v) => ({ notas: notasDe(observaciones, v.id), clave: `v-${v.id}`, cuando: v.hora, titulo: `Visita de ${v.gestor}`, detalle: [v.estatus_predio, v.tarea, v.falta ? `Falta: ${v.falta}` : null].filter(Boolean).join(' · '), chip: chipVisita(v) })),
+	...(visitas?.visitas ?? []).map((v) => ({ notas: notasDe(observaciones, v.id), clave: `v-${v.id}`, cuando: v.hora, titulo: `Visita de ${v.gestor}`, detalle: enFrases([v.estatus_predio, v.tarea, v.falta ? `Falta: ${v.falta}` : null]), chip: chipVisita(v) })),
 	...(pagos?.pagos ?? []).map((p) => ({ clave: `p-${p.id}`, cuando: p.fecha, titulo: p.monto === null ? 'Pago' : `Pago de ${pesos(p.monto)}`, detalle: p.motivo, chip: chipPago(p) })),
-	...(historial?.cambios ?? []).map((c) => ({ clave: c.clave, cuando: c.cuando, titulo: c.que, detalle: [c.quien, c.detalle].filter(Boolean).join(' · '), chip: null })),
+	...(historial?.cambios ?? []).map((c) => ({ clave: c.clave, cuando: c.cuando, titulo: c.que, detalle: enFrases([c.quien, c.detalle]), chip: null })),
 ].sort((a, b) => String(b.cuando).localeCompare(String(a.cuando)))
 
 const PASO = 15
@@ -136,7 +137,7 @@ export const Visitas = ({ seccion, observaciones, onVerFoto, onFotos }) => {
 				return (
 					<Box sx={{ display: 'flex', flexDirection: 'column', gap: 2 }}>
 						{d.visitas.map((v) => (
-							<Tarjeta key={v.id} id={`visita-${v.id}`} titulo={`${fecha(v.hora)} · ${hora(v.hora)}`} descripcion={[v.gestor, v.proceso, v.tarea].filter(Boolean).join(' · ')} acciones={chipVisita(v)}>
+							<Tarjeta key={v.id} id={`visita-${v.id}`} titulo={`${fecha(v.hora)} a las ${hora(v.hora)}`} descripcion={enFrases([v.gestor && `La hizo ${v.gestor}`, v.proceso, v.tarea])} acciones={chipVisita(v)}>
 								<Typography sx={{ color: colores.tinta }}>{v.estatus_predio ?? 'Sin resultado capturado'}</Typography>
 								{v.falta && <Typography sx={{ fontSize: letra.apoyo, color: colores.aviso }}>{avisoFalta(v.falta)}</Typography>}
 									<Notas notas={notasDe(observaciones.datos, v.id)} />
@@ -145,7 +146,7 @@ export const Visitas = ({ seccion, observaciones, onVerFoto, onFotos }) => {
 										{v.fotos.map((f, i) => (
 											<ButtonBase key={f.id} onClick={() => onVerFoto(v, i)} aria-label={`Ver la foto ${f.nombre} del ${fecha(v.hora)}`} sx={{ flexDirection: 'column', alignItems: 'flex-start', borderRadius: esquinas.control }}>
 												<Box component="img" src={f.url} alt="" loading="lazy" sx={{ width: 132, height: 132, objectFit: 'cover', borderRadius: esquinas.control, border: `1px solid ${colores.linea}`, bgcolor: colores.banda }} />
-												<Box component="span" sx={{ fontSize: letra.nota, color: colores.texto2, mt: 0.5 }}>{f.tipo === 'fachada' ? 'Fachada' : f.tipo === 'evidencia' ? 'Evidencia' : f.nombre}{f.principal ? ' · Principal' : ''}</Box>
+												<Box component="span" sx={{ fontSize: letra.nota, color: colores.texto2, mt: 0.5 }}>{f.tipo === 'fachada' ? 'Fachada' : f.tipo === 'evidencia' ? 'Evidencia' : f.nombre}{f.principal ? ', principal' : ''}</Box>
 											</ButtonBase>
 										))}
 									</Box>
@@ -231,7 +232,7 @@ export const Pagos = ({ seccion, verDinero, selector, enlacePagos, onPago }) => 
 				return (
 					<>
 						<Typography sx={{ color: colores.tinta, mb: 1, ...tnum }}>
-							{cuantos(d.total, 'pago', 'pagos')}, {cuantos(d.validos, 'válido', 'válidos')}{verDinero ? ` · ${pesos(d.monto)} en total, ${pesos(d.monto_valido)} válidos` : ''}
+							{frasePagos(d)}.{verDinero ? (d.total === 1 ? ` Es de ${pesos(d.monto)}.` : ` Suman ${pesos(d.monto)}; los que cuentan, ${pesos(d.monto_valido)}.`) : ''}
 						</Typography>
 						<TableContainer sx={tablaAlFinal}>
 							<Table size="small" aria-label="Pagos" sx={{ '& td, & th': { px: { xs: 1, sm: 2 } } }}>

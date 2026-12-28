@@ -11,6 +11,12 @@ test('avisa de símbolos y abreviaturas en textos y en JSX', () => {
 	assert.deepEqual(que("const t = '5.6 h'"), ['horas'])
 })
 
+test('avisa de separadores como "/" y ">"', () => {
+	assert.deepEqual(que('<b>{a} / {b}</b>'), ['/'])
+	assert.deepEqual(que("const t = 'Plaza > Servicio'"), ['>'])
+	assert.deepEqual(que("const sx = { gridColumn: '1 / -1' }"), [])
+})
+
 test('no se confunde con código, comentarios ni frases bien escritas', () => {
 	assert.deepEqual(que('if (n > 45) x() // prom. · máx.'), [])
 	assert.deepEqual(que("const t = 'Tarda 4 minutos entre visitas'"), [])

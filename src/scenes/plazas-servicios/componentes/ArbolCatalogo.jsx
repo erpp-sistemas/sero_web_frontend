@@ -133,7 +133,8 @@ const Titulo = ({ children }) => (
 Titulo.propTypes = { children: PropTypes.node }
 
 const ArbolCatalogo = ({ catalogo, buscar, onBuscar, filtro, onFiltro, seleccion, onSeleccionar }) => {
-	const [abiertos, setAbiertos] = useState(() => new Set())
+	// S22-g: la plaza que ya viene elegida al abrir se muestra abierta.
+	const [abiertos, setAbiertos] = useState(() => new Set(seleccion?.tipo === 'plaza' && seleccion.id ? [`p${seleccion.id}`] : []))
 	const arbol = useMemo(() => armarArbol(catalogo, buscar, filtro), [catalogo, buscar, filtro])
 	const servicios = useMemo(() => filtrarLista(catalogo.servicios, 'nombre', buscar, filtro), [catalogo, buscar, filtro])
 	const procesos = useMemo(() => filtrarLista(catalogo.procesos, 'nombre', buscar, filtro), [catalogo, buscar, filtro])

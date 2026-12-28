@@ -127,7 +127,7 @@ export const tomas = [
 		nombre: 'quien-tiene-lugar', ancho: 760, ruta: '/asignacion?orden=alcanza_dias.asc', listo: { encabezado: 'Le alcanza para' },
 		antes: [{ deslizar: { marca: 'asignacion-gestores' } }],
 		recorte: [{ marca: 'asignacion-gestores' }],
-		marcas: [{ n: 1, en: { encabezado: 'Le alcanza para' }, lado: 'derecha' }, { n: 2, en: { css: '[data-ayuda="asignacion-gestores"] tbody tr:nth-child(2) td:last-child' } }, { n: 3, en: { encabezado: 'Vencidas' } }],
+		marcas: [{ n: 1, en: { encabezado: 'Le alcanza para' }, lado: 'derecha' }, { n: 2, en: { css: '[data-ayuda="asignacion-gestores"] tbody tr:nth-child(2) td:nth-child(2)' } }, { n: 3, en: { encabezado: 'Vencidas' } }],
 	},
 	{
 		nombre: 'deshacer-lista', ancho: 780, ruta: '/asignacion?vista=movimientos', listo: { marca: 'asignacion-lista-movimientos' },

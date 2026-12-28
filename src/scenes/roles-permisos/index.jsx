@@ -66,8 +66,8 @@ const ItemRol = ({ rol, elegido, onElegir }) => (
 	>
 		<Typography sx={{ fontSize: letra.cuerpo, fontWeight: 500, color: colores.tinta }}>{rol.nombre}</Typography>
 		<Typography sx={{ fontSize: letra.nota, color: colores.texto3, fontFeatureSettings: '"tnum"' }}>
-			{rol.personas} persona{rol.personas === 1 ? '' : 's'} · {rol.permisos} permisos
-			{rol.es_personalizado ? ` · sobre ${rol.rol_base}` : ''}
+			{rol.personas} persona{rol.personas === 1 ? '' : 's'} y {rol.permisos} permisos
+			{rol.es_personalizado ? `. Parte de ${rol.rol_base}` : ''}
 		</Typography>
 		{(rol.es_heredado || !rol.activo || rol.solo_app) && (
 			<Box sx={{ display: 'flex', gap: 0.5, mt: 0.5, flexWrap: 'wrap' }}>
@@ -327,7 +327,7 @@ const RolesPermisos = () => {
 					<Select id="rol-movil" value={idElegido ?? ''} onChange={(e) => elegir(e.target.value)} fullWidth size="small" sx={{ height: altos.control, bgcolor: colores.tarjeta }}>
 						{roles.map((r) => (
 							<MenuItem key={r.id_rol} value={r.id_rol}>
-								{r.nombre} · {r.personas} persona{r.personas === 1 ? '' : 's'}
+								{r.nombre} ({r.personas} persona{r.personas === 1 ? '' : 's'})
 							</MenuItem>
 						))}
 					</Select>

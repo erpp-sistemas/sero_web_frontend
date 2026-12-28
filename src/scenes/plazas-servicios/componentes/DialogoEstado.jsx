@@ -109,7 +109,7 @@ const DialogoEstado = ({ abierto, tipo, elemento, activar, onCerrar, onConfirmar
 							<Box sx={{ mt: 2 }}>
 								<Typography sx={{ fontSize: letra.apoyo, color: colores.texto2 }}>
 									{plural(impacto.personas, 'persona activa lo tiene asignado', 'personas activas lo tienen asignado')}
-									{tipo === 'plaza' ? '' : ` · en ${plural(impacto.plazas, 'plaza', 'plazas')}`}
+									{tipo === 'plaza' ? '' : `, en ${plural(impacto.plazas, 'plaza', 'plazas')}`}
 								</Typography>
 								{conPlazas && impacto.por_plaza.length > 0 && (
 									<Box sx={{ mt: 1.5, border: `1px solid ${colores.linea}`, borderRadius: esquinas.tarjeta, bgcolor: colores.tarjeta, overflowX: 'auto' }}>

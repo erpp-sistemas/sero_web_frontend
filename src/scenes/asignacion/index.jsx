@@ -24,7 +24,7 @@ import PanelGestor from './PanelGestor'
 import { SIN_TOCAR, SIN_TOCAR_INICIAL, useLectura } from './comun'
 
 const entero = (t) => (/^[1-9]\d{0,8}$/.test(t ?? '') ? Number(t) : null)
-const ORDENES = ['nombre', 'asignadas', 'vencidas', 'sin_tocar', 'hoy', 'visitas_por_dia', 'alcanza_dias']
+const ORDENES = ['nombre', 'alcanza_dias', 'asignadas', 'vencidas', 'sin_tocar', 'visitas_por_dia']
 
 const Contenido = ({ ctx, puede }) => { // eslint-disable-line react/prop-types
 	const [busqueda, setBusqueda] = useSearchParams()

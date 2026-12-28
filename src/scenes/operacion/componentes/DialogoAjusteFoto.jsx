@@ -111,8 +111,8 @@ const DialogoAjusteFoto = ({ pedido, contexto, idUsuario, fecha, motivos, onCerr
 			<DialogTitle id="titulo-ajuste-foto" sx={{ pr: 6 }}>
 				<Typography component="span" sx={{ fontSize: letra.subtitulo, fontWeight: 500, color: colores.tinta, display: 'block' }}>{def.titulo}</Typography>
 				<Typography component="span" sx={{ ...mono, color: colores.texto2, display: 'block', mt: 0.5 }}>
-					{pedido.visita.cuenta} · visita de las {hora(pedido.visita.hora)}
-					{pedido.foto ? ` · ${etiquetaFoto(pedido.foto.tipo)} de las ${hora(pedido.foto.hora)}` : ''}
+					{pedido.visita.cuenta}, visita de las {hora(pedido.visita.hora)}
+					{pedido.foto ? `; ${etiquetaFoto(pedido.foto.tipo).toLowerCase()} de las ${hora(pedido.foto.hora)}` : ''}
 				</Typography>
 				<IconButton onClick={onCerrar} disabled={enviando} aria-label="Cerrar" sx={{ position: 'absolute', top: 12, right: 12 }}>
 					<CloseIcon />

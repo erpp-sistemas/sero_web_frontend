@@ -8,9 +8,15 @@ export const tnum = { fontFeatureSettings: '"tnum"' }
 export const mono = { fontFamily: fuentes.mono, fontSize: letra.apoyo }
 // Hoy en México (regla 11): nunca toISOString().
 export const hoyMexico = () => new Intl.DateTimeFormat('en-CA', { timeZone: 'America/Mexico_City', year: 'numeric', month: '2-digit', day: '2-digit' }).format(new Date())
-export const fechaHora = (t) => (t ? `${t.slice(8, 10)}/${t.slice(5, 7)}/${t.slice(0, 4)} ${t.slice(11, 16)}` : '—')
 export const fechaCorta = (t) => (t ? `${t.slice(8, 10)}/${t.slice(5, 7)}` : '')
 export const fechaLarga = (t) => (t ? `${t.slice(8, 10)}/${t.slice(5, 7)}/${t.slice(0, 4)}` : '')
+// S22-g: la fecha y la hora en palabras, sin separadores.
+export const cuandoFue = (t) => (t ? `${fechaLarga(t)} a las ${t.slice(11, 16)}` : '')
+// 'fachada, evidencia y ubicación'
+export const listaDeFaltas = (claves) => {
+	const n = claves.map((k) => FALTA_TEXTO[k].replace('Falta ', ''))
+	return n.length < 2 ? (n[0] ?? '') : `${n.slice(0, -1).join(', ')} y ${n.at(-1)}`
+}
 
 export const FALTA_TEXTO = { fachada: 'Falta fachada', evidencia: 'Falta evidencia', ubicacion: 'Falta ubicación' }
 export const ESTADO_FOCO = {

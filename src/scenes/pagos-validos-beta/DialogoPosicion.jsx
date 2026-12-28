@@ -71,20 +71,20 @@ const DialogoPosicion = ({ abierto, contexto, predio, onCerrar, onHecho }) => {
 
 	return (
 		<Dialog open onClose={enviando ? undefined : onCerrar} maxWidth="md" fullWidth aria-labelledby="pv-posicion-titulo">
-			<DialogTitle id="pv-posicion-titulo">Corregir la posición del predio · {predio.cuenta}</DialogTitle>
+			<DialogTitle id="pv-posicion-titulo">Corregir la posición del predio de la cuenta {predio.cuenta}</DialogTitle>
 			<DialogContent dividers sx={{ display: 'grid', gridTemplateColumns: { xs: '1fr', md: 'minmax(0, 1.3fr) minmax(0, 1fr)' }, gap: 2.5 }}>
 				<Box>
 					<LimiteMapa alto={320}>
 						<MapaPunto domicilio={actual} sugerencia={sug} nuevo={nuevo} alto={320} etiquetaMapa="Mapa para marcar la posición del predio"
 							alHacerClic={(p) => { setLat(String(redondo(p.lat))); setLon(String(redondo(p.lon))) }} />
 					</LimiteMapa>
-					<Typography sx={{ fontSize: letra.nota, color: colores.texto3, mt: 0.75 }}>D = posición actual (la que usa la ficha y ve la app) · S = sugerida · N = nueva. Haz clic en el mapa para marcar la nueva.</Typography>
+					<Typography sx={{ fontSize: letra.nota, color: colores.texto3, mt: 0.75 }}>En el mapa, el punto D es la posición actual (la que usa la ficha y ve la app), el S es la sugerida y el N es la nueva. Haz clic para marcar la nueva.</Typography>
 				</Box>
 				<Box sx={{ display: 'flex', flexDirection: 'column', gap: 1.5 }}>
 					<Typography sx={{ fontSize: letra.apoyo, color: colores.texto2 }}>Actual: {actual ? coordenadas(actual.lat, actual.lon) : 'sin posición'}</Typography>
 					{sug && (
 						<Box sx={{ bgcolor: colores.banda, border: `1px solid ${colores.linea}`, borderRadius: esquinas.tarjeta, p: 1.5 }}>
-							<Typography sx={{ fontSize: letra.apoyo, color: colores.tinta }}>Sugerida: {coordenadas(sug.lat, sug.lon)}{actual ? ` · a ${metrosTexto(metrosEntre(actual, sug))}` : ''}</Typography>
+							<Typography sx={{ fontSize: letra.apoyo, color: colores.tinta }}>Sugerida: {coordenadas(sug.lat, sug.lon)}{actual ? `, a ${metrosTexto(metrosEntre(actual, sug))} de la actual` : ''}</Typography>
 							{predio.sugerencia.texto_origen && <Typography sx={{ fontSize: letra.nota, color: colores.texto2 }}>{predio.sugerencia.texto_origen}</Typography>}
 							<Button size="small" sx={{ mt: 0.5, ml: -1, height: 32 }} onClick={() => { setLat(String(sug.lat)); setLon(String(sug.lon)); if (!motivo) setMotivo('visitas_coinciden') }}>Usar sugerencia</Button>
 						</Box>

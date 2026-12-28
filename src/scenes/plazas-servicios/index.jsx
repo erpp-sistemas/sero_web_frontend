@@ -4,6 +4,7 @@
 // Tiene su propio árbol en lugar del selector de contexto de la barra superior: edita el catálogo (incluye lo inactivo y
 // lo que nadie tiene asignado), no elige dónde se trabaja (excepción anotada en DESIGN.md).
 // ?plaza=<id>&comision=<servicio>: abre esa plaza en su porcentaje de comisión (así llega el Tablero de Dirección).
+// S22-g: al abrir se muestra la plaza del selector (en celular se queda el árbol).
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { useSearchParams } from 'react-router-dom'
 import { Alert, Box, Button, Dialog, DialogActions, DialogContent, DialogTitle, Menu, MenuItem, Skeleton, Typography, useMediaQuery } from '@mui/material'
@@ -16,6 +17,7 @@ import AccountTreeOutlinedIcon from '@mui/icons-material/AccountTreeOutlined'
 import TemaSero from '../../tema/TemaSero'
 import { colores, estiloPagina, letra } from '../../tema/nombres'
 import useMisPermisos from '../../hooks/useMisPermisos'
+import useContexto from '../../hooks/useContexto'
 import { mensajeDeError } from '../../api/usuariosAdmin'
 import {
 	agregarCombinacionRequest,
@@ -51,12 +53,19 @@ const PlazasServicios = () => {
 	const salidaPermitida = useRef(false)
 	const [menuAgregar, setMenuAgregar] = useState(null)
 	const puedeVer = puede('plazas', 'read')
+	const { plaza: plazaDelSelector } = useContexto()
+	const alAbrir = useRef(null) // la plaza que se muestra la primera vez
+	alAbrir.current = celular ? null : plazaDelSelector?.id_plaza ?? null
+	const yaCargo = useRef(false)
 
 	const cargar = useCallback(async () => {
 		setError('')
 		try {
 			const r = await obtenerCatalogoRequest()
 			setCatalogo(r.data)
+			const sugerida = !yaCargo.current && r.data.plazas.find((p) => p.id_plaza === alAbrir.current)
+			yaCargo.current = true
+			if (sugerida) setSeleccion((actual) => actual ?? { tipo: 'plaza', id: sugerida.id_plaza })
 			return r.data
 		} catch (e) {
 			setError(mensajeDeError(e, 'No se pudo cargar el catálogo'))

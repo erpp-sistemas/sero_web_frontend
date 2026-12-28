@@ -13,7 +13,7 @@ import { useLocation, useNavigate, useSearchParams } from 'react-router-dom'
 import { useDispatch } from 'react-redux'
 import {
 	Alert, Box, Button, ButtonBase, Checkbox, Collapse, Dialog, DialogActions, DialogContent, DialogTitle, FormControlLabel, Link,
-	Table, TableBody, TableCell, TableContainer, TableHead, TablePagination, TableRow, TextField, Typography,
+	Table, TableBody, TableCell, TableContainer, TableHead, TablePagination, TableRow, TextField, Typography, useMediaQuery,
 } from '@mui/material'
 import ErrorOutlineIcon from '@mui/icons-material/ErrorOutline'
 import LockOutlinedIcon from '@mui/icons-material/LockOutlined'
@@ -35,7 +35,7 @@ import { pagosBetaCuentaRequest, pagosBetaExcelRequest, pagosBetaTableroRequest 
 import { ChipEstado, EncabezadoPagina, EsqueletoTabla, EstadoPantalla } from '../usuarios/componentes/comunes'
 import Revision from './Revision'
 import Miniatura from './Miniatura'
-import { ESTADO_FOCO, FALTA_TEXTO, claveFila, fechaCorta, fechaHora, focosDe, hoyMexico, mono, numero, pesos, tnum } from './comun'
+import { ESTADO_FOCO, FALTA_TEXTO, claveFila, cuandoFue, fechaCorta, focosDe, hoyMexico, mono, numero, pesos, tnum } from './comun'
 
 const POR_PAGINA = 50
 
@@ -64,6 +64,7 @@ const contenedor = () => document.querySelector('main.content') ?? document.scro
 const PagosValidosBeta = () => {
 	const { puede, cargando: cargandoPermisos, error: errorPermisos } = useMisPermisos()
 	const { plaza, servicio } = useContexto()
+	const angosta = useMediaQuery('(max-width: 1199.95px)') // a 1024 px las 6 columnas caben con miniaturas chicas
 	const dispatch = useDispatch()
 	const navigate = useNavigate()
 	const location = useLocation()
@@ -318,7 +319,7 @@ const PagosValidosBeta = () => {
 
 	const conExcel = puedeExportar && listo && !cargando && focos[0].n > 0
 	let contenido
-	if (cargandoPermisos) contenido = <EsqueletoTabla columnas={5} />
+	if (cargandoPermisos) contenido = <EsqueletoTabla columnas={6} />
 	else if (errorPermisos) contenido = <EstadoPantalla icono={ErrorOutlineIcon} titulo="No se pudieron revisar tus permisos" descripcion="Vuelve a cargar la página." />
 	else if (!puedeVer) contenido = <EstadoPantalla icono={LockOutlinedIcon} titulo="No tienes acceso a Pagos válidos (beta)" descripcion="Pide a un administrador el permiso “Pagos válidos (beta) · Ver”." />
 	else if (!plaza || !servicio) contenido = <EstadoPantalla icono={PlaceOutlinedIcon} titulo="Elige plaza y servicio" descripcion="Usa el selector de la barra superior. Los procesos se eligen aquí." />
@@ -371,11 +372,11 @@ const PagosValidosBeta = () => {
 					<Box sx={{ display: 'flex', gap: 2, alignItems: 'center', flexWrap: 'wrap' }}>
 						<Button variant={conExcel ? 'outlined' : 'contained'} onClick={calcular} disabled={cargando || !preferencia.pref || Boolean(errorFiltros)}>{cargando ? 'Calculando…' : 'Calcular'}</Button>
 						{errorFiltros && <Typography sx={{ fontSize: letra.apoyo, color: colores.aviso }}>{errorFiltros}</Typography>}
-						{listo && !cargando && <Typography sx={{ fontSize: letra.nota, color: colores.texto3, ...tnum }}>Calculado con {enDias(datos.parametros.dias)} en {(datos.ms / 1000).toLocaleString('es-MX', { maximumFractionDigits: 1 })} s</Typography>}
+						{listo && !cargando && <Typography sx={{ fontSize: letra.nota, color: colores.texto3, ...tnum }}>Calculado con {enDias(datos.parametros.dias)} en {(datos.ms / 1000).toLocaleString('es-MX', { maximumFractionDigits: 1 })} segundos</Typography>}
 					</Box>
 				</Tarjeta>
 
-				{cargando && <EsqueletoTabla columnas={5} filas={6} />}
+				{cargando && <EsqueletoTabla columnas={6} filas={6} />}
 				{!cargando && error && (
 					<EstadoPantalla
 						icono={error.status === 403 ? LockOutlinedIcon : ErrorOutlineIcon}
@@ -417,7 +418,7 @@ const PagosValidosBeta = () => {
 							)}
 						>
 							<Typography sx={{ fontSize: letra.apoyo, color: colores.texto2, mt: -1 }}>
-								Completa = predio localizado: fachada + evidencia + ubicación de la visita · otro estatus: evidencia + ubicación.{' '}
+								Una visita está completa cuando tiene foto de evidencia y ubicación. Si el predio se localizó, además necesita foto de fachada.{' '}
 								<Link component="button" type="button" onClick={() => setAyuda((v) => !v)} sx={{ fontSize: letra.apoyo, verticalAlign: 'baseline' }}>
 									¿Cómo se calcula?<ExpandMoreIcon sx={{ fontSize: iconos.chico, verticalAlign: 'middle', transform: ayuda ? 'rotate(180deg)' : 'none' }} />
 								</Link>
@@ -459,14 +460,13 @@ const PagosValidosBeta = () => {
 							) : (
 								<>
 								<TableContainer sx={visibles.length > POR_PAGINA ? tablaEnTarjeta : tablaAlFinal}>
-									<Table size="small" aria-label={focoActual?.texto} sx={{ minWidth: 960, '& td, & th': { py: '8px', px: '12px', fontSize: letra.apoyo, verticalAlign: 'top' } }}>
+									<Table size="small" aria-label={focoActual?.texto} sx={{ minWidth: 720, '& td, & th': { py: '8px', px: { xs: '8px', lg: '12px' }, fontSize: letra.apoyo, verticalAlign: 'top' } }}>
 										<TableHead>
 											<TableRow>
 												<TableCell sx={fijaIzquierdaEncabezado}>Cuenta</TableCell>
 												<TableCell>Fotos de la ficha</TableCell>
 												<TableCell>Gestión</TableCell>
 												<TableCell align="right">Pagos</TableCell>
-												<TableCell>Estatus del predio</TableCell>
 												<TableCell>Estado</TableCell>
 												<TableCell sx={fijaDerechaEncabezado} />
 											</TableRow>
@@ -476,7 +476,7 @@ const PagosValidosBeta = () => {
 												const [tono, texto] = ESTADO_FOCO[g.foco] ?? ['neutro', g.estatus]
 												return (
 													<TableRow key={g.clave} hover sx={filaSolida}>
-														<TableCell sx={{ ...fijaIzquierda, width: { xs: 130, sm: 150 } }}>
+														<TableCell sx={{ ...fijaIzquierda, width: { xs: 130, sm: 110, lg: 150 } }}>
 															<Typography sx={{ ...mono, color: colores.tinta }}>{g.cuenta}</Typography>
 															<Typography sx={{ fontSize: letra.nota, color: colores.texto3, maxWidth: { xs: 120, sm: 240 } }}>{g.propietario}</Typography>
 														</TableCell>
@@ -487,28 +487,28 @@ const PagosValidosBeta = () => {
 																		const f = g.fotos?.[t]
 																		const noPide = t === 'fachada' && g.estatus_predio !== 'Predio localizado' && !f
 																		return (
-																			<Miniatura key={t} token={f?.mini} revisada={Boolean(f?.revisada)} alt={`${nombre} de la cuenta ${g.cuenta}`}
+																			<Miniatura key={t} ancho={angosta ? 64 : 88} alto={angosta ? 48 : 66} token={f?.mini} revisada={Boolean(f?.revisada)} alt={`${nombre} de la cuenta ${g.cuenta}`}
 																				etiqueta={f ? `Revisar la ${nombre.toLowerCase()} de la cuenta ${g.cuenta}` : `Revisar la cuenta ${g.cuenta}: falta ${nombre.toLowerCase()}`}
 																				falta={noPide ? { texto: 'No se pide fachada', tono: 'neutro' } : { texto: `Falta ${nombre.toLowerCase()}` }}
 																				onClick={noPide ? undefined : () => abrir(g, t)} />
 																		)
 																	})}
 																</Box>
-															) : <Typography sx={{ fontSize: letra.apoyo, color: colores.texto3 }}>—</Typography>}
+															) : <Typography sx={{ fontSize: letra.apoyo, color: colores.texto3 }}>Sin fotos</Typography>}
 														</TableCell>
-														<TableCell>
+														<TableCell sx={{ minWidth: 118 }}>
 															{g.fecha_gestion ? (
 																<>
-																	<Typography sx={{ fontSize: letra.apoyo, ...tnum }}>{fechaHora(g.fecha_gestion)} · {g.gestor}</Typography>
-																	<Typography sx={{ fontSize: letra.nota, color: colores.texto3 }}>{g.tarea}</Typography>
+																	<Typography sx={{ fontSize: letra.apoyo, ...tnum }}>{cuandoFue(g.fecha_gestion)}</Typography>
+																	<Typography sx={{ fontSize: letra.nota, color: colores.texto3 }}>La visitó {g.gestor}</Typography>
+																	{g.estatus_predio !== 'Predio localizado' && <Typography sx={{ fontSize: letra.nota, color: colores.texto2 }}>Resultado: {g.estatus_predio ?? 'sin capturar'}</Typography>}
 																</>
 															) : <Typography sx={{ fontSize: letra.apoyo, color: colores.texto3 }}>Sin gestión</Typography>}
 														</TableCell>
-														<TableCell align="right" sx={{ whiteSpace: 'nowrap', ...tnum }}>
-															<Typography sx={{ fontSize: letra.apoyo }}>{g.pagos.length === 1 ? pesos(g.monto) : `${numero(g.pagos.length)} pagos · ${pesos(g.monto)}`}</Typography>
-															<Typography sx={{ fontSize: letra.nota, color: colores.texto3 }}>{g.pagos.length === 1 ? `${fechaCorta(g.pagos[0].fecha)} · recibo ${g.pagos[0].recibo}` : `del ${fechaCorta(g.pagos[0].fecha)} al ${fechaCorta(g.pagos.at(-1).fecha)}`}</Typography>
+														<TableCell align="right" sx={{ minWidth: 112, ...tnum }}>
+															<Typography sx={{ fontSize: letra.apoyo, whiteSpace: 'nowrap' }}>{pesos(g.monto)}</Typography>
+															<Typography sx={{ fontSize: letra.nota, color: colores.texto3 }}>{g.pagos.length === 1 ? `El ${fechaCorta(g.pagos[0].fecha)}, recibo ${g.pagos[0].recibo}` : `En ${numero(g.pagos.length)} pagos, del ${fechaCorta(g.pagos[0].fecha)} al ${fechaCorta(g.pagos.at(-1).fecha)}`}</Typography>
 														</TableCell>
-														<TableCell>{g.estatus_predio ?? '—'}</TableCell>
 														<TableCell>
 															<Box sx={{ display: 'flex', gap: 0.5, flexWrap: 'wrap' }}>
 																{g.foco === 'incompletos'
@@ -547,7 +547,7 @@ const PagosValidosBeta = () => {
 					eyebrow="Reportes · beta"
 					titulo={url.cuenta ? 'Revisión de la cuenta' : 'Pagos válidos'}
 					descripcion={url.cuenta
-						? `Pagos válidos (beta) · ${focoActual?.texto ?? ''} · del ${listo ? `${fechaCorta(datos.parametros.desde)} al ${fechaCorta(datos.parametros.hasta)} · ${datos.parametros.dias} días` : ''}`
+						? (listo ? `De la lista “${focoActual?.texto ?? ''}”: pagos del ${fechaCorta(datos.parametros.desde)} al ${fechaCorta(datos.parametros.hasta)}, con ${enDias(datos.parametros.dias)}.` : ' ')
 						: `Pagos del municipio${servicio ? ` de ${servicio.nombre_servicio}` : ''} contra las visitas: cuáles son válidos, cuáles ya están listos para ficha y qué les falta a los demás.`}
 					acciones={!url.cuenta && puedeExportar && listo && focos[0].n > 0 ? (
 						<Button variant="contained" startIcon={<FileDownloadOutlinedIcon />} disabled={descarga?.estado === 'bajando'} onClick={() => (incompletos ? setConfirmarExcel(true) : bajar('fichas'))}>

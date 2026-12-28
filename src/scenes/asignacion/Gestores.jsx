@@ -14,8 +14,9 @@ import { AvisoAdeudo } from './Cambio'
 import { ESTADO_PERSONA, SIN_TOCAR, numero, plural } from './comun'
 
 const REJILLA = { display: 'grid', gridTemplateColumns: { xs: '1fr 1fr', md: 'repeat(4, 1fr)' }, gap: 2, my: 2 }
+// S22-g: primero lo que se decide (para cuántos días le alcanza). "Asignadas hoy" se ve al abrir al gestor.
 const COLUMNAS = [
-	['asignadas', 'Asignadas'], ['vencidas', 'Vencidas'], ['sin_tocar', 'Sin tocar'], ['hoy', 'Asignadas hoy'], ['visitas_por_dia', 'Visitas por día'], ['alcanza_dias', 'Le alcanza para'],
+	['alcanza_dias', 'Le alcanza para'], ['asignadas', 'Asignadas'], ['vencidas', 'Vencidas'], ['sin_tocar', 'Sin tocar'], ['visitas_por_dia', 'Visitas por día'],
 ]
 const sinAcentos = (t) => t.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase()
 
@@ -59,7 +60,7 @@ const Gestores = ({ lectura, preferencia, sinTocar, onSinTocar, orden, onOrden, 
 				<AvisoAdeudo adeudo={d.adeudo_app} sx={{ mb: 2 }} />
 				{d.gestores.length === 0 ? <EstadoPantalla icono={GroupsOutlinedIcon} titulo="No hay gestores en este servicio" descripcion="Asígnales el servicio en Usuarios para poder darles cuentas." /> : (
 					<Tarjeta id="titulo-gestores" data-ayuda="asignacion-gestores" titulo="Gestores"
-						descripcion={`Visitas por día: promedio de los días con visitas${d.ritmo.desde ? `, ${rangoTexto(d.ritmo.desde, d.ritmo.hasta)}` : ''}. Le alcanza para: cuentas asignadas entre visitas por día.${d.solo_equipo ? ' Ves solo a tu equipo.' : ''}`}
+						descripcion={`Le alcanza para: cuentas asignadas entre visitas por día. Visitas por día: promedio de los días con visitas${d.ritmo.desde ? `, ${rangoTexto(d.ritmo.desde, d.ritmo.hasta)}` : ''}.${d.solo_equipo ? ' Ves solo a tu equipo.' : ''}`}
 						acciones={<TextField size="small" value={texto} onChange={(e) => setTexto(e.target.value)} placeholder="Buscar gestor" inputProps={{ 'aria-label': 'Buscar gestor' }} sx={{ width: { xs: '100%', sm: 220 } }} />}>
 						{filas.length === 0 ? <Typography sx={{ color: colores.texto2 }}>Ningún gestor con ese nombre.</Typography> : (
 							<TableContainer sx={tablaAlFinal}>
@@ -76,12 +77,11 @@ const Gestores = ({ lectura, preferencia, sinTocar, onSinTocar, orden, onOrden, 
 													{g.estado && <Box sx={{ mt: 0.25 }} title={ESTADO_PERSONA[g.estado].detalle}><ChipEstado tipo="advertencia">{ESTADO_PERSONA[g.estado].texto}</ChipEstado></Box>}
 													{!g.estado && !g.app && <Box sx={{ mt: 0.25 }} title="No verá sus cuentas hasta que se le dé acceso en Usuarios"><ChipEstado tipo="neutro">Sin acceso a la app</ChipEstado></Box>}
 												</TableCell>
+												<TableCell sx={celda}>{g.alcanza_dias === null ? <Box component="span" sx={{ color: colores.texto2 }}>No se puede calcular</Box> : plural(g.alcanza_dias, 'día hábil', 'días hábiles')}</TableCell>
 												<TableCell sx={celda}>{numero(g.asignadas)}{g.en_app < g.asignadas && <Typography component="div" sx={{ fontSize: letra.nota, color: colores.texto3 }}>{numero(g.asignadas - g.en_app)} sin adeudo</Typography>}</TableCell>
 												<TableCell sx={celda}>{numero(g.vencidas)}</TableCell>
 												<TableCell sx={celda}>{numero(g.sin_tocar)}</TableCell>
-												<TableCell sx={celda}>{numero(g.hoy)}</TableCell>
 												<TableCell sx={celda}>{g.visitas_por_dia === null ? 'Sin visitas' : numero(g.visitas_por_dia)}</TableCell>
-												<TableCell sx={celda}>{g.alcanza_dias === null ? '—' : plural(g.alcanza_dias, 'día hábil', 'días hábiles')}</TableCell>
 											</TableRow>
 										))}
 									</TableBody>

@@ -20,9 +20,9 @@ import { fichaRequest, pdfRequest, propietarioRequest, seccionRequest } from '..
 import { mensajeDeError } from '../../api/usuariosAdmin'
 import { pesos } from '../../utils/dinero'
 import { ChipEstado, EstadoPantalla } from '../usuarios/componentes/comunes'
-import { SEMAFORO } from '../tableros/gerente/comun'
 import { Punto } from '../tableros/gerente/piezas'
-import { cuantos, ESTADO_POSICION, fecha, nombreMes, useSeccion } from './comun'
+import { ESTADO_POSICION, fecha, nombreMes, useSeccion } from './comun'
+import { frasePagos } from './frases'
 import MapaCuenta from './Posicion'
 import PanelPago from './PanelPago'
 import PanelPosicion from '../../components/cuenta/PanelPosicion'
@@ -152,7 +152,6 @@ const Contenido = ({ cuenta, contexto, preferencia, dias, elegirDias, procesos }
 		return <EstadoPantalla icono={ErrorOutlineIcon} titulo="No se pudo cargar la cuenta" descripcion={ficha.error} accion={<Button variant="outlined" onClick={ficha.reintentar}>Reintentar</Button>} />
 	}
 
-	const semaforo = SEMAFORO[d.semaforo.color]
 	const estadoPosicion = d.posicion ? ESTADO_POSICION[d.posicion.estado] : null
 	const vigente = adeudo.datos?.vigente ?? null
 	const ultimaConPago = pagos.datos?.pagos[0]?.fecha?.slice(0, 7)
@@ -189,7 +188,7 @@ const Contenido = ({ cuenta, contexto, preferencia, dias, elegirDias, procesos }
 		const x = pagos.datos
 		if (!x) return <Skeleton variant="rounded" height={118} />
 		if (!x.total) return <Cifra valor="Sin pagos" etiqueta="Pagos de los últimos 12 meses" detalle="No hay pagos cargados" />
-		const cuentaDe = `${x.validos} de ${cuantos(x.total, 'pago', 'pagos')} válidos, con ${enDias(x.dias)}`
+		const cuentaDe = frasePagos(x)
 		return permisos.dinero
 			? <Cifra valor={pesos(x.monto_valido)} etiqueta="En pagos válidos, últimos 12 meses" detalle={cuentaDe} />
 			: <Cifra valor={String(x.validos)} etiqueta="Pagos válidos, últimos 12 meses" detalle={cuentaDe} />
@@ -213,7 +212,7 @@ const Contenido = ({ cuenta, contexto, preferencia, dias, elegirDias, procesos }
 					<dt>Semáforo (con {enDias(d.dias)} de validez)</dt>
 					<Box component="dd" sx={{ display: 'flex', alignItems: 'center', gap: 0.75, flexWrap: 'wrap' }}>
 						<Punto color={d.semaforo.color} />
-						<span>{semaforo.nombre} · {d.semaforo.texto}</span>
+						<span>{d.semaforo.color === 'negro' ? 'Nadie la ha visitado' : d.semaforo.texto}</span>
 					</Box>
 					<Box component="dd" sx={{ '&&': { color: colores.texto3 }, fontSize: letra.nota }}>{EXPLICA[d.semaforo.color] ?? 'Si paga antes de que venza, el pago cuenta.'}</Box>
 				</div>
@@ -234,8 +233,8 @@ const Contenido = ({ cuenta, contexto, preferencia, dias, elegirDias, procesos }
 				{tarjetaAdeudo()}
 				<Cifra
 					valor={u ? fecha(u.dia) : 'Sin visitas'}
-					etiqueta={u ? `Última visita, de ${d.total_visitas} en total` : 'Nadie la ha visitado'}
-					detalle={u ? `${u.gestor} · ${u.estatus_predio ?? 'Sin resultado'}` : null}
+					etiqueta={u ? `Última visita, de ${d.total_visitas} en total` : 'Última visita'}
+					detalle={u ? `La hizo ${u.gestor}. Resultado: ${u.estatus_predio ?? 'sin capturar'}` : null}
 					extra={u ? (u.completa ? 'Visita completa' : `Falta: ${u.falta}`) : null}
 				/>
 				{tarjetaPagos()}

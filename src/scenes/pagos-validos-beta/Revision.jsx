@@ -38,7 +38,7 @@ import { origenFoto, textoHoraFoto } from '../operacion/componentes/ajustesFotos
 import { coordenadas, metrosEntre, metrosTexto } from '../operacion/posiciones/comun'
 import DialogoPosicion from './DialogoPosicion'
 import Miniatura from './Miniatura'
-import { FALTA_TEXTO, fechaHora, fechaLarga, mono, numero, pesos, tnum } from './comun'
+import { cuandoFue, fechaCorta, fechaLarga, listaDeFaltas, mono, numero, pesos, tnum } from './comun'
 import EnlaceFicha from '../../components/cuenta/EnlaceFicha'
 
 const ALTO_FOTO = 'clamp(220px, 44vh, 420px)'
@@ -395,8 +395,8 @@ const Revision = ({ filtros, fila, focos, focoLista, fotoInicial, posicion, onAn
 		if (principales.some((x, k) => !x && (TIPOS[k] !== 'fachada' || localizado))) partes.push('También puedes arrastrar una foto al hueco que falta.')
 		return partes.join(' ') || 'Son fotos de otro tipo: no cuentan para la ficha.'
 	})()
-	const avisoFila = fila.falta.length ? fila.falta.map((k) => FALTA_TEXTO[k]).join(' · ') : null
-	const pide = localizado ? 'fachada + evidencia + ubicación de la visita (predio localizado)' : 'evidencia + ubicación de la visita (no se pide fachada)'
+	const avisoFila = fila.falta.length ? `Falta ${listaDeFaltas(fila.falta)}` : null
+	const pide = localizado ? 'foto de fachada, foto de evidencia y ubicación de la visita (el predio se localizó)' : 'foto de evidencia y ubicación de la visita (no se pide fachada)'
 	const ubic = datos?.ubicacion_visita ? { lat: datos.ubicacion_visita.latitud, lon: datos.ubicacion_visita.longitud } : null
 	const predio = datos?.predio
 	const dom = predio?.posicion ? { lat: predio.posicion.latitud, lon: predio.posicion.longitud } : null
@@ -424,8 +424,9 @@ const Revision = ({ filtros, fila, focos, focoLista, fotoInicial, posicion, onAn
 						<ButtonBase onClick={() => setVisor({ indice: visibles.indexOf(foto) })} aria-label={`Ampliar la ${TITULO[tipo].toLowerCase()}`} sx={{ display: 'block', borderRadius: esquinas.control, overflow: 'hidden', bgcolor: colores.banda }}>
 							<Box component="img" src={foto.url} alt={`${TITULO[tipo]} de la cuenta ${cuenta}`} sx={{ width: '100%', height: ALTO_FOTO, objectFit: 'contain', display: 'block' }} />
 						</ButtonBase>
-						<Typography sx={{ fontSize: letra.nota, color: colores.texto3, ...tnum }}>{textoHoraFoto(foto)} · {origenFoto(foto)}</Typography>
-						{rev?.estado === 'sirve' && <Typography sx={{ fontSize: letra.nota, color: colores.texto3 }}>Revisada por {rev.por ?? '—'} · {fechaHora(rev.cuando)}</Typography>}
+						<Typography sx={{ fontSize: letra.nota, color: colores.texto3, ...tnum }}>{textoHoraFoto(foto)}</Typography>
+						<Typography sx={{ fontSize: letra.nota, color: colores.texto3 }}>{origenFoto(foto)}</Typography>
+						{rev?.estado === 'sirve' && <Typography sx={{ fontSize: letra.nota, color: colores.texto3 }}>Revisada por {rev.por ?? 'alguien'} el {cuandoFue(rev.cuando)}</Typography>}
 						<Box sx={{ display: 'flex', gap: 0.5, flexWrap: 'wrap', '& .MuiButton-root': { px: 1.25 } }}>
 							{datos?.puede?.marcar && <Button size="small" variant="outlined" onClick={() => { setEnfocada(i); marcar(foto, 'sirve') }} disabled={ocupado || rev?.estado === 'sirve'}>Revisada, sirve (S)</Button>}
 							{datos?.puede?.marcar && puedeQuitar && <Button size="small" onClick={() => { setEnfocada(i); setNoSirve(foto) }} disabled={ocupado}>No sirve (N)</Button>}
@@ -461,13 +462,14 @@ const Revision = ({ filtros, fila, focos, focoLista, fotoInicial, posicion, onAn
 			<Tarjeta aria-label="Datos de la cuenta" sx={{ mb: 2 }}>
 				<Typography component="h2" sx={{ ...mono, fontSize: letra.subtitulo, fontWeight: 500, color: colores.tinta, lineHeight: 1.4 }}>{cuenta}</Typography>
 				<EnlaceFicha cuenta={cuenta} />
-				<Typography sx={{ fontSize: letra.cuerpo, color: colores.texto2 }}>{fila.propietario}{fila.domicilio ? ` · ${fila.domicilio}` : ''}</Typography>
+				<Typography sx={{ fontSize: letra.cuerpo, color: colores.texto2 }}>{fila.propietario}</Typography>
+				{fila.domicilio && <Typography sx={{ fontSize: letra.cuerpo, color: colores.texto2 }}>{fila.domicilio}</Typography>}
 				<Typography sx={{ fontSize: letra.cuerpo, color: colores.tinta, mt: 0.75, ...tnum }}>
-					{fila.fecha_gestion ? `Gestión ${fechaHora(fila.fecha_gestion)} · ${fila.gestor} · ${fila.tarea} · ${fila.estatus_predio ?? 'sin estatus'}` : 'Sin gestión'}
+					{fila.fecha_gestion ? `La visitó ${fila.gestor} el ${cuandoFue(fila.fecha_gestion)}. Tarea: ${fila.tarea}. Resultado: ${fila.estatus_predio ?? 'sin capturar'}.` : 'Sin gestión'}
 				</Typography>
 				<Typography sx={{ fontSize: letra.cuerpo, color: colores.tinta, ...tnum }}>
-					{fila.pagos.length === 1 ? `1 pago · ${pesos(fila.monto)}` : `${numero(fila.pagos.length)} pagos · ${pesos(fila.monto)}`}
-					<Box component="span" sx={{ color: colores.texto3 }}> ({fila.pagos.map((p) => `${fechaHora(p.fecha).slice(0, 5)} · recibo ${p.recibo} · ${pesos(p.monto)}`).join('; ')})</Box>
+					{fila.pagos.length === 1 ? `1 pago de ${pesos(fila.monto)}` : `${numero(fila.pagos.length)} pagos que suman ${pesos(fila.monto)}`}
+					<Box component="span" sx={{ color: colores.texto3 }}> ({fila.pagos.map((p) => `el ${fechaCorta(p.fecha)}, recibo ${p.recibo}${fila.pagos.length !== 1 ? `, ${pesos(p.monto)}` : ''}`).join('; ')})</Box>
 				</Typography>
 				{fila.fecha_gestion && (
 					<Typography sx={{ fontSize: letra.apoyo, color: colores.texto2, mt: 0.75 }}>
@@ -485,8 +487,8 @@ const Revision = ({ filtros, fila, focos, focoLista, fotoInicial, posicion, onAn
 			{transicion?.a === fila.foco && (
 				<Alert role="status" severity={fila.foco === 'listos' ? 'success' : fila.foco === 'incompletos' ? 'warning' : 'info'} sx={{ mb: 2 }}
 					action={fila.foco === 'listos' && onSiguienteIncompleta ? <Button color="inherit" size="small" onClick={onSiguienteIncompleta} endIcon={<ChevronRightIcon />}>Siguiente incompleta</Button> : null}>
-					{fila.foco === 'listos' && <>Lista para ficha ✓. La visita ya está completa.{onSiguienteIncompleta ? '' : ' No quedan incompletas en esta lista.'}</>}
-					{fila.foco === 'incompletos' && <>Ahora está incompleta: {fila.falta.map((k) => FALTA_TEXTO[k].toLowerCase()).join(' y ')}. Complétala aquí: {fila.falta.includes('ubicacion') ? 'corrige la ubicación de la visita abajo' : ''}{fila.falta.includes('ubicacion') && fila.falta.some((k) => k !== 'ubicacion') ? '; ' : ''}{fila.falta.some((k) => k !== 'ubicacion') ? `sube o arrastra una foto al hueco o usa otra foto del día${fila.falta.includes('fachada') ? ' o la fachada de una visita pasada' : ''}` : ''}.</>}
+					{fila.foco === 'listos' && <>Ya está lista para ficha: la visita está completa.{onSiguienteIncompleta ? '' : ' No quedan incompletas en esta lista.'}</>}
+					{fila.foco === 'incompletos' && <>Ahora está incompleta: le falta {listaDeFaltas(fila.falta)}. Complétala aquí: {fila.falta.includes('ubicacion') ? 'corrige la ubicación de la visita abajo' : ''}{fila.falta.includes('ubicacion') && fila.falta.some((k) => k !== 'ubicacion') ? '; ' : ''}{fila.falta.some((k) => k !== 'ubicacion') ? `sube o arrastra una foto al hueco o usa otra foto del día${fila.falta.includes('fachada') ? ' o la fachada de una visita pasada' : ''}` : ''}.</>}
 					{!['listos', 'incompletos'].includes(fila.foco) && <>Ahora está en “{focos.find((f) => f.clave === fila.foco)?.texto ?? fila.foco}”.</>}
 					{' '}Anterior y Siguiente siguen la lista “{focoLista}” con la que entraste.
 				</Alert>
@@ -516,9 +518,9 @@ const Revision = ({ filtros, fila, focos, focoLista, fotoInicial, posicion, onAn
 					{datos.puede?.marcar && revisables.length > 0 && (
 						<Box sx={{ mb: 2 }}>
 							<Typography sx={{ fontSize: letra.apoyo, color: colores.texto2 }}>
-								<b>Revisada, sirve:</b> la marca como revisada (no cambia nada). · <b>No sirve:</b> la quita de la visita y, si no hay otra foto de ese tipo ese día, la visita queda incompleta (se puede deshacer en los cambios de la visita). · <b>Cambiar…:</b> pone otra foto (reemplazar, cambiar de tipo o quitar).
+								<b>Revisada, sirve:</b> la marca como revisada (no cambia nada). <b>No sirve:</b> la quita de la visita y, si no hay otra foto de ese tipo ese día, la visita queda incompleta (se puede deshacer en los cambios de la visita). <b>Cambiar…:</b> pone otra foto (reemplazar, cambiar de tipo o quitar).
 							</Typography>
-							<Typography sx={{ fontSize: letra.nota, color: colores.texto3 }}>Teclado: S revisada, sirve · N no sirve (luego 1-4) · ← → otra foto; al llegar al borde, la cuenta anterior o la siguiente.</Typography>
+							<Typography sx={{ fontSize: letra.nota, color: colores.texto3 }}>Con el teclado: la S marca “Revisada, sirve” y la N, “No sirve” (después un número del 1 al 4). Las flechas cambian de foto y, al llegar a la orilla, de cuenta.</Typography>
 						</Box>
 					)}
 
@@ -590,11 +592,11 @@ const Revision = ({ filtros, fila, focos, focoLista, fotoInicial, posicion, onAn
 						</LimiteMapa>
 						<Box sx={{ display: 'flex', flexDirection: 'column', gap: 1 }}>
 							<Typography sx={{ fontSize: letra.apoyo, color: colores.texto2 }}>
-								V = la visita: {ubic ? coordenadas(ubic.lat, ubic.lon) : 'sin ubicación'}{ubic && dom ? ` · a ${metrosTexto(metrosEntre(ubic, dom))} del predio` : ''}
+								Punto V, la visita: {ubic ? coordenadas(ubic.lat, ubic.lon) : 'sin ubicación'}{ubic && dom ? `, a ${metrosTexto(metrosEntre(ubic, dom))} del predio` : ''}
 							</Typography>
 							{datos.puede?.corregir_ubicacion && v && <Button size="small" sx={{ alignSelf: 'flex-start', ml: -2 }} onClick={() => setUbicacion({ visita: v, accion: 'corregir' })}>Corregir ubicación de la visita ›</Button>}
-							<Typography sx={{ fontSize: letra.apoyo, color: colores.texto2, mt: 1 }}>D = posición del predio (la que usa la ficha): {dom ? coordenadas(dom.lat, dom.lon) : 'sin posición'}</Typography>
-							{predio?.sugerencia?.texto_origen && <Typography sx={{ fontSize: letra.nota, color: colores.texto3 }}>Sugerida: {coordenadas(predio.sugerencia.latitud, predio.sugerencia.longitud)} · {predio.sugerencia.texto_origen}</Typography>}
+							<Typography sx={{ fontSize: letra.apoyo, color: colores.texto2, mt: 1 }}>Punto D, la posición del predio (la que usa la ficha): {dom ? coordenadas(dom.lat, dom.lon) : 'sin posición'}</Typography>
+							{predio?.sugerencia?.texto_origen && <Typography sx={{ fontSize: letra.nota, color: colores.texto3 }}>Sugerida: {coordenadas(predio.sugerencia.latitud, predio.sugerencia.longitud)}. {predio.sugerencia.texto_origen}</Typography>}
 							{datos.puede?.corregir_posicion && predio && <Button size="small" sx={{ alignSelf: 'flex-start', ml: -2 }} onClick={() => setVerPosicion(true)}>Corregir posición del predio ›</Button>}
 						</Box>
 					</Box>

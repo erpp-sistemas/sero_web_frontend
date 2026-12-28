@@ -91,7 +91,7 @@ export default {
 				'Quien tiene pocos días es a quien le caben más.',
 				'Revisa “Vencidas” y “Sin tocar”: si tiene muchas, quizá conviene moverlas antes de darle más.',
 			],
-			cuidado: 'Con “Sin visitas” no se puede calcular; al ordenar, esas personas salen primero.',
+			cuidado: 'Con “Sin visitas” dice “No se puede calcular”; al ordenar, esas personas salen primero.',
 			imagenes: [{ nombre: 'quien-tiene-lugar', alt: 'La tabla de gestores ordenada por “Le alcanza para”, con los de menos días arriba.' }],
 		},
 		{

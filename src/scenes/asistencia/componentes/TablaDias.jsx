@@ -12,7 +12,7 @@ const Hora = ({ d, campo }) => {
 	return (
 		<>
 			<Box component="span" sx={{ color: d.vigente[campo] ? colores.tinta : colores.texto3, fontWeight: corregida ? 500 : 400 }}>{hora(d.vigente[campo], d.fecha) ?? '—'}</Box>
-			{corregida && <Box component="span" sx={{ display: 'block', maxWidth: 120, fontSize: letra.nota, color: colores.texto2 }}>corregida · original {hora(d.original[campo], d.fecha) ?? 'sin registro'}</Box>}
+			{corregida && <Box component="span" sx={{ display: 'block', maxWidth: 120, fontSize: letra.nota, color: colores.texto2 }}>corregida; antes decía {hora(d.original[campo], d.fecha) ?? 'sin registro'}</Box>}
 		</>
 	)
 }

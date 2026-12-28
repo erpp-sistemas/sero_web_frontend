@@ -15,7 +15,7 @@ const porQue = (a) => {
 	if (a.estado_plaza !== 'activa') partes.push(`plaza ${ESTADO[a.estado_plaza]}`.replace('desactivado', 'desactivada'))
 	if (a.estado_servicio !== 'activa') partes.push(`servicio ${ESTADO[a.estado_servicio]}`)
 	if (a.estado_proceso !== 'activa') partes.push(`proceso ${ESTADO[a.estado_proceso]}`)
-	return partes.length ? partes.join(' · ') : 'esa plaza ya no tiene ese servicio y proceso'
+	return partes.length ? partes.join(', ') : 'esa plaza ya no tiene ese servicio y proceso'
 }
 
 const AsignacionesInexistentes = ({ lista, seleccion, deshabilitado = false, onCambiar }) => {

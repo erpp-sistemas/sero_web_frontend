@@ -92,7 +92,7 @@ const CuentaBeta = () => {
 	return (
 		<TemaSero>
 			<Box sx={estiloPagina}>
-				<EncabezadoPagina titulo="Información de la cuenta (beta)" descripcion={`Domicilio, adeudo, visitas y fotos, pagos, posición e historial de una cuenta${plaza ? ` de ${plaza.nombre_plaza} · ${servicio?.nombre_servicio ?? ''}` : ''}.`} />
+				<EncabezadoPagina titulo="Información de la cuenta (beta)" descripcion={`Domicilio, adeudo, visitas y fotos, pagos, posición e historial de una cuenta${plaza ? ` de ${plaza.nombre_plaza} · ${servicio?.nombre_servicio ?? ''}` : ''}.`} /* claridad: nombres */ />
 				{contenido()}
 			</Box>
 		</TemaSero>

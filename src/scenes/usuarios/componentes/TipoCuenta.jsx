@@ -180,7 +180,7 @@ const TipoCuenta = ({ idUsuario, cuenta, puedeCambiar, onGuardado }) => {
 						{cuenta.cambios.map((c) => (
 							<Box component="li" key={c.id_cambio} sx={{ py: 1, borderTop: `1px solid ${colores.linea}` }}>
 								<Typography sx={{ fontSize: letra.apoyo, color: colores.tinta, overflowWrap: 'anywhere' }}>{queCambio(c)}</Typography>
-								<Typography sx={nota}>{c.hecho_por || 'Sin nombre'} · {fechaCorta(c.hecho_en)} a las {c.hecho_en.slice(11, 16)}</Typography>
+								<Typography sx={nota}>{c.hecho_por || 'Sin nombre'}, el {fechaCorta(c.hecho_en)} a las {c.hecho_en.slice(11, 16)}</Typography>
 							</Box>
 						))}
 					</Box>

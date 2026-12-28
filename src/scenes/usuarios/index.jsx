@@ -2,6 +2,7 @@
 // Datos de GET /admin/usuarios (el backend filtra por alcance: Superadmin y Director ven a todos).
 // S07-b: último ingreso (bajo el acceso), filtros "Sin app" y "Sin plazas", selección con acciones en grupo (vista previa antes de aplicar;
 // POST /admin/usuarios/lote) y "Crear parecido" (abre el alta copiando a esa persona).
+// S22-g: "Crear parecido" va en el menú de la fila, y los permisos distintos al rol se dicen en frase bajo el rol (abren la ficha ahí).
 import { useCallback, useEffect, useMemo, useState } from 'react'
 import PropTypes from 'prop-types'
 import { Link as RouterLink, useLocation, useNavigate, useSearchParams } from 'react-router-dom'
@@ -15,7 +16,9 @@ import {
 	DialogActions,
 	DialogContent,
 	DialogTitle,
+	IconButton,
 	InputAdornment,
+	Menu,
 	MenuItem,
 	OutlinedInput,
 	Select,
@@ -31,6 +34,7 @@ import {
 	Typography,
 } from '@mui/material'
 import SearchIcon from '@mui/icons-material/Search'
+import MoreVertIcon from '@mui/icons-material/MoreVert'
 import PersonAddAlt1OutlinedIcon from '@mui/icons-material/PersonAddAlt1Outlined'
 import FileDownloadOutlinedIcon from '@mui/icons-material/FileDownloadOutlined'
 import GroupOutlinedIcon from '@mui/icons-material/GroupOutlined'
@@ -155,7 +159,7 @@ const DialogoLote = ({ accion, ids, catalogos, onCerrar, onHecho }) => {
 	const r = respuesta?.resumen
 	return (
 		<Dialog open onClose={ocupado ? undefined : onCerrar} maxWidth="md" fullWidth aria-labelledby="lote-titulo">
-			<DialogTitle id="lote-titulo" sx={{ fontSize: letra.subtitulo, fontWeight: 500 }}>{def.texto} · {ids.length} {ids.length === 1 ? 'persona' : 'personas'}</DialogTitle>
+			<DialogTitle id="lote-titulo" sx={{ fontSize: letra.subtitulo, fontWeight: 500 }}>{def.texto}: {ids.length} {ids.length === 1 ? 'persona' : 'personas'}</DialogTitle>
 			<DialogContent sx={{ display: 'grid', gap: 2 }}>
 				<Typography sx={{ fontSize: letra.cuerpo, color: colores.texto2 }}>{def.explica}</Typography>
 				{fase === 'datos' && conFecha && (
@@ -169,7 +173,7 @@ const DialogoLote = ({ accion, ids, catalogos, onCerrar, onHecho }) => {
 						options={catalogos?.jefes ?? []}
 						value={jefe}
 						onChange={(_, v) => setJefe(v)}
-						getOptionLabel={(o) => `${o.nombre} · ${o.rol}`}
+						getOptionLabel={(o) => `${o.nombre} (${o.rol})`}
 						isOptionEqualToValue={(o, v) => o.id_usuario === v.id_usuario}
 						renderInput={(params) => <TextField {...params} size="small" label="Nuevo jefe directo" placeholder="Vacío = sin jefe directo" />}
 						noOptionsText="Nadie coincide"
@@ -198,8 +202,8 @@ const DialogoLote = ({ accion, ids, catalogos, onCerrar, onHecho }) => {
 						<Alert severity={fase === 'hecho' ? (r.errores ? 'warning' : 'success') : 'info'} role="status">
 							{fase === 'hecho' ? 'Listo: ' : 'Vista previa (todavía no cambia nada): '}
 							{r.ok} {fase === 'hecho' ? (r.ok === 1 ? 'cambió' : 'cambiaron') : (r.ok === 1 ? 'cambiaría' : 'cambiarían')}
-							{r.sin_cambios ? ` · ${r.sin_cambios} ya estaban así` : ''}
-							{r.errores ? ` · ${r.errores} no se ${r.errores === 1 ? 'puede' : 'pueden'} (abajo dice por qué)` : ''}.
+							{r.sin_cambios ? `, ${r.sin_cambios} ya estaban así` : ''}
+							{r.errores ? `, ${r.errores} no se ${r.errores === 1 ? 'puede' : 'pueden'} (abajo dice por qué)` : ''}.
 						</Alert>
 						<TableContainer sx={{ maxHeight: 320, border: `1px solid ${colores.linea}`, borderRadius: esquinas.control }}>
 							<Table size="small" stickyHeader aria-label="Resultado por persona">
@@ -275,6 +279,7 @@ const Usuarios = () => {
 	const [sinApp, setSinApp] = useState(false)
 	const [sinPlazas, setSinPlazas] = useState(false)
 	const [capturar, setCapturar] = useState(null)
+	const [menu, setMenu] = useState(null) // S22-g: { ancla, u }
 	const [tipo, setTipo] = useState('') // S07-g
 	const [seleccion, setSeleccion] = useState(new Set())
 	const [accionLote, setAccionLote] = useState(null)
@@ -357,7 +362,8 @@ const Usuarios = () => {
 	const algunoVisible = idsVisibles.some((id) => seleccion.has(id))
 	const alternar = (id) => setSeleccion((sel) => { const n = new Set(sel); if (n.has(id)) n.delete(id); else n.add(id); return n })
 	const alternarVisibles = () => setSeleccion((sel) => { const n = new Set(sel); if (todosVisibles) idsVisibles.forEach((id) => n.delete(id)); else idsVisibles.forEach((id) => n.add(id)); return n })
-	const columnas = 6 + (puedeSeleccionar ? 1 : 0)
+	// Los huecos de carga, en el mismo orden y con los mismos anchos que las columnas.
+	const huecos = [...(puedeSeleccionar ? [undefined] : []), undefined, { display: { xs: 'none', sm: 'table-cell' } }, { display: { xs: 'none', md: 'table-cell' } }, { display: { xs: 'none', sm: 'table-cell' } }, undefined]
 
 	const acciones = (
 		<>
@@ -533,12 +539,9 @@ const Usuarios = () => {
 											</TableCell>
 										)}
 										<TableCell sx={{ width: { xs: '62%', sm: '27%' } }}>Persona</TableCell>
-										<TableCell sx={{ display: { xs: 'none', sm: 'table-cell' }, width: { sm: 116, lg: 150 } }}>Rol</TableCell>
+										<TableCell sx={{ display: { xs: 'none', sm: 'table-cell' }, width: { sm: 130, lg: 190 } }}>Rol</TableCell>
 										<TableCell sx={{ display: { xs: 'none', md: 'table-cell' } }}>Plazas</TableCell>
 										<TableCell sx={{ display: { xs: 'none', sm: 'table-cell' }, width: { sm: 140, lg: 144 } }}>Acceso</TableCell>
-										<TableCell sx={{ display: { xs: 'none', lg: 'table-cell' }, width: 112 }} align="right">
-											Excepciones
-										</TableCell>
 										<TableCell sx={{ width: { xs: '32%', sm: 120, lg: 128 } }}>Estado</TableCell>
 									</TableRow>
 								</TableHead>
@@ -546,8 +549,8 @@ const Usuarios = () => {
 									{datos.cargando
 										? Array.from({ length: 8 }).map((_, i) => (
 												<TableRow key={i}>
-													{Array.from({ length: columnas }).map((__, j) => (
-														<TableCell key={j} sx={j === 1 ? { display: { xs: 'none', sm: 'table-cell' } } : j === 2 ? { display: { xs: 'none', md: 'table-cell' } } : j === 3 ? { display: { xs: 'none', sm: 'table-cell' } } : j === 4 ? { display: { xs: 'none', lg: 'table-cell' } } : undefined}>
+													{huecos.map((sx, j) => (
+														<TableCell key={j} sx={sx}>
 															<Skeleton width={j === 0 ? 180 : 80} />
 														</TableCell>
 													))}
@@ -595,13 +598,18 @@ const Usuarios = () => {
 														{/* En celular el rol va aquí (su columna se oculta) */}
 														<Typography sx={{ display: { xs: 'block', sm: 'none' }, fontSize: letra.nota, color: colores.texto2 }}>{u.rol || 'Sin rol'}</Typography>
 													</TableCell>
-													<TableCell sx={{ display: { xs: 'none', sm: 'table-cell' }, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
-														{u.rol || '—'}
-														{u.rol_heredado && (
-															<Typography component="span" sx={{ fontSize: letra.nota, color: colores.texto3 }}>
-																{' '}
-																· heredado
-															</Typography>
+													<TableCell sx={{ display: { xs: 'none', sm: 'table-cell' } }}>
+														<Box sx={{ overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{u.rol || 'Sin rol'}</Box>
+														{u.rol_heredado && <Box sx={{ fontSize: letra.nota, color: colores.texto3 }}>Rol heredado</Box>}
+														{u.excepciones > 0 && (
+															<Box
+																component={RouterLink}
+																to={`/usuarios/${u.id_usuario}?ver=permisos`}
+																onClick={(e) => e.stopPropagation()}
+																sx={{ display: 'block', mt: 0.25, fontSize: letra.nota, color: colores.marino, textDecoration: 'none', '&:hover': { textDecoration: 'underline' }, '&:focus-visible': { outline: `2px solid ${colores.marino}`, outlineOffset: 2 } }}
+															>
+																{u.excepciones === 1 ? 'Tiene 1 permiso distinto a su rol' : `Tiene ${u.excepciones} permisos distintos a su rol`}
+															</Box>
 														)}
 													</TableCell>
 													<TableCell sx={{ display: { xs: 'none', md: 'table-cell' } }}>
@@ -619,38 +627,32 @@ const Usuarios = () => {
 															{u.ultimo_ingreso ? `Entró: ${textoIngreso(u.ultimo_ingreso).replace(/^./, (c) => c.toLowerCase())}` : 'Nunca ha entrado'}
 														</Typography>
 													</TableCell>
-													<TableCell sx={{ display: { xs: 'none', lg: 'table-cell' } }} align="right">
-														{u.excepciones ? (
-															<ChipEstado tipo="advertencia">{u.excepciones}</ChipEstado>
-														) : (
-															<Typography component="span" sx={{ fontSize: 'inherit', color: colores.texto3 }}>
-																—
-															</Typography>
-														)}
-													</TableCell>
 													<TableCell>
-														<ChipEstado tipo={u.activo ? 'exito' : 'neutro'}>{u.activo ? 'Activo' : 'Inactivo'}</ChipEstado>
-														{!u.activo && (
-															<Typography sx={{ fontSize: letra.nota, mt: 0.25, color: u.fecha_baja ? colores.texto2 : colores.texto3, fontFeatureSettings: '"tnum"' }}>
-																{u.fecha_baja ? `Baja ${fechaCorta(u.fecha_baja)}` : u.motivo_sin_fecha ? 'Baja con fecha desconocida' : 'Sin fecha de baja'}
-															</Typography>
-														)}
-														{sinFecha && puedeFechar && !u.activo && !u.fecha_baja && (
-															<Button size="small" onClick={(e) => { e.stopPropagation(); setCapturar(u) }} aria-label={`Capturar la fecha de baja de ${nombreCompleto(u) || 'esta persona'}`} sx={{ display: 'block', mt: 0.5, px: 0, minWidth: 0, whiteSpace: 'nowrap', ...focoVisible }}>
-																Capturar fecha
-															</Button>
-														)}
-														{puedeCrear && (
-															<Box
-																component={RouterLink}
-																to={`/usuarios/nuevo?copiar=${u.id_usuario}`}
-																onClick={(e) => e.stopPropagation()}
-																title="Abre el alta con el rol, jefe, plazas y accesos de esta persona"
-																sx={{ display: { xs: 'none', sm: 'block' }, mt: 0.5, fontSize: letra.nota, color: colores.marino, textDecoration: 'none', '&:hover': { textDecoration: 'underline' }, '&:focus-visible': { outline: `2px solid ${colores.marino}`, outlineOffset: 2 } }}
-															>
-																Crear parecido
+														<Box sx={{ display: 'flex', alignItems: 'flex-start', gap: 0.5 }}>
+															<Box sx={{ flex: 1, minWidth: 0 }}>
+																<ChipEstado tipo={u.activo ? 'exito' : 'neutro'}>{u.activo ? 'Activo' : 'Inactivo'}</ChipEstado>
+																{!u.activo && (
+																	<Typography sx={{ fontSize: letra.nota, mt: 0.25, color: u.fecha_baja ? colores.texto2 : colores.texto3, fontFeatureSettings: '"tnum"' }}>
+																		{u.fecha_baja ? `Baja ${fechaCorta(u.fecha_baja)}` : u.motivo_sin_fecha ? 'Baja con fecha desconocida' : 'Sin fecha de baja'}
+																	</Typography>
+																)}
+																{sinFecha && puedeFechar && !u.activo && !u.fecha_baja && (
+																	<Button size="small" onClick={(e) => { e.stopPropagation(); setCapturar(u) }} aria-label={`Capturar la fecha de baja de ${nombreCompleto(u) || 'esta persona'}`} sx={{ display: 'block', mt: 0.5, px: 0, minWidth: 0, whiteSpace: 'nowrap', ...focoVisible }}>
+																		Capturar fecha
+																	</Button>
+																)}
 															</Box>
-														)}
+															{puedeCrear && (
+																<IconButton
+																	size="small"
+																	aria-label={`Más acciones para ${nombreCompleto(u) || 'esta persona'}`}
+																	onClick={(e) => { e.stopPropagation(); setMenu({ ancla: e.currentTarget, u }) }}
+																	sx={{ display: { xs: 'none', sm: 'inline-flex' }, mt: -0.5, mr: -1, ...focoVisible }}
+																>
+																	<MoreVertIcon fontSize="small" />
+																</IconButton>
+															)}
+														</Box>
 													</TableCell>
 												</TableRow>
 										))}
@@ -719,6 +721,11 @@ const Usuarios = () => {
 						onHecho={() => setIntento((n) => n + 1)}
 					/>
 				)}
+				<Menu anchorEl={menu?.ancla ?? null} open={Boolean(menu)} onClose={() => setMenu(null)}>
+					<MenuItem component={RouterLink} to={menu ? `/usuarios/nuevo?copiar=${menu.u.id_usuario}` : '/usuarios/nuevo'} title="Abre el alta con el rol, jefe, plazas y accesos de esta persona" onClick={() => setMenu(null)}>
+						Crear parecido
+					</MenuItem>
+				</Menu>
 			</Box>
 		</TemaSero>
 	)

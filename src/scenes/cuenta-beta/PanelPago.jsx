@@ -12,6 +12,7 @@ import { enDias } from '../../hooks/useDiasPagos'
 import { colores, esquinas, fuentes, letra } from '../../tema/nombres'
 import { pesos } from '../../utils/dinero'
 import { fecha, hora } from './comun'
+import { enFrases } from './frases'
 
 const DIA = 86400000
 const diasEntre = (desde, hasta) => Math.round((Date.parse(`${hasta.slice(0, 10)}T00:00:00Z`) - Date.parse(`${desde.slice(0, 10)}T00:00:00Z`)) / DIA)
@@ -39,7 +40,7 @@ const Marca = ({ cumple }) => {
 Marca.propTypes = { cumple: PropTypes.bool }
 
 const PanelPago = ({ pago, visita, dias, verDinero, enlacePagos, onVerFoto, onCerrar }) => (
-	<PanelLateral titulo={verDinero ? `Pago de ${pesos(pago.monto)}` : 'Pago'} subtitulo={`${fecha(pago.fecha)}${pago.recibo ? ` · Recibo ${pago.recibo}` : ''}`} onCerrar={onCerrar}>
+	<PanelLateral titulo={verDinero ? `Pago de ${pesos(pago.monto)}` : 'Pago'} subtitulo={`El ${fecha(pago.fecha)}${pago.recibo ? `, recibo ${pago.recibo}` : ''}`} onCerrar={onCerrar}>
 		<Box sx={{ mb: 1 }}>{pago.valido ? <ChipEstado tipo="exito">Válido</ChipEstado> : <ChipEstado tipo="neutro">No cuenta</ChipEstado>}</Box>
 		<Typography sx={{ color: colores.tinta, mb: 2 }}>{pago.motivo}.</Typography>
 
@@ -59,8 +60,8 @@ const PanelPago = ({ pago, visita, dias, verDinero, enlacePagos, onVerFoto, onCe
 		<Typography component="h3" sx={{ fontSize: letra.destacado, fontWeight: 500, color: colores.tinta, mb: 0.5 }}>La visita</Typography>
 		{pago.fecha_visita ? (
 			<>
-				<Typography sx={{ color: colores.tinta }}>{fecha(pago.fecha_visita)}{visita ? ` · ${hora(visita.hora)}` : ''}</Typography>
-				<Typography sx={{ fontSize: letra.apoyo, color: colores.texto2 }}>{[pago.gestor, visita?.estatus_predio].filter(Boolean).join(' · ')}</Typography>
+				<Typography sx={{ color: colores.tinta }}>{fecha(pago.fecha_visita)}{visita ? ` a las ${hora(visita.hora)}` : ''}</Typography>
+				<Typography sx={{ fontSize: letra.apoyo, color: colores.texto2 }}>{enFrases([pago.gestor && `La hizo ${pago.gestor}`, visita?.estatus_predio])}</Typography>
 				{visita?.falta && <Typography sx={{ fontSize: letra.apoyo, color: colores.aviso }}>A la visita le falta: {visita.falta}. El pago cuenta igual; la falta importa para su ficha técnica.</Typography>}
 				{visita?.fotos?.some((f) => f.principal) && (
 					<Box sx={{ display: 'flex', gap: 1.5, flexWrap: 'wrap', mt: 1 }}>

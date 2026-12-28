@@ -22,7 +22,7 @@ const Celda = ({ permiso, etiqueta, valor, marca, bloqueo, deshabilitado, onCamb
 	if (!permiso) {
 		return (
 			<Box component="td" sx={{ textAlign: 'center', color: colores.texto3, borderBottom: `1px solid ${colores.linea}`, px: 1 }}>
-				<span aria-hidden>—</span>
+				{/* S22-g: celda vacía; la nota de arriba lo explica una sola vez. */}
 				<Box component="span" sx={visuallyHidden}>No aplica</Box>
 			</Box>
 		)
@@ -112,7 +112,7 @@ const CuadriculaPermisos = ({ grupos, acciones = ACCIONES, valor, onCambiar, mar
 				<Celda
 					key={col.codigo}
 					permiso={a?.codigo}
-					etiqueta={nombrePropio(a) ?? `${col.nombre} · ${nombre}`}
+					etiqueta={nombrePropio(a) ?? `${col.nombre} en ${nombre}`}
 					valor={a ? valor(a.codigo) : false}
 					marca={a && marca ? marca(a.codigo) : null}
 					bloqueo={a && bloqueo ? bloqueo(a.codigo, valor(a.codigo)) : null}
@@ -139,6 +139,7 @@ const CuadriculaPermisos = ({ grupos, acciones = ACCIONES, valor, onCambiar, mar
 				}
 				sx={{ mb: 1.5, width: { xs: '100%', sm: 320 }, height: altos.control, bgcolor: colores.tarjeta }}
 			/>
+			<Typography sx={{ fontSize: letra.nota, color: colores.texto2, mb: 1 }}>Una casilla vacía es una acción que esa pantalla no tiene.</Typography>
 			{leyenda && <Leyenda textos={leyenda} />}
 			<Box sx={{ ...marcoTabla, maxHeight: alto, overflow: 'auto', bgcolor: colores.tarjeta }}>
 				<Box component="table" id={idTabla} sx={{ borderCollapse: 'separate', borderSpacing: 0, width: '100%', minWidth: 150 + columnas.length * 80, fontSize: letra.apoyo }}>
@@ -182,11 +183,11 @@ const CuadriculaPermisos = ({ grupos, acciones = ACCIONES, valor, onCambiar, mar
 										{/* Qué significa cada columna genérica en esta pantalla ("Editar: Corregir") */}
 										{(() => {
 											const propias = columnas.map((col) => [col.nombre, accionPropia(p.acciones.find((x) => x.accion === col.codigo), col.nombre)]).filter(([, c]) => c)
-											return propias.length ? (
-												<Box component="span" sx={{ display: 'block', fontSize: letra.nota, color: colores.texto3 }}>
-													{propias.map(([col, c]) => `${col}: ${c}`).join(' · ')}
+											return propias.map(([col, c]) => (
+												<Box component="span" key={col} sx={{ display: 'block', fontSize: letra.nota, color: colores.texto3 }}>
+													{col}: {c}
 												</Box>
-											) : null
+											))
 										})()}
 									</Box>
 									{celdas(p, p.nombre)}

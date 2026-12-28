@@ -74,7 +74,7 @@ const DialogoComision = ({ que, idPlaza, plaza, limites, onCerrar, onHecho }) =>
 				<DialogTitle id="titulo-comision" sx={{ fontSize: letra.subtitulo, fontWeight: 500, pb: 0.5 }}>{titulo}</DialogTitle>
 				<DialogContent>
 					<Typography sx={{ fontSize: letra.apoyo, color: colores.texto2, mb: 2 }}>
-						{plaza} · {servicio.nombre}. {anular ? 'No se borra: queda en el historial, y sus meses toman el porcentaje anterior, si hay.' : 'El que dice el contrato. Aplica desde el día 1 del mes que elijas y hasta que captures otro.'}
+						{plaza} · {servicio.nombre}. {/* claridad: nombres */}{anular ? 'No se borra: queda en el historial, y sus meses toman el porcentaje anterior, si hay.' : 'El que dice el contrato. Aplica desde el día 1 del mes que elijas y hasta que captures otro.'}
 					</Typography>
 					{!anular && (
 						<Box sx={{ display: 'grid', gridTemplateColumns: { xs: '1fr 1fr', sm: '1fr 1.4fr 1fr' }, gap: 2, alignItems: 'start' }}>
@@ -125,8 +125,8 @@ const Cambia = ({ v }) => (
 		<Box component="ul" sx={{ m: 0, p: 0, listStyle: 'none', display: 'grid', gap: 1, ...tnum }}>
 			{v.cambia.map((t) => (
 				<Typography component="li" key={t.desde} sx={{ color: colores.texto2 }}>
-					<Box component="span" sx={{ color: colores.tinta }}>{t.hasta === null ? `Desde ${nombreMes(t.desde)}` : t.hasta === t.desde ? nombreMes(t.desde).replace(/^./, (l) => l.toUpperCase()) : `De ${nombreMes(t.desde)} a ${nombreMes(t.hasta)}`}: {porciento(t.antes)} → {porciento(t.despues)}</Box>
-					{t.monto?.pagos && <Box component="span" sx={{ display: 'block', fontSize: letra.apoyo }}>Comisión estimada de lo ya pagado: {t.monto.antes === null ? 'sin cifra' : pesos(t.monto.antes)} → {t.monto.despues === null ? 'sin cifra' : pesos(t.monto.despues)}</Box>}
+					<Box component="span" sx={{ color: colores.tinta }}>{t.hasta === null ? `Desde ${nombreMes(t.desde)}` : t.hasta === t.desde ? nombreMes(t.desde).replace(/^./, (l) => l.toUpperCase()) : `De ${nombreMes(t.desde)} a ${nombreMes(t.hasta)}`}: pasa de {porciento(t.antes)} a {porciento(t.despues)}</Box>
+					{t.monto?.pagos && <Box component="span" sx={{ display: 'block', fontSize: letra.apoyo }}>Comisión estimada de lo ya pagado: pasa de {t.monto.antes === null ? 'sin cifra' : pesos(t.monto.antes)} a {t.monto.despues === null ? 'sin cifra' : pesos(t.monto.despues)}</Box>}
 					{t.monto && !t.monto.pagos && <Box component="span" sx={{ display: 'block', fontSize: letra.apoyo }}>Todavía no hay pagos cargados en esos meses.</Box>}
 				</Typography>
 			))}
