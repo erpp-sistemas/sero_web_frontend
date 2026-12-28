@@ -22,6 +22,8 @@ import SelectorDias from '../../components/pagos/SelectorDias'
 import useContexto from '../../hooks/useContexto'
 import { mensajeDeError } from '../../api/usuariosAdmin'
 import { operacionDesempenoRequest, operacionPagosPeriodoRequest } from '../../api/operacion'
+import { incidenciasRequest } from '../../api/asistencia'
+import PanelIncidencias from './componentes/PanelIncidencias'
 import { ChipEstado, EncabezadoPagina, EstadoPantalla } from '../usuarios/componentes/comunes'
 import GraficaBarras from './componentes/GraficaBarras'
 import { montoTablero, motivoSinPagos, numero, tiempoCorto } from './componentes/utilidades'
@@ -141,6 +143,14 @@ const Desempeno = () => {
 		cargar()
 	}, [clave, cargandoPermisos, puedeVer]) // eslint-disable-line react-hooks/exhaustive-deps
 
+	// S22-b: las incidencias de asistencia, solo para quien tiene el permiso y si en el periodo era obligatorio checar. Si fallan, la columna queda como antes.
+	const [incidencias, setIncidencias] = useState(null) // { clave, lista }
+	const exigeChecar = datos?.clave === clave && datos.data.checar.obligatorio !== 'nada'
+	useEffect(() => {
+		if (!exigeChecar || !puede('asistencia_incidencia', 'read')) return
+		incidenciasRequest({ desde, hasta }).then(({ data }) => { if (vigente.current === clave) setIncidencias({ clave, lista: data.incidencias }) }).catch(() => {})
+	}, [clave, exigeChecar]) // eslint-disable-line react-hooks/exhaustive-deps
+
 	// Los pagos van aparte (tardan más y cambian con los días): elegir otros días solo recalcula esta cifra.
 	useEffect(() => {
 		if (cargandoPermisos || !puedeVer || !clavePagos) return
@@ -163,6 +173,13 @@ const Desempeno = () => {
 		setRango((r) => ({ ...r, error: msg }))
 		if (!msg) elegir(rd, rh)
 	}
+
+	const incidenciasDe = useMemo(() => {
+		if (!incidencias || incidencias.clave !== clave) return null
+		const m = new Map()
+		for (const x of incidencias.lista) m.set(x.id_usuario, [...(m.get(x.id_usuario) ?? []), x])
+		return m
+	}, [incidencias, clave])
 
 	const verGestor = (g) => navigate(conDias(`/operacion/desempeno/gestor/${g.id_usuario}?desde=${desde}&hasta=${hasta}`, dias.dias))
 
@@ -193,6 +210,7 @@ const Desempeno = () => {
 				{ header: 'Días que le tocaba checar', key: 'le_tocaba', width: 22 },
 				{ header: 'Días que checó de los que le tocaba', key: 'cumplio', width: 30 },
 				{ header: 'Días sin salida', key: 'sin_salida', width: 14 },
+				...(incidenciasDe ? [{ header: 'Incidencias por revisar', key: 'incidencias', width: 22 }] : []),
 				{ header: 'Para revisar', key: 'revisar', width: 60 },
 			]
 			d.gestores.forEach((g) => {
@@ -208,6 +226,7 @@ const Desempeno = () => {
 					le_tocaba: g.asistencia.le_tocaba,
 					cumplio: g.asistencia.cumplio,
 					sin_salida: g.asistencia.sin_salida,
+					incidencias: incidenciasDe ? porRevisar(incidenciasDe.get(g.id_usuario)) : undefined,
 					revisar: g.para_revisar.join('; '),
 				})
 			})
@@ -281,7 +300,7 @@ const Desempeno = () => {
 	else if (d.gestores.length === 0) {
 		contenido = <EstadoPantalla icono={GroupsOutlinedIcon} titulo="Sin gestiones en este periodo" descripcion="Nadie está asignado a este proceso ni registró visitas en esas fechas. Prueba con otro periodo." />
 	} else {
-		contenido = <Contenido d={d} pagos={p} dias={dias} pagosDe={pagosDe} verGestor={verGestor} verTodos={verTodos} setVerTodos={setVerTodos} soloIncompletas={soloIncompletas} onIncompletas={filtrarIncompletas} />
+		contenido = <Contenido d={d} pagos={p} dias={dias} pagosDe={pagosDe} incidenciasDe={incidenciasDe} desde={desde} hasta={hasta} verGestor={verGestor} verTodos={verTodos} setVerTodos={setVerTodos} soloIncompletas={soloIncompletas} onIncompletas={filtrarIncompletas} />
 	}
 
 	return (
@@ -303,7 +322,23 @@ const Desempeno = () => {
 // S22-a: solo se marca a quien le tocaba checar 3 días o más y no llega al mínimo; antes de la fecha capturada nadie sale en ámbar.
 const bajaChecada = (a, u) => a.le_tocaba >= u.asistencia_minimo && a.pct < u.asistencia_pct
 
-const Contenido = ({ d, pagos, dias, pagosDe, verGestor, verTodos, setVerTodos, soloIncompletas, onIncompletas }) => {
+// "Todo bien" o "3 incidencias", que abre el detalle.
+const Checadas = ({ gestor, lista = [], onVer }) => {
+	const n = porRevisar(lista)
+	if (!lista.length) return <Box component="span" sx={{ color: colores.texto2 }}>Todo bien</Box>
+	return (
+		<ButtonBase onClick={onVer} aria-label={`Ver las incidencias de ${gestor.nombre}`} sx={{ minHeight: 32, px: 0.75, mr: -0.75, borderRadius: esquinas.control, color: colores.accion, fontWeight: 500, fontSize: letra.apoyo, '&:hover': { textDecoration: 'underline', bgcolor: colores.banda } }}>
+			{n ? `${numero(n)} ${n === 1 ? 'incidencia' : 'incidencias'}` : 'Nada por revisar'} ›
+		</ButtonBase>
+	)
+}
+Checadas.propTypes = { gestor: PropTypes.object.isRequired, lista: PropTypes.array, onVer: PropTypes.func.isRequired }
+
+// S22-b: las que todavía hay que aclarar (sin las justificadas, las que esperan aprobación ni las de un aviso del día).
+const porRevisar = (lista = []) => lista.filter((x) => x.estado === 'por_revisar').length
+
+const Contenido = ({ d, pagos, dias, pagosDe, incidenciasDe, desde, hasta, verGestor, verTodos, setVerTodos, soloIncompletas, onIncompletas }) => {
+	const [panel, setPanel] = useState(null)
 	const i = d.indicadores
 	const exige = d.checar.obligatorio !== 'nada' // S22-a: si en todo el periodo no era obligatorio checar, solo se informa
 	const revisar = d.gestores.filter((g) => g.para_revisar.length > 0)
@@ -429,7 +464,7 @@ const Contenido = ({ d, pagos, dias, pagosDe, verGestor, verTodos, setVerTodos, 
 								</TableCell>
 								<TableCell sx={celdaNumero}>Entre visitas</TableCell>
 								<TableCell sx={celdaNumero}>Pagos válidos</TableCell>
-								<TableCell sx={celdaNumero}>Checó entrada</TableCell>
+								<TableCell sx={celdaNumero}>{incidenciasDe ? 'Checadas' : 'Checó entrada'}</TableCell>
 							</TableRow>
 						</TableHead>
 						<TableBody>
@@ -465,16 +500,17 @@ const Contenido = ({ d, pagos, dias, pagosDe, verGestor, verTodos, setVerTodos, 
 										<TableCell sx={celdaNumero}>
 											{pagos?.data ? (pg ? <Tooltip title={`${numero(pg.pagos)} pagos · ${numero(pg.cuentas)} cuentas`}><span>{montoCompleto(pg.monto)}</span></Tooltip> : tenue(pesos(0))) : pagos?.error ? tenue() : tenue('Calculando…')}
 										</TableCell>
-										<TableCell sx={{ ...celdaNumero, color: g.asignado && bajaChecada(a, d.umbrales) ? colores.aviso : a.le_tocaba ? colores.tinta : colores.texto2 }}>
+										{incidenciasDe && a.le_tocaba > 0 ? <TableCell sx={celdaNumero}><Checadas gestor={g} lista={incidenciasDe.get(g.id_usuario)} onVer={() => setPanel(g)} /></TableCell> : <TableCell sx={{ ...celdaNumero, color: g.asignado && bajaChecada(a, d.umbrales) ? colores.aviso : a.le_tocaba ? colores.tinta : colores.texto2 }}>
 											{a.le_tocaba ? `${numero(a.cumplio)} de ${numero(a.le_tocaba)}` : g.dias_trabajados ? `${numero(a.entro_trabajados)} de ${numero(g.dias_trabajados)}` : tenue()}
 											{(a.le_tocaba > 0 || g.dias_trabajados > 0) && <Box component="span" sx={{ display: 'block', fontSize: letra.nota, color: colores.texto3 }}>días que {a.le_tocaba ? 'le tocaba' : 'trabajó'}</Box>}
-										</TableCell>
+										</TableCell>}
 									</TableRow>
 								)
 							})}
 						</TableBody>
 					</Table>
 				</TableContainer>
+				{panel && <PanelIncidencias gestor={panel} lista={incidenciasDe?.get(panel.id_usuario) ?? []} desde={desde} hasta={hasta} onCerrar={() => setPanel(null)} />}
 				{otrosPagos.gestores > 0 && (
 					<Typography sx={{ fontSize: letra.apoyo, color: colores.texto3, mt: 1.5 }}>
 						Además, {montoCompleto(otrosPagos.monto)} de pagos válidos de {otrosPagos.gestores} {otrosPagos.gestores === 1 ? 'gestor que no aparece' : 'gestores que no aparecen'} en la tabla
@@ -587,6 +623,7 @@ Contenido.propTypes = {
 	pagos: PropTypes.object,
 	dias: PropTypes.object.isRequired,
 	pagosDe: PropTypes.instanceOf(Map).isRequired,
+	incidenciasDe: PropTypes.instanceOf(Map), desde: PropTypes.string, hasta: PropTypes.string,
 	verGestor: PropTypes.func.isRequired,
 	verTodos: PropTypes.bool,
 	setVerTodos: PropTypes.func.isRequired,

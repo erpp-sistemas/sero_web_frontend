@@ -13,7 +13,7 @@ const FILAS_INICIALES = 10
 
 const celdaNumero = { textAlign: 'right', fontFeatureSettings: '"tnum"' }
 
-const TablaGestores = ({ gestores, filtro, onFiltro, verTodos, onVerTodos, onAbrirGestor, seleccionado, alCierre = false, orden = 'atencion', onOrden, contextoExplica }) => {
+const TablaGestores = ({ gestores, filtro, onFiltro, verTodos, onVerTodos, onAbrirGestor, seleccionado, alCierre = false, posibleFalla = false, orden = 'atencion', onOrden, contextoExplica }) => {
 	const definicion = FILTROS.find((f) => f.clave === filtro) ?? FILTROS[0]
 	const filtrados = ordenarGestores(gestores, orden).filter(definicion.aplica)
 	const definicionOrden = ORDENES.find((o) => o.clave === orden) ?? ORDENES[0]
@@ -107,7 +107,7 @@ const TablaGestores = ({ gestores, filtro, onFiltro, verTodos, onVerTodos, onAbr
 									</TableCell>
 									<TableCell sx={{ fontFeatureSettings: '"tnum"', whiteSpace: 'nowrap' }}>
 										{g.entrada ? hora(g.entrada) : g.sin_registro_entrada ? (
-											<Box component="span" sx={{ color: g.debe_checar ? colores.error : colores.texto3 }}>Sin registro</Box>
+											<Box component="span" sx={{ color: g.debe_checar && !posibleFalla ? colores.error : colores.texto3 }}>Sin registro</Box>
 										) : (
 											<Box component="span" sx={{ color: colores.texto3 }}>—</Box>
 										)}
@@ -224,6 +224,7 @@ TablaGestores.propTypes = {
 	onAbrirGestor: PropTypes.func.isRequired,
 	seleccionado: PropTypes.number,
 	alCierre: PropTypes.bool,
+	posibleFalla: PropTypes.bool, // S22-b: a más de la mitad le falta la entrada: no se marca en rojo a nadie
 	orden: PropTypes.string,
 	onOrden: PropTypes.func,
 	contextoExplica: PropTypes.object.isRequired,

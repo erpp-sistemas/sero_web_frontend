@@ -1,4 +1,4 @@
-// S14-a1: un día a detalle: lo que registró la app o el checador (tal cual), sus correcciones con historial y, si alguien movió el registro por fuera, qué cambió.
+// S14-a1: un día a detalle, empezando por lo que falta aclarar (S22-b): lo que registró la app o el checador (tal cual), sus correcciones con historial y, si alguien movió el registro por fuera, qué cambió.
 import { useCallback, useEffect, useState } from 'react'
 import PropTypes from 'prop-types'
 import { Alert, Box, Button, Skeleton, Typography } from '@mui/material'
@@ -7,6 +7,7 @@ import { mensajeDeError } from '../../../api/usuariosAdmin'
 import PanelLateral from '../../tableros/gerente/PanelLateral'
 import { ChipEstado } from '../../usuarios/componentes/comunes'
 import Correccion from './Correccion'
+import IncidenciasDia from './IncidenciasDia'
 import { CAMPOS, cuando, distancia, fechaLarga, horaExacta, horas, tipoDia, tnum } from './utilidades'
 
 const Seccion = ({ titulo, descripcion, children }) => (
@@ -18,7 +19,7 @@ const Seccion = ({ titulo, descripcion, children }) => (
 )
 Seccion.propTypes = { titulo: PropTypes.string, descripcion: PropTypes.node, children: PropTypes.node }
 
-const PanelDia = ({ fecha, persona, pedirDatos, onCerrar, hacer, onPedir }) => {
+const PanelDia = ({ fecha, persona, pedirDatos, onCerrar, hacer, onPedir, idPersona, onCambio }) => {
 	const [d, setD] = useState(null)
 	const [error, setError] = useState('')
 	const cargar = useCallback(async () => {
@@ -45,6 +46,9 @@ const PanelDia = ({ fecha, persona, pedirDatos, onCerrar, hacer, onPedir }) => {
 							{dia.horario && <Typography sx={{ color: colores.texto2, ...tnum }}>Horario: {dia.horario}</Typography>}
 							{dia.notas.length > 0 && <Typography sx={{ color: colores.texto2, width: '100%' }}>{dia.notas.join(' ')}</Typography>}
 						</Box>
+					)}
+					{(d.incidencias?.length > 0 || d.justificaciones?.length > 0) && (
+						<Seccion titulo="Incidencias"><IncidenciasDia d={d} fecha={fecha} idPersona={idPersona} nombre={persona} alCambiar={async () => { await cargar(); await onCambio?.() }} /></Seccion>
 					)}
 					<Seccion titulo="Registro original" descripcion="Lo que guardó la app o el checador. No se modifica.">
 						{d.registros.length === 0 ? <Typography sx={{ color: colores.tinta }}>Sin registro: ese día no llegó nada de la app ni del checador.</Typography> : d.registros.map((r) => (
@@ -83,12 +87,12 @@ const PanelDia = ({ fecha, persona, pedirDatos, onCerrar, hacer, onPedir }) => {
 						{d.correcciones.map((c) => <Correccion key={c.id} c={c} hacer={async (...a) => { await hacer(...a); await cargar() }} />)}
 						{onPedir && dia && (espera
 							? <Typography sx={{ fontSize: letra.apoyo, color: colores.texto2, mt: 1 }}>Ya hay una por aprobar. Para pedir otra, primero hay que decidirla o cancelarla.</Typography>
-							: <Button variant="contained" sx={{ mt: 1.5 }} onClick={() => onPedir(dia)}>Pedir corrección</Button>)}
+							: <Button variant="contained" sx={{ mt: 1.5 }} onClick={() => onPedir(dia, d)}>Pedir corrección</Button>)}
 					</Seccion>
 				</>
 			)}
 		</PanelLateral>
 	)
 }
-PanelDia.propTypes = { fecha: PropTypes.string.isRequired, persona: PropTypes.string, pedirDatos: PropTypes.func.isRequired, onCerrar: PropTypes.func.isRequired, hacer: PropTypes.func.isRequired, onPedir: PropTypes.func }
+PanelDia.propTypes = { fecha: PropTypes.string.isRequired, persona: PropTypes.string, pedirDatos: PropTypes.func.isRequired, onCerrar: PropTypes.func.isRequired, hacer: PropTypes.func.isRequired, onPedir: PropTypes.func, idPersona: PropTypes.number, onCambio: PropTypes.func }
 export default PanelDia

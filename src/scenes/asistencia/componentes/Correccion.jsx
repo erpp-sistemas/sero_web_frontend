@@ -83,9 +83,9 @@ const Correccion = ({ c, conPersona = false, hacer }) => {
 			</Box>
 			<Cambios c={c} />
 			<Typography sx={{ color: colores.texto2 }}>{c.motivo}{c.comentario ? `: "${c.comentario}"` : ''}</Typography>
-			<Typography sx={{ fontSize: letra.apoyo, color: colores.texto2, ...tnum }}>{c.capturo ? `La capturó ${c.capturo}` : `La pidió ${c.persona}`}, {cuando(c.creado_en)}.</Typography>
+			<Typography sx={{ fontSize: letra.apoyo, color: colores.texto2, ...tnum }}>{c.capturo ? `La registró ${c.capturo}${c.como_reporto ? `; lo reportó por ${c.como_reporto}`.replace('por En persona', 'en persona').replace('por Llamada', 'por llamada') : ''}` : `La pidió ${c.persona}`}, {cuando(c.creado_en)}.</Typography>
 			{c.espera && <Typography sx={{ fontSize: letra.apoyo, color: colores.tinta }}>{c.puede_decidir ? 'Te toca decidirla a ti.' : `${c.espera}.`}</Typography>}
-			{c.decidio && <Typography sx={{ fontSize: letra.apoyo, color: colores.texto2, ...tnum }}>La {c.estado === 'rechazada' ? 'rechazó' : 'aprobó'} {c.decidio}, {cuando(c.decidida_en)}{c.decision_comentario ? `: "${c.decision_comentario}"` : '.'}{c.misma_persona ? ' La capturó y la decidió la misma persona.' : ''}</Typography>}
+			{c.decidio && <Typography sx={{ fontSize: letra.apoyo, color: colores.texto2, ...tnum }}>La {c.estado === 'rechazada' ? 'rechazó' : 'aprobó'} {c.decidio}, {cuando(c.decidida_en)}{c.decision_comentario ? `: "${c.decision_comentario}"` : '.'}{c.misma_persona ? ' La registró y la decidió la misma persona.' : ''}</Typography>}
 			{c.anulo && <Typography sx={{ fontSize: letra.apoyo, color: colores.texto2, ...tnum }}>La anuló {c.anulo}, {cuando(c.anulada_en)}: &quot;{c.anulada_motivo}&quot;</Typography>}
 			{cancelo && <Typography sx={{ fontSize: letra.apoyo, color: colores.texto2, ...tnum }}>La canceló {cancelo.quien}, {cuando(cancelo.hecho_en)}.</Typography>}
 			{(c.puede_decidir || c.puede_anular || c.puede_cancelar) && (

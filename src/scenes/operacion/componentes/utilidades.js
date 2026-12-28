@@ -65,6 +65,13 @@ export const FILTROS = [
 		explica: (c) => `No han registrado su entrada ni una visita hoy, y ya pasó la hora límite para entrar${c.limiteEntrada ? ` (${c.limiteEntrada})` : ''}.`,
 	},
 	{
+		// S22-b: solo en los días en que es obligatorio checar.
+		clave: 'sin_checar',
+		texto: 'Trabajan sin haber checado',
+		aplica: (g) => g.debe_checar && g.sin_registro_entrada,
+		explica: () => 'Ya hicieron visitas hoy, pero no hay registro de su entrada. Puede ser un olvido o una falla de la app: pregunta antes de reclamar.',
+	},
+	{
 		clave: 'sin_visitas',
 		texto: 'Todavía no hacen visitas',
 		aplica: (g) => g.estado === 'sin_visitas',

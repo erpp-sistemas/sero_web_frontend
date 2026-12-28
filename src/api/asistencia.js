@@ -7,6 +7,10 @@ export const asistenciaPersonaRequest = (id, periodo) => axios.get(`/asistencia-
 export const asistenciaDiaRequest = (id, fecha) => axios.get(`/asistencia-beta/persona/${id}/dia/${fecha}`, largo)
 export const asistenciaPendientesRequest = () => axios.get('/asistencia-beta/pendientes')
 export const asistenciaCambiosRequest = () => axios.get('/asistencia-beta/cambios', largo)
+// S22-b: incidencias (se calculan al momento) y por qué una está justificada.
+export const incidenciasRequest = (periodo) => axios.get('/asistencia-beta/incidencias', { params: periodo, ...largo })
+export const justificarRequest = (datos) => axios.post('/asistencia-beta/justificaciones', datos)
+export const deshacerJustificacionRequest = (id, datos) => axios.post(`/asistencia-beta/justificaciones/${id}/deshacer`, datos)
 export const pedirCorreccionRequest = (datos) => axios.post('/asistencia-beta/correcciones', datos)
 export const decidirCorreccionRequest = (id, decision, comentario) => axios.post(`/asistencia-beta/correcciones/${id}/decision`, { decision, comentario })
 export const anularCorreccionRequest = (id, motivo) => axios.post(`/asistencia-beta/correcciones/${id}/anular`, { motivo })

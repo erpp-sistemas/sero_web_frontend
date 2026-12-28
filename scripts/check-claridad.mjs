@@ -8,7 +8,11 @@ import { fileURLToPath, pathToFileURL } from 'node:url'
 const SRC = path.join(path.dirname(fileURLToPath(import.meta.url)), '..', 'src')
 
 // Cada etapa de S22 agrega aquí lo que deja revisado (archivo o carpeta).
-const REVISADAS = ['scenes/plazas-servicios/componentes/ChecadaPlaza.jsx']
+const A = 'scenes/asistencia/componentes/'
+const REVISADAS = [
+	'scenes/plazas-servicios/componentes/ChecadaPlaza.jsx',
+	`${A}Incidencias.jsx`, `${A}IncidenciasDia.jsx`, `${A}DialogoJustificar.jsx`, `${A}DialogoPedir.jsx`, `${A}Opciones.jsx`, `${A}pedir.js`, 'scenes/operacion/componentes/PanelIncidencias.jsx', // etapa b
+]
 
 const REGLAS = [
 	{ que: '·', re: / · /g, usa: 'una frase o dos renglones (el · solo separa nombres: "Morelia · Predial")' },

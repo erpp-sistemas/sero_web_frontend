@@ -6,6 +6,10 @@ export const TIPO_ESTADO = { completo: 'exito', en_curso: 'info', sin_salida: 'a
 // S22-a: lo que falta solo se marca en los días en que le tocaba checar; en los demás se dice igual, en gris.
 export const tipoDia = (d) => (d.debe_checar === false && ['sin_salida', 'sin_entrada', 'sin_registro'].includes(d.estado) ? 'neutro' : TIPO_ESTADO[d.estado])
 export const TIPO_CORRECCION = { pendiente: 'advertencia', aprobada: 'exito', rechazada: 'error', cancelada: 'neutro', anulada: 'neutro' }
+// S22-b: en qué va cada incidencia.
+export const ESTADO_INCIDENCIA = {
+	por_revisar: { texto: 'Por revisar', tipo: 'advertencia' }, en_aviso: { texto: 'En un aviso del día', tipo: 'neutro' }, en_correccion: { texto: 'Corrección por aprobar', tipo: 'info' }, justificada: { texto: 'Justificada', tipo: 'exito' },
+}
 export const tnum = { fontVariantNumeric: 'tabular-nums' }
 
 // Hora corta. Si es de otro día (hay registros viejos así), lleva su fecha: nunca se disimula.
@@ -19,6 +23,9 @@ export const numero = (n) => Number(n ?? 0).toLocaleString('es-MX')
 export const enLosQueDebia = (d, campo) => (d.checar.obligatorio === 'parte' ? `. En ${numero(d.por_atender[campo])} era obligatorio checar` : '')
 export const distancia = (m) => (m >= 1000 ? `${(m / 1000).toFixed(1)} km` : `${numero(m)} m`)
 export const fechaLarga = (f) => new Intl.DateTimeFormat('es-MX', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' }).format(new Date(`${f}T12:00:00Z`))
+
+// "martes 17 de noviembre"
+export const diaTexto = (f) => fechaLarga(f).replace(/,? de \d{4}$/, '').replace(',', '')
 
 const dos = (n) => String(n).padStart(2, '0')
 export const hoyMx = () => new Intl.DateTimeFormat('en-CA', { timeZone: 'America/Mexico_City', year: 'numeric', month: '2-digit', day: '2-digit' }).format(new Date())

@@ -80,9 +80,9 @@ const DiasPersona = ({ periodo, onPeriodo, pedirPersona, pedirDia, pedirCorrecci
 					)}
 				</>
 			)}
-			{dia && <PanelDia key={`${dia}-${version}`} fecha={dia} persona={propia ? undefined : d?.persona.nombre} pedirDatos={pedirDia} onCerrar={() => setDia(null)} hacer={alHacer} onPedir={pedirCorreccion ? setPidiendo : null} />}
+			{dia && <PanelDia key={`${dia}-${version}`} fecha={dia} persona={propia ? undefined : d?.persona.nombre} pedirDatos={pedirDia} onCerrar={() => setDia(null)} hacer={alHacer} onPedir={pedirCorreccion ? setPidiendo : null} idPersona={propia ? undefined : d?.persona.id} onCambio={cargar} />}
 			{pidiendo && d && (
-				<DialogoPedir dia={pidiendo} persona={propia ? '' : d.persona.nombre} motivos={d.motivos} plazoDias={d.plazo_dias} quienDecide={d.quien_decide} porOtro={!propia} onCerrar={() => setPidiendo(null)}
+				<DialogoPedir dia={pidiendo} persona={propia ? '' : d.persona.nombre} plazoDias={d.plazo_dias} quienDecide={d.quien_decide} porOtro={!propia} onCerrar={() => setPidiendo(null)}
 					enviar={async (x) => { const { data } = await pedirCorreccion(x); setPidiendo(null); setVersion((v) => v + 1); setAviso(`Corrección pedida. ${data.espera}.`); await cargar() }} />
 			)}
 		</>

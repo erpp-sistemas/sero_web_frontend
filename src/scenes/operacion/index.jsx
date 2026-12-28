@@ -373,6 +373,7 @@ const Operacion = () => {
 					feriado={d.feriado ?? undefined}
 					checar={d.checar?.texto ?? undefined}
 					onFiltrar={filtrar}
+					onIncidencias={puede('asistencia_incidencia', 'read') && puede('asistencia_beta', 'read') ? (a) => navigate(`/asistencia-beta?vista=incidencias&desde=${d.fecha}&hasta=${d.fecha}${a.tipo === 'falla_app' ? '&estado=en_aviso' : ''}`) : undefined}
 					titulo={alCierre ? 'Resumen del día' : undefined}
 					vacio={alCierre ? 'Todos trabajaron y nadie pasó del 20% de visitas incompletas' : undefined}
 				/>
@@ -380,6 +381,7 @@ const Operacion = () => {
 				<Box ref={tablaRef} sx={{ scrollMarginTop: 16, mb: 2 }}>
 					<TablaGestores
 						gestores={d.gestores}
+						posibleFalla={Boolean(d.checar?.posible_falla)}
 						filtro={filtro}
 						onFiltro={(c) => { setFiltro(c); setVerTodos(false) }}
 						verTodos={verTodos}
