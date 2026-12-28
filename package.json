@@ -57,7 +57,7 @@
     "antd-img-crop": "^4.21.0",
     "apexcharts": "^3.44.0",
     "autosuggest-highlight": "^3.3.4",
-    "axios": "^1.5.0",
+    "axios": "^1.22.0",
     "chart.js": "^4.4.0",
     "compromise": "^14.11.2",
     "cors": "^2.8.5",
