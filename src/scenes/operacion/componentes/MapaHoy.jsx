@@ -15,7 +15,8 @@ import useColores from '../../../tema/useColores'
 import { DETALLE_WEBGL, crearMapa, quitarMapa } from '../../../utils/mapaSeguro'
 import { AvisoMapa } from '../../../components/mapa/LimiteMapa'
 import { TEXTOS_MAPA, controlesVisibles } from '../../../components/mapa/controles'
-import { estiloPor, hora, textoEstado } from './utilidades'
+import { estadoEnPalabras } from './hoy'
+import { estiloPor, hora } from './utilidades'
 
 const FUENTE = 'ultimas-visitas'
 
@@ -34,8 +35,7 @@ const geojson = (puntos, c) => ({
 			grosor: estiloPor(p.estado, c).grosor,
 			opacidad: estiloPor(p.estado, c).opacidad,
 			ultima: hora(p.ultima_visita),
-			textoEstado: textoEstado(p),
-			resaltado: p.resaltado ? 1 : 0,
+			textoEstado: estadoEnPalabras(p),
 		},
 	})),
 })
@@ -59,7 +59,7 @@ const Leyenda = ({ estado, texto }) => {
 }
 Leyenda.propTypes = { estado: PropTypes.string, texto: PropTypes.string }
 
-const MapaHoy = ({ puntos, claveEncuadre, subtitulo = 'Cada punto es dónde registró su última visita de hoy, no dónde está ahora.' }) => {
+const MapaHoy = ({ puntos, claveEncuadre, titulo = '¿Dónde andan?', subtitulo = 'Cada punto es dónde registró su última visita de hoy, no dónde está ahora.' }) => {
 	const contenedor = useRef(null)
 	const mapa = useRef(null)
 	const listo = useRef(false)
@@ -100,9 +100,9 @@ const MapaHoy = ({ puntos, claveEncuadre, subtitulo = 'Cada punto es dónde regi
 					paint: {
 						'circle-color': ['get', 'relleno'],
 						'circle-opacity': ['get', 'opacidad'],
-						'circle-radius': ['case', ['==', ['get', 'resaltado'], 1], ['+', ['get', 'radio'], 2], ['get', 'radio']],
+						'circle-radius': ['get', 'radio'],
 						'circle-stroke-color': ['get', 'borde'],
-						'circle-stroke-width': ['case', ['==', ['get', 'resaltado'], 1], ['+', ['get', 'grosor'], 1.5], ['get', 'grosor']],
+						'circle-stroke-width': ['get', 'grosor'],
 					},
 				})
 				m.on('click', FUENTE, (e) => {
@@ -116,7 +116,7 @@ const MapaHoy = ({ puntos, claveEncuadre, subtitulo = 'Cada punto es dónde regi
 					nombre.textContent = p.nombre
 					const detalle = document.createElement('div')
 					detalle.style.color = c.texto2
-					detalle.textContent = `Última visita (${p.ultima}) · ${p.textoEstado}`
+					detalle.textContent = `Última visita a las ${p.ultima}. ${p.textoEstado}.`
 					nodo.append(nombre, detalle)
 					new mapboxgl.Popup({ closeButton: false, offset: 10 }).setLngLat(e.lngLat).setDOMContent(nodo).addTo(m)
 				})
@@ -159,7 +159,7 @@ const MapaHoy = ({ puntos, claveEncuadre, subtitulo = 'Cada punto es dónde regi
 	}, [puntos, claveEncuadre, c])
 
 	return (
-		<Tarjeta id="titulo-mapa" titulo="Última visita de cada gestor" descripcion={subtitulo} sx={{ height: '100%' }}>
+		<Tarjeta id="titulo-mapa" titulo={titulo} descripcion={subtitulo} sx={{ height: '100%' }}>
 			{falla === 'token' ? (
 				<AvisoMapa alto={360} titulo="Mapa no disponible" />
 			) : falla ? (
@@ -174,7 +174,7 @@ const MapaHoy = ({ puntos, claveEncuadre, subtitulo = 'Cada punto es dónde regi
 			)}
 			<Box sx={{ display: 'flex', flexWrap: 'wrap', gap: 2, mt: 1.5 }}>
 				<Leyenda estado="trabajando" texto="Trabajando" />
-				<Leyenda estado="sin_actividad" texto="Sin actividad" />
+				<Leyenda estado="sin_actividad" texto="Más de una hora sin visitas" />
 				<Leyenda estado="termino" texto="Terminó" />
 				{puntos.length === 0 && <Typography component="span" sx={{ fontSize: letra.nota, color: colores.texto3 }}>Aún no hay visitas hoy.</Typography>}
 			</Box>
@@ -185,6 +185,7 @@ const MapaHoy = ({ puntos, claveEncuadre, subtitulo = 'Cada punto es dónde regi
 MapaHoy.propTypes = {
 	puntos: PropTypes.array.isRequired,
 	claveEncuadre: PropTypes.string,
+	titulo: PropTypes.string,
 	subtitulo: PropTypes.string,
 }
 

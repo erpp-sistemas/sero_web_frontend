@@ -1,215 +1,161 @@
-// S05-H5.1: tabla compacta de gestores (DESIGN.md › densidad compacta: fila 32 px, 13 px). Viene ordenada del backend
-// (lo que requiere atención primero). Filtros por estado con conteo; 10 filas y "Ver todos".
+// S22-d: "¿Quién necesita apoyo?": una fila por gestor con cinco columnas. Al tocar el nombre se abre su detalle. Llega ordenada del servidor
+// (quien necesita atención, primero) y se ordena tocando el encabezado. En pantallas angostas las columnas se pliegan bajo el nombre.
+import { Fragment } from 'react'
 import PropTypes from 'prop-types'
-import { Box, ButtonBase, Table, TableBody, TableCell, TableContainer, TableHead, TableRow, Tooltip, Typography } from '@mui/material'
-import BatteryAlertIcon from '@mui/icons-material/BatteryAlert'
+import { Box, ButtonBase, Table, TableBody, TableCell, TableContainer, TableHead, TableRow, TableSortLabel, Typography, useMediaQuery } from '@mui/material'
+import KeyboardArrowDownIcon from '@mui/icons-material/KeyboardArrowDown'
+import KeyboardArrowRightIcon from '@mui/icons-material/KeyboardArrowRight'
 import { colores, esquinas, iconos, letra } from '../../../tema/nombres'
-import { Pill, Tarjeta } from '../../../components/piezas'
-import { compacta, fijaIzquierda, fijaIzquierdaEncabezado, filaSolida, tablaEnTarjeta } from '../../../components/piezas/estilos'
+import { Tarjeta } from '../../../components/piezas'
+import { compacta, tablaEnTarjeta } from '../../../components/piezas/estilos'
+import { Accion } from '../../tableros/gerente/piezas'
 import { ChipEstado } from '../../usuarios/componentes/comunes'
-import { FILTROS, ORDENES, duracion, haceMinutos, hora, numero, ordenarGestores, textoEstado, tiempoCorto, tipoEstado } from './utilidades'
+import { estadoEnPalabras, notasHoraFoto, ordenar, pintarAlertas, queLeFalta, ritmoEnFrase, siguienteOrden, tipoDeEstado, ultimaVisita } from './hoy'
+import { hora, numero } from './utilidades'
 
 const FILAS_INICIALES = 10
+const tnum = { fontFeatureSettings: '"tnum"' }
+const apoyo = { fontSize: letra.apoyo, color: colores.texto2 }
 
-const celdaNumero = { textAlign: 'right', fontFeatureSettings: '"tnum"' }
+const COLUMNAS = [
+	{ clave: 'nombre', texto: 'Gestor' },
+	{ clave: 'estado', texto: 'Qué pasa ahora' },
+	{ clave: 'ultima', texto: 'Última visita' },
+	{ clave: 'visitas', texto: 'Visitas de hoy', alCierre: 'Visitas' },
+	{ clave: 'falta', texto: 'Qué le falta' },
+]
 
-const TablaGestores = ({ gestores, filtro, onFiltro, verTodos, onVerTodos, onAbrirGestor, seleccionado, alCierre = false, posibleFalla = false, orden = 'atencion', onOrden, contextoExplica }) => {
-	const definicion = FILTROS.find((f) => f.clave === filtro) ?? FILTROS[0]
-	const filtrados = ordenarGestores(gestores, orden).filter(definicion.aplica)
-	const definicionOrden = ORDENES.find((o) => o.clave === orden) ?? ORDENES[0]
-	const visibles = verTodos ? filtrados : filtrados.slice(0, FILAS_INICIALES)
-	// Solo se muestran las pills con algo (más "Todos" y la elegida).
-	const pills = FILTROS.map((f) => ({ ...f, conteo: gestores.filter(f.aplica).length })).filter((f) => f.clave === 'todos' || f.conteo > 0 || f.clave === filtro)
+const QuePasa = ({ g, alCierre, pintar }) => (
+	<>
+		<ChipEstado tipo={pintar ? tipoDeEstado(g) : 'neutro'}>{estadoEnPalabras(g, alCierre)}</ChipEstado>
+		{g.tarde && g.suele_empezar && <Typography component="span" sx={{ display: 'block', ...apoyo }}>Suele empezar a las {g.suele_empezar}</Typography>}
+		{g.bateria_baja && <Typography component="span" sx={{ display: 'block', fontSize: letra.apoyo, color: colores.aviso }}>Batería {g.bateria}%</Typography>}
+	</>
+)
+QuePasa.propTypes = { g: PropTypes.object.isRequired, alCierre: PropTypes.bool, pintar: PropTypes.bool }
+
+const QueLeFalta = ({ g, anterior, onCompletar, nada = 'Nada' }) => {
+	const lineas = queLeFalta(g, anterior)
+	if (!lineas.length) return <Typography component="span" sx={{ ...apoyo, color: colores.texto3 }}>{nada}</Typography>
+	return lineas.map((l) => (
+		<Box key={l.clave}>
+			{l.clave === 'completar' && onCompletar ? (
+				<Accion onClick={() => onCompletar(g)} aria-label={`${l.texto} de ${g.nombre}`} sx={{ minHeight: 24 }}>{l.texto} ›</Accion>
+			) : (
+				<Typography component="span" sx={{ fontSize: letra.apoyo, color: l.clave === 'completar' ? colores.aviso : colores.texto2 }}>{l.texto}</Typography>
+			)}
+		</Box>
+	))
+}
+QueLeFalta.propTypes = { g: PropTypes.object.isRequired, anterior: PropTypes.string, onCompletar: PropTypes.func, nada: PropTypes.string }
+
+const Detalle = ({ g, alCierre, posibleFalla, onAbrirGestor }) => {
+	const sinEntrada = !g.entrada
+	const entrada = g.entrada ? `Entró a las ${hora(g.entrada)}.` : g.sin_registro_entrada ? 'No hay registro de su entrada.' : alCierre ? 'No registró entrada.' : 'Todavía no registra entrada.'
+	const visitas = !g.visitas ? '' : g.visitas === 1 ? `Su visita fue a las ${hora(g.ultima_visita)}.` : `Primera visita a las ${hora(g.primera_visita)} y última a las ${hora(g.ultima_visita)}.`
+	const fotos = !g.ultima_llegada_fotos ? '' : g.por_sincronizar > 0 ? `Subió fotos por última vez a las ${hora(g.ultima_llegada_fotos)}.` : `Subió sus fotos a las ${hora(g.ultima_llegada_fotos)}.`
+	return (
+		<Box sx={{ pl: 3, py: 0.5, display: 'grid', gap: 0.25 }}>
+			<Typography sx={{ ...apoyo, color: sinEntrada && g.sin_registro_entrada && g.debe_checar && !posibleFalla ? colores.error : colores.texto2 }}>
+				{entrada}{g.salida ? ` Salió a las ${hora(g.salida)}.` : ''}
+			</Typography>
+			{visitas && <Typography sx={{ ...apoyo, ...tnum }}>{visitas}</Typography>}
+			<Typography sx={apoyo}>{ritmoEnFrase(g, alCierre)}</Typography>
+			{notasHoraFoto(g.horas_movidas).map((n) => <Typography key={n} sx={apoyo}>{n}</Typography>)}
+			{g.visitas > 0 && <Typography sx={apoyo}>En {numero(g.localizados)} encontró el predio y en {numero(g.visitas - g.localizados)} no.</Typography>}
+			{fotos && <Typography sx={apoyo}>{fotos}</Typography>}
+			{!alCierre && g.bateria !== null && g.bateria !== undefined && <Typography sx={apoyo}>Batería del teléfono: {g.bateria}% a las {hora(g.bateria_hora)}.</Typography>}
+			{!g.asignado && <Typography sx={apoyo}>No está asignado a este proceso.</Typography>}
+			<Box><Accion onClick={() => onAbrirGestor(g)} aria-label={`Ver el día de ${g.nombre}`}>Ver su día ›</Accion></Box>
+		</Box>
+	)
+}
+Detalle.propTypes = { g: PropTypes.object.isRequired, alCierre: PropTypes.bool, posibleFalla: PropTypes.bool, onAbrirGestor: PropTypes.func.isRequired }
+
+const TablaGestores = ({ gestores, alCierre = false, posibleFalla = false, anterior, orden, onOrden, verTodos, onVerTodos, abiertos, onAlternar, onAbrirGestor, onCompletar }) => {
+	const angosta = useMediaQuery((t) => t.breakpoints.down('md'))
+	const ordenados = ordenar(gestores, orden)
+	const visibles = verTodos ? ordenados : ordenados.slice(0, FILAS_INICIALES)
+	const pintar = pintarAlertas(gestores)
+	const columnas = angosta ? COLUMNAS.slice(0, 1) : COLUMNAS
 
 	return (
-		<Tarjeta id="titulo-gestores" titulo="Gestores">
-			<Box sx={{ display: 'flex', flexWrap: 'wrap', alignItems: 'flex-start', justifyContent: 'space-between', gap: 1.5, mb: 1.5 }}>
-				<Box role="group" aria-label="Filtrar por estado" sx={{ display: 'flex', flexWrap: 'wrap', gap: 1 }}>
-					{pills.map((f) => (
-						<Pill key={f.clave} alto={28} activo={f.clave === filtro} texto={f.texto} conteo={f.conteo} onClick={() => onFiltro(f.clave)} />
-					))}
-				</Box>
-				{onOrden && (
-					<Box role="group" aria-label="Ordenar" sx={{ display: 'flex', flexWrap: 'wrap', gap: 1, alignItems: 'center' }}>
-						<Typography component="span" sx={{ fontSize: letra.nota, color: colores.texto3, fontWeight: 500 }}>Orden</Typography>
-						{ORDENES.map((o) => (
-							<Pill key={o.clave} alto={28} activo={o.clave === orden} texto={o.texto} onClick={() => onOrden(o.clave)} />
-						))}
-					</Box>
-				)}
-			</Box>
-			{/* Regla e de DESIGN.md: qué significa el chip elegido y el orden, siempre a la vista (no en un tooltip). */}
-			<Box role="note" aria-live="polite" sx={{ mb: 1.5 }}>
-				<Typography sx={{ fontSize: letra.apoyo, color: colores.texto2 }}>
-					<Box component="span" sx={{ fontWeight: 500, color: colores.tinta }}>{definicion.texto}:</Box> {definicion.explica(contextoExplica)}
-				</Typography>
-				{onOrden && (
-					<Typography sx={{ fontSize: letra.apoyo, color: colores.texto2, mt: 0.25 }}>
-						<Box component="span" sx={{ fontWeight: 500, color: colores.tinta }}>Orden “{definicionOrden.texto}”:</Box> {definicionOrden.explica(contextoExplica)}
-					</Typography>
-				)}
-			</Box>
+		<Tarjeta
+			id="titulo-gestores"
+			titulo={alCierre ? '¿Cómo le fue a cada quien?' : '¿Quién necesita apoyo?'}
+			descripcion={orden ? undefined : 'Primero, quien necesita atención. Toca un nombre para ver su detalle.'}
+			acciones={orden ? <Accion onClick={() => onOrden(null)}>Volver a: primero quien necesita atención</Accion> : null}
+		>
 			<TableContainer sx={tablaEnTarjeta}>
-				<Table size="small" stickyHeader aria-label="Gestores de hoy" sx={{ minWidth: 720, ...compacta }}>
+				<Table size="small" aria-label="Gestores del día" sx={{ ...compacta, '& tbody td': { verticalAlign: 'top' } }}>
 					<TableHead>
 						<TableRow>
-							<TableCell sx={fijaIzquierdaEncabezado}>Gestor</TableCell>
-							<TableCell>Estado</TableCell>
-							<TableCell>Entrada</TableCell>
-							{alCierre && <TableCell>Primera visita</TableCell>}
-							<TableCell>Última visita</TableCell>
-							{alCierre && <TableCell>Horas entre ellas</TableCell>}
-							<TableCell sx={celdaNumero}>Visitas</TableCell>
-							<TableCell sx={celdaNumero}>Incompletas</TableCell>
-							<TableCell>Entre visitas</TableCell>
-							<TableCell>Fotos</TableCell>
-							{!alCierre && <TableCell sx={celdaNumero}>Batería</TableCell>}
+							{columnas.map((c) => (
+								<TableCell key={c.clave} align={c.clave === 'visitas' ? 'right' : 'left'} sortDirection={orden?.campo === c.clave ? orden.sentido : false}>
+									<TableSortLabel active={orden?.campo === c.clave} direction={orden?.campo === c.clave ? orden.sentido : 'asc'} onClick={() => onOrden(siguienteOrden(orden, c.clave))}>
+										{alCierre ? c.alCierre ?? c.texto : c.texto}
+									</TableSortLabel>
+								</TableCell>
+							))}
 						</TableRow>
 					</TableHead>
 					<TableBody>
-						{visibles.length === 0 && (
-							<TableRow>
-								<TableCell colSpan={alCierre ? 10 : 9} sx={{ color: colores.texto2, textAlign: 'center', py: 3 }}>
-									{alCierre ? 'Nadie en este filtro.' : 'Nadie en este filtro ahora.'}
-								</TableCell>
-							</TableRow>
-						)}
 						{visibles.map((g) => {
-							const activo = seleccionado === g.id_usuario
+							const abierto = abiertos.includes(g.id_usuario)
+							const Flecha = abierto ? KeyboardArrowDownIcon : KeyboardArrowRightIcon
+							const sinLinea = abierto ? { '& > td': { borderBottom: 'none' } } : undefined
 							return (
-								<TableRow
-									key={g.id_usuario}
-									hover
-									selected={activo}
-									sx={{
-										...filaSolida,
-										'&.Mui-selected, &.Mui-selected:hover': { bgcolor: colores.seleccion, boxShadow: `inset 2px 0 0 ${colores.accion}` },
-									}}
-								>
-									<TableCell sx={{ ...fijaIzquierda, maxWidth: { xs: 170, sm: 240 } }}>
-										<ButtonBase
-											onClick={() => onAbrirGestor(g)}
-											sx={{ fontSize: letra.apoyo, fontWeight: 500, color: colores.tinta, textAlign: 'left', borderRadius: esquinas.control, '&:hover': { color: colores.marino, textDecoration: 'underline' } }}
-										>
-											<Box component="span" sx={{ whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis', maxWidth: { xs: 146, sm: 220 }, display: 'block' }}>
-												{g.nombre}
-											</Box>
-										</ButtonBase>
-										{!g.asignado && (
-											<Typography component="span" sx={{ display: 'block', fontSize: letra.nota, color: colores.texto3 }}>
-												No asignado a este proceso
-											</Typography>
-										)}
-									</TableCell>
-									<TableCell>
-										<ChipEstado tipo={tipoEstado(g)}>{textoEstado(g)}</ChipEstado>
-										{g.tarde && g.suele_empezar && <Typography component="span" sx={{ display: 'block', fontSize: letra.nota, color: colores.texto2 }}>Suele empezar a las {g.suele_empezar}</Typography>}
-									</TableCell>
-									<TableCell sx={{ fontFeatureSettings: '"tnum"', whiteSpace: 'nowrap' }}>
-										{g.entrada ? hora(g.entrada) : g.sin_registro_entrada ? (
-											<Box component="span" sx={{ color: g.debe_checar && !posibleFalla ? colores.error : colores.texto3 }}>Sin registro</Box>
-										) : (
-											<Box component="span" sx={{ color: colores.texto3 }}>—</Box>
-										)}
-										{g.salida && <Box component="span" sx={{ color: colores.texto3 }}> – {hora(g.salida)}</Box>}
-									</TableCell>
-									{alCierre && (
-										<TableCell sx={{ fontFeatureSettings: '"tnum"', whiteSpace: 'nowrap' }}>
-											{g.primera_visita ? hora(g.primera_visita) : <Box component="span" sx={{ color: colores.texto3 }}>—</Box>}
-										</TableCell>
-									)}
-									<TableCell sx={{ whiteSpace: 'nowrap', fontFeatureSettings: '"tnum"' }}>
-										{!g.ultima_visita ? (
-											<Box component="span" sx={{ color: colores.texto3 }}>Sin visitas</Box>
-										) : alCierre ? (
-											hora(g.ultima_visita)
-										) : (
-											<Tooltip title={`Última visita: ${hora(g.ultima_visita)}`}>
-												<span>{haceMinutos(g.minutos_desde_ultima_visita)}</span>
-											</Tooltip>
-										)}
-									</TableCell>
-									{alCierre && (
-										<TableCell sx={{ fontFeatureSettings: '"tnum"', whiteSpace: 'nowrap' }}>
-											{g.minutos_entre_visitas === null ? <Box component="span" sx={{ color: colores.texto3 }}>—</Box> : duracion(g.minutos_entre_visitas)}
-										</TableCell>
-									)}
-									<TableCell sx={celdaNumero}>{numero(g.visitas)}</TableCell>
-									<TableCell sx={{ ...celdaNumero, color: g.incompletas > 0 ? colores.aviso : colores.tinta }}>
-										{g.incompletas > 0 ? (
+								<Fragment key={g.id_usuario}>
+									<TableRow hover sx={sinLinea}>
+										<TableCell>
 											<ButtonBase
-												onClick={() => onAbrirGestor(g, 'incompletas')}
-												aria-label={`Ver las ${g.incompletas} visitas incompletas de ${g.nombre}`}
-												sx={{ font: 'inherit', color: 'inherit', textDecoration: 'underline', borderRadius: esquinas.control }}
+												onClick={() => onAlternar(g.id_usuario)}
+												aria-expanded={abierto}
+												sx={{ gap: 0.5, alignItems: 'flex-start', fontSize: letra.apoyo, fontWeight: 500, color: colores.tinta, textAlign: 'left', borderRadius: esquinas.control, minHeight: angosta ? 32 : 0, '&:hover': { color: colores.marino } }}
 											>
-												{numero(g.incompletas)}
+												<Flecha sx={{ fontSize: iconos.chico, color: colores.texto3, mt: '2px' }} aria-hidden />
+												{g.nombre}
 											</ButtonBase>
-										) : (
-											numero(g.incompletas)
-										)}
-										{g.incompletas_altas && (
-											<Tooltip title={`${g.pct_incompletas}% de sus visitas están incompletas`}>
-												<Box component="span" sx={{ color: colores.aviso }}> ({Math.round(g.pct_incompletas)}%)</Box>
-											</Tooltip>
-										)}
-									</TableCell>
-									{/* S05-H5.6: tiempo entre gestiones (promedio · máximo); más de 45 min se marca */}
-									<TableCell sx={{ whiteSpace: 'nowrap', fontFeatureSettings: '"tnum"' }}>
-										{g.prom_entre_seg === null || g.prom_entre_seg === undefined ? (
-											<Box component="span" sx={{ color: colores.texto3 }}>—</Box>
-										) : (
-											<>
-												{tiempoCorto(g.prom_entre_seg)}
-												<Box component="span" sx={{ color: g.hueco_largo ? colores.aviso : colores.texto3 }}>
-													{' · '}máx. {tiempoCorto(g.max_entre_seg)}{g.hueco_largo ? ' (más de 45 min)' : ''}
+											{angosta && (
+												<Box sx={{ pl: 3, mt: 0.5, display: 'grid', gap: 0.25, justifyItems: 'start' }}>
+													<Box><QuePasa g={g} alCierre={alCierre} pintar={pintar} /></Box>
+													<Typography sx={{ ...apoyo, ...tnum }}>
+														{g.visitas ? `${numero(g.visitas)} ${g.visitas === 1 ? 'visita' : 'visitas'}. Última: ${ultimaVisita(g, alCierre).toLowerCase()}.` : alCierre ? 'Sin visitas.' : 'Sin visitas hoy.'}
+													</Typography>
+													<QueLeFalta g={g} anterior={anterior} onCompletar={onCompletar} nada="No le falta nada." />
 												</Box>
-											</>
-										)}
-									</TableCell>
-									{/* S05-H5.4: si ya subió las fotos del día (las suben en lote al terminar) */}
-									<TableCell sx={{ whiteSpace: 'nowrap', fontSize: letra.apoyo }}>
-										{g.por_sincronizar > 0 ? (
-											<Tooltip title={g.ultima_llegada_fotos ? `Subió fotos a las ${hora(g.ultima_llegada_fotos)}; faltan las de visitas posteriores` : 'Todavía no sube fotos de este día'}>
-												<Box component="span" sx={{ color: colores.texto3 }}>Faltan de {numero(g.por_sincronizar)} {g.por_sincronizar === 1 ? 'visita' : 'visitas'}</Box>
-											</Tooltip>
-										) : g.ultima_llegada_fotos ? (
-											<Box component="span" sx={{ color: colores.exito }}>Las subió {hora(g.ultima_llegada_fotos)}</Box>
-										) : (
-											<Box component="span" sx={{ color: colores.texto3 }}>—</Box>
-										)}
-										{g.sin_sincronizar_anterior > 0 && (
-											<Box component="span" sx={{ display: 'block', color: colores.aviso, fontSize: letra.nota }}>
-												Día anterior: faltan de {numero(g.sin_sincronizar_anterior)}
-											</Box>
-										)}
-									</TableCell>
-									{!alCierre && (
-										<TableCell sx={{ ...celdaNumero, whiteSpace: 'nowrap', color: g.bateria !== null && g.bateria < 20 ? colores.error : colores.tinta }}>
-											{g.bateria === null ? (
-												<Box component="span" sx={{ color: colores.texto3 }}>—</Box>
-											) : (
-												<Tooltip title={`Lectura de las ${hora(g.bateria_hora)}`}>
-													<Box component="span" sx={{ display: 'inline-flex', alignItems: 'center', gap: 0.5 }}>
-														{g.bateria < 20 && <BatteryAlertIcon sx={{ fontSize: iconos.chico }} aria-label="Batería baja" />}
-														{g.bateria}%
-													</Box>
-												</Tooltip>
 											)}
 										</TableCell>
+										{!angosta && (
+											<>
+												<TableCell><QuePasa g={g} alCierre={alCierre} pintar={pintar} /></TableCell>
+												<TableCell sx={tnum}>{ultimaVisita(g, alCierre)}</TableCell>
+												<TableCell align="right" sx={tnum}>{numero(g.visitas)}</TableCell>
+												<TableCell><QueLeFalta g={g} anterior={anterior} onCompletar={onCompletar} /></TableCell>
+											</>
+										)}
+									</TableRow>
+									{abierto && (
+										<TableRow>
+											<TableCell colSpan={columnas.length}>
+												<Detalle g={g} alCierre={alCierre} posibleFalla={posibleFalla} onAbrirGestor={onAbrirGestor} />
+											</TableCell>
+										</TableRow>
 									)}
-								</TableRow>
+								</Fragment>
 							)
 						})}
 					</TableBody>
 				</Table>
 			</TableContainer>
 			<Typography sx={{ fontSize: letra.nota, color: colores.texto3, mt: 1 }}>
-				Incompletas: les falta una foto o la ubicación. Entre visitas: tiempo promedio y el más largo entre una visita y la siguiente. Fotos: si ya subió las del día.{alCierre ? '' : ' Batería: última lectura de hoy.'}
+				{alCierre ? '' : 'Trabajando: registró una visita o su entrada en la última hora. No se descuenta la comida. '}
+				Completar: a la visita le falta una foto o la ubicación.
 			</Typography>
-			{filtrados.length > FILAS_INICIALES && (
-				<ButtonBase onClick={() => onVerTodos(!verTodos)} sx={{ mt: 1, ml: -1, color: colores.marino, fontSize: letra.apoyo, fontWeight: 500, px: 1, minHeight: 32, borderRadius: esquinas.control, '&:hover': { bgcolor: colores.accionSuave } }}>
-					{verTodos ? 'Ver solo los primeros 10 ›' : `Ver todos (${filtrados.length}) ›`}
-				</ButtonBase>
+			{ordenados.length > FILAS_INICIALES && (
+				<Accion onClick={() => onVerTodos(!verTodos)} sx={{ mt: 1 }}>
+					{verTodos ? 'Ver solo los primeros 10 ›' : `Ver todos (${ordenados.length}) ›`}
+				</Accion>
 			)}
 		</Tarjeta>
 	)
@@ -217,17 +163,17 @@ const TablaGestores = ({ gestores, filtro, onFiltro, verTodos, onVerTodos, onAbr
 
 TablaGestores.propTypes = {
 	gestores: PropTypes.array.isRequired,
-	filtro: PropTypes.string.isRequired,
-	onFiltro: PropTypes.func.isRequired,
-	verTodos: PropTypes.bool,
-	onVerTodos: PropTypes.func.isRequired,
-	onAbrirGestor: PropTypes.func.isRequired,
-	seleccionado: PropTypes.number,
 	alCierre: PropTypes.bool,
 	posibleFalla: PropTypes.bool, // S22-b: a más de la mitad le falta la entrada: no se marca en rojo a nadie
-	orden: PropTypes.string,
-	onOrden: PropTypes.func,
-	contextoExplica: PropTypes.object.isRequired,
+	anterior: PropTypes.string, // cómo se llama el día de las fotos atrasadas ('de ayer')
+	orden: PropTypes.shape({ campo: PropTypes.string, sentido: PropTypes.string }),
+	onOrden: PropTypes.func.isRequired,
+	verTodos: PropTypes.bool,
+	onVerTodos: PropTypes.func.isRequired,
+	abiertos: PropTypes.arrayOf(PropTypes.number).isRequired,
+	onAlternar: PropTypes.func.isRequired,
+	onAbrirGestor: PropTypes.func.isRequired,
+	onCompletar: PropTypes.func,
 }
 
 export default TablaGestores

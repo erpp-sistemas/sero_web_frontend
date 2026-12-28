@@ -1,7 +1,7 @@
 // S22-c: lógica de Gestiones por completar.
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
-import { cambioHecho, claveVisita, conHechas, contar, destinoDeAlerta, filtrarPorFalta, pideComentarioFoto, textoFalta, visitaDeDetalle } from '../src/scenes/operacion/componentes/porCompletar.js'
+import { cambioHecho, claveVisita, conHechas, contar, filtrarPorFalta, pideComentarioFoto, textoFalta, visitaDeDetalle } from '../src/scenes/operacion/componentes/porCompletar.js'
 
 const v = (hora, cuenta, falta, llegando = false) => ({ hora: `2026-11-17T${hora}:00`, cuenta, falta, llegando })
 const gestores = [
@@ -58,13 +58,4 @@ test('comentario obligatorio solo pasados los días máximos', () => {
 	assert.equal(pideComentarioFoto(d('2026-11-17')), false)
 	assert.equal(pideComentarioFoto(d('2026-07-01')), true)
 	assert.equal(pideComentarioFoto(undefined), false)
-})
-
-test('cada aviso de Hoy llega con su día y su filtro', () => {
-	const d = (tipo, extra) => destinoDeAlerta({ tipo, ...extra }, '2026-11-18')?.ruta
-	assert.equal(d('sin_evidencia'), '/operacion/completar?dia=2026-11-18&falta=evidencia')
-	assert.equal(d('incompletas_316'), '/operacion/completar?dia=2026-11-18&gestor=316')
-	assert.equal(d('incompletas_altas'), '/operacion/completar?dia=2026-11-18')
-	assert.equal(d('sin_sincronizar_anterior', { fecha: '2026-11-17' }), '/operacion/completar?dia=2026-11-17&llegando=1')
-	assert.equal(d('sin_entrada'), undefined)
 })

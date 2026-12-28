@@ -41,7 +41,7 @@ const Coordinador = ({ d }) => {
 			{alertas.length > 0 && (
 				<Box sx={{ mt: 1.5 }}>
 					<Lista etiqueta="Requiere tu atención">
-						{alertas.slice(0, 4).map((a) => <RenglonFoco key={a.tipo} titulo={a.texto} a={a.filtro ? `/operacion?${new URLSearchParams({ filtro: a.filtro })}` : '/operacion'} />)}
+						{alertas.slice(0, 4).map((a) => <RenglonFoco key={a.tipo} titulo={a.texto} a={`/operacion?${new URLSearchParams({ aviso: a.tipo })}`} />)}
 					</Lista>
 				</Box>
 			)}

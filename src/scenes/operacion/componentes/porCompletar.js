@@ -57,14 +57,3 @@ export const cambioHecho = (visita, tipo) => visita?.cambios?.find((c) => c.vige
 // Una visita de más de 90 días (solo un Superadmin): el comentario es obligatorio, igual que en el detalle del gestor.
 export const pideComentarioFoto = (detalle) => Boolean(detalle?.puede_fotos?.reglas)
 	&& Math.round((Date.parse(`${String(detalle.generado_en).slice(0, 10)}T00:00:00Z`) - Date.parse(`${detalle.fecha}T00:00:00Z`)) / 86400000) > detalle.puede_fotos.reglas.dias_maximo
-
-// Los avisos de Hoy en campo que se arreglan en Gestiones por completar. fecha: el día que muestra Hoy.
-export const destinoDeAlerta = (alerta, fecha) => {
-	const ir = (texto, params) => ({ texto, ruta: `/operacion/completar?${new URLSearchParams(params)}` })
-	if (alerta.tipo === 'sin_sincronizar_anterior') return ir('Ver esas visitas ›', { dia: alerta.fecha, llegando: '1' })
-	if (alerta.tipo === 'sin_evidencia') return ir('Completar ›', { dia: fecha, falta: 'evidencia' })
-	const gestor = /^incompletas_(\d+)$/.exec(alerta.tipo)?.[1]
-	if (gestor) return ir('Completar ›', { dia: fecha, gestor })
-	if (['incompletas_mas', 'incompletas_altas'].includes(alerta.tipo)) return ir('Completar ›', { dia: fecha })
-	return null
-}
