@@ -1,0 +1,80 @@
+// S18: imágenes de la ayuda de Fichas (beta). Datos INVENTADOS (ver comun.mjs y operacion.mjs): cuentas, montos, folios y nombres que no existen.
+import { comunes } from './comun.mjs'
+import { GESTORES, hora } from './operacion.mjs'
+
+const G = [GESTORES.alma[1], GESTORES.carla[1]]
+const f = (n, total, falta = []) => ({ cuenta: `9900${10 + n}`, colonia: 'Colonia Ejemplo', gestor: G[n % 2], fecha_gestion: hora('10:24', `2026-11-${10 + n}`), pagos: 1, total, falta, revision: n < 4 ? 'revisada' : 'sin_revisar' })
+const cuentas = [f(1, 4250), f(2, 3180.5), f(3, 1920), f(4, 2740), f(5, 6310), f(6, 1875), f(7, 2260, ['fachada']), f(8, 990, ['fachada'])]
+const conteo = (l) => ({ fichas: l.length, pagos: l.length, monto: l.reduce((s, x) => s + x.total, 0) })
+const [listas, incompletas] = [cuentas.filter((x) => !x.falta.length), cuentas.filter((x) => x.falta.length)]
+
+const mes = {
+	mes: '2026-12', dias: 90, procesos: [1], real: { encendida: true, desde_mes: '2026-12', quien: 'Persona de ejemplo', cuando: hora('09:10', '2027-01-11'), comentario: null, puede: true, motivo: null, almacen: 's3' },
+	porcentaje: { propuesto: 20, origen: 'ultimo', texto: 'El último que se usó aquí, en noviembre de 2026.', actual: 20 }, folio_siguiente: 121, pagos_cargados: { total: 40, ultimo: '2026-12-31' }, mes_sin_terminar: false,
+	conteos: { listas: conteo(listas), incompletas: conteo(incompletas), ya_entregadas: { fichas: 0, pagos: 0, monto: 0 }, sin_revisar: 3, sin_revisar_incompletas: 2 }, cuentas, anteriores: [], entregas: [],
+}
+const FOTO = (h) => `https://ejemplo/2026-10-14T${h}:00.000Z`
+const igual = (n, total) => ({ cuenta: `9900${10 + n}`, folio: `EJ/PRED/9900${10 + n}/00${10 + n}`, id_paquete: 1, estado: 'igual', total_entregada: total, total_nueva: total, falta: [], diferencias: [] })
+const prueba = {
+	id: 'ejemplo', id_usuario: 9001, creada_en: '2027-01-13T15:40:00.000Z', estado: 'lista', parametros: { place_id: 99, service_id: 1, mes: '2026-10', procesos: [1], dias: 90, porcentaje: 20 },
+	resumen: {
+		iguales: 46, distintas: 1, solo_entregada: 1, solo_nueva: 0, entregado: { fichas: 48, pagos: 49, monto: 164310.5, porcentaje: 20, honorarios: 32862.1, iva: 5257.94, por_cobrar: 38120.04 }, nuevo: { fichas: 47, pagos: 48, monto: 161890.5, porcentaje: 20, honorarios: 32378.1, iva: 5180.5, por_cobrar: 37558.6 },
+		causas: [{ clave: 'fuera_de_rango', texto: 'La visita quedó más lejos del pago que los días elegidos', fichas: 1 }, { clave: 'foto_posterior', texto: 'Después de la entrega se subió otra foto', fichas: 1 }], dias_para_todas: 97, hay_entrega: true, incompletas: 0,
+	},
+	renglones: [
+		{ ...igual(2, 3180.5), estado: 'distinta', diferencias: [{ campo: 'fachada', entregada: FOTO('10:24'), nueva: FOTO('10:26'), causa: 'foto_posterior', porque: 'Después de la entrega se subió otra foto: llegó el 20/11/2026 a las 09:15 y los datos de la entrega se sacaron el 12/11/2026 a las 17:30' }] },
+		{ ...igual(5, 2420), estado: 'solo_entregada', total_nueva: null, dias_minimos: 97, diferencias: [{ campo: 'pagos', entregada: 'Recibo R-9005', nueva: null, causa: 'fuera_de_rango', porque: 'La visita quedó más lejos del pago que los días elegidos: la visita fue 97 días antes del pago y se eligieron 90' }] },
+		igual(1, 4250),
+	],
+	paquetes: [], pdf: null,
+}
+const E = {
+	id_entrega: 1, id_paquete: 1, id_plaza: 99, id_servicio: 1, mes: '2026-11', dias: 90, procesos: '1', porcentaje: 20, porcentaje_origen: 'escrito', incluye_incompletas: false, fichas: 6, pagos: 6, monto: 20275.5, honorarios: 4055.1, iva: 648.82, folio_desde: 115, folio_hasta: 120,
+	creado_en: hora('11:20', '2026-12-08'), terminada_en: hora('11:24', '2026-12-08'), cancelada_en: null, cancelada_motivo: null, quien: 'Persona de ejemplo', cancelada_por: null, listas: 6, fallas: 0, en_fila: 0, estado: 'lista',
+}
+const entrega = { ...E, fichas_por_zip: 300, cuentas: listas.map((x, i) => ({ ...x, folio: `EJ/PRED/${x.cuenta}/0${115 + i}`, consecutivo: 115 + i, version: 1, vigente: 1, estado: 'lista', fallo: null })) }
+
+export const respuestas = {
+	...comunes(['fichas_beta.read', 'fichas_beta.create', 'fichas_beta.update', 'fichas_beta.export', 'fichas_beta.deactivate', 'fichas_beta.approve', 'pagos_validos_beta.read']),
+	'GET /pagos-dias': { dias: 90, recordado: true, opciones: [60, 90, 120], minimo: 1, maximo: 730 },
+	'GET /fichas-beta/meses': { meses: [{ mes: '2026-12', pagos: 40, entregado_en: null }, { mes: '2026-11', pagos: 38, entregado_en: 'aqui' }] },
+	'GET /fichas-beta/mes': mes,
+	'GET /fichas-beta/pruebas/ejemplo': prueba,
+	'GET /fichas-beta/entregas/1': entrega,
+	'GET /fichas-beta/entregas/1/cambios': { revisadas: 6, cambios: [{ cuenta: '990013', tipo: 'datos', campos: [{ campo: 'fachada', antes: 'https://ejemplo/2026-11-13T10:24:00.000Z', ahora: 'https://ejemplo/2026-11-13T10:26:00.000Z' }] }] },
+	'GET /fichas-beta/entregas/1/fichas/990013/versiones': { versiones: [{ version: 1, estado: 'lista', fallo: null, motivo: null, bytes: 51000, cuando: hora('11:21', '2026-12-08'), quien: 'Persona de ejemplo' }] },
+}
+
+const MES = '/fichas-beta?mes=2026-12'
+const conPorcentaje = { escribir: { css: '#porcentaje' }, texto: '20' }
+export const tomas = [
+	{
+		nombre: 'fichas-mes', ruta: MES, ancho: 1140, listo: { marca: 'fichas-porcentaje' }, antes: [conPorcentaje],
+		recorte: [{ marca: 'fichas-porcentaje' }, { marca: 'fichas-hacer' }], arriba: true, alto: 900,
+		marcas: [{ n: 2, en: { css: '#porcentaje' } }, { n: 3, en: { boton: 'Generar fichas…' } }],
+	},
+	{
+		nombre: 'fichas-resumen', ruta: MES, ancho: 1140, listo: { marca: 'fichas-porcentaje' }, antes: [conPorcentaje, { clic: { boton: 'Generar fichas…' } }, { esperar: { boton: 'Generar 6 fichas' } }],
+		recorte: [{ css: '[aria-labelledby="generar-titulo"]' }], alto: 900,
+		marcas: [{ n: 4, en: { css: '[aria-labelledby="generar-cuales"]' } }, { n: 5, en: { css: '[aria-labelledby="generar-titulo"] dl' } }],
+	},
+	{
+		nombre: 'fichas-comparacion', ruta: '/fichas-beta?vista=pruebas&abierta=ejemplo', ancho: 1140, listo: { marca: 'fichas-resultado' },
+		recorte: [{ marca: 'fichas-resultado' }], arriba: true, alto: 900,
+		marcas: [{ n: 5, en: { texto: 'Por qué cambian' } }, { n: 6, en: { boton: 'Descargar Excel' } }],
+	},
+	{
+		nombre: 'fichas-diferencia', ruta: '/fichas-beta?vista=pruebas&abierta=ejemplo&cuenta=990012', ancho: 1140, listo: { css: '#panel-titulo' },
+		recorte: [{ css: '.MuiDrawer-paper' }], alto: 460, marcas: [{ n: 6, en: { texto: 'Foto de fachada' } }],
+	},
+	{
+		nombre: 'fichas-entrega', ruta: '/fichas-beta?vista=entregas&abierta=1', ancho: 1140, listo: { marca: 'fichas-descargar' },
+		recorte: [{ css: '[aria-labelledby="entrega"]' }, { css: '[aria-labelledby="entrega-lista"]' }], arriba: true, alto: 900,
+		marcas: [{ n: 2, en: { boton: 'Descargar fichas (ZIP)' } }, { n: 3, en: { boton: 'Descargar la relación (Excel)' } }, { n: 4, en: { boton: '990011' } }],
+	},
+	{
+		nombre: 'fichas-versiones', ruta: '/fichas-beta?vista=entregas&abierta=1', ancho: 1140, listo: { marca: 'fichas-descargar' },
+		antes: [{ clic: { boton: 'Buscar cambios' } }, { esperar: { texto: 'Cambió después' } }, { clic: { boton: '990013' } }, { esperar: { texto: 'Versión 1, la vigente' } }],
+		recorte: [{ css: '.MuiDrawer-paper' }], alto: 720, marcas: [{ n: 3, en: { css: '.MuiDrawer-paper [role="alert"]' } }, { n: 4, en: { boton: 'Volver a hacerla…' } }],
+	},
+]

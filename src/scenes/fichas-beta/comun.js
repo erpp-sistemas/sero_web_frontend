@@ -1,0 +1,65 @@
+// S18 Fichas (beta): textos y cuentas que comparten sus vistas.
+import { useEffect, useRef } from 'react'
+import { fecha, numero, pesos, plural, tnum } from '../tableros/gerente/comun'
+import { cuandoFue, useDescarga, useLectura } from '../asignacion/comun'
+
+export { cuandoFue, fecha, numero, pesos, plural, tnum, useDescarga, useLectura }
+
+const MESES = ['enero', 'febrero', 'marzo', 'abril', 'mayo', 'junio', 'julio', 'agosto', 'septiembre', 'octubre', 'noviembre', 'diciembre']
+export const nombreMes = (m) => `${MESES[Number(m.slice(5, 7)) - 1]} de ${m.slice(0, 4)}`
+export const alInicio = (s) => s.charAt(0).toUpperCase() + s.slice(1)
+// Hora de México de un momento que viene en UTC.
+export const enMexico = (iso) => { const p = Object.fromEntries(new Intl.DateTimeFormat('en-CA', { timeZone: 'America/Mexico_City', year: 'numeric', month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit', hourCycle: 'h23' }).formatToParts(new Date(iso)).map((x) => [x.type, x.value])); return `${p.day}/${p.month}/${p.year} a las ${p.hour}:${p.minute}` }
+export const fichas = (n) => plural(n, 'ficha', 'fichas')
+export const folio4 = (n) => String(n).padStart(4, '0')
+export const porciento = (n) => `${Number(n).toLocaleString('es-MX', { maximumFractionDigits: 2 })} %`
+export const FALTA = { fachada: 'foto de fachada', evidencia: 'foto de evidencia', ubicacion: 'ubicación' }
+export const textoFalta = (falta) => (falta?.length ? `Falta ${falta.map((f) => FALTA[f]).join(' y ')}` : 'Lista')
+
+// El dinero de un porcentaje: misma cuenta y mismo redondeo que el servidor (libs/fichas.js). Es la suma de las fichas, no el porcentaje de la suma.
+const centavos = (n) => Math.round((Number(n) || 0) * 100) / 100
+export const cobroDe = (lista, porcentaje) => lista.reduce((s, f) => {
+	const h = Number((Number(f.total) * (Number(porcentaje) / 100)).toFixed(2))
+	const i = Number((h * 0.16).toFixed(2))
+	return { honorarios: centavos(s.honorarios + h), iva: centavos(s.iva + i), total: centavos(s.total + h + i) }
+}, { honorarios: 0, iva: 0, total: 0 })
+export const sumar = (lista) => ({ fichas: lista.length, pagos: lista.reduce((s, f) => s + f.pagos, 0), monto: centavos(lista.reduce((s, f) => s + f.total, 0)) })
+// "25", "25.5" o "25,5" → número; null si no sirve.
+export const leerPorcentaje = (t) => {
+	const limpio = String(t ?? '').trim().replace(',', '.')
+	const n = /^\d{1,3}(\.\d{1,2})?$/.test(limpio) ? Number(limpio) : NaN
+	return n > 0 && n <= 100 ? n : null
+}
+
+export const ESTADO_PRUEBA = { generando: ['info', 'Haciendo los PDF'], lista: ['exito', 'Terminada'], detenida: ['neutro', 'Detenida'] }
+export const ESTADO_ENTREGA = { generando: ['info', 'Haciendo los PDF'], con_fallas: ['advertencia', 'Faltan fichas'], lista: ['exito', 'Lista'], cancelada: ['neutro', 'Cancelada'] }
+export const DATO = {
+	propietario: 'Propietario', calle: 'Dirección', valor_catastral: 'Valor catastral', periodo: 'Periodo', tarea_gestionada: 'Tarea', gestor: 'Gestor', fecha_gestion: 'Fecha de la visita', pagos: 'Pagos',
+	fecha_pago: 'Fecha del pago', descripcion: 'Descripción del pago', total: 'Monto pagado', honorarios: 'Honorarios', iva: 'IVA', fachada: 'Foto de fachada', evidencia: 'Foto de evidencia', posicion: 'Posición en el mapa',
+}
+const DINERO = ['total', 'honorarios', 'iva']
+export const valorDe = (campo, v) => (v === null || v === undefined || v === '' ? (['fachada', 'evidencia'].includes(campo) ? 'Sin foto' : 'Nada') : DINERO.includes(campo) ? pesos(v) : ['fecha_gestion', 'fecha_pago'].includes(campo) ? cuandoFue(v) : ['fachada', 'evidencia'].includes(campo) ? nombreFoto(v) : String(v))
+// De una foto se dice de cuándo es; el nombre del archivo no le sirve a nadie.
+const nombreFoto = (v) => {
+	const m = /(\d{4}-\d{2}-\d{2})T(\d{2}:\d{2}):\d{2}\.\d{3}Z/.exec(v)
+	if (m) return `Foto del ${fecha(m[1])} a las ${m[2]}`
+	return /^https?:/.test(v) ? `Foto de ${new URL(v).hostname}` : 'Otra foto'
+}
+
+// Vuelve a preguntar cada 2 segundos mientras `activo`. `alLeer` recibe la respuesta.
+export const useAvance = (activo, pedir, alLeer) => {
+	const ahora = useRef({})
+	ahora.current = { pedir, alLeer }
+	useEffect(() => {
+		if (!activo) return undefined
+		let vivo = true
+		let espera
+		const otra = () => { espera = setTimeout(async () => {
+			try { const { data } = await ahora.current.pedir(); if (vivo) ahora.current.alLeer(data) } catch { /* se intenta otra vez */ }
+			if (vivo) otra()
+		}, 2000) }
+		otra()
+		return () => { vivo = false; clearTimeout(espera) }
+	}, [activo])
+}
+

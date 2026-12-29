@@ -14,6 +14,7 @@ export const MODULOS = [
 	{ modulo: 'posiciones', nombre: 'Posiciones de predios', ruta: '/operacion/posiciones', permiso: 'predio_posicion.read', version: 1, cargar: () => import('./contenido/posiciones.js') },
 	{ modulo: 'descargas', nombre: 'Descargar gestiones', ruta: '/operacion/descargas', permiso: 'operacion.export', version: 1, cargar: () => import('./contenido/descargas.js') },
 	{ modulo: 'pagos', nombre: 'Pagos válidos', ruta: '/pagos-validos-beta', permiso: 'pagos_validos_beta.read', version: 1, cargar: () => import('./contenido/pagos.js') },
+	{ modulo: 'fichas', nombre: 'Fichas', ruta: '/fichas-beta', permiso: 'fichas_beta.read', version: 1, cargar: () => import('./contenido/fichas.js') },
 	{ modulo: 'cuenta', nombre: 'Información de la cuenta', ruta: '/cuenta', permiso: 'cuenta_beta.read', version: 1, cargar: () => import('./contenido/cuenta.js') },
 	{ modulo: 'asistencia', nombre: 'Asistencia', ruta: '/asistencia-beta', permiso: 'asistencia_beta.read', version: 1, cargar: () => import('./contenido/asistencia.js') },
 	{ modulo: 'mi-asistencia', nombre: 'Mi asistencia', ruta: '/mi-asistencia', permiso: 'mi_asistencia.read', version: 1, cargar: () => import('./contenido/mi-asistencia.js') },

@@ -17,7 +17,7 @@ export const CODIGO = { asignacion: ['scenes/asignacion'], inicio: ['scenes/inic
 	desempeno: ['scenes/operacion/desempeno.jsx', 'scenes/operacion/desempenoGestor.jsx', 'scenes/operacion/componentes/ContenidoDesempeno.jsx', 'scenes/operacion/componentes/PanelEsperas.jsx', 'scenes/operacion/componentes/PanelIncidencias.jsx', 'scenes/operacion/componentes/GraficaBarras.jsx', 'scenes/operacion/componentes/desempeno.js'],
 	completar: ['scenes/operacion/completar.jsx', 'scenes/operacion/componentes/porCompletar.js'],
 	fotos: ['scenes/operacion/fotos'], posiciones: ['scenes/operacion/posiciones'], descargas: ['scenes/operacion/descargas.jsx', 'scenes/operacion/componentes/SelectorCampos.jsx'],
-	pagos: ['scenes/pagos-validos-beta'], cuenta: ['scenes/cuenta-beta'],
+	pagos: ['scenes/pagos-validos-beta'], fichas: ['scenes/fichas-beta'], cuenta: ['scenes/cuenta-beta'],
 	asistencia: ['scenes/asistencia/index.jsx', 'scenes/asistencia/persona.jsx', 'scenes/asistencia/componentes'], 'mi-asistencia': ['scenes/asistencia/mia.jsx', 'scenes/asistencia/componentes/DiasPersona.jsx', 'scenes/asistencia/componentes/TablaDias.jsx', 'scenes/asistencia/componentes/PanelDia.jsx', 'scenes/asistencia/componentes/Correccion.jsx', 'scenes/asistencia/componentes/DialogoPedir.jsx', 'scenes/asistencia/componentes/IncidenciasDia.jsx'],
 	usuarios: ['scenes/usuarios'], roles: ['scenes/roles-permisos'], plazas: ['scenes/plazas-servicios'], menu: ['scenes/configuracion-menu'], avisos: ['scenes/configuracion-avisos'], 'mi-cuenta': ['scenes/mi-cuenta'],
 }
@@ -38,7 +38,7 @@ const DEL_SERVIDOR = {
 }
 export const carpetasDe = (modulo) => [...(CODIGO[modulo] ?? []), ...(COMPARTIDO[modulo] ?? [])]
 // Botones cuyo texto se arma al vuelo (llevan un número): el nombre que usa la ayuda y lo que debe seguir en el código.
-export const ARMADOS = { asignacion: { 'Asignar…': ["asignar: 'Asignar'", '`${verbo} ${cuentas(n)}`'] }, asistencia: { 'Por aprobar': ['Por aprobar'] } }
+export const ARMADOS = { asignacion: { 'Asignar…': ["asignar: 'Asignar'", '`${verbo} ${cuentas(n)}`'] }, asistencia: { 'Por aprobar': ['Por aprobar'] }, fichas: { Usar: ['>Usar {porciento(propuesto)}<'] } }
 
 const PROHIBIDAS = /\b(base de datos|json|endpoint|backend|frontend|api|sql|token|cach[eé]|servidor|payload|query|script|id_\w+|\w+_\w+|null|undefined|deploy|lote|beta)\b/i
 // “beta” es técnica, salvo en el nombre con que una pantalla sale en el menú.

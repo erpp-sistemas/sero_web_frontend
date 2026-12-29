@@ -70,6 +70,7 @@ const Asistencia = pagina(() => import('./scenes/asistencia')) // S14-a1
 const CuentaBeta = pagina(() => import('./scenes/cuenta-beta')) // S16
 const FichaCuenta = pagina(() => import('./scenes/cuenta-beta/Ficha')) // S16
 const AsignacionBeta = pagina(() => import('./scenes/asignacion')) // S15
+const FichasBeta = pagina(() => import('./scenes/fichas-beta')) // S18
 const Inicio = pagina(() => import('./scenes/inicio')) // S19
 const MiCuenta = pagina(() => import('./scenes/mi-cuenta')) // S20
 const PersonaAsistencia = pagina(() => import('./scenes/asistencia/persona')) // S14-a1
@@ -303,6 +304,7 @@ function App() {
                         <Route path="/mi-asistencia" element={<MiAsistencia />} />
                         <Route path="/cuenta" element={<CuentaBeta />} />
                         <Route path="/asignacion" element={<AsignacionBeta />} />
+                        <Route path="/fichas-beta" element={<FichasBeta />} />
                         <Route path="/inicio" element={<Inicio />} />
                         <Route path="/mi-cuenta" element={<MiCuenta />} />
                         <Route path="/cuenta/:cuenta" element={<FichaCuenta />} />

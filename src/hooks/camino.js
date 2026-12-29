@@ -13,6 +13,7 @@ const FIJAS = {
 	'/inicio': 'al inicio', // S19
 	'/cuenta': 'a la búsqueda de cuentas',
 	'/asignacion': 'a Asignación (beta)',
+	'/fichas-beta': 'a Fichas (beta)', // S18
 	'/tablero/gerente': 'al Tablero de Gerente',
 	'/tablero/direccion': 'al Tablero de Dirección',
 	'/operacion': 'a Hoy en campo',

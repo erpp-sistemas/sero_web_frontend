@@ -1,0 +1,169 @@
+// S18: el resultado de una prueba. Ficha por ficha contra lo entregado: qué cambia y por qué.
+import { useEffect, useState } from 'react'
+import PropTypes from 'prop-types'
+import { Alert, Box, Button, LinearProgress, Table, TableBody, TableCell, TableContainer, TableHead, TableRow, TextField, Typography } from '@mui/material'
+import FactCheckOutlinedIcon from '@mui/icons-material/FactCheckOutlined'
+import { avancePruebaRequest, detenerPruebaRequest, excelPruebaRequest, pdfPruebaRequest, pruebaRequest, zipPruebaRequest } from '../../api/fichasBeta'
+import { mensajeDeError } from '../../api/usuariosAdmin'
+import { Pill, Tarjeta } from '../../components/piezas'
+import { compacta, filaSolida, fijaIzquierda, fijaIzquierdaEncabezado, tablaEnTarjeta } from '../../components/piezas/estilos'
+import { enDias } from '../../hooks/useDiasPagos'
+import { colores, letra } from '../../tema/nombres'
+import PanelLateral from '../tableros/gerente/PanelLateral'
+import { celda } from '../tableros/gerente/comun'
+import { Accion, Paginas } from '../tableros/gerente/piezas'
+import { ChipEstado, EsqueletoTabla, EstadoPantalla } from '../usuarios/componentes/comunes'
+import { DATO, alInicio, enMexico, fichas, nombreMes, numero, pesos, plural, porciento, tnum, useAvance, useDescarga, useLectura, valorDe } from './comun'
+import { BotonesZip, VisorPdf } from './piezas'
+
+const POR_PAGINA = 50
+const FICHAS_POR_ZIP = 300
+const ESTADO = {
+	igual: ['exito', 'Igual', 'Sale igual que la que se entregó.'],
+	distinta: ['advertencia', 'Cambia algo', 'Está en las dos, pero cambia algún dato.'],
+	solo_entregada: ['error', 'Ya no sale', 'Se entregó y con estos datos no saldría.'],
+	solo_nueva: ['info', 'De más', 'No se entregó y con estos datos saldría.'],
+}
+const folioCorto = (f) => (f ? f.split('/').at(-1) : null)
+const queCambia = (r) => (r.estado === 'igual' ? 'Nada' : r.estado === 'solo_nueva' ? 'No venía en la entrega' : [...new Set(r.diferencias.map((d) => (r.estado === 'solo_entregada' ? d.porque.split(':')[0] : DATO[d.campo])))].map((x, i) => (i ? x.charAt(0).toLowerCase() + x.slice(1) : x)).join(', '))
+
+const Resumen = ({ d }) => {
+	const { entregado: e, nuevo: n } = d.resumen
+	const filas = [['Fichas', numero(e.fichas), numero(n.fichas)], ['Pagos', numero(e.pagos), numero(n.pagos)], ['Monto pagado', pesos(e.monto), pesos(n.monto)], ['Honorarios', pesos(e.honorarios), pesos(n.honorarios)], ['IVA', pesos(e.iva), pesos(n.iva)], ['Porcentaje', e.porcentaje === null ? 'No se sabe' : porciento(e.porcentaje), porciento(n.porcentaje)]]
+	const hay = d.resumen.hay_entrega
+	return (
+		<TableContainer sx={{ ...tablaEnTarjeta, mb: 2 }}>
+			<Table size="small" aria-label="Totales" sx={{ ...compacta, minWidth: 420 }}>
+				<TableHead><TableRow sx={{ bgcolor: colores.banda }}><TableCell>Total</TableCell>{hay && <TableCell sx={celda}>Se entregó</TableCell>}<TableCell sx={celda}>{hay ? 'Saldría ahora' : 'Saldría'}</TableCell></TableRow></TableHead>
+				<TableBody>{filas.map(([a, b, c]) => <TableRow key={a}><TableCell>{a}</TableCell>{hay && <TableCell sx={celda}>{b}</TableCell>}<TableCell sx={{ ...celda, fontWeight: hay && b !== c ? 500 : 400, color: hay && b !== c ? colores.aviso : undefined }}>{c}</TableCell></TableRow>)}</TableBody>
+			</Table>
+		</TableContainer>
+	)
+}
+Resumen.propTypes = { d: PropTypes.object.isRequired }
+
+const Detalle = ({ r, conPdf, onPdf, onCerrar }) => (
+	<PanelLateral titulo={`Cuenta ${r.cuenta}`} subtitulo={r.folio ? `Se entregó con el folio ${folioCorto(r.folio)}` : 'No venía en la entrega'} onCerrar={onCerrar}>
+		<Box sx={{ mb: 2 }}><ChipEstado tipo={ESTADO[r.estado][0]}>{ESTADO[r.estado][1]}</ChipEstado><Typography sx={{ color: colores.texto2, mt: 1 }}>{ESTADO[r.estado][2]}</Typography></Box>
+		{r.estado !== 'solo_nueva' && r.diferencias.map((d, i) => (
+			<Box key={i} sx={{ borderTop: `1px solid ${colores.linea}`, py: 1.5 }}>
+				<Typography component="h3" sx={{ fontWeight: 500, color: colores.tinta }}>{DATO[d.campo]}</Typography>
+				<Box sx={{ display: 'grid', gridTemplateColumns: '110px minmax(0, 1fr)', columnGap: 1.5, rowGap: 0.25, mt: 0.5, overflowWrap: 'anywhere', ...tnum }}>
+					<Box component="span" sx={{ color: colores.texto3 }}>Se entregó</Box><span>{valorDe(d.campo, d.entregada)}</span>
+					<Box component="span" sx={{ color: colores.texto3 }}>Saldría</Box><span>{valorDe(d.campo, d.nueva)}</span>
+				</Box>
+				<Typography sx={{ fontSize: letra.apoyo, color: colores.texto2, mt: 0.75 }}>{d.porque}.</Typography>
+			</Box>
+		))}
+		{r.falta?.length > 0 && <Alert severity="warning" sx={{ mb: 2 }}>A su visita le falta algo.</Alert>}
+		{conPdf && r.estado !== 'solo_entregada' && <Button variant="outlined" onClick={onPdf}>Ver la ficha de prueba</Button>}
+	</PanelLateral>
+)
+Detalle.propTypes = { r: PropTypes.object.isRequired, conPdf: PropTypes.bool, onPdf: PropTypes.func.isRequired, onCerrar: PropTypes.func.isRequired }
+
+const Comparacion = ({ id, url, poner, puede }) => {
+	const { data, error, recargar } = useLectura(id, () => pruebaRequest(id), { base: id, falla: 'No se pudo cargar la prueba.' })
+	const [avance, setAvance] = useState(null)
+	const [texto, setTexto] = useState('')
+	const [pdf, setPdf] = useState(null)
+	const [deteniendo, setDeteniendo] = useState('')
+	const excel = useDescarga()
+	const d = data && { ...data, ...(avance ?? {}) }
+	const generando = d?.estado === 'generando'
+	useAvance(generando, () => avancePruebaRequest(id), setAvance)
+	useEffect(() => { setAvance(null) }, [id])
+	if (error) return error.status === 404 ? <EstadoPantalla icono={FactCheckOutlinedIcon} titulo="Esa prueba ya no existe" descripcion={error.mensaje} accion={<Button variant="outlined" onClick={() => poner({ abierta: null })}>Ver tus pruebas</Button>} /> : <Alert severity="error" action={<Button color="inherit" size="small" onClick={recargar}>Reintentar</Button>}>{error.mensaje}</Alert>
+	if (!d) return <EsqueletoTabla columnas={5} />
+
+	const r = d.resumen
+	const p = d.parametros
+	const hay = r.hay_entrega
+	const cuantas = { distinta: r.distintas, solo_entregada: r.solo_entregada, solo_nueva: r.solo_nueva, igual: r.iguales }
+	const conDiferencias = r.distintas + r.solo_entregada + r.solo_nueva
+	const ver = ESTADO[url.ver] ? url.ver : url.ver === 'todas' ? 'todas' : hay && conDiferencias ? 'diferencias' : 'todas'
+	const tipos = hay ? [r.distintas, r.solo_entregada, r.solo_nueva].filter(Boolean).length : 0
+	const q = texto.trim().toUpperCase()
+	const lista = d.renglones.filter((x) => (ver === 'todas' || (ver === 'diferencias' ? x.estado !== 'igual' : x.estado === ver)) && (!url.causa || x.diferencias.some((y) => y.causa === url.causa)) && (!q || x.cuenta.toUpperCase().includes(q)))
+	const pagina = Math.min(url.pagina, Math.max(1, Math.ceil(lista.length / POR_PAGINA)))
+	const abierta = url.cuenta ? d.renglones.find((x) => x.cuenta === url.cuenta) : null
+	const nombrePdf = (cuenta) => `PRUEBA ${cuenta}.pdf`
+	const detener = async () => {
+		setDeteniendo('si')
+		try { await detenerPruebaRequest(id); setAvance({ ...(avance ?? {}), estado: 'detenida', pdf: d.pdf }) } catch (e) { setDeteniendo(mensajeDeError(e, 'No se pudo detener.')) }
+	}
+	const titulo = !hay ? `${fichas(r.nuevo.fichas)} de ${nombreMes(p.mes)}` : conDiferencias ? `${numero(r.iguales)} de ${fichas(r.entregado.fichas)} salen iguales` : `Las ${fichas(r.iguales)} salen iguales`
+	return (
+		<>
+			<Accion onClick={() => poner({ abierta: null, cuenta: null, ver: null, pagina: null, causa: null }, { nuevo: true })} sx={{ mb: 1 }}>‹ Tus pruebas</Accion>
+			<Tarjeta id="comparacion-resumen" data-ayuda="fichas-resultado" titulo={titulo}
+				descripcion={`Prueba de ${nombreMes(p.mes)} con ${enDias(p.dias)} después de la visita y ${porciento(p.porcentaje)}, hecha el ${enMexico(d.creada_en)}. No se guardó nada.`}
+				acciones={puede('fichas_beta', 'export') && <Button variant="outlined" disabled={excel.bajando} onClick={() => excel.bajar(() => excelPruebaRequest(id), `Comparación de fichas ${p.mes}.xlsx`)}>{excel.bajando ? 'Descargando…' : 'Descargar Excel'}</Button>}>
+				{excel.error && <Alert severity="error" sx={{ mb: 2 }}>{excel.error}</Alert>}
+				{!hay && <Alert severity="info" sx={{ mb: 2 }}>{alInicio(nombreMes(p.mes))} no tiene fichas entregadas en Fichas actual: no hay con qué comparar.</Alert>}
+				<Resumen d={d} />
+				{hay && r.causas.length > 0 && (
+					<Box>
+						<Typography component="h3" sx={{ fontWeight: 500, color: colores.tinta, mb: 0.5 }}>Por qué cambian</Typography>
+						<Box component="ul" sx={{ m: 0, p: 0, listStyle: 'none' }}>
+							{r.causas.map((c) => <li key={c.clave}><Accion aria-pressed={url.causa === c.clave} onClick={() => poner({ causa: url.causa === c.clave ? null : c.clave, ver: null, pagina: null })}>{c.texto} ({fichas(c.fichas)}){url.causa === c.clave ? '. Ver todas' : ' ›'}</Accion></li>)}
+						</Box>
+						{r.solo_entregada > 0 && r.dias_para_todas > p.dias && <Typography sx={{ color: colores.texto2, mt: 1 }}>Las que ya no salen por la distancia entre la visita y el pago saldrían todas con {enDias(r.dias_para_todas)}.</Typography>}
+					</Box>
+				)}
+			</Tarjeta>
+
+			{d.pdf && (
+				<Tarjeta id="comparacion-pdf" titulo="Fichas de prueba en PDF" descripcion="Con la marca “PRUEBA” y sin folio. No son para entregar." sx={{ mt: 2 }}>
+					{generando && (
+						<Box sx={{ mb: 2 }}>
+							<Typography role="status" sx={{ color: colores.tinta, mb: 1, ...tnum }}>{numero(d.pdf.listos)} de {fichas(d.pdf.total)}</Typography>
+							<LinearProgress variant="determinate" value={d.pdf.total ? (d.pdf.listos / d.pdf.total) * 100 : 0} aria-label="Avance de los PDF" />
+						</Box>
+					)}
+					<Box sx={{ display: 'flex', flexWrap: 'wrap', gap: 1, alignItems: 'center' }}>
+						{!generando && d.pdf.listos > 0 && puede('fichas_beta', 'export') && <BotonesZip total={d.pdf.listos} porZip={FICHAS_POR_ZIP} pedir={(n) => zipPruebaRequest(id, n)} nombre={`PRUEBA fichas ${p.mes}`} />}
+						{generando && <Button variant="outlined" disabled={deteniendo === 'si'} onClick={detener}>Detener</Button>}
+					</Box>
+					{deteniendo.length > 2 && <Alert severity="error" sx={{ mt: 1 }}>{deteniendo}</Alert>}
+					{d.estado === 'detenida' && <Typography sx={{ color: colores.texto2, mt: 1 }}>Se detuvo con {numero(d.pdf.listos)} de {fichas(d.pdf.total)}.</Typography>}
+					{d.pdf.fallas.length > 0 && <Alert severity="warning" sx={{ mt: 2 }}>{plural(d.pdf.fallas.length, 'ficha no se pudo hacer', 'fichas no se pudieron hacer')}: {d.pdf.fallas.slice(0, 5).map((f) => `${f.cuenta} (${f.motivo.replace(/\.$/, '')})`).join('; ')}{d.pdf.fallas.length > 5 ? ` y ${d.pdf.fallas.length - 5} más` : ''}.</Alert>}
+				</Tarjeta>
+			)}
+
+			<Tarjeta id="comparacion-lista" titulo="Ficha por ficha" descripcion={hay ? 'Toca una cuenta para ver qué cambia y por qué.' : 'Las fichas que saldrían.'} sx={{ mt: 2 }}>
+				<Box sx={{ display: 'flex', flexWrap: 'wrap', gap: 1, mb: 1.5, alignItems: 'center' }}>
+					{tipos > 1 && <Pill texto="Todas las diferencias" conteo={numero(conDiferencias)} activo={ver === 'diferencias'} onClick={() => poner({ ver: null, causa: null, pagina: null })} />}
+					{hay && Object.entries(cuantas).filter(([, n]) => n > 0).map(([k, n]) => <Pill key={k} texto={ESTADO[k][1]} conteo={numero(n)} activo={ver === k || (ver === 'diferencias' && tipos === 1 && k !== 'igual')} onClick={() => poner({ ver: k, causa: null, pagina: null })} />)}
+					<TextField size="small" value={texto} onChange={(e) => { setTexto(e.target.value); if (url.pagina > 1) poner({ pagina: null }) }} placeholder="Buscar cuenta" inputProps={{ 'aria-label': 'Buscar cuenta' }} sx={{ width: 200, ml: { sm: 'auto' } }} />
+				</Box>
+				{!lista.length ? <EstadoPantalla dentro icono={FactCheckOutlinedIcon} titulo="No hay fichas aquí" descripcion="Prueba con otro botón o con otra cuenta." /> : (
+					<>
+						<TableContainer sx={tablaEnTarjeta}>
+							<Table size="small" aria-label="Comparación ficha por ficha" sx={{ ...compacta, minWidth: 760 }}>
+								<TableHead><TableRow sx={{ bgcolor: colores.banda }}><TableCell sx={fijaIzquierdaEncabezado}>Cuenta</TableCell>{hay && <TableCell>Folio</TableCell>}<TableCell sx={celda}>{hay ? 'Se entregó' : 'Monto pagado'}</TableCell>{hay && <TableCell sx={celda}>Saldría</TableCell>}{hay && <TableCell>Qué cambia</TableCell>}{hay && <TableCell>Resultado</TableCell>}</TableRow></TableHead>
+								<TableBody>
+									{lista.slice((pagina - 1) * POR_PAGINA, pagina * POR_PAGINA).map((x) => (
+										<TableRow key={x.cuenta} hover sx={filaSolida}>
+											<TableCell sx={{ ...fijaIzquierda, whiteSpace: 'nowrap', ...tnum }}><Accion onClick={() => poner({ cuenta: x.cuenta }, { nuevo: true })} sx={{ minHeight: 24 }}>{x.cuenta}</Accion></TableCell>
+											{hay && <TableCell sx={tnum}>{folioCorto(x.folio) ?? 'Sin folio'}</TableCell>}
+											<TableCell sx={celda}>{hay ? (x.total_entregada === null ? 'Nada' : pesos(x.total_entregada)) : pesos(x.total_nueva)}</TableCell>
+											{hay && <TableCell sx={celda}>{x.total_nueva === null ? 'Nada' : pesos(x.total_nueva)}</TableCell>}
+											{hay && <TableCell sx={{ minWidth: 180 }}>{queCambia(x)}</TableCell>}
+											{hay && <TableCell><ChipEstado tipo={ESTADO[x.estado][0]}>{ESTADO[x.estado][1]}</ChipEstado></TableCell>}
+										</TableRow>
+									))}
+								</TableBody>
+							</Table>
+						</TableContainer>
+						<Paginas pagina={pagina} porPagina={POR_PAGINA} total={lista.length} que="fichas" onPagina={(n) => poner({ pagina: n > 1 ? n : null })} />
+					</>
+				)}
+			</Tarjeta>
+			{abierta && <Detalle r={abierta} conPdf={Boolean(d.pdf) && !generando && !d.pdf.fallas.some((f) => f.cuenta === abierta.cuenta)} onPdf={() => setPdf(abierta.cuenta)} onCerrar={() => poner({ cuenta: null })} />}
+			{pdf && <VisorPdf titulo={`Ficha de prueba, cuenta ${pdf}`} nombre={nombrePdf(pdf)} pedir={() => pdfPruebaRequest(id, pdf)} onCerrar={() => setPdf(null)} />}
+		</>
+	)
+}
+Comparacion.propTypes = { id: PropTypes.string.isRequired, url: PropTypes.object.isRequired, poner: PropTypes.func.isRequired, puede: PropTypes.func.isRequired }
+
+export default Comparacion

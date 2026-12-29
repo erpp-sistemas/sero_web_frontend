@@ -19,6 +19,7 @@ const REVISADAS = [
 	'scenes/operacion/componentes/PanelEsperas.jsx', 'scenes/operacion/componentes/PanelCasos.jsx', 'scenes/operacion/gestor.jsx', 'scenes/operacion/componentes/LineaTiempo.jsx', 'scenes/operacion/componentes/filtrosVisitas.js', 'scenes/operacion/componentes/DialogoPendientes.jsx',
 	'scenes/inicio', 'scenes/tableros/gerente', 'scenes/tableros/direccion', // etapa f
 	'scenes/asistencia', 'scenes/pagos-validos-beta', 'scenes/asignacion', 'scenes/cuenta-beta', 'scenes/usuarios', 'scenes/roles-permisos', 'scenes/plazas-servicios', 'components/permisos', // etapa g
+	'scenes/fichas-beta', // S18
 ]
 
 const REGLAS = [
