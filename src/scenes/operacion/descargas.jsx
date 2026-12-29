@@ -184,7 +184,7 @@ const Descargas = () => {
 							return <Pill key={p.clave} activo={activo} texto={p.texto} onClick={() => { setDesde(p.desde); setHasta(p.hasta) }} />
 						})}
 					</Box>
-					<Box sx={{ display: 'grid', gridTemplateColumns: { xs: '1fr', sm: '180px 180px minmax(0, 1fr)' }, gap: 2, alignItems: 'start' }}>
+					<Box data-ayuda="descargas-periodo" sx={{ display: 'grid', gridTemplateColumns: { xs: '1fr', sm: '180px 180px minmax(0, 1fr)' }, gap: 2, alignItems: 'start' }}>
 						<Campo id="descarga-desde" etiqueta="Desde" error={errores.desde} obligatorio>
 							<TextField id="descarga-desde" type="date" size="small" fullWidth value={desde} onChange={(e) => setDesde(e.target.value)} />
 						</Campo>
@@ -200,7 +200,7 @@ const Descargas = () => {
 					</Box>
 					{errorCatalogo && <Alert severity="error" sx={{ mt: 2 }} action={<Button onClick={() => cargarCatalogo(true)}>Reintentar</Button>}>{errorCatalogo}</Alert>}
 					{!catalogo && !errorCatalogo && <EsqueletoSelector />}
-					{catalogo && <SelectorCampos contexto={contexto} catalogo={catalogo} valor={campos} onChange={setCampos} onRecargarCatalogo={() => cargarCatalogo(false)} />}
+					{catalogo && <Box data-ayuda="descargas-columnas"><SelectorCampos contexto={contexto} catalogo={catalogo} valor={campos} onChange={setCampos} onRecargarCatalogo={() => cargarCatalogo(false)} /></Box>}
 					{errores.campos && <Typography sx={{ fontSize: letra.nota, color: colores.error, mt: 1 }}>{errores.campos}</Typography>}
 					<Box sx={{ display: 'flex', gap: 2, alignItems: 'center', mt: 2, flexWrap: 'wrap' }}>
 						<Button variant="contained" onClick={pedir} disabled={enviando || enCurso || !catalogo}>
@@ -220,7 +220,7 @@ const Descargas = () => {
 					)}
 				</Box>
 
-				<Tarjeta id="titulo-tus-descargas" titulo="Tus descargas">
+				<Tarjeta id="titulo-tus-descargas" data-ayuda="descargas-lista" titulo="Tus descargas">
 				{errorLista && <Alert severity="error" action={<Button onClick={cargar}>Reintentar</Button>} sx={{ mb: 2 }}>{errorLista}</Alert>}
 				{!lista && !errorLista && Array.from({ length: 3 }).map((_, i) => <Skeleton key={i} height={40} />)}
 				{lista && lista.length === 0 && (

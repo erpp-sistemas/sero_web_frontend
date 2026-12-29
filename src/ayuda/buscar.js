@@ -14,7 +14,7 @@ const VACIAS = new Set(('como donde quien quienes cuando cuanto cuantos cuantas 
 
 // La raíz de una palabra: "asigno", "asignar", "asigné" y "asignación" son la misma.
 const APARTE = { dar: 'dar', doy: 'dar', da: 'dar', das: 'dar', darle: 'dar', darles: 'dar', ver: 'ver', veo: 'ver', verlo: 'ver', verlas: 'ver', verlos: 'ver', leer: 'leer', leo: 'leer', lee: 'leer', leerlo: 'leer' }
-const CAMBIAN = { muev: 'mov', tien: 'ten', teng: 'ten', deshag: 'deshac', deshic: 'deshac', equivoqu: 'equivoc', pong: 'pon', regres: 'volv', vuelv: 'volv' }
+const CAMBIAN = { muev: 'mov', tien: 'ten', teng: 'ten', deshag: 'deshac', deshic: 'deshac', equivoqu: 'equivoc', pong: 'pon', regres: 'volv', vuelv: 'volv', cierr: 'cerr' }
 const TERMINACIONES = ['amiento', 'imiento', 'acion', 'icion', 'iendo', 'ando', 'ado', 'ada', 'ido', 'ida', 'ar', 'er', 'ir', 'an', 'en', 'a', 'e', 'o', 'i']
 export const raiz = (palabra) => {
 	if (APARTE[palabra]) return APARTE[palabra]

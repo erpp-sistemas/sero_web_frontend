@@ -1,7 +1,9 @@
 // S21: reglas de la ayuda que no dibujan nada (las revisa tests/ayuda.test.mjs).
 
 const enRuta = (ruta, pathname) => pathname === ruta || pathname.startsWith(`${ruta}/`)
-export const moduloDe = (modulos, pathname, tiene) => modulos.find((m) => enRuta(m.ruta, pathname) && tiene(m.permiso)) ?? null
+// exacta: su ayuda es solo de esa pantalla (y de las de `tambien`): así /operacion no se queda con las demás de Operación.
+export const suya = (m, pathname) => (m.exacta ? pathname === m.ruta || (m.tambien ?? []).some((r) => enRuta(r, pathname)) : enRuta(m.ruta, pathname))
+export const moduloDe = (modulos, pathname, tiene) => modulos.find((m) => suya(m, pathname) && tiene(m.permiso)) ?? null
 
 // permiso: uno, o varios (basta con uno). Sin permiso, es para todos los que ven el módulo.
 export const alcanza = (permiso, tiene) => !permiso || [].concat(permiso).some(tiene)

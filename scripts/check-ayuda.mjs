@@ -12,14 +12,33 @@ import { archivosDe, huellaDe, leer, sinComentarios } from './ayuda/huella.mjs'
 const SRC = path.join(path.dirname(fileURLToPath(import.meta.url)), '..', 'src')
 const PUBLICO = path.join(SRC, '..', 'public', 'ayuda')
 // Dónde vive la pantalla de cada módulo. Al agregar un módulo a indice.js se agrega aquí.
-export const CODIGO = { asignacion: ['scenes/asignacion'], inicio: ['scenes/inicio'], gerente: ['scenes/tableros/gerente'], direccion: ['scenes/tableros/direccion'] }
+export const CODIGO = { asignacion: ['scenes/asignacion'], inicio: ['scenes/inicio'], gerente: ['scenes/tableros/gerente'], direccion: ['scenes/tableros/direccion'],
+	hoy: ['scenes/operacion/index.jsx', 'scenes/operacion/gestor.jsx', 'scenes/operacion/componentes/Indicadores.jsx', 'scenes/operacion/componentes/RequiereAtencion.jsx', 'scenes/operacion/componentes/TablaGestores.jsx', 'scenes/operacion/componentes/PanelAviso.jsx', 'scenes/operacion/componentes/PanelCasos.jsx', 'scenes/operacion/componentes/MapaHoy.jsx', 'scenes/operacion/componentes/hoy.js', 'scenes/operacion/componentes/RutaVisitas.jsx', 'scenes/operacion/componentes/LineaTiempo.jsx', 'scenes/operacion/componentes/FotosVisita.jsx', 'scenes/operacion/componentes/HistorialCambios.jsx', 'scenes/operacion/componentes/DialogoPendientes.jsx', 'scenes/operacion/componentes/filtrosVisitas.js'],
+	desempeno: ['scenes/operacion/desempeno.jsx', 'scenes/operacion/desempenoGestor.jsx', 'scenes/operacion/componentes/ContenidoDesempeno.jsx', 'scenes/operacion/componentes/PanelEsperas.jsx', 'scenes/operacion/componentes/PanelIncidencias.jsx', 'scenes/operacion/componentes/GraficaBarras.jsx', 'scenes/operacion/componentes/desempeno.js'],
+	completar: ['scenes/operacion/completar.jsx', 'scenes/operacion/componentes/porCompletar.js'],
+	fotos: ['scenes/operacion/fotos'], posiciones: ['scenes/operacion/posiciones'], descargas: ['scenes/operacion/descargas.jsx', 'scenes/operacion/componentes/SelectorCampos.jsx'],
+	pagos: ['scenes/pagos-validos-beta'], cuenta: ['scenes/cuenta-beta'],
+	asistencia: ['scenes/asistencia/index.jsx', 'scenes/asistencia/persona.jsx', 'scenes/asistencia/componentes'], 'mi-asistencia': ['scenes/asistencia/mia.jsx', 'scenes/asistencia/componentes/DiasPersona.jsx', 'scenes/asistencia/componentes/TablaDias.jsx', 'scenes/asistencia/componentes/PanelDia.jsx', 'scenes/asistencia/componentes/Correccion.jsx', 'scenes/asistencia/componentes/DialogoPedir.jsx', 'scenes/asistencia/componentes/IncidenciasDia.jsx'],
+	usuarios: ['scenes/usuarios'], roles: ['scenes/roles-permisos'], plazas: ['scenes/plazas-servicios'], menu: ['scenes/configuracion-menu'], avisos: ['scenes/configuracion-avisos'], 'mi-cuenta': ['scenes/mi-cuenta'],
+}
 // Lo que la pantalla toma de otra carpeta: de ahí valen los nombres de botones y los permisos, pero no las marcas.
-export const COMPARTIDO = { gerente: ['components/pagos'], direccion: ['components/pagos', 'scenes/tableros/gerente'] }
+export const COMPARTIDO = { gerente: ['components/pagos'], direccion: ['components/pagos', 'scenes/tableros/gerente'],
+	hoy: ['scenes/operacion/componentes/DialogoAjusteFoto.jsx', 'scenes/operacion/componentes/DialogoUbicacion.jsx', 'scenes/operacion/componentes/DialogoDeshacer.jsx', 'scenes/operacion/componentes/MotivoCambio.jsx', 'scenes/operacion/componentes/MapaPunto.jsx', 'scenes/operacion/componentes/ajustesFotos.js', 'scenes/operacion/componentes/utilidades.js', 'scenes/operacion/componentes/desempeno.js', 'scenes/operacion/componentes/VisorFotos.jsx'], completar: ['scenes/operacion/componentes/DialogoAjusteFoto.jsx', 'scenes/operacion/componentes/DialogoUbicacion.jsx', 'scenes/operacion/componentes/DialogoDeshacer.jsx', 'scenes/operacion/componentes/MotivoCambio.jsx', 'scenes/operacion/componentes/MapaPunto.jsx', 'scenes/operacion/componentes/ajustesFotos.js', 'scenes/operacion/componentes/utilidades.js'], fotos: ['scenes/operacion/componentes/DialogoAjusteFoto.jsx', 'scenes/operacion/componentes/DialogoUbicacion.jsx', 'scenes/operacion/componentes/DialogoDeshacer.jsx', 'scenes/operacion/componentes/MotivoCambio.jsx', 'scenes/operacion/componentes/MapaPunto.jsx', 'scenes/operacion/componentes/ajustesFotos.js', 'scenes/operacion/componentes/utilidades.js', 'scenes/operacion/componentes/FotosVisita.jsx', 'scenes/operacion/componentes/HistorialCambios.jsx'],
+	desempeno: ['components/pagos'], posiciones: ['components/mapa'], pagos: ['components/pagos', 'scenes/operacion/componentes'], cuenta: ['scenes/operacion', 'scenes/pagos-validos-beta'],
+}
 // Permisos que decide el servidor y la pantalla no pregunta por su nombre.
-const DEL_SERVIDOR = { direccion: ['tablero_comision.read'] }
+const FOTOS = ['operacion_fotos.create', 'operacion_fotos.update', 'operacion_fotos.deactivate']
+const DEL_SERVIDOR = {
+	direccion: ['tablero_comision.read'],
+	hoy: [...FOTOS, 'operacion_ubicacion.create'],
+	pagos: [...FOTOS, 'pagos_validos_beta.update', 'pagos_validos_fachada.create', 'operacion_ubicacion.create', 'predio_posicion.update'],
+	cuenta: ['cuenta_beta.export', 'predio_posicion.read', 'operacion_fotos.read', 'operacion_fotos.update', 'cuenta_observaciones.read'],
+	asistencia: ['asistencia_correccion.approve'],
+	plazas: ['rol.superadmin', 'plazas.deactivate', 'servicios.update', 'procesos.update'], // la comisión y la checada las guarda el servidor solo a Superadmin
+}
 export const carpetasDe = (modulo) => [...(CODIGO[modulo] ?? []), ...(COMPARTIDO[modulo] ?? [])]
 // Botones cuyo texto se arma al vuelo (llevan un número): el nombre que usa la ayuda y lo que debe seguir en el código.
-export const ARMADOS = { asignacion: { 'Asignar…': ["asignar: 'Asignar'", '`${verbo} ${cuentas(n)}`'] } }
+export const ARMADOS = { asignacion: { 'Asignar…': ["asignar: 'Asignar'", '`${verbo} ${cuentas(n)}`'] }, asistencia: { 'Por aprobar': ['Por aprobar'] } }
 
 const PROHIBIDAS = /\b(base de datos|json|endpoint|backend|frontend|api|sql|token|cach[eé]|servidor|payload|query|script|id_\w+|\w+_\w+|null|undefined|deploy|lote|beta)\b/i
 // “beta” es técnica, salvo en el nombre con que una pantalla sale en el menú.
@@ -32,7 +51,8 @@ const lista = (x) => (x ? [].concat(x) : [])
 // codigo: el texto de la pantalla (sin comentarios). app: el de App.jsx. imagenes: los archivos que hay publicados del módulo.
 // Devuelve lo que está mal, en frases.
 export const revisarModulo = (m, c, codigo, app, armados = {}, imagenes = [], compartido = '') => {
-	const escrito = `${codigo}\n${compartido}`
+	// El texto de un botón puede ir en su propio renglón: se quita el espacio pegado a las etiquetas.
+	const escrito = `${codigo}\n${compartido}`.replace(/>\s+/g, '>').replace(/\s+</g, '<')
 	const mal = []
 	const falta = (si, que) => { if (!si) mal.push(que) }
 	const textos = []

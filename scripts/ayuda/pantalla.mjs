@@ -38,7 +38,8 @@ export const hallar = async (page, que, donde) => {
 }
 
 export const quieta = async (page) => {
-	await page.waitForFunction(() => !document.querySelector('.MuiSkeleton-root, [role="progressbar"]') && document.fonts.status === 'loaded', { timeout: ESPERA })
+	// Una barra con porcentaje es parte de la pantalla (p. ej. el avance de la captura); solo se esperan las de "cargando".
+	await page.waitForFunction(() => !document.querySelector('.MuiSkeleton-root, [role="progressbar"]:not([aria-valuenow])') && document.fonts.status === 'loaded', { timeout: ESPERA })
 	await new Promise((r) => setTimeout(r, 500))
 }
 
@@ -68,8 +69,8 @@ const elegir = async (page, elemento, opcion, donde) => {
 // El mapa real pide sus calles a un servicio externo, con una llave que aquí no hay: donde sale el aviso se dibuja un plano inventado,
 // con los círculos que diga la toma. Calles y manzanas no son de ningún lugar.
 const PAPEL = { claro: { fondo: '#EDEFF1', calle: '#FFFFFF', verde: '#DCE9D8', borde: '#FFFFFF' }, oscuro: { fondo: '#1F2328', calle: '#343A42', verde: '#22301F', borde: '#15181C' } }
-const dibujarPlano = async (page, puntos, modo, donde) => {
-	const aviso = await hallar(page, { texto: 'Mapa no disponible' }, donde)
+const dibujarPlano = async (page, puntos, modo, donde, texto = 'Mapa no disponible') => {
+	const aviso = await hallar(page, { texto }, donde)
 	await aviso.evaluate((el, datos) => {
 		const caja = el.closest('[role="status"]')
 		const { puntos, papel } = datos
@@ -81,7 +82,7 @@ const dibujarPlano = async (page, puntos, modo, donde) => {
 			...[0.1, 0.22, 0.34, 0.51, 0.66, 0.79, 0.93].map((x, i) => calle(`M${ancho * x} 0 L${ancho * (x + (i % 3 ? 0.03 : -0.02))} ${alto}`, i === 3 ? 9 : 4)),
 		].join('')
 		const circulos = puntos.map((p) => {
-			const [x, y, r] = [(ancho * p.x) / 100, (alto * p.y) / 100, 10 + Math.sqrt(p.n)]
+			const [x, y, r] = [(ancho * p.x) / 100, (alto * p.y) / 100, 10 + (Math.sqrt(p.n) || 2)]
 			return `<circle cx="${x}" cy="${y}" r="${r}" fill="${p.relleno}" fill-opacity="0.9" stroke="${papel.borde}" stroke-width="1.5"/><text x="${x}" y="${y + 4}" text-anchor="middle" font-size="11" font-weight="600" fill="${p.tinta}">${p.n}</text>`
 		}).join('')
 		caja.setAttribute('data-plano', '')
@@ -91,9 +92,32 @@ const dibujarPlano = async (page, puntos, modo, donde) => {
 	}, { puntos, papel: PAPEL[modo] })
 }
 
+// Elige "archivos" en un campo oculto: son dibujos hechos aquí mismo, con los nombres de la toma.
+const elegirArchivos = async (page, selector, nombres, donde) => {
+	await page.waitForSelector(selector, { timeout: ESPERA }).catch(() => { throw new Error(`${donde}: no encontré el campo de archivos ${selector}`) })
+	await page.$eval(selector, async (input, lista) => {
+		const dibujar = async (nombre, i) => {
+			const c = document.createElement('canvas')
+			c.width = 320; c.height = 240
+			const x = c.getContext('2d')
+			const esFachada = /\sF\b|^foto/i.test(nombre)
+			x.fillStyle = esFachada ? '#CBDCE8' : '#7A5A48'; x.fillRect(0, 0, 320, 240)
+			x.fillStyle = esFachada ? ['#E7C9A0', '#C7D7B5', '#D9C2D6'][i % 3] : '#FFFFFF'; x.fillRect(esFachada ? 60 : 100, esFachada ? 90 : 42, esFachada ? 200 : 120, esFachada ? 110 : 156)
+			x.fillStyle = '#5B4636'; if (esFachada) x.fillRect(140, 130, 40, 70); else for (let y = 64; y < 180; y += 16) x.fillRect(114, y, 92, 6)
+			const blob = await new Promise((r) => c.toBlob(r, 'image/jpeg', 0.8))
+			return new File([blob], nombre, { type: 'image/jpeg', lastModified: 0 })
+		}
+		const dt = new DataTransfer()
+		for (const [i, nombre] of lista.entries()) dt.items.add(await dibujar(nombre, i))
+		input.files = dt.files
+		input.dispatchEvent(new Event('change', { bubbles: true }))
+	}, nombres)
+}
+
 export const hacer = async (page, paso, donde, modo) => {
 	await quieta(page)
-	if (paso.plano) await dibujarPlano(page, paso.plano, modo, donde)
+	if (paso.archivos) await elegirArchivos(page, paso.archivos, paso.nombres, donde)
+	else if (paso.plano) await dibujarPlano(page, paso.plano, modo, donde, paso.aviso)
 	else if (paso.clic) await (await hallar(page, paso.clic, donde)).click()
 	else if (paso.escribir) await escribir(await hallar(page, paso.escribir, donde), paso.texto)
 	else if (paso.elegir) await elegir(page, await hallar(page, paso.elegir, donde), paso.opcion, donde)

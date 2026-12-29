@@ -142,7 +142,7 @@ const TipoCuenta = ({ idUsuario, cuenta, puedeCambiar, onGuardado }) => {
 	}
 
 	return (
-		<Box component="section" aria-labelledby="asistencia-titulo" sx={{ ...estiloTarjeta, p: RELLENO, mt: 2 }}>
+		<Box component="section" aria-labelledby="asistencia-titulo" data-ayuda="usuarios-asistencia" sx={{ ...estiloTarjeta, p: RELLENO, mt: 2 }}>
 			<Typography id="asistencia-titulo" component="h2" sx={{ fontSize: letra.subtitulo, fontWeight: 500, color: colores.tinta }}>Asistencia</Typography>
 			<Typography sx={{ fontSize: letra.apoyo, color: colores.texto2, mb: 1.5 }}>Decide si sale en Asistencia y si se le marcan faltas. No cambia su acceso ni sus permisos.</Typography>
 

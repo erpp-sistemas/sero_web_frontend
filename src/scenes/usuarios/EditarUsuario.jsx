@@ -683,12 +683,12 @@ const EditarUsuario = ({ idFijo, enPanel = false, salida, onPendientes, onGuarda
 			original.activo ? (
 				// Raro y delicado: con letra, sin relleno. La cuenta propia no se puede desactivar: no se ofrece.
 				original.id_usuario === misPermisos.idUsuario ? null : (
-					<Button variant="text" onClick={() => setDialogo('desactivar')} sx={{ color: colores.error, fontWeight: 400, ...focoVisible }}>
+					<Button variant="text" data-ayuda="usuarios-activar" onClick={() => setDialogo('desactivar')} sx={{ color: colores.error, fontWeight: 400, ...focoVisible }}>
 						Desactivar cuenta…
 					</Button>
 				)
 			) : (
-				<Button variant="outlined" onClick={() => setDialogo('activar')} disabled={guardando} sx={focoVisible}>
+				<Button variant="outlined" data-ayuda="usuarios-activar" onClick={() => setDialogo('activar')} disabled={guardando} sx={focoVisible}>
 					Activar
 				</Button>
 			)
@@ -1139,7 +1139,7 @@ const EditarUsuario = ({ idFijo, enPanel = false, salida, onPendientes, onGuarda
 						<Button variant="outlined" onClick={enPanel ? onCancelar : () => navigate('/usuarios')} disabled={guardando} sx={focoVisible}>
 							Cancelar
 						</Button>
-						<Button type="submit" variant="contained" aria-disabled={guardando} sx={{ minWidth: 140, ...focoVisible, '&[aria-disabled="true"]': { opacity: 0.75, cursor: 'progress' } }}>
+						<Button type="submit" variant="contained" data-ayuda="usuarios-guardar" aria-disabled={guardando} sx={{ minWidth: 140, ...focoVisible, '&[aria-disabled="true"]': { opacity: 0.75, cursor: 'progress' } }}>
 							{guardando ? (
 								<>
 									<CircularProgress size={16} thickness={5} sx={{ color: colores.sobreAccion, mr: 1 }} />

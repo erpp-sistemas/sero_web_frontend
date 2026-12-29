@@ -310,7 +310,7 @@ const RolesPermisos = () => {
 			// Revisión UX 2026-12 (#4): la lista de roles al lado solo desde 1200 px; antes, un selector arriba y la matriz a todo lo ancho.
 			<Box sx={{ display: 'grid', gridTemplateColumns: { xs: 'minmax(0, 1fr)', lg: '260px minmax(0, 1fr)' }, gap: 2, alignItems: 'start' }}>
 				{/* Lista de roles (en pantallas angostas, un selector) */}
-				<Box sx={{ ...estiloTarjeta, display: { xs: 'none', lg: 'block' }, overflow: 'hidden' }}>
+				<Box data-ayuda="roles-lista" sx={{ ...estiloTarjeta, display: { xs: 'none', lg: 'block' }, overflow: 'hidden' }}>
 					<Typography sx={{ fontSize: letra.nota, fontWeight: 500, color: colores.texto3, px: 2, py: 1, bgcolor: colores.banda, borderBottom: `1px solid ${colores.linea}` }}>
 						Roles
 					</Typography>
@@ -320,7 +320,7 @@ const RolesPermisos = () => {
 						))}
 					</Box>
 				</Box>
-				<Box sx={{ display: { xs: 'block', lg: 'none' }, maxWidth: 420 }}>
+				<Box data-ayuda="roles-lista" sx={{ display: { xs: 'block', lg: 'none' }, maxWidth: 420 }}>
 					<Typography component="label" htmlFor="rol-movil" sx={{ display: 'block', fontSize: letra.cuerpo, color: colores.tinta, mb: 0.75 }}>
 						Rol
 					</Typography>
@@ -340,6 +340,7 @@ const RolesPermisos = () => {
 					) : (
 						<Tarjeta
 							id="rol-elegido"
+							data-ayuda="roles-permisos"
 							titulo={rol.nombre}
 							descripcion={rol.es_personalizado
 								? `Rol personalizado sobre ${rol.rol_base}: cambia solo los permisos web; para reportes y la app sigue siendo ${rol.rol_base}.`
@@ -394,7 +395,7 @@ const RolesPermisos = () => {
 							/>
 
 							{editable && (
-								<Box sx={{ position: 'sticky', bottom: 0, mt: 2, mx: ORILLA, mb: ORILLA, px: RELLENO, py: 1.5, bgcolor: colores.tarjeta, borderBottomLeftRadius: esquinas.tarjeta, borderBottomRightRadius: esquinas.tarjeta, borderTop: `1px solid ${colores.linea}`, display: 'flex', gap: 1, alignItems: 'center', justifyContent: 'flex-end', flexWrap: 'wrap', zIndex: 3 }}>
+								<Box data-ayuda="roles-guardar" sx={{ position: 'sticky', bottom: 0, mt: 2, mx: ORILLA, mb: ORILLA, px: RELLENO, py: 1.5, bgcolor: colores.tarjeta, borderBottomLeftRadius: esquinas.tarjeta, borderBottomRightRadius: esquinas.tarjeta, borderTop: `1px solid ${colores.linea}`, display: 'flex', gap: 1, alignItems: 'center', justifyContent: 'flex-end', flexWrap: 'wrap', zIndex: 3 }}>
 									<Typography role="status" sx={{ fontSize: letra.cuerpo, color: colores.texto2, mr: 'auto' }}>
 										{hayCambios ? `${agregados.length} por agregar y ${quitados.length} por quitar` : 'Sin cambios'}
 									</Typography>
@@ -422,7 +423,7 @@ const RolesPermisos = () => {
 					descripcion="Qué puede ver y hacer cada rol en la web. Los cambios aplican a todas las personas con ese rol, salvo sus excepciones."
 					acciones={
 						puedeLeer && puedeCrear && !carga.cargando && !carga.error ? (
-							<Button variant="outlined" startIcon={<AddIcon />} onClick={() => setDialogo('nuevo')} sx={focoVisible}>
+							<Button variant="outlined" data-ayuda="roles-nuevo" startIcon={<AddIcon />} onClick={() => setDialogo('nuevo')} sx={focoVisible}>
 								Nuevo rol
 							</Button>
 						) : null

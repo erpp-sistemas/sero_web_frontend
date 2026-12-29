@@ -57,18 +57,18 @@ const MiCuenta = () => {
 	return (
 		<TemaSero>
 			<Box sx={{ ...estiloPagina, maxWidth: 1040 }}>
-				<EncabezadoPagina titulo="Mi cuenta" descripcion="Tus datos, cómo quieres ver SERO y lo que has hecho." />
+				<Box data-ayuda="mi-cuenta-titulo"><EncabezadoPagina titulo="Mi cuenta" descripcion="Tus datos, cómo quieres ver SERO y lo que has hecho." /></Box>
 				{cargando ? <Skeleton variant="rounded" height={240} aria-label="Cargando" /> : !puede('mi_cuenta', 'read')
 					? <EstadoPantalla icono={LockOutlinedIcon} titulo="No tienes permiso para esta pantalla" descripcion="Pídele a un administrador el permiso de Mi cuenta." />
 					: (
 						<Box sx={{ display: 'grid', gap: 3, gridTemplateColumns: { xs: 'minmax(0, 1fr)', md: '240px minmax(0, 1fr)' }, alignItems: 'start' }}>
-							<Box component="nav" aria-label="Secciones de Mi cuenta" sx={{ ...estiloTarjeta, p: 1, display: { xs: ver ? 'none' : 'block', md: 'block' }, position: { md: 'sticky' }, top: { md: 16 } }}>
+							<Box component="nav" aria-label="Secciones de Mi cuenta" data-ayuda="mi-cuenta-secciones" sx={{ ...estiloTarjeta, p: 1, display: { xs: ver ? 'none' : 'block', md: 'block' }, position: { md: 'sticky' }, top: { md: 16 } }}>
 								<Box component="ul" sx={{ listStyle: 'none', m: 0, p: 0, display: 'grid', gap: 0.5 }}>
 									{secciones.map((s) => <Opcion key={s.clave} a={`?ver=${s.clave}`} {...s} activa={s.clave === clave} />)}
 									{puede('mi_asistencia', 'read') && <Opcion a="/mi-asistencia" nombre="Mi asistencia" nota="Tus entradas y salidas" Icono={EventAvailableOutlinedIcon} />}
 								</Box>
 							</Box>
-							<Box sx={{ display: { xs: ver ? 'grid' : 'none', md: 'grid' }, gap: 2, gridTemplateColumns: 'minmax(0, 1fr)', minWidth: 0 }}>
+							<Box data-ayuda="mi-cuenta-contenido" sx={{ display: { xs: ver ? 'grid' : 'none', md: 'grid' }, gap: 2, gridTemplateColumns: 'minmax(0, 1fr)', minWidth: 0 }}>
 								<Link component={RouterLink} to="/mi-cuenta" sx={{ display: { md: 'none' }, justifySelf: 'start', py: 0.5 }}>‹ Todas las secciones</Link>
 								<Vista key={clave} />
 							</Box>

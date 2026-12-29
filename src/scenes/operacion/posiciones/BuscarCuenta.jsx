@@ -175,7 +175,7 @@ const BuscarCuenta = ({ contexto, motivos, puedeCorregir, onCambio, cuentaFija }
 	}
 
 	const formulario = !cuentaFija && (
-		<Box component="form" onSubmit={buscar} sx={{ ...estiloTarjeta, p: RELLENO, display: 'flex', gap: 1.5, alignItems: 'flex-end', mb: 2, flexWrap: 'wrap' }}>
+		<Box component="form" data-ayuda="posiciones-buscar" onSubmit={buscar} sx={{ ...estiloTarjeta, p: RELLENO, display: 'flex', gap: 1.5, alignItems: 'flex-end', mb: 2, flexWrap: 'wrap' }}>
 			<Campo id="buscar-cuenta" etiqueta="Cuenta" sx={{ width: 260 }}>
 				<TextField id="buscar-cuenta" size="small" fullWidth value={texto} onChange={(e) => setTexto(e.target.value)} placeholder="Ej. 101-1-100800" inputProps={{ style: mono, maxLength: 50 }} />
 			</Campo>

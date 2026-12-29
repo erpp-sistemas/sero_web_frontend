@@ -12,7 +12,7 @@ import PanelAyuda from './PanelAyuda'
 import Recorrido from './Recorrido'
 import { anotarContestado, anotarOfrecido, guardarAyuda, leerAyuda, sePuedeOfrecer } from './estado'
 import { MODULOS, frasesDe } from './indice'
-import { NOVEDADES, claveNoAplica, hoyEnMexico, vigente } from './novedades'
+import { NOVEDADES, claveNoAplica, hoyEnMexico, retirada } from './novedades'
 import { EVENTO_AYUDA } from './pedir'
 import { algoAbierto, cargando, enPantalla } from './pantalla'
 import { MINIMO, alcanza, falta, moduloDe, pasosDe } from './reglas'
@@ -89,9 +89,9 @@ const AyudaDe = ({ modulo, tiene, idUsuario, pedido, alTomar }) => {
 		setOferta(0)
 		setRecorrido(null)
 		anotarContestado(idUsuario, modulo.modulo)
-		// S21-c: si es la primera vez que contesta el recorrido, las novedades de ahora no son para él (antes de guardar el recorrido,
+		// S21-c: si es la primera vez que contesta el recorrido, las novedades publicadas (aun las que todavía no salen) no son para él (antes de guardar el recorrido,
 		// para que no alcancen a salirle). Si algo falla, se vuelve a ofrecer otro día.
-		const deAhora = NOVEDADES.filter((n) => n.modulo === modulo.modulo && vigente(n, hoyEnMexico()))
+		const deAhora = NOVEDADES.filter((n) => n.modulo === modulo.modulo && !retirada(n, hoyEnMexico()))
 		leerAyuda(idUsuario).then(async (visto) => {
 			if (!visto.visto[`recorrido:${modulo.modulo}`]) for (const n of deAhora) await guardarAyuda(idUsuario, claveNoAplica(n), { estado: 'leida' })
 			await guardarAyuda(idUsuario, `recorrido:${modulo.modulo}`, { version: modulo.version, estado })
@@ -104,16 +104,18 @@ const AyudaDe = ({ modulo, tiene, idUsuario, pedido, alTomar }) => {
 		if (pasos.length) setRecorrido({ pasos })
 	}
 	// Desde el panel. Si aquí no están todos los controles (otra pestaña del módulo), regresa a su inicio y espera a que cargue.
+	// En una pantalla de detalle (una cuenta, un gestor) que sí tiene recorrido se queda ahí, para no perder lo que está viendo.
 	const volverAVer = () => {
 		const suyos = contenido.recorrido.filter((p) => alcanza(p.permiso, tiene)).length
-		if (pasosDe(contenido.recorrido, tiene, enPantalla).length < suyos && (pathname !== modulo.ruta || search)) navegar(modulo.ruta)
+		const aqui = pasosDe(contenido.recorrido, tiene, enPantalla).length
+		if (aqui < suyos && (pathname === modulo.ruta ? search : !aqui)) navegar(modulo.ruta)
 		const limite = Date.now() + ESPERA_MS
 		const intentar = () => {
 			if (!vivo.current) return
 			const pasos = cargando() ? [] : pasosDe(contenido.recorrido, tiene, enPantalla)
 			if (pasos.length) setRecorrido({ pasos })
 			else if (Date.now() < limite) setTimeout(intentar, 200)
-			else setAviso('El recorrido necesita que la pantalla termine de cargar. Intenta de nuevo en un momento.')
+			else setAviso('El recorrido señala lo que hay en pantalla. Cuando veas la información (calculada o con una cuenta abierta), inténtalo de nuevo.')
 		}
 		setTimeout(intentar, 100)
 	}

@@ -366,7 +366,7 @@ const ListaPosiciones = ({ tipo, contexto, motivos, puedeCorregir, puedeExportar
 					)}
 				</Alert>
 			)}
-			{enTarjeta ? <Tarjeta aria-label="Cuentas">{barra}{tabla}</Tarjeta> : tabla}
+			<Box data-ayuda="posiciones-lista">{enTarjeta ? <Tarjeta aria-label="Cuentas">{barra}{tabla}</Tarjeta> : tabla}</Box>
 			<DialogoSugerencias
 				filas={dialogo}
 				contexto={contexto}

@@ -373,7 +373,7 @@ const Usuarios = () => {
 				</Button>
 			)}
 			{misPermisos.tiene('usuarios.create') && (
-				<Button variant="contained" startIcon={<PersonAddAlt1OutlinedIcon />} onClick={() => navigate('/usuarios/nuevo')} sx={focoVisible}>
+				<Button variant="contained" data-ayuda="usuarios-nuevo" startIcon={<PersonAddAlt1OutlinedIcon />} onClick={() => navigate('/usuarios/nuevo')} sx={focoVisible}>
 					Nuevo usuario
 				</Button>
 			)}
@@ -415,7 +415,7 @@ const Usuarios = () => {
 			)}
 			<Tarjeta aria-label="Lista de usuarios">
 				{/* Filtros */}
-				<Box sx={{ display: 'flex', flexWrap: 'wrap', columnGap: 1.5, rowGap: 1, alignItems: 'center', mb: 2 }}>
+				<Box data-ayuda="usuarios-filtros" sx={{ display: 'flex', flexWrap: 'wrap', columnGap: 1.5, rowGap: 1, alignItems: 'center', mb: 2 }}>
 					<OutlinedInput
 						value={buscarTexto}
 						onChange={(e) => setBuscarTexto(e.target.value)}
@@ -529,7 +529,7 @@ const Usuarios = () => {
 								<Button size="small" onClick={() => setSeleccion(new Set())} sx={focoVisible}>Quitar selección</Button>
 							</Box>
 						)}
-						<TableContainer sx={{ ...tablaEnTarjeta, maxHeight: { xs: 'none', md: 'max(420px, calc(100vh - 372px - var(--sero-nav-config, 0px)))' } }}>
+						<TableContainer data-ayuda="usuarios-lista" sx={{ ...tablaEnTarjeta, maxHeight: { xs: 'none', md: 'max(420px, calc(100vh - 372px - var(--sero-nav-config, 0px)))' } }}>
 							<Table stickyHeader size={compacta ? 'small' : 'medium'} aria-label="Usuarios" aria-busy={datos.cargando} sx={{ tableLayout: 'fixed', width: '100%' }}>
 								<TableHead>
 									<TableRow>

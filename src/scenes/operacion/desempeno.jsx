@@ -218,7 +218,7 @@ const Desempeno = () => {
 	)
 
 	const filtros = (
-		<Tarjeta sx={{ mb: 2, py: { xs: 1.5, md: 1.75 } }}>
+		<Tarjeta data-ayuda="desempeno-periodo" sx={{ mb: 2, py: { xs: 1.5, md: 1.75 } }}>
 			<Box role="group" aria-label="Periodo" sx={{ display: 'flex', flexWrap: 'wrap', gap: 1, alignItems: 'center' }}>
 				{accesos.map((a) => (
 					<Pill key={a.clave} activo={atajo === a.clave && !rango.abierto} texto={a.texto} onClick={() => { setRango({ abierto: false, desde: a.desde, hasta: a.hasta, error: '' }); elegir(a.desde, a.hasta) }} />

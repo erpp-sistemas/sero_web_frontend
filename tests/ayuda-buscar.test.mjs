@@ -8,7 +8,7 @@ import direccion from '../src/ayuda/contenido/direccion.js'
 import gerente from '../src/ayuda/contenido/gerente.js'
 import inicio from '../src/ayuda/contenido/inicio.js'
 import { MODULOS } from '../src/ayuda/indice.js'
-import { DIAS, NOVEDADES, hoyEnMexico, novedadesDe, vigente } from '../src/ayuda/novedades.js'
+import { DIAS, NOVEDADES, hoyEnMexico, novedadesDe, retirada, vigente } from '../src/ayuda/novedades.js'
 import { tareasDe } from '../src/ayuda/reglas.js'
 import { revisarNovedades } from '../scripts/check-ayuda.mjs'
 
@@ -136,7 +136,10 @@ test('Novedades: leída deja de sumar y a los 14 días se retira', () => {
 	assert.equal(salen({ hoy: '2027-01-08' }).length, 1)
 	assert.deepEqual(salen({ hoy: '2027-01-09' }), [])
 	assert.equal(DIAS, 14)
-	assert.equal(vigente({ fecha: '2026-12-26' }, '2026-12-25'), true, 'publicada con la fecha de mañana')
+	assert.equal(vigente({ fecha: '2026-12-26' }, '2026-12-25'), false, 'con fecha futura todavía no sale')
+	assert.equal(vigente({ fecha: '2026-12-26' }, '2026-12-26'), true, 'sale el día de su fecha')
+	assert.deepEqual(salen({ hoy: '2026-12-25' }), [])
+	assert.equal(retirada({ fecha: '2026-12-26' }, '2026-12-25'), false, 'aún no sale, pero ya está publicada')
 })
 test('"hoy" es el de México, no el del reloj en UTC', () => {
 	assert.equal(hoyEnMexico(new Date('2026-12-27T03:00:00Z')), '2026-12-26')
@@ -151,8 +154,8 @@ test('S21-d, Novedades cuando la ayuda sale junto con ellas', () => {
 	assert.equal(una('entrada', 'inicio', 'inicio_beta.read', []), 1, 'es a donde entra')
 	assert.equal(una('entrada', 'inicio', 'tablero_gerente.read', []), 0, 'sin permiso')
 })
-test('las novedades publicadas están bien escritas', () => {
-	const tareas = Object.fromEntries(Object.entries(CONTENIDOS).map(([m, c]) => [m, c.tareas.map((t) => t.clave)]))
+test('las novedades publicadas están bien escritas', async () => {
+	const tareas = Object.fromEntries(await Promise.all(MODULOS.map(async (m) => [m.modulo, (await m.cargar()).default.tareas.map((t) => t.clave)])))
 	assert.deepEqual(revisarNovedades(NOVEDADES, tareas), [])
 	assert.ok(revisarNovedades([{ ...nueva[0], antes: 'siempre' }], tareas).some((x) => /antes/.test(x)))
 	const mal = revisarNovedades([{ clave: 'Mala', modulo: 'x', fecha: 'mañana', titulo: 'El endpoint', texto: 'a'.repeat(121), tarea: 'no' }, nueva[0], nueva[0]], tareas)

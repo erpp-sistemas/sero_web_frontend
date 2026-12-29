@@ -336,7 +336,7 @@ const CargaPosiciones = ({ contexto, motivos, puedeCargar, puedeCorregir, puedeE
 			)}
 
 			{puedeCargar && (
-				<Box sx={{ display: 'grid', gridTemplateColumns: { xs: '1fr', md: puedeExportar ? 'minmax(0, 1fr) minmax(0, 1.3fr)' : '1fr' }, gap: 2, mb: 2 }}>
+				<Box data-ayuda="posiciones-archivo" sx={{ display: 'grid', gridTemplateColumns: { xs: '1fr', md: puedeExportar ? 'minmax(0, 1fr) minmax(0, 1.3fr)' : '1fr' }, gap: 2, mb: 2 }}>
 					{/* Revisión UX 2026-12 (#6): sin permiso de descargar no se muestra la sección de la plantilla. */}
 					{puedeExportar && (
 					<Box component="section" aria-labelledby="titulo-plantilla" sx={{ ...estiloTarjeta, p: RELLENO }}>

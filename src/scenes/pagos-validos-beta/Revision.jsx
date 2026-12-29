@@ -448,7 +448,7 @@ const Revision = ({ filtros, fila, focos, focoLista, fotoInicial, posicion, onAn
 	}
 
 	return (
-		<Box>
+		<Box data-ayuda="pagos-revision">
 			{/* Navegación: volver conserva la lista; anterior/siguiente recorre el foco actual. */}
 			<Box sx={{ display: 'flex', alignItems: 'center', gap: 1, flexWrap: 'wrap', mb: 2 }}>
 				<Button startIcon={<ChevronLeftIcon />} onClick={onVolver} sx={{ ml: -1 }}>Volver a la lista</Button>

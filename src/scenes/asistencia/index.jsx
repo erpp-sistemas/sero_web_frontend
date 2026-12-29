@@ -132,7 +132,7 @@ const Asistencia = () => {
 					</>
 				)}
 			</Box>
-			<Tarjeta id="personas" titulo="Personas" descripcion={`Abre a una persona para ver sus días y pedir correcciones.${d?.checar.texto ? ` ${d.checar.texto}` : ''}`}>
+			<Tarjeta id="personas" data-ayuda="asistencia-personas" titulo="Personas" descripcion={`Abre a una persona para ver sus días y pedir correcciones.${d?.checar.texto ? ` ${d.checar.texto}` : ''}`}>
 				<Box sx={{ display: 'flex', flexWrap: 'wrap', gap: 1, mb: 1.5 }}>
 					<OutlinedInput type="search" value={buscar} onChange={(e) => setBuscar(e.target.value)} placeholder="Buscar persona" inputProps={{ 'aria-label': 'Buscar persona' }} sx={{ ...estiloInput, width: { xs: '100%', sm: 220 } }} />
 					{filtro('plaza', 'Plaza', f.plaza, iguales(unicos((d?.personas ?? []).flatMap((p) => p.plazas))), 'Todas las plazas')}
@@ -186,11 +186,11 @@ const Asistencia = () => {
 					: errorPermisos ? <EstadoPantalla icono={ErrorOutlineIcon} titulo="No se pudieron revisar tus permisos" accion={<Button variant="outlined" onClick={recargar}>Reintentar</Button>} />
 						: !puedeVer ? <EstadoPantalla icono={LockOutlinedIcon} titulo="No tienes permiso para esta pantalla" descripcion="Pide a un administrador el permiso de Asistencia (beta)." /> : (
 							<>
-								<Box sx={{ overflowX: 'auto', mb: 2, '& > div': { width: 'max-content' } }}><SelectorVista vistas={vistas} actual={vista} /></Box>
+								<Box data-ayuda="asistencia-vistas" sx={{ overflowX: 'auto', mb: 2, '& > div': { width: 'max-content' } }}><SelectorVista vistas={vistas} actual={vista} /></Box>
 								{avisos?.por_decidir > 0 && vista !== 'aprobar' && <Alert severity="info" sx={{ mb: 2 }} action={<Button color="inherit" size="small" onClick={() => cambiar({ vista: 'aprobar' })}>Ver</Button>}>{avisos.por_decidir === 1 ? 'Te toca decidir 1 corrección.' : `Te toca decidir ${avisos.por_decidir} correcciones.`}</Alert>}
 								{avisos?.nadie_puede > 0 && <Alert severity="warning" sx={{ mb: 2 }}>{avisos.nadie_puede === 1 ? 'Hay 1 corrección que nadie más puede aprobar' : `Hay ${avisos.nadie_puede} correcciones que nadie más puede aprobar`}: captura el jefe de esas personas en Usuarios o da el rol Recursos Humanos a otra persona.</Alert>}
 								{d?.sin_rh && <Typography sx={{ fontSize: letra.apoyo, color: colores.texto2, mb: 2 }}>Nadie tiene el rol Recursos Humanos: las correcciones sin jefe llegan a Superadmin.</Typography>}
-								{['personas', 'incidencias', 'reporte'].includes(vista) && <Box sx={{ mb: 2 }}><Periodo {...periodo} onCambiar={cambiar} /></Box>}
+								{['personas', 'incidencias', 'reporte'].includes(vista) && <Box data-ayuda="asistencia-periodo" sx={{ mb: 2 }}><Periodo {...periodo} onCambiar={cambiar} /></Box>}
 								{vista === 'personas' && personas}
 								{vista === 'incidencias' && <Incidencias periodo={periodo} busqueda={busqueda} onCambiar={cambiar} onCorreccion={cargar} />}
 								{vista === 'aprobar' && <PorAprobar onCambio={cargar} />}

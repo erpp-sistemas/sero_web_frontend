@@ -59,7 +59,7 @@ const Cifras = ({ d, hasta, onCompletar }) => {
 	const i = d.indicadores
 	const cerradas = i.completas + i.incompletas
 	return (
-		<Box component="section" aria-label="Indicadores del periodo" sx={{ display: 'grid', gridTemplateColumns: { xs: '1fr', sm: '1fr 1fr', lg: 'repeat(4, minmax(0, 1fr))' }, gap: 2, mb: 2 }}>
+		<Box component="section" aria-label="Indicadores del periodo" data-ayuda="desempeno-cifras" sx={{ display: 'grid', gridTemplateColumns: { xs: '1fr', sm: '1fr 1fr', lg: 'repeat(4, minmax(0, 1fr))' }, gap: 2, mb: 2 }}>
 			<Cifra valor={numero(i.gestiones)} etiqueta={i.gestiones === 1 ? 'Visita' : 'Visitas'} detalle={comparacionAnterior(i.gestiones, i.gestiones_anterior)} />
 			<Cifra valor={numero(i.gestores_activos)} etiqueta={i.gestores_activos === 1 ? 'Gestor trabajó' : 'Gestores trabajaron'} detalle={diasConVisitasEnFrase(i)} />
 			<Cifra
@@ -93,6 +93,7 @@ const ConQuienHablar = ({ gestores, onPersona, onCasos }) => {
 	return (
 		<Tarjeta
 			id="titulo-hablar"
+			data-ayuda="desempeno-hablar"
 			titulo="¿Con quién hay que hablar?"
 			descripcion={lista.length ? 'Quien tiene muchas visitas a las que les falta una foto o la ubicación, o no checó varios días que le tocaba.' : undefined}
 			sx={{ mb: 2 }}
@@ -230,7 +231,7 @@ const TablaDesempeno = ({ d, pagos, pagosDe, incidenciasDe, soloIncompletas, onI
 	const titulos = d.gestores.length ? celdas(d.gestores[0]).map((c) => c.texto) : []
 
 	return (
-		<Box ref={tablaRef} sx={{ scrollMarginTop: 8 }}>
+		<Box ref={tablaRef} data-ayuda="desempeno-gestores" sx={{ scrollMarginTop: 8 }}>
 			<Tarjeta id="titulo-gestores" titulo="¿Cómo le fue a cada gestor?" descripcion="Toca un nombre para ver su detalle." sx={{ mb: 2 }}>
 				<Box role="group" aria-label="Qué gestores ver" sx={{ display: 'flex', flexWrap: 'wrap', gap: 1, mb: 1.5 }}>
 					<Pill activo={!soloIncompletas} texto={`Todos (${numero(d.gestores.length)})`} onClick={() => onIncompletas(false)} />

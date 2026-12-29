@@ -72,7 +72,8 @@ const useMisPermisos = () => {
 
 	useEffect(() => cargar(), [cargar])
 
-	const tiene = useCallback((codigo) => estado.permisos.has(codigo), [estado.permisos])
+	// 'rol.superadmin' no es un permiso: es lo que exigen las acciones que el servidor reserva a ese rol.
+	const tiene = useCallback((codigo) => (codigo === 'rol.superadmin' ? estado.idRol === 1 : estado.permisos.has(codigo)), [estado.permisos, estado.idRol])
 	// puede('usuarios', 'create') — recurso + acción
 	const puede = useCallback((recurso, accion) => estado.permisos.has(`${recurso}.${accion}`), [estado.permisos])
 

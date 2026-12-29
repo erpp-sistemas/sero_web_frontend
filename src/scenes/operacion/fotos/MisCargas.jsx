@@ -73,7 +73,7 @@ const MisCargas = ({ datos, contexto, onCambio, intro = 'Tus últimas 10 cargas 
 	}
 
 	return (
-		<Box>
+		<Box data-ayuda="fotos-cargas">
 			{aviso && <Alert severity={aviso.tipo} onClose={() => setAviso(null)} sx={{ mb: 2 }}>{aviso.texto}</Alert>}
 			<Typography sx={{ color: colores.texto2, mb: 2 }}>“Deshacer carga” regresa sus fotos. Antes de confirmar verás cuáles se deshacen y cuáles no, y por qué. {intro}</Typography>
 			{contenido}

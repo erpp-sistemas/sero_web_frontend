@@ -243,8 +243,9 @@ const ArchivosNombre = ({ contexto, datosCargas, carga, onCapturar, fechaVisitas
 	return (
 		<Box>
 			<Tarjeta sx={{ mb: 2 }}>
-			<FechaVisitas id="fecha-visitas-archivos" valor={fechaVisitas} onCambio={cambiarFecha} deshabilitado={Boolean(leyendo) || Boolean(carga.subida?.enCurso)} />
+			<Box data-ayuda="fotos-fecha"><FechaVisitas id="fecha-visitas-archivos" valor={fechaVisitas} onCambio={cambiarFecha} deshabilitado={Boolean(leyendo) || Boolean(carga.subida?.enCurso)} /></Box>
 			<Box
+				data-ayuda="fotos-elegir"
 				onDragOver={(e) => { e.preventDefault(); setArrastrando(true) }}
 				onDragLeave={() => setArrastrando(false)}
 				onDrop={soltar}

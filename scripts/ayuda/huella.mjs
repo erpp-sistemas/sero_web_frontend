@@ -7,7 +7,10 @@ import path from 'node:path'
 
 export const sinComentarios = (t) => t.replace(/\/\*[\s\S]*?\*\//g, ' ').replace(/(^|[\s;{}(),])\/\/.*$/gm, '$1')
 export const leer = (p) => fs.readFileSync(p, 'utf8').replace(/\r\n/g, '\n')
-export const archivosDe = (dir) => fs.readdirSync(dir, { withFileTypes: true }).flatMap((e) => (e.isDirectory() ? archivosDe(path.join(dir, e.name)) : /\.jsx?$/.test(e.name) ? [path.join(dir, e.name)] : []))
+// Una carpeta (con todo lo de dentro) o un solo archivo, para las pantallas que comparten carpeta.
+export const archivosDe = (dir) => (fs.statSync(dir).isDirectory()
+	? fs.readdirSync(dir, { withFileTypes: true }).flatMap((e) => (e.isDirectory() ? archivosDe(path.join(dir, e.name)) : /\.jsx?$/.test(e.name) ? [path.join(dir, e.name)] : []))
+	: [dir])
 
 // src: la carpeta src/. carpetas: las de la pantalla del módulo (CODIGO en check-ayuda.mjs).
 export const huellaDe = (src, carpetas) => {

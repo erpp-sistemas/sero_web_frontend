@@ -212,7 +212,7 @@ const PlazasServicios = () => {
 		) : (
 			<Box sx={{ display: 'grid', gridTemplateColumns: { xs: '1fr', md: '340px minmax(0, 1fr)' }, gap: 2, alignItems: 'start' }}>
 				{(!celular || !seleccion) && (
-					<Box component="nav" aria-label="Catálogo" sx={{ position: { md: 'sticky' }, top: { md: 16 } }}>
+					<Box component="nav" aria-label="Catálogo" data-ayuda="plazas-catalogo" sx={{ position: { md: 'sticky' }, top: { md: 16 } }}>
 						<ArbolCatalogo
 							catalogo={catalogo}
 							buscar={buscar}
@@ -225,7 +225,7 @@ const PlazasServicios = () => {
 					</Box>
 				)}
 				{(!celular || seleccion) && (
-					<Box component="section" aria-label="Detalle" sx={{ minWidth: 0 }}>
+					<Box component="section" aria-label="Detalle" data-ayuda="plazas-detalle" sx={{ minWidth: 0 }}>
 						{detalle || (
 							<EstadoPantalla
 								icono={AccountTreeOutlinedIcon}
@@ -254,6 +254,7 @@ const PlazasServicios = () => {
 					<>
 						<Button
 							variant="outlined"
+							data-ayuda="plazas-agregar"
 							startIcon={<AddIcon />}
 							endIcon={<ExpandMoreIcon />}
 							onClick={(e) => setMenuAgregar(e.currentTarget)}

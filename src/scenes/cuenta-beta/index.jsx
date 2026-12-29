@@ -77,7 +77,7 @@ const CuentaBeta = () => {
 		if (!puede('cuenta_beta', 'read')) return <EstadoPantalla icono={LockOutlinedIcon} titulo="Sin permiso" descripcion="Pide a tu gerente el permiso para ver la información de las cuentas." />
 		if (!contexto.idPlaza || !contexto.idServicio) return <EstadoPantalla icono={ManageSearchIcon} titulo="Elige plaza y servicio" descripcion="Usa el selector de la barra lateral." />
 		return (
-			<Tarjeta>
+			<Tarjeta data-ayuda="cuenta-buscar">
 				<OutlinedInput
 					fullWidth autoFocus value={texto} placeholder="Cuenta o dirección" inputProps={{ 'aria-label': 'Cuenta o dirección', maxLength: 60 }}
 					onChange={(e) => setBusqueda(e.target.value ? { q: e.target.value } : {}, { replace: true })}

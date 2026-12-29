@@ -1,12 +1,20 @@
 // S21: lo que la ayuda busca en la pantalla. Solo mira y acomoda la vista: nunca hace clic, escribe ni guarda.
 import { marcoDe } from './reglas'
 
-const elementoDe = (marca) => document.querySelector(`main [data-ayuda="${marca}"]`)
+// Si un control tiene dos versiones (lista en pantalla ancha, selector en angosta), se toma la que se ve.
+const elementoDe = (marca) => {
+	const todos = [...document.querySelectorAll(`main [data-ayuda="${marca}"]`)]
+	return todos.find((el) => el.getBoundingClientRect().width) ?? todos[0] ?? null
+}
 export const enPantalla = (marca) => {
 	const r = elementoDe(marca)?.getBoundingClientRect()
 	return Boolean(r && r.width && r.height)
 }
-export const cargando = () => Boolean(document.querySelector('main .MuiSkeleton-root'))
+// Solo cuenta lo que está a la vista: las miniaturas de más abajo no cargan hasta que se llega a ellas.
+export const cargando = () => [...document.querySelectorAll('main .MuiSkeleton-root')].some((el) => {
+	const r = el.getBoundingClientRect()
+	return r.bottom > 0 && r.top < window.innerHeight
+})
 export const algoAbierto = () => Boolean(document.querySelector('.MuiModal-root:not(.MuiModal-hidden)'))
 
 // El índice fijo de secciones de los tableros se queda pegado arriba y tapa lo que pasa por debajo.

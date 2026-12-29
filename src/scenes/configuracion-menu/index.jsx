@@ -224,13 +224,13 @@ const ConfiguracionMenu = () => {
 	} else if (estado) {
 		contenido = (
 			<>
-				<Tabs value={pestana} onChange={(_, v) => setPestana(v)} aria-label="Partes del editor del menú" sx={{ mb: 2, borderBottom: `1px solid ${colores.linea}` }}>
+				<Tabs value={pestana} onChange={(_, v) => setPestana(v)} aria-label="Partes del editor del menú" data-ayuda="menu-partes" sx={{ mb: 2, borderBottom: `1px solid ${colores.linea}` }}>
 					<Tab value="secciones" label={`Secciones (${estado.secciones.length})`} />
 					<Tab value="historial" label="Historial" />
 				</Tabs>
 				{pestana === 'secciones' ? (
 					<Box sx={{ display: 'grid', gap: 2, gridTemplateColumns: { xs: 'minmax(0, 1fr)', lg: 'minmax(0, 1fr) 300px' }, alignItems: 'start' }}>
-						<Box>
+						<Box data-ayuda="menu-secciones">
 							<Typography sx={{ fontSize: letra.apoyo, color: colores.texto2, mb: 1.5 }}>
 								Aquí decides dónde y cómo se ve cada pantalla. Quién la ve lo deciden sus permisos en{' '}
 								<Link component={RouterLink} to="/roles-y-permisos">Roles y permisos</Link>. Una sección se muestra si tiene al menos una opción visible. Cada cambio se guarda al momento y se puede deshacer.
@@ -256,7 +256,7 @@ const ConfiguracionMenu = () => {
 							)}
 							<GruposFijos fijas={estado.fijas} secciones={estado.secciones} roles={estado.roles} />
 						</Box>
-						<Box sx={{ position: { lg: 'sticky' }, top: { lg: 16 } }}>
+						<Box data-ayuda="menu-vista" sx={{ position: { lg: 'sticky' }, top: { lg: 16 } }}>
 							<VistaPrevia estado={estado} idRol={idRol} onCambiarRol={setIdRol} />
 						</Box>
 					</Box>

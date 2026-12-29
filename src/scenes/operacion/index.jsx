@@ -357,6 +357,7 @@ const Operacion = () => {
 						{errorRefresco}
 					</Alert>
 				)}
+				<Box data-ayuda="hoy-atender">
 				<RequiereAtencion
 					titulo={alCierre ? '¿Qué quedó pendiente?' : '¿Qué hay que atender?'}
 					alertas={d.alertas}
@@ -365,8 +366,9 @@ const Operacion = () => {
 					textoAccion={textoAccion}
 					onAbrir={abrirAviso}
 				/>
-				<Indicadores indicadores={d.indicadores} modo={d.modo} />
-				<Box sx={{ mb: 2 }}>
+				</Box>
+				<Box data-ayuda="hoy-cifras"><Indicadores indicadores={d.indicadores} modo={d.modo} /></Box>
+				<Box sx={{ mb: 2 }} data-ayuda="hoy-gestores">
 					<TablaGestores
 						gestores={d.gestores}
 						alCierre={alCierre}
@@ -382,6 +384,7 @@ const Operacion = () => {
 						onCompletar={puedeCompletar ? (g) => irCompletar({ dia: d.fecha, gestor: g.id_usuario }) : undefined}
 					/>
 				</Box>
+				<Box data-ayuda="hoy-mapa">
 				<LimiteMapa alto={420}>
 					<MapaHoy
 						puntos={puntos}
@@ -390,6 +393,7 @@ const Operacion = () => {
 						subtitulo={alCierre ? 'Cada punto es dónde registró su última visita del día.' : undefined}
 					/>
 				</LimiteMapa>
+				</Box>
 				{avisoAbierto && (
 					<PanelAviso
 						key={avisoAbierto.tipo}

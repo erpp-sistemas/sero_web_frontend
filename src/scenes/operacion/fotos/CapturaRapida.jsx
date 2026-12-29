@@ -392,6 +392,7 @@ const CapturaRapida = ({ contexto, datosCargas, carga, entrega, activa, fechaVis
 			<Tarjeta sx={{ mb: 2 }}>
 			<FechaVisitas id="fecha-visitas-captura" valor={fechaVisitas} onCambio={onFecha} deshabilitado={Boolean(leyendo) || Boolean(carga.subida?.enCurso)} />
 			<Box
+				data-ayuda="fotos-captura"
 				onDragOver={(e) => { e.preventDefault(); setArrastrando(true) }}
 				onDragLeave={() => setArrastrando(false)}
 				onDrop={soltar}

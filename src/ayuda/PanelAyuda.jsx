@@ -58,7 +58,8 @@ const Contenido = ({ modulo, frases, contenido, tiene, busqueda, tarea, conRecor
 			</Box>
 		</>
 	)
-	const como = (
+	// A quien solo ve y no tiene tareas no se le muestra el apartado vacío.
+	const como = tareas.length > 0 && (
 		<>
 			<Titulo sx={{ mb: 0, mt: respuesta ? 0 : 3 }}>Cómo se hace</Titulo>
 			{tareas.map((t) => <Tarea key={t.clave} tarea={t} modulo={modulo} frases={frases} fotos={contenido.fotos} abierta={t.clave === abierta} onAbrir={setAbierta} onDonde={onDonde} onIr={onIr} />)}

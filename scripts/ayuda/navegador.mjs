@@ -83,7 +83,11 @@ export const abrirPagina = async (navegador, { web, respuestas, guardado, ahora,
 				sinRespuesta.add(clave)
 				return peticion.respond({ status: 500, contentType: 'application/json', body: '{}' })
 			}
-			return peticion.respond({ status: 200, contentType: 'application/json', body: JSON.stringify(respuestas[clave]) })
+			// Una respuesta puede ser una función de lo que se envió (p. ej. revisar los archivos elegidos, por su nombre).
+			const dato = typeof respuestas[clave] === 'function' ? respuestas[clave](JSON.parse(peticion.postData() || '{}')) : respuestas[clave]
+			// Una miniatura se pide como archivo: la respuesta es un dibujo ("data:image/svg+xml;utf8,…").
+			if (typeof dato === 'string' && dato.startsWith('data:image/svg+xml')) return peticion.respond({ status: 200, contentType: 'image/svg+xml', body: decodeURIComponent(dato.slice(dato.indexOf(',') + 1)) })
+			return peticion.respond({ status: 200, contentType: 'application/json', body: JSON.stringify(dato) })
 		}
 		let archivo = path.join(web, decodeURIComponent(u.pathname))
 		if (!archivo.startsWith(web) || !fs.existsSync(archivo) || !fs.statSync(archivo).isFile()) archivo = path.join(web, 'index.html')

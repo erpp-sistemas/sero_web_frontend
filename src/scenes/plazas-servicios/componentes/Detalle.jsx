@@ -527,13 +527,13 @@ const Detalle = ({ tipo, elemento, nuevo, catalogo, idPlazaContexto, puede, pued
 
 			{!nuevo && tipo === 'plaza' && puedeComision && (
 				<Seccion titulo="Porcentaje de comisión">
-					<ComisionPlaza key={elemento.id_plaza} idPlaza={elemento.id_plaza} plaza={elemento.nombre} servicioInicial={servicioComision} />
+					<Box data-ayuda="plazas-comision"><ComisionPlaza key={elemento.id_plaza} idPlaza={elemento.id_plaza} plaza={elemento.nombre} servicioInicial={servicioComision} /></Box>
 				</Seccion>
 			)}
 
 			{!nuevo && tipo === 'plaza' && puedeComision && (
 				<Seccion titulo="¿Desde cuándo es obligatorio checar?">
-					<ChecadaPlaza key={elemento.id_plaza} idPlaza={elemento.id_plaza} plaza={elemento.nombre} />
+					<Box data-ayuda="plazas-checada"><ChecadaPlaza key={elemento.id_plaza} idPlaza={elemento.id_plaza} plaza={elemento.nombre} /></Box>
 				</Seccion>
 			)}
 

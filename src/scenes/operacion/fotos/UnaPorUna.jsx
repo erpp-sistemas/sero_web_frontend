@@ -184,7 +184,7 @@ const UnaPorUna = ({ contexto, datosCargas, carga, cuenta, onCuenta, activa = tr
 
 	return (
 		<Box>
-			{!fija && <Box component="form" onSubmit={(e) => { e.preventDefault(); elegir(texto) }} sx={{ ...estiloTarjeta, p: RELLENO, display: 'flex', gap: 1.5, alignItems: 'flex-end', flexWrap: 'wrap', mb: 2 }}>
+			{!fija && <Box component="form" data-ayuda="fotos-buscar" onSubmit={(e) => { e.preventDefault(); elegir(texto) }} sx={{ ...estiloTarjeta, p: RELLENO, display: 'flex', gap: 1.5, alignItems: 'flex-end', flexWrap: 'wrap', mb: 2 }}>
 				<Autocomplete
 					freeSolo
 					open={menuAbierto && activa && opciones.length > 0}

@@ -70,19 +70,19 @@ const ConfiguracionAvisos = () => {
 	return (
 		<TemaSero>
 			<Box sx={{ ...estiloPagina, maxWidth: 1040 }}>
-				<EncabezadoPagina titulo="Avisos" descripcion="A quién se le mandó cada aviso de SERO y si llegó. De los demás solo se ve cuántos asuntos llevaba." acciones={permitido && <Button variant="outlined" onClick={() => pedir()} disabled={cargando}>Actualizar</Button>} />
+				<EncabezadoPagina titulo="Avisos" descripcion="A quién se le mandó cada aviso de SERO y si llegó. De los demás solo se ve cuántos asuntos llevaba." acciones={permitido && <Button variant="outlined" data-ayuda="avisos-actualizar" onClick={() => pedir()} disabled={cargando}>Actualizar</Button>} />
 				{!cargandoPermisos && !permitido ? <EstadoPantalla icono={LockOutlinedIcon} titulo="No tienes permiso para esta pantalla" descripcion="Pídele a un administrador el permiso de Avisos enviados." /> : (
 					<Box sx={{ display: 'grid', gap: 2, gridTemplateColumns: 'minmax(0, 1fr)' }}>
 						{error && <Alert severity="error" action={<Button size="small" onClick={() => pedir()}>Reintentar</Button>}>{error}</Alert>}
 						{datos && (
-							<Tarjeta id="av-estado" titulo="Cómo están ahora" acciones={<ChipEstado tipo={tipo}>{texto}</ChipEstado>}>
+							<Tarjeta id="av-estado" data-ayuda="avisos-estado" titulo="Cómo están ahora" acciones={<ChipEstado tipo={tipo}>{texto}</ChipEstado>}>
 								<Typography>{explica} {datos.modo !== 'apagado' && `Hoy se le preparan a ${personas(datos.reciben)}${datos.piloto !== null ? ', solo las de la lista del piloto' : ''}.`}</Typography>
 								<Typography sx={{ mt: 0.5, fontSize: letra.apoyo, color: colores.texto2 }}>
 									Notificaciones del navegador: {datos.navegador === 'listo' ? 'disponibles.' : datos.navegador === 'desarrollo' ? 'solo de prueba, porque este servidor no está marcado como producción (NODE_ENV).' : 'faltan sus claves en el servidor.'}
 								</Typography>
 							</Tarjeta>
 						)}
-						<Tarjeta id="av-lista" titulo="Últimos avisos" descripcion="Se conservan 30 días.">
+						<Tarjeta id="av-lista" data-ayuda="avisos-lista" titulo="Últimos avisos" descripcion="Se conservan 30 días.">
 							{!datos ? !error && <EsqueletoTabla columnas={3} filas={6} dentro /> : !datos.avisos.length
 								? <EstadoPantalla dentro icono={NotificationsNoneIcon} titulo="Aún no hay avisos" descripcion={datos.modo === 'apagado' ? 'Aparecerán aquí cuando se enciendan en el servidor.' : 'El resumen se prepara a la hora que eligió cada persona, solo si tiene algo por resolver.'} />
 								: (

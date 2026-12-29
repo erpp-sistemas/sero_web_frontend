@@ -197,13 +197,14 @@ const Contenido = ({ cuenta, contexto, preferencia, dias, elegirDias, procesos }
 
 	return (
 		<>
+			<Box data-ayuda="cuenta-resumen">
 			<Box sx={{ display: 'flex', flexWrap: 'wrap', alignItems: 'flex-start', justifyContent: 'space-between', gap: 2, mb: 2 }}>
 				<Box sx={{ minWidth: 0, flex: '1 1 320px' }}>
 					<Typography variant="h1" component="h1" sx={{ color: colores.tinta, fontFamily: fuentes.mono, overflowWrap: 'anywhere' }}>{d.cuenta}</Typography>
 					<Typography sx={{ color: colores.texto2, mt: 0.5 }}>{d.direccion ?? 'Sin dirección en el padrón'}</Typography>
 					<Propietario contexto={contexto} ficha={d} permiso={permisos.personales} visto={propietario} onVisto={setPropietario} />
 				</Box>
-				{permisos.pdf && <Button variant="contained" onClick={descargar} disabled={pdf.bajando || !ficha.datos}>{pdf.bajando ? 'Preparando…' : 'Descargar PDF'}</Button>}
+				{permisos.pdf && <Button data-ayuda="cuenta-pdf" variant="contained" onClick={descargar} disabled={pdf.bajando || !ficha.datos}>{pdf.bajando ? 'Preparando…' : 'Descargar PDF'}</Button>}
 			</Box>
 			{pdf.error && <Alert severity="error" sx={{ mb: 2 }}>{pdf.error}</Alert>}
 
@@ -239,8 +240,9 @@ const Contenido = ({ cuenta, contexto, preferencia, dias, elegirDias, procesos }
 				/>
 				{tarjetaPagos()}
 			</Box>
+			</Box>
 
-			<Tabs value={ver} onChange={(_, v) => irA(v)} aria-label="Secciones de la cuenta" variant="scrollable" allowScrollButtonsMobile
+			<Tabs value={ver} onChange={(_, v) => irA(v)} aria-label="Secciones de la cuenta" data-ayuda="cuenta-secciones" variant="scrollable" allowScrollButtonsMobile
 				sx={{ borderBottom: `1px solid ${colores.linea}`, mb: 2, '& .MuiTab-root': { textTransform: 'none', minHeight: 44, minWidth: 0, px: 1.5 } }}>
 				<Tab value="resumen" label="Resumen" />
 				<Tab value="visitas" label={visitas.datos ? `Visitas y fotos (${visitas.datos.total})` : 'Visitas y fotos'} />

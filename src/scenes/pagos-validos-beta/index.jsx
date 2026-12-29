@@ -352,7 +352,7 @@ const PagosValidosBeta = () => {
 			<>
 				{/* Filtros: periodo (un mes), días válidos y procesos. "Calcular" es la acción principal hasta que hay pagos: entonces lo es el
 				    Excel del encabezado (una sola por pantalla). */}
-				<Tarjeta aria-label="Qué calcular" sx={{ mb: 2, display: 'flex', flexDirection: 'column', gap: 2 }}>
+				<Tarjeta aria-label="Qué calcular" data-ayuda="pagos-calcular" sx={{ mb: 2, display: 'flex', flexDirection: 'column', gap: 2 }}>
 					<Box sx={{ display: 'flex', gap: 3, flexWrap: 'wrap', alignItems: 'flex-end' }}>
 						<Box sx={{ display: 'flex', gap: 1.5, alignItems: 'flex-end', flexWrap: 'wrap' }}>
 							<TextField id="pv-desde" type="date" size="small" label="Pagos desde" value={desde} onChange={(e) => setDesde(e.target.value)} InputLabelProps={{ shrink: true }} sx={{ width: 170 }} />
@@ -394,7 +394,7 @@ const PagosValidosBeta = () => {
 				{!cargando && listo && focos[0].n > 0 && (
 					<>
 						{/* Focos: botones con contador y monto completo (reglas e y f). */}
-						<Box role="group" aria-label="Focos" sx={{ display: 'grid', gridTemplateColumns: { xs: '1fr 1fr', sm: 'repeat(auto-fill, minmax(190px, 1fr))' }, gap: { xs: 1, sm: 1.5 }, mb: 2 }}>
+						<Box role="group" aria-label="Focos" data-ayuda="pagos-focos" sx={{ display: 'grid', gridTemplateColumns: { xs: '1fr 1fr', sm: 'repeat(auto-fill, minmax(190px, 1fr))' }, gap: { xs: 1, sm: 1.5 }, mb: 2 }}>
 							{focos.filter((f) => f.clave !== 'periodo_no_valido' || f.n > 0).map((f) => {
 								const activo = foco === f.clave
 								return (
@@ -409,6 +409,7 @@ const PagosValidosBeta = () => {
 						</Box>
 						<Tarjeta
 							id="pv-lista"
+							data-ayuda="pagos-lista"
 							titulo={`${focoActual?.texto} (${numero(delFoco.length)})`}
 							descripcion={focoActual?.explica}
 							acciones={puedeExportar && (
@@ -550,7 +551,7 @@ const PagosValidosBeta = () => {
 						? (listo ? `De la lista “${focoActual?.texto ?? ''}”: pagos del ${fechaCorta(datos.parametros.desde)} al ${fechaCorta(datos.parametros.hasta)}, con ${enDias(datos.parametros.dias)}.` : ' ')
 						: `Pagos del municipio${servicio ? ` de ${servicio.nombre_servicio}` : ''} contra las visitas: cuáles son válidos, cuáles ya están listos para ficha y qué les falta a los demás.`}
 					acciones={!url.cuenta && puedeExportar && listo && focos[0].n > 0 ? (
-						<Button variant="contained" startIcon={<FileDownloadOutlinedIcon />} disabled={descarga?.estado === 'bajando'} onClick={() => (incompletos ? setConfirmarExcel(true) : bajar('fichas'))}>
+						<Button variant="contained" data-ayuda="pagos-excel" startIcon={<FileDownloadOutlinedIcon />} disabled={descarga?.estado === 'bajando'} onClick={() => (incompletos ? setConfirmarExcel(true) : bajar('fichas'))}>
 							{descarga?.estado === 'bajando' && descarga.tipo === 'fichas' ? 'Descargando…' : 'Descargar Excel para Fichas'}
 						</Button>
 					) : null}

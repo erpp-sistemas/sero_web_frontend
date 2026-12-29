@@ -236,7 +236,7 @@ const PorCompletar = () => {
 				{error && <Alert severity="warning" sx={{ mb: 2 }}>{error}</Alert>}
 				{aviso && <Alert severity="warning" onClose={() => setAviso('')} sx={{ mb: 2 }}>{aviso}</Alert>}
 				{hecho && <Alert severity="success" onClose={() => setHecho('')} sx={{ mb: 2 }}>{hecho}</Alert>}
-				<Box sx={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: 1, mb: 2 }}>
+				<Box data-ayuda="completar-dia" sx={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: 1, mb: 2 }}>
 					<IconButton aria-label="Día anterior con visitas" disabled={!anterior} onClick={() => cambiarDia(anterior)}><ChevronLeftIcon /></IconButton>
 					<TextField type="date" size="small" label="Día" value={d.fecha} InputLabelProps={{ shrink: true }} inputProps={{ min: d.desde_minimo, max: d.hoy }}
 						onChange={(e) => e.target.value && e.target.value >= d.desde_minimo && e.target.value <= d.hoy && cambiarDia(e.target.value)} />
@@ -249,11 +249,12 @@ const PorCompletar = () => {
 						{idGestor > 0 && !grupos.some((g) => g.id_usuario === idGestor) && <MenuItem value={idGestor}>Gestor sin pendientes</MenuItem>}
 					</TextField>
 				</Box>
-				<Box role="group" aria-label="Qué falta" sx={{ display: 'flex', flexWrap: 'wrap', gap: 1, mb: 2 }}>
+				<Box role="group" aria-label="Qué falta" data-ayuda="completar-falta" sx={{ display: 'flex', flexWrap: 'wrap', gap: 1, mb: 2 }}>
 					<Pill activo={!falta} texto="Todas" conteo={conteos.todas} onClick={() => poner({ falta: '' })} />
 					{FALTAS.map((f) => <Pill key={f.clave} activo={falta === f.clave} texto={f.texto} conteo={conteos[f.clave]} onClick={() => poner({ falta: falta === f.clave ? '' : f.clave })} />)}
 				</Box>
 
+				<Box data-ayuda="completar-lista">
 				{conPendientes.length === 0 ? (
 					<EstadoPantalla icono={CheckCircleOutlineIcon} titulo={conteos.todas === 0 && !idGestor ? (nLlegando ? 'Nada por completar todavía' : 'Todo completo ese día') : 'Nada con estos filtros'}
 						descripcion={conteos.todas === 0 && !idGestor
@@ -268,9 +269,10 @@ const PorCompletar = () => {
 						</Tarjeta>
 					)
 				})}
+				</Box>
 
 				{nLlegando > 0 && (
-					<Box ref={seccionLlegando} component="section" aria-labelledby="titulo-llegando" sx={{ mt: 3, scrollMarginTop: 16 }}>
+					<Box ref={seccionLlegando} component="section" data-ayuda="completar-llegando" aria-labelledby="titulo-llegando" sx={{ mt: 3, scrollMarginTop: 16 }}>
 						<Box sx={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: 1.5, mb: 1 }}>
 							<Typography id="titulo-llegando" variant="h2" component="h2" sx={{ color: colores.texto2 }}>Aún pueden llegar</Typography>
 							<Chip size="small" label={`${numero(nLlegando)} ${plural(nLlegando, 'visita', 'visitas')}`} />

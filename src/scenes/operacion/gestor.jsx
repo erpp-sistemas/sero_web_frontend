@@ -341,6 +341,7 @@ const DetalleGestor = () => {
 								titulo={`Línea de tiempo${filtro === 'todas' ? '' : `: ${definicion.texto.toLowerCase()} (${visitasFiltradas.length})`}`}
 								descripcion="Principal: la foto de cada tipo que usan Pagos Válidos y las fichas nuevas (la de hora más reciente del día). “Hora asignada”: la foto no traía su hora y el sistema le puso una para ordenarla."
 							>
+								<Box data-ayuda="gestor-linea">
 								<LineaTiempo
 									visitas={visitasFiltradas}
 									reglas={d.reglas}
@@ -357,6 +358,7 @@ const DetalleGestor = () => {
 									onUbicacion={(visita, accion) => setUbicacion({ visita, accion })}
 									onDeshacer={setDeshacer}
 								/>
+								</Box>
 							</Tarjeta>
 						</Box>
 					</>
