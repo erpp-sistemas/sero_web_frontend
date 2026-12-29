@@ -13,7 +13,7 @@ import PanelLateral from '../tableros/gerente/PanelLateral'
 import { celda } from '../tableros/gerente/comun'
 import { Accion, Paginas } from '../tableros/gerente/piezas'
 import { ChipEstado, EsqueletoTabla, EstadoPantalla } from '../usuarios/componentes/comunes'
-import { DATO, alInicio, enMexico, fichas, nombreMes, numero, pesos, plural, porciento, tnum, useAvance, useDescarga, useLectura, valorDe } from './comun'
+import { DATO, alInicio, enMexico, fichas, folio4, nombreMes, numero, pesos, plural, porciento, tnum, useAvance, useDescarga, useLectura, valorDe } from './comun'
 import { BotonesZip, VisorPdf } from './piezas'
 
 const POR_PAGINA = 50
@@ -41,6 +41,25 @@ const Resumen = ({ d }) => {
 	)
 }
 Resumen.propTypes = { d: PropTypes.object.isRequired }
+
+// Los folios que llevarían las fichas: la prueba no los aparta, solo revisa que salgan como en Fichas actual y que no se repitan.
+const Folios = ({ f, fichas: n }) => {
+	if (!f || !n) return null
+	const mal = [
+		f.nuevo.mal_formato > 0 && plural(f.nuevo.mal_formato, 'renglón saldría con otro formato', 'renglones saldrían con otro formato'),
+		f.nuevo.cuentas_con_varios > 0 && plural(f.nuevo.cuentas_con_varios, 'cuenta tendría más de un folio', 'cuentas tendrían más de un folio'),
+		f.repetidos > 0 && plural(f.repetidos, 'folio ya se usó', 'folios ya se usaron'),
+	].filter(Boolean)
+	if (mal.length) return <Alert severity="error" sx={{ mb: 2 }}>Hay un problema con los folios: {mal.join('; ')}. No generes las fichas y avisa a sistemas.</Alert>
+	const comoAntes = f.entregado && !f.entregado.mal_formato && !f.entregado.cuentas_con_varios
+	return (
+		<Box sx={{ mb: 2 }}>
+			<Typography component="h3" sx={{ fontWeight: 500, color: colores.tinta, mb: 0.5 }}>Folios</Typography>
+			<Typography sx={{ color: colores.texto2, ...tnum }}>{n === 1 ? `Saldría el ${folio4(f.desde)}, que nadie ha usado.` : `Saldrían del ${folio4(f.desde)} al ${folio4(f.hasta)}, que nadie ha usado.`} {comoAntes ? 'Llevan el mismo formato que en Fichas actual y, como en lo entregado, un solo folio por cuenta en todos sus pagos.' : 'Llevan el mismo formato que en Fichas actual y un solo folio por cuenta en todos sus pagos.'}</Typography>
+		</Box>
+	)
+}
+Folios.propTypes = { f: PropTypes.object, fichas: PropTypes.number.isRequired }
 
 const Detalle = ({ r, conPdf, onPdf, onCerrar }) => (
 	<PanelLateral titulo={`Cuenta ${r.cuenta}`} subtitulo={r.folio ? `Se entregó con el folio ${folioCorto(r.folio)}` : 'No venía en la entrega'} onCerrar={onCerrar}>
@@ -101,6 +120,7 @@ const Comparacion = ({ id, url, poner, puede }) => {
 				{excel.error && <Alert severity="error" sx={{ mb: 2 }}>{excel.error}</Alert>}
 				{!hay && <Alert severity="info" sx={{ mb: 2 }}>{alInicio(nombreMes(p.mes))} no tiene fichas entregadas en Fichas actual: no hay con qué comparar.</Alert>}
 				<Resumen d={d} />
+				<Folios f={r.folios} fichas={r.nuevo.fichas} />
 				{hay && r.causas.length > 0 && (
 					<Box>
 						<Typography component="h3" sx={{ fontWeight: 500, color: colores.tinta, mb: 0.5 }}>Por qué cambian</Typography>

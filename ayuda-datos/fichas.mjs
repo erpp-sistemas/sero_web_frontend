@@ -20,6 +20,7 @@ const prueba = {
 	resumen: {
 		iguales: 46, distintas: 1, solo_entregada: 1, solo_nueva: 0, entregado: { fichas: 48, pagos: 49, monto: 164310.5, porcentaje: 20, honorarios: 32862.1, iva: 5257.94, por_cobrar: 38120.04 }, nuevo: { fichas: 47, pagos: 48, monto: 161890.5, porcentaje: 20, honorarios: 32378.1, iva: 5180.5, por_cobrar: 37558.6 },
 		causas: [{ clave: 'fuera_de_rango', texto: 'La visita quedó más lejos del pago que los días elegidos', fichas: 1 }, { clave: 'foto_posterior', texto: 'Después de la entrega se subió otra foto', fichas: 1 }], dias_para_todas: 97, hay_entrega: true, incompletas: 0,
+		folios: { desde: 121, hasta: 167, repetidos: 0, entregado: { renglones: 49, cuentas: 48, folios: 48, mal_formato: 0, cuentas_con_varios: 0, folios_en_varias: 0 }, nuevo: { renglones: 48, cuentas: 47, folios: 47, mal_formato: 0, cuentas_con_varios: 0, folios_en_varias: 0 } },
 	},
 	renglones: [
 		{ ...igual(2, 3180.5), estado: 'distinta', diferencias: [{ campo: 'fachada', entregada: FOTO('10:24'), nueva: FOTO('10:26'), causa: 'foto_posterior', porque: 'Después de la entrega se subió otra foto: llegó el 20/11/2026 a las 09:15 y los datos de la entrega se sacaron el 12/11/2026 a las 17:30' }] },
