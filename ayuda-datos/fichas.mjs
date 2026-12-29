@@ -3,14 +3,14 @@ import { comunes } from './comun.mjs'
 import { GESTORES, hora } from './operacion.mjs'
 
 const G = [GESTORES.alma[1], GESTORES.carla[1]]
-const f = (n, total, falta = []) => ({ cuenta: `9900${10 + n}`, colonia: 'Colonia Ejemplo', gestor: G[n % 2], fecha_gestion: hora('10:24', `2026-11-${10 + n}`), pagos: 1, total, falta, revision: n < 4 ? 'revisada' : 'sin_revisar' })
+const f = (n, total, falta = []) => ({ cuenta: `9900${10 + n}`, colonia: 'Colonia Ejemplo', gestor: G[n % 2], fecha_gestion: hora('10:24', `2026-11-${10 + n}`), pagos: 1, total, falta, avisos: [], revision: n < 4 ? 'revisada' : 'sin_revisar' })
 const cuentas = [f(1, 4250), f(2, 3180.5), f(3, 1920), f(4, 2740), f(5, 6310), f(6, 1875), f(7, 2260, ['fachada']), f(8, 990, ['fachada'])]
 const conteo = (l) => ({ fichas: l.length, pagos: l.length, monto: l.reduce((s, x) => s + x.total, 0) })
 const [listas, incompletas] = [cuentas.filter((x) => !x.falta.length), cuentas.filter((x) => x.falta.length)]
 
 const mes = {
 	mes: '2026-12', dias: 90, procesos: [1], real: { encendida: true, desde_mes: '2026-12', quien: 'Persona de ejemplo', cuando: hora('09:10', '2027-01-11'), comentario: null, puede: true, motivo: null, almacen: 's3' },
-	porcentaje: { propuesto: 20, origen: 'ultimo', texto: 'El último que se usó aquí, en noviembre de 2026.', actual: 20 }, folio_siguiente: 121, pagos_cargados: { total: 40, ultimo: '2026-12-31' }, mes_sin_terminar: false,
+	procesos_nombres: ['Carta invitación'], porcentaje: { propuesto: 20, origen: 'ultimo', texto: 'El último que se usó aquí, en noviembre de 2026.', actual: 20 }, folio_siguiente: 121, pagos_cargados: { total: 40, ultimo: '2026-12-31' }, mes_sin_terminar: false,
 	conteos: { listas: conteo(listas), incompletas: conteo(incompletas), ya_entregadas: { fichas: 0, pagos: 0, monto: 0 }, sin_revisar: 3, sin_revisar_incompletas: 2 }, cuentas, anteriores: [], entregas: [],
 }
 const FOTO = (h) => `https://ejemplo/2026-10-14T${h}:00.000Z`
@@ -29,21 +29,34 @@ const prueba = {
 	],
 	paquetes: [], pdf: null,
 }
+const P = ['Persona de ejemplo', 'Otra persona']
 const E = {
-	id_entrega: 1, id_paquete: 1, id_plaza: 99, id_servicio: 1, mes: '2026-11', dias: 90, procesos: '1', porcentaje: 20, porcentaje_origen: 'escrito', incluye_incompletas: false, fichas: 6, pagos: 6, monto: 20275.5, honorarios: 4055.1, iva: 648.82, folio_desde: 115, folio_hasta: 120,
-	creado_en: hora('11:20', '2026-12-08'), terminada_en: hora('11:24', '2026-12-08'), cancelada_en: null, cancelada_motivo: null, quien: 'Persona de ejemplo', cancelada_por: null, listas: 6, fallas: 0, en_fila: 0, estado: 'lista',
+	id_entrega: 1, id_paquete: 1, id_plaza: 99, id_servicio: 1, mes: '2026-11', dias: 90, procesos: '1', procesos_nombres: ['Carta invitación'], porcentaje: 20, porcentaje_origen: 'escrito', incluye_incompletas: false, fichas: 6, pagos: 6, monto: 20275.5, honorarios: 4055.1, iva: 648.82, folio_desde: 115, folio_hasta: 120,
+	creado_en: hora('11:20', '2026-12-08'), terminada_en: hora('11:24', '2026-12-08'), cancelada_en: null, cancelada_motivo: null, quien: P[0], cancelada_por: null, cerrada_en: hora('11:24', '2026-12-08'), cerrada_por: P[0], reabierta_en: null, listas: 6, fallas: 0, en_fila: 0, haciendo: 0, estado: 'cerrada', solicitud: null,
+	desde: '2026-11-01', hasta: '2026-11-30',
 }
-const entrega = { ...E, fichas_por_zip: 300, cuentas: listas.map((x, i) => ({ ...x, folio: `EJ/PRED/${x.cuenta}/0${115 + i}`, consecutivo: 115 + i, version: 1, vigente: 1, estado: 'lista', fallo: null })) }
+const ev = (id_evento, tipo, quien, h, detalle = null) => ({ id_evento, tipo, quien, cuando: hora(h, id_evento < 3 ? '2026-12-08' : '2027-01-12'), cuenta: null, version: null, detalle })
+const historial = [ev(1, 'generada', P[0], '11:20'), ev(2, 'cerrada', null, '11:24')]
+const MOTIVO = 'La foto de fachada de una cuenta no es la correcta'
+const pedida = ev(3, 'reapertura_pedida', P[1], '09:40', MOTIVO)
+const fichasDe = (version = 1) => listas.map((x, i) => ({ ...x, folio: `EJ/PRED/${x.cuenta}/0${115 + i}`, consecutivo: 115 + i, version, vigente: 1, estado: 'lista', falla: null, avisos: [] }))
+const entrega = { ...E, historial, fichas_por_zip: 300, cuentas: fichasDe() }
+const conSolicitud = { ...entrega, id_entrega: 2, historial: [...historial, pedida], solicitud: { id_solicitud: 1, tipo: 'reapertura', motivo: MOTIVO, quien: P[1], id_usuario: 9002, cuando: pedida.cuando, mia: false, puedo_decidir: true, deciden: 2 } }
+const reabierta = { ...entrega, id_entrega: 3, estado: 'reabierta', reabierta_en: hora('10:05', '2027-01-12'), historial: [...historial, pedida, ev(4, 'reapertura_aprobada', P[0], '10:05', 'De acuerdo')] }
+const CAMBIOS = { revisadas: 6, cambios: [{ cuenta: '990013', tipo: 'datos', campos: [{ campo: 'fachada', antes: 'https://ejemplo/2026-11-13T10:24:00.000Z', ahora: 'https://ejemplo/2026-11-13T10:26:00.000Z' }] }] }
+const VERSIONES = { versiones: [{ version: 1, estado: 'lista', falla: null, motivo: null, bytes: 51000, cuando: hora('11:21', '2026-12-08'), quien: P[0] }] }
 
 export const respuestas = {
-	...comunes(['fichas_beta.read', 'fichas_beta.create', 'fichas_beta.update', 'fichas_beta.export', 'fichas_beta.deactivate', 'fichas_beta.approve', 'pagos_validos_beta.read']),
+	...comunes(['fichas_beta.read', 'fichas_beta.create', 'fichas_beta.update', 'fichas_beta.export', 'fichas_beta.approve', 'fichas_beta_cierre.create', 'fichas_beta_cierre.approve', 'pagos_validos_beta.read']),
 	'GET /pagos-dias': { dias: 90, recordado: true, opciones: [60, 90, 120], minimo: 1, maximo: 730 },
 	'GET /fichas-beta/meses': { meses: [{ mes: '2026-12', pagos: 40, entregado_en: null }, { mes: '2026-11', pagos: 38, entregado_en: 'aqui' }] },
 	'GET /fichas-beta/mes': mes,
 	'GET /fichas-beta/pruebas/ejemplo': prueba,
 	'GET /fichas-beta/entregas/1': entrega,
-	'GET /fichas-beta/entregas/1/cambios': { revisadas: 6, cambios: [{ cuenta: '990013', tipo: 'datos', campos: [{ campo: 'fachada', antes: 'https://ejemplo/2026-11-13T10:24:00.000Z', ahora: 'https://ejemplo/2026-11-13T10:26:00.000Z' }] }] },
-	'GET /fichas-beta/entregas/1/fichas/990013/versiones': { versiones: [{ version: 1, estado: 'lista', fallo: null, motivo: null, bytes: 51000, cuando: hora('11:21', '2026-12-08'), quien: 'Persona de ejemplo' }] },
+	'GET /fichas-beta/entregas/2': conSolicitud,
+	'GET /fichas-beta/entregas/3': reabierta,
+	'GET /fichas-beta/entregas/3/cambios': CAMBIOS,
+	'GET /fichas-beta/entregas/3/fichas/990013/versiones': VERSIONES,
 }
 
 const MES = '/fichas-beta?mes=2026-12'
@@ -62,20 +75,34 @@ export const tomas = [
 	{
 		nombre: 'fichas-comparacion', ruta: '/fichas-beta?vista=pruebas&abierta=ejemplo', ancho: 1140, listo: { marca: 'fichas-resultado' },
 		recorte: [{ marca: 'fichas-resultado' }], arriba: true, alto: 900,
-		marcas: [{ n: 5, en: { texto: 'Por qué cambian' } }, { n: 6, en: { boton: 'Descargar Excel' } }],
+		marcas: [{ n: 5, en: { texto: 'Por qué cambian' } }],
 	},
 	{
 		nombre: 'fichas-diferencia', ruta: '/fichas-beta?vista=pruebas&abierta=ejemplo&cuenta=990012', ancho: 1140, listo: { css: '#panel-titulo' },
 		recorte: [{ css: '.MuiDrawer-paper' }], alto: 460, marcas: [{ n: 6, en: { texto: 'Foto de fachada' } }],
 	},
 	{
-		nombre: 'fichas-entrega', ruta: '/fichas-beta?vista=entregas&abierta=1', ancho: 1140, listo: { marca: 'fichas-descargar' },
-		recorte: [{ css: '[aria-labelledby="entrega"]' }, { css: '[aria-labelledby="entrega-lista"]' }], arriba: true, alto: 900,
-		marcas: [{ n: 2, en: { boton: 'Descargar fichas (ZIP)' } }, { n: 3, en: { boton: 'Descargar la relación (Excel)' } }, { n: 4, en: { boton: '990011' } }],
+		nombre: 'fichas-faltan', ruta: `${MES}&ver=incompletas`, ancho: 1140, listo: { marca: 'fichas-cifras' },
+		recorte: [{ marca: 'fichas-cifras' }], arriba: true, alto: 900, marcas: [{ n: 1, en: { boton: 'Completarlas aquí ›' } }],
 	},
 	{
-		nombre: 'fichas-versiones', ruta: '/fichas-beta?vista=entregas&abierta=1', ancho: 1140, listo: { marca: 'fichas-descargar' },
-		antes: [{ clic: { boton: 'Buscar cambios' } }, { esperar: { texto: 'Cambió después' } }, { clic: { boton: '990013' } }, { esperar: { texto: 'Versión 1, la vigente' } }],
-		recorte: [{ css: '.MuiDrawer-paper' }], alto: 720, marcas: [{ n: 3, en: { css: '.MuiDrawer-paper [role="alert"]' } }, { n: 4, en: { boton: 'Volver a hacerla…' } }],
+		nombre: 'fichas-entrega', ruta: '/fichas-beta?vista=entregas&abierta=1', ancho: 1140, listo: { marca: 'fichas-descargar' },
+		recorte: [{ css: '[aria-labelledby="entrega"]' }], arriba: true, alto: 900,
+		marcas: [{ n: 2, en: { boton: 'Descargar fichas (ZIP)' } }, { n: 3, en: { boton: 'Descargar la relación (Excel)' } }],
+	},
+	{
+		nombre: 'fichas-solicitud', ruta: '/fichas-beta?vista=entregas&abierta=2', ancho: 1140, listo: { marca: 'fichas-solicitud' },
+		recorte: [{ marca: 'fichas-solicitud' }, { css: '[aria-labelledby="entrega"]' }], arriba: true, alto: 900,
+		marcas: [{ n: 2, en: { texto: `Motivo: ${MOTIVO}` } }, { n: 3, en: { boton: 'Aprobar…' } }],
+	},
+	{
+		nombre: 'fichas-corregir', ruta: '/fichas-beta?vista=entregas&abierta=3', ancho: 1140, listo: { texto: 'Cambió después' },
+		recorte: [{ css: '[aria-labelledby="entrega"]' }], arriba: true, alto: 900,
+		marcas: [{ n: 3, en: { boton: 'Volver a hacer la que cambió' } }, { n: 5, en: { boton: 'Cerrar la entrega otra vez' } }],
+	},
+	{
+		nombre: 'fichas-versiones', ruta: '/fichas-beta?vista=entregas&abierta=3', ancho: 1140, listo: { texto: 'Cambió después' },
+		antes: [{ clic: { boton: '990013' } }, { esperar: { texto: 'Versión 1, la vigente' } }],
+		recorte: [{ css: '.MuiDrawer-paper' }], alto: 720, marcas: [{ n: 2, en: { boton: 'Corregir fotos o ubicación' } }, { n: 4, en: { texto: 'Versiones' } }],
 	},
 ]

@@ -24,7 +24,7 @@ export const CODIGO = { asignacion: ['scenes/asignacion'], inicio: ['scenes/inic
 // Lo que la pantalla toma de otra carpeta: de ahí valen los nombres de botones y los permisos, pero no las marcas.
 export const COMPARTIDO = { gerente: ['components/pagos'], direccion: ['components/pagos', 'scenes/tableros/gerente'],
 	hoy: ['scenes/operacion/componentes/DialogoAjusteFoto.jsx', 'scenes/operacion/componentes/DialogoUbicacion.jsx', 'scenes/operacion/componentes/DialogoDeshacer.jsx', 'scenes/operacion/componentes/MotivoCambio.jsx', 'scenes/operacion/componentes/MapaPunto.jsx', 'scenes/operacion/componentes/ajustesFotos.js', 'scenes/operacion/componentes/utilidades.js', 'scenes/operacion/componentes/desempeno.js', 'scenes/operacion/componentes/VisorFotos.jsx'], completar: ['scenes/operacion/componentes/DialogoAjusteFoto.jsx', 'scenes/operacion/componentes/DialogoUbicacion.jsx', 'scenes/operacion/componentes/DialogoDeshacer.jsx', 'scenes/operacion/componentes/MotivoCambio.jsx', 'scenes/operacion/componentes/MapaPunto.jsx', 'scenes/operacion/componentes/ajustesFotos.js', 'scenes/operacion/componentes/utilidades.js'], fotos: ['scenes/operacion/componentes/DialogoAjusteFoto.jsx', 'scenes/operacion/componentes/DialogoUbicacion.jsx', 'scenes/operacion/componentes/DialogoDeshacer.jsx', 'scenes/operacion/componentes/MotivoCambio.jsx', 'scenes/operacion/componentes/MapaPunto.jsx', 'scenes/operacion/componentes/ajustesFotos.js', 'scenes/operacion/componentes/utilidades.js', 'scenes/operacion/componentes/FotosVisita.jsx', 'scenes/operacion/componentes/HistorialCambios.jsx'],
-	desempeno: ['components/pagos'], posiciones: ['components/mapa'], pagos: ['components/pagos', 'scenes/operacion/componentes'], cuenta: ['scenes/operacion', 'scenes/pagos-validos-beta'],
+	desempeno: ['components/pagos'], posiciones: ['components/mapa'], pagos: ['components/pagos', 'scenes/operacion/componentes'], cuenta: ['scenes/operacion', 'scenes/pagos-validos-beta'], fichas: ['scenes/pagos-validos-beta/Revision.jsx'],
 }
 // Permisos que decide el servidor y la pantalla no pregunta por su nombre.
 const FOTOS = ['operacion_fotos.create', 'operacion_fotos.update', 'operacion_fotos.deactivate']
@@ -34,11 +34,12 @@ const DEL_SERVIDOR = {
 	pagos: [...FOTOS, 'pagos_validos_beta.update', 'pagos_validos_fachada.create', 'operacion_ubicacion.create', 'predio_posicion.update'],
 	cuenta: ['cuenta_beta.export', 'predio_posicion.read', 'operacion_fotos.read', 'operacion_fotos.update', 'cuenta_observaciones.read'],
 	asistencia: ['asistencia_correccion.approve'],
+	fichas: ['fichas_beta_cierre.approve', 'operacion_fotos.create', 'pagos_validos_fachada.create', 'operacion_ubicacion.create', 'predio_posicion.update'],
 	plazas: ['rol.superadmin', 'plazas.deactivate', 'servicios.update', 'procesos.update'], // la comisión y la checada las guarda el servidor solo a Superadmin
 }
 export const carpetasDe = (modulo) => [...(CODIGO[modulo] ?? []), ...(COMPARTIDO[modulo] ?? [])]
 // Botones cuyo texto se arma al vuelo (llevan un número): el nombre que usa la ayuda y lo que debe seguir en el código.
-export const ARMADOS = { asignacion: { 'Asignar…': ["asignar: 'Asignar'", '`${verbo} ${cuentas(n)}`'] }, asistencia: { 'Por aprobar': ['Por aprobar'] }, fichas: { Usar: ['>Usar {porciento(propuesto)}<'] } }
+export const ARMADOS = { asignacion: { 'Asignar…': ["asignar: 'Asignar'", '`${verbo} ${cuentas(n)}`'] }, asistencia: { 'Por aprobar': ['Por aprobar'] }, fichas: { Usar: ['>Usar {porciento(propuesto)}<'], 'Completarlas aquí': ['>Completarlas aquí ›<'] } }
 
 const PROHIBIDAS = /\b(base de datos|json|endpoint|backend|frontend|api|sql|token|cach[eé]|servidor|payload|query|script|id_\w+|\w+_\w+|null|undefined|deploy|lote|beta)\b/i
 // “beta” es técnica, salvo en el nombre con que una pantalla sale en el menú.
@@ -75,7 +76,7 @@ export const revisarModulo = (m, c, codigo, app, armados = {}, imagenes = [], co
 	permiso(m.permiso, 'módulo')
 	frase(c.queEs, 'Qué es', LIMITE.letras)
 	falta(c.paraQue?.length === LIMITE.paraQue, `Para qué sirve: deben ser ${LIMITE.paraQue} puntos`)
-	c.paraQue?.forEach((x, i) => { frase(x.texto ?? x, `Para qué sirve ${i + 1}`, LIMITE.letras); permiso(x.permiso, `Para qué sirve ${i + 1}`) })
+	c.paraQue?.forEach((x, i) => { frase(x.texto ?? x, `Para qué sirve ${i + 1}`, LIMITE.letras); permiso(x.permiso, `Para qué sirve ${i + 1}`); permiso(x.ademas?.flat(), `Para qué sirve ${i + 1}`) })
 
 	falta(c.recorrido?.length >= LIMITE.recorrido[0] && c.recorrido?.length <= LIMITE.recorrido[1], `Recorrido: deben ser de ${LIMITE.recorrido[0]} a ${LIMITE.recorrido[1]} pasos`)
 	c.recorrido?.forEach((p, i) => {
@@ -86,6 +87,7 @@ export const revisarModulo = (m, c, codigo, app, armados = {}, imagenes = [], co
 		frase(p.texto, donde, LIMITE.letras)
 		if (p.conPermiso) {
 			permiso(p.conPermiso.permiso, donde)
+			permiso(p.conPermiso.ademas?.flat(), donde)
 			frase(p.conPermiso.texto, `${donde}, con permiso`, LIMITE.letras)
 		}
 	})
@@ -97,6 +99,7 @@ export const revisarModulo = (m, c, codigo, app, armados = {}, imagenes = [], co
 		falta(/^[a-z0-9-]+$/.test(t.clave ?? '') && !claves.has(t.clave), `${donde}: clave repetida o mal escrita`)
 		claves.add(t.clave)
 		permiso(t.permiso, donde)
+		permiso(t.ademas?.flat(), donde)
 		frase(t.titulo, `${donde}, título`, 60)
 		falta(t.pasos?.length >= 1 && t.pasos.length <= LIMITE.pasos, `${donde}: de 1 a ${LIMITE.pasos} pasos`)
 		t.pasos?.forEach((p, i) => frase(p, `${donde}, paso ${i + 1}`, LIMITE.letrasPaso))

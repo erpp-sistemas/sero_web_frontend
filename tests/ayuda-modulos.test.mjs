@@ -3,6 +3,7 @@ import test from 'node:test'
 import assert from 'node:assert/strict'
 import { buscarAyuda, indiceDe } from '../src/ayuda/buscar.js'
 import { MODULOS } from '../src/ayuda/indice.js'
+import { pasosDe, puntosDe } from '../src/ayuda/reglas.js'
 import { NOVEDADES, vigente } from '../src/ayuda/novedades.js'
 import { revisarNovedades } from '../scripts/check-ayuda.mjs'
 
@@ -94,6 +95,27 @@ test('solo quien puede guardar ve las tareas que guardan', () => {
 	assert.ok(!tareas('plazas.read', 'tablero_comision.read').includes('plazas/checada'))
 	const ficha = tareas('cuenta_beta.read', 'predio_posicion.read', 'operacion_fotos.read')
 	assert.ok(!ficha.includes('cuenta/posicion') && !ficha.includes('cuenta/fotos'), 'con solo ver no se explica cómo cambiar')
+})
+
+test('Fichas: completar y corregir, solo a quien puede guardar algo en la revisión', () => {
+	const fichas = MODULOS.filter((m) => m.modulo === 'fichas')
+	const tareas = (...p) => indiceDe(fichas, CONTENIDOS, (x) => ['fichas_beta.read', ...p].includes(x)).map((t) => t.tarea)
+	const puntos = (...p) => puntosDe(CONTENIDOS.fichas.paraQue, (x) => p.includes(x)).length
+	const ver = 'pagos_validos_beta.read'
+	assert.deepEqual(tareas(), ['probar', 'historial'], 'con solo ver')
+	assert.deepEqual(tareas(ver), ['probar', 'historial'], 'ver la revisión no es completar')
+	assert.equal(puntos(ver), 1)
+	for (const p of ['operacion_fotos.create', 'pagos_validos_fachada.create', 'operacion_ubicacion.create', 'predio_posicion.update']) {
+		assert.ok(tareas(ver, p).includes('completar'), p)
+		assert.ok(!tareas(p).includes('completar'), `${p}: sin poder abrir la revisión`)
+		assert.equal(puntos(ver, p), 2, p)
+	}
+	assert.ok(!tareas(ver, 'operacion_fotos.update').includes('completar'), 'cambiar el orden de las fotos no completa nada')
+	assert.ok(!tareas(ver, 'fichas_beta.update').includes('corregir'))
+	assert.ok(tareas(ver, 'fichas_beta.update', 'operacion_fotos.create').includes('corregir'))
+	const cifras = (...p) => pasosDe(CONTENIDOS.fichas.recorrido, (x) => p.includes(x), () => true).find((x) => x.marca === 'fichas-cifras').texto
+	assert.doesNotMatch(cifras(ver), /se completa/)
+	assert.match(cifras(ver, 'predio_posicion.update'), /se completa/)
 })
 
 test('las novedades salen del 4 al 17 de enero de 2027', () => {

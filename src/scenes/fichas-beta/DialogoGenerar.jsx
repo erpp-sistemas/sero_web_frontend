@@ -4,10 +4,11 @@ import PropTypes from 'prop-types'
 import { Alert, Box, Button, Dialog, DialogActions, DialogContent, DialogTitle, FormControlLabel, Radio, RadioGroup, Typography } from '@mui/material'
 import { generarRequest } from '../../api/fichasBeta'
 import { mensajeDeError } from '../../api/usuariosAdmin'
+import { enDias } from '../../hooks/useDiasPagos'
 import { colores, letra } from '../../tema/nombres'
-import { cobroDe, fichas, folio4, nombreMes, numero, pesos, plural, porciento, sumar, tnum } from './comun'
+import { cobroDe, enLista, fichas, folio4, nombreMes, numero, pesos, plural, porciento, sumar, tnum } from './comun'
 
-const DialogoGenerar = ({ ctx, filtros, datos, porcentaje, origen, onCerrar, onLista }) => {
+const DialogoGenerar = ({ ctx, filtros, datos, porcentaje, origen, procesos, onCerrar, onLista }) => {
 	const listas = useMemo(() => datos.cuentas.filter((f) => !f.falta.length), [datos])
 	const faltan = datos.cuentas.length - listas.length
 	const [todas, setTodas] = useState(!listas.length)
@@ -28,7 +29,7 @@ const DialogoGenerar = ({ ctx, filtros, datos, porcentaje, origen, onCerrar, onL
 		}
 	}
 	const filas = [
-		['Fichas', numero(suma.fichas)], ['Folios', `${folio4(datos.folio_siguiente)} a ${folio4(datos.folio_siguiente + suma.fichas - 1)}`], ['Monto pagado', pesos(suma.monto)],
+		['Días después de la visita', enDias(filtros.dias)], ['Procesos', enLista(procesos)], ['Fichas', numero(suma.fichas)], ['Folios', `${folio4(datos.folio_siguiente)} a ${folio4(datos.folio_siguiente + suma.fichas - 1)}`], ['Monto pagado', pesos(suma.monto)],
 		[`Honorarios (${porciento(porcentaje)})`, pesos(cobro.honorarios)], ['IVA', pesos(cobro.iva)], ['Honorarios más IVA', pesos(cobro.total)],
 	]
 	return (
@@ -37,7 +38,7 @@ const DialogoGenerar = ({ ctx, filtros, datos, porcentaje, origen, onCerrar, onL
 			<DialogContent>
 				{faltan > 0 && listas.length > 0 && (
 					<Box sx={{ mb: 2 }}>
-						<Typography id="generar-cuales" sx={{ color: colores.tinta }}>A {fichas(faltan)} les falta algo. ¿Qué hacemos con ellas?</Typography>
+						<Typography id="generar-cuales" sx={{ color: colores.tinta }}>{faltan === 1 ? 'A 1 ficha le falta algo. ¿Qué hacemos con ella?' : `A ${fichas(faltan)} les falta algo. ¿Qué hacemos con ellas?`}</Typography>
 						<RadioGroup aria-labelledby="generar-cuales" value={todas ? 'todas' : 'listas'} onChange={(e) => setTodas(e.target.value === 'todas')}>
 							<FormControlLabel value="listas" control={<Radio size="small" />} label="Dejarlas fuera por ahora. Se pueden generar después, cuando estén completas." />
 							<FormControlLabel value="todas" control={<Radio size="small" />} label="Generarlas así. Saldrán sin lo que les falta." />
@@ -48,7 +49,7 @@ const DialogoGenerar = ({ ctx, filtros, datos, porcentaje, origen, onCerrar, onL
 				<Box component="dl" sx={{ m: 0, display: 'grid', gridTemplateColumns: 'auto 1fr', columnGap: 3, rowGap: 0.75, ...tnum }}>
 					{filas.map(([a, b]) => <Box key={a} sx={{ display: 'contents' }}><Box component="dt" sx={{ color: colores.texto2 }}>{a}</Box><Box component="dd" sx={{ m: 0, textAlign: 'right', color: colores.tinta, fontWeight: a.startsWith('Honorarios más') ? 500 : 400 }}>{b}</Box></Box>)}
 				</Box>
-				<Typography sx={{ fontSize: letra.apoyo, color: colores.texto2, mt: 2 }}>Se guarda como entrega de {plural(suma.pagos, 'pago', 'pagos')}, con tu nombre y este porcentaje. Los folios usados no se repiten, aunque después se cancele.</Typography>
+				<Typography sx={{ fontSize: letra.apoyo, color: colores.texto2, mt: 2 }}>Al terminar los PDF, la entrega queda cerrada y oficial, con tu nombre. Sus {plural(suma.pagos, 'pago', 'pagos')} no podrán ir en otra entrega. Para corregirla o cancelarla después, otra persona tendrá que aprobarlo.</Typography>
 				{datos.real.almacen === 'carpeta' && <Alert severity="info" sx={{ mt: 2 }}>Este servidor es de pruebas: los PDF se guardan en una carpeta local.</Alert>}
 				{error && <Alert severity={error.cambio ? 'warning' : 'error'} sx={{ mt: 2 }}>{error.mensaje}</Alert>}
 			</DialogContent>
@@ -59,6 +60,6 @@ const DialogoGenerar = ({ ctx, filtros, datos, porcentaje, origen, onCerrar, onL
 		</Dialog>
 	)
 }
-DialogoGenerar.propTypes = { ctx: PropTypes.object.isRequired, filtros: PropTypes.object.isRequired, datos: PropTypes.object.isRequired, porcentaje: PropTypes.number.isRequired, origen: PropTypes.string.isRequired, onCerrar: PropTypes.func.isRequired, onLista: PropTypes.func.isRequired }
+DialogoGenerar.propTypes = { ctx: PropTypes.object.isRequired, filtros: PropTypes.object.isRequired, datos: PropTypes.object.isRequired, porcentaje: PropTypes.number.isRequired, origen: PropTypes.string.isRequired, procesos: PropTypes.array.isRequired, onCerrar: PropTypes.func.isRequired, onLista: PropTypes.func.isRequired }
 
 export default DialogoGenerar

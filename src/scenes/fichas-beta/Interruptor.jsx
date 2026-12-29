@@ -12,7 +12,7 @@ const sumarMes = (m) => { const [a, n] = m.split('-').map(Number); return new Da
 
 const Interruptor = ({ ctx, real, meses, siguiente, onCerrar }) => {
 	const encender = !real.encendida
-	// Los que aún no se entregan en Fichas actual, y el que sigue al último cargado.
+	// Los que aún no se entregan con el sistema anterior, y el que sigue al último cargado.
 	const opciones = [sumarMes(meses[0].mes), ...meses.filter((m) => m.entregado_en !== 'actual').map((m) => m.mes)]
 	const [desde, setDesde] = useState(opciones[1] ?? opciones[0])
 	const [folio, setFolio] = useState(String(siguiente))
@@ -36,7 +36,7 @@ const Interruptor = ({ ctx, real, meses, siguiente, onCerrar }) => {
 		<Dialog open onClose={enviando ? undefined : () => onCerrar(false)} maxWidth="sm" fullWidth aria-labelledby="interruptor-titulo">
 			<DialogTitle id="interruptor-titulo">{encender ? 'Encender la generación real' : 'Apagar la generación real'}</DialogTitle>
 			<DialogContent sx={{ display: 'grid', gap: 2 }}>
-				<Typography sx={{ color: colores.texto2 }}>{encender ? 'A partir del mes que elijas, las fichas se podrán generar aquí con folio. Los meses que ya se entregaron en Fichas actual solo se pueden probar.' : 'Ya no se podrán generar fichas aquí. Las que ya se entregaron se quedan igual y se pueden descargar.'}</Typography>
+				<Typography sx={{ color: colores.texto2 }}>{encender ? 'A partir del mes que elijas, las fichas se podrán generar aquí con folio. Los meses que ya se entregaron con el sistema anterior solo se pueden probar.' : 'Ya no se podrán generar fichas aquí. Las que ya se entregaron se quedan igual y se pueden descargar.'}</Typography>
 				{encender && (
 					<>
 						<Campo id="desde-mes" etiqueta="Desde qué mes de pagos">
@@ -48,7 +48,7 @@ const Interruptor = ({ ctx, real, meses, siguiente, onCerrar }) => {
 					</>
 				)}
 				<Campo id="comentario" etiqueta="Comentario (opcional)"><TextField id="comentario" size="small" fullWidth value={comentario} onChange={(e) => setComentario(e.target.value.slice(0, 500))} /></Campo>
-				{encender && <Alert severity="info">Ese mes ya no debe hacerse también en Fichas actual: saldría dos veces.</Alert>}
+				{encender && <Alert severity="info">Ese mes ya no se debe hacer también con el sistema anterior (Fichas técnicas › Registro): saldría dos veces.</Alert>}
 				{error && <Alert severity="error">{error}</Alert>}
 			</DialogContent>
 			<DialogActions sx={{ px: 3, pb: 2 }}>

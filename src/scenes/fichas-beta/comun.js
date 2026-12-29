@@ -1,5 +1,6 @@
 // S18 Fichas (beta): textos y cuentas que comparten sus vistas.
-import { useEffect, useRef } from 'react'
+import { useCallback, useEffect, useRef } from 'react'
+import { enDias } from '../../hooks/useDiasPagos'
 import { fecha, numero, pesos, plural, tnum } from '../tableros/gerente/comun'
 import { cuandoFue, useDescarga, useLectura } from '../asignacion/comun'
 
@@ -32,7 +33,26 @@ export const leerPorcentaje = (t) => {
 }
 
 export const ESTADO_PRUEBA = { generando: ['info', 'Haciendo los PDF'], lista: ['exito', 'Terminada'], detenida: ['neutro', 'Detenida'] }
-export const ESTADO_ENTREGA = { generando: ['info', 'Haciendo los PDF'], con_fallas: ['advertencia', 'Faltan fichas'], lista: ['exito', 'Lista'], cancelada: ['neutro', 'Cancelada'] }
+// En qué va una entrega. Mientras no se cierra está en preparación; cerrada es la oficial.
+export const ESTADO_ENTREGA = { generando: ['info', 'En preparación'], con_fallas: ['advertencia', 'En preparación, faltan fichas'], cerrada: ['exito', 'Cerrada y entregada'], reabierta: ['advertencia', 'Reabierta para corregirla'], cancelada: ['neutro', 'Cancelada'] }
+export const AVISO = { sin_domicilio: 'Sin domicilio: saldrá “0”', sin_posicion: 'Sin posición: saldrá sin mapa' }
+export const enLista = (l) => (l.length < 2 ? l[0] ?? '' : `${l.slice(0, -1).join(', ')} y ${l.at(-1)}`)
+export const nombresDe = (ids, procesos) => ids.map((id) => procesos.find((p) => p.id_proceso === id)?.nombre_proceso ?? `Proceso ${id}`)
+// Lo que se eligió, en una frase: siempre igual en el mes, la prueba, el resumen y la entrega.
+export const conQue = (dias, porcentaje, procesos) => `Con ${enDias(dias)} después de la visita, ${porciento(porcentaje)} y ${procesos.length === 1 ? 'el proceso' : 'los procesos'} ${enLista(procesos)}`
+// Al regresar de completar una cuenta (con el botón o con Atrás), se vuelve a leer solo si algo cambió.
+export const useAlRegresar = (abierta, alRegresar) => {
+	const estado = useRef({ antes: false, cambio: false })
+	const ahora = useRef(alRegresar)
+	ahora.current = alRegresar
+	useEffect(() => {
+		const e = estado.current
+		if (e.antes && !abierta && e.cambio) { e.cambio = false; ahora.current() }
+		e.antes = Boolean(abierta)
+	}, [abierta])
+	return useCallback(() => { estado.current.cambio = true }, [])
+}
+export const ultimoDia = (mes) => { const [a, m] = mes.split('-').map(Number); return new Date(Date.UTC(a, m, 0)).toISOString().slice(0, 10) }
 export const DATO = {
 	propietario: 'Propietario', calle: 'Dirección', valor_catastral: 'Valor catastral', periodo: 'Periodo', tarea_gestionada: 'Tarea', gestor: 'Gestor', fecha_gestion: 'Fecha de la visita', pagos: 'Pagos',
 	fecha_pago: 'Fecha del pago', descripcion: 'Descripción del pago', total: 'Monto pagado', honorarios: 'Honorarios', iva: 'IVA', fachada: 'Foto de fachada', evidencia: 'Foto de evidencia', posicion: 'Posición en el mapa',

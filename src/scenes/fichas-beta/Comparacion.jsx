@@ -3,7 +3,7 @@ import { useEffect, useState } from 'react'
 import PropTypes from 'prop-types'
 import { Alert, Box, Button, LinearProgress, Table, TableBody, TableCell, TableContainer, TableHead, TableRow, TextField, Typography } from '@mui/material'
 import FactCheckOutlinedIcon from '@mui/icons-material/FactCheckOutlined'
-import { avancePruebaRequest, detenerPruebaRequest, excelPruebaRequest, pdfPruebaRequest, pruebaRequest, zipPruebaRequest } from '../../api/fichasBeta'
+import { avancePruebaRequest, detenerPruebaRequest, excelPruebaRequest, pdfPruebaRequest, pruebaRequest, reintentarPruebaRequest, zipPruebaRequest } from '../../api/fichasBeta'
 import { mensajeDeError } from '../../api/usuariosAdmin'
 import { Pill, Tarjeta } from '../../components/piezas'
 import { compacta, filaSolida, fijaIzquierda, fijaIzquierdaEncabezado, tablaEnTarjeta } from '../../components/piezas/estilos'
@@ -13,7 +13,9 @@ import PanelLateral from '../tableros/gerente/PanelLateral'
 import { celda } from '../tableros/gerente/comun'
 import { Accion, Paginas } from '../tableros/gerente/piezas'
 import { ChipEstado, EsqueletoTabla, EstadoPantalla } from '../usuarios/componentes/comunes'
-import { DATO, alInicio, enMexico, fichas, folio4, nombreMes, numero, pesos, plural, porciento, tnum, useAvance, useDescarga, useLectura, valorDe } from './comun'
+import { DATO, alInicio, conQue, enMexico, fichas, folio4, nombreMes, nombresDe, numero, pesos, plural, porciento, textoFalta, tnum, ultimoDia, useAvance, useDescarga, useLectura, valorDe } from './comun'
+import Completar from './Completar'
+import Fallas from './Fallas'
 import { BotonesZip, VisorPdf } from './piezas'
 
 const POR_PAGINA = 50
@@ -42,7 +44,7 @@ const Resumen = ({ d }) => {
 }
 Resumen.propTypes = { d: PropTypes.object.isRequired }
 
-// Los folios que llevarían las fichas: la prueba no los aparta, solo revisa que salgan como en Fichas actual y que no se repitan.
+// Los folios que llevarían las fichas: la prueba no los aparta, solo revisa que salgan como los anteriores y que no se repitan.
 const Folios = ({ f, fichas: n }) => {
 	if (!f || !n) return null
 	const mal = [
@@ -55,13 +57,13 @@ const Folios = ({ f, fichas: n }) => {
 	return (
 		<Box sx={{ mb: 2 }}>
 			<Typography component="h3" sx={{ fontWeight: 500, color: colores.tinta, mb: 0.5 }}>Folios</Typography>
-			<Typography sx={{ color: colores.texto2, ...tnum }}>{n === 1 ? `Saldría el ${folio4(f.desde)}, que nadie ha usado.` : `Saldrían del ${folio4(f.desde)} al ${folio4(f.hasta)}, que nadie ha usado.`} {comoAntes ? 'Llevan el mismo formato que en Fichas actual y, como en lo entregado, un solo folio por cuenta en todos sus pagos.' : 'Llevan el mismo formato que en Fichas actual y un solo folio por cuenta en todos sus pagos.'}</Typography>
+			<Typography sx={{ color: colores.texto2, ...tnum }}>{n === 1 ? `Saldría el ${folio4(f.desde)}, que nadie ha usado.` : `Saldrían del ${folio4(f.desde)} al ${folio4(f.hasta)}, que nadie ha usado.`} {comoAntes ? 'Llevan el mismo formato que los del sistema anterior y, como en lo entregado, un solo folio por cuenta en todos sus pagos.' : 'Llevan el mismo formato que los del sistema anterior y un solo folio por cuenta en todos sus pagos.'}</Typography>
 		</Box>
 	)
 }
 Folios.propTypes = { f: PropTypes.object, fichas: PropTypes.number.isRequired }
 
-const Detalle = ({ r, conPdf, onPdf, onCerrar }) => (
+const Detalle = ({ r, conPdf, onPdf, onCompletar, onCerrar }) => (
 	<PanelLateral titulo={`Cuenta ${r.cuenta}`} subtitulo={r.folio ? `Se entregó con el folio ${folioCorto(r.folio)}` : 'No venía en la entrega'} onCerrar={onCerrar}>
 		<Box sx={{ mb: 2 }}><ChipEstado tipo={ESTADO[r.estado][0]}>{ESTADO[r.estado][1]}</ChipEstado><Typography sx={{ color: colores.texto2, mt: 1 }}>{ESTADO[r.estado][2]}</Typography></Box>
 		{r.estado !== 'solo_nueva' && r.diferencias.map((d, i) => (
@@ -74,19 +76,21 @@ const Detalle = ({ r, conPdf, onPdf, onCerrar }) => (
 				<Typography sx={{ fontSize: letra.apoyo, color: colores.texto2, mt: 0.75 }}>{d.porque}.</Typography>
 			</Box>
 		))}
-		{r.falta?.length > 0 && <Alert severity="warning" sx={{ mb: 2 }}>A su visita le falta algo.</Alert>}
+		{r.falta?.length > 0 && <Alert severity="warning" sx={{ mb: 2 }} action={onCompletar ? <Button color="inherit" size="small" onClick={onCompletar}>Completar</Button> : null}>{textoFalta(r.falta)}.</Alert>}
 		{conPdf && r.estado !== 'solo_entregada' && <Button variant="outlined" onClick={onPdf}>Ver la ficha de prueba</Button>}
 	</PanelLateral>
 )
-Detalle.propTypes = { r: PropTypes.object.isRequired, conPdf: PropTypes.bool, onPdf: PropTypes.func.isRequired, onCerrar: PropTypes.func.isRequired }
+Detalle.propTypes = { r: PropTypes.object.isRequired, conPdf: PropTypes.bool, onPdf: PropTypes.func.isRequired, onCompletar: PropTypes.func, onCerrar: PropTypes.func.isRequired }
 
-const Comparacion = ({ id, url, poner, puede }) => {
+const Comparacion = ({ ctx, procesosServicio, id, url, poner, puede }) => {
 	const { data, error, recargar } = useLectura(id, () => pruebaRequest(id), { base: id, falla: 'No se pudo cargar la prueba.' })
 	const [avance, setAvance] = useState(null)
 	const [texto, setTexto] = useState('')
 	const [pdf, setPdf] = useState(null)
 	const [deteniendo, setDeteniendo] = useState('')
 	const excel = useDescarga()
+	const [reintento, setReintento] = useState({})
+	const [completada, setCompletada] = useState(false)
 	const d = data && { ...data, ...(avance ?? {}) }
 	const generando = d?.estado === 'generando'
 	useAvance(generando, () => avancePruebaRequest(id), setAvance)
@@ -96,6 +100,19 @@ const Comparacion = ({ id, url, poner, puede }) => {
 
 	const r = d.resumen
 	const p = d.parametros
+	const puedeCompletar = puede('pagos_validos_beta', 'read')
+	const fallas = d.pdf?.fallas ?? []
+	if (url.completar && puedeCompletar) {
+		const deFallas = fallas.find((f) => f.cuenta === url.completar)
+		const lista = deFallas ? fallas : d.renglones.filter((x) => x.falta?.length)
+		return <Completar filtros={{ ...ctx, procesos: p.procesos, dias: p.dias, desde: `${p.mes}-01`, hasta: ultimoDia(p.mes) }} cuenta={url.completar} visita={lista.find((x) => x.cuenta === url.completar)?.fecha_gestion} lista={lista}
+			nota={deFallas ? `${deFallas.que} ${deFallas.hacer} Al volver, toca “Volver a intentar”.` : undefined} onIr={(f) => poner({ completar: f.cuenta })} onVolver={() => poner({ completar: null })} onCambio={() => setCompletada(true)} />
+	}
+	const completar = (f) => poner({ completar: f.cuenta, cuenta: null }, { nuevo: true })
+	const reintentar = async () => {
+		setReintento({ pidiendo: true })
+		try { await reintentarPruebaRequest(id); setReintento({}); setAvance({ estado: 'generando', pdf: { ...d.pdf, fallas: [] } }) } catch (e) { setReintento({ error: mensajeDeError(e, 'No se pudo volver a intentar.') }) }
+	}
 	const hay = r.hay_entrega
 	const cuantas = { distinta: r.distintas, solo_entregada: r.solo_entregada, solo_nueva: r.solo_nueva, igual: r.iguales }
 	const conDiferencias = r.distintas + r.solo_entregada + r.solo_nueva
@@ -115,10 +132,10 @@ const Comparacion = ({ id, url, poner, puede }) => {
 		<>
 			<Accion onClick={() => poner({ abierta: null, cuenta: null, ver: null, pagina: null, causa: null }, { nuevo: true })} sx={{ mb: 1 }}>‹ Tus pruebas</Accion>
 			<Tarjeta id="comparacion-resumen" data-ayuda="fichas-resultado" titulo={titulo}
-				descripcion={`Prueba de ${nombreMes(p.mes)} con ${enDias(p.dias)} después de la visita y ${porciento(p.porcentaje)}, hecha el ${enMexico(d.creada_en)}. No se guardó nada.`}
+				descripcion={`Prueba de ${nombreMes(p.mes)}, hecha el ${enMexico(d.creada_en)}. ${conQue(p.dias, p.porcentaje, nombresDe(p.procesos, procesosServicio))}. No se guardó nada.`}
 				acciones={puede('fichas_beta', 'export') && <Button variant="outlined" disabled={excel.bajando} onClick={() => excel.bajar(() => excelPruebaRequest(id), `Comparación de fichas ${p.mes}.xlsx`)}>{excel.bajando ? 'Descargando…' : 'Descargar Excel'}</Button>}>
 				{excel.error && <Alert severity="error" sx={{ mb: 2 }}>{excel.error}</Alert>}
-				{!hay && <Alert severity="info" sx={{ mb: 2 }}>{alInicio(nombreMes(p.mes))} no tiene fichas entregadas en Fichas actual: no hay con qué comparar.</Alert>}
+				{!hay && <Alert severity="info" sx={{ mb: 2 }}>{alInicio(nombreMes(p.mes))} todavía no se entrega: no hay con qué comparar.</Alert>}
 				<Resumen d={d} />
 				<Folios f={r.folios} fichas={r.nuevo.fichas} />
 				{hay && r.causas.length > 0 && (
@@ -132,6 +149,7 @@ const Comparacion = ({ id, url, poner, puede }) => {
 				)}
 			</Tarjeta>
 
+			{completada && <Alert severity="info" sx={{ mt: 2 }}>Cambiaste datos de alguna cuenta. Esta prueba se queda como estaba: para ver el resultado nuevo, haz otra.</Alert>}
 			{d.pdf && (
 				<Tarjeta id="comparacion-pdf" titulo="Fichas de prueba en PDF" descripcion="Con la marca “PRUEBA” y sin folio. No son para entregar." sx={{ mt: 2 }}>
 					{generando && (
@@ -146,7 +164,9 @@ const Comparacion = ({ id, url, poner, puede }) => {
 					</Box>
 					{deteniendo.length > 2 && <Alert severity="error" sx={{ mt: 1 }}>{deteniendo}</Alert>}
 					{d.estado === 'detenida' && <Typography sx={{ color: colores.texto2, mt: 1 }}>Se detuvo con {numero(d.pdf.listos)} de {fichas(d.pdf.total)}.</Typography>}
-					{d.pdf.fallas.length > 0 && <Alert severity="warning" sx={{ mt: 2 }}>{plural(d.pdf.fallas.length, 'ficha no se pudo hacer', 'fichas no se pudieron hacer')}: {d.pdf.fallas.slice(0, 5).map((f) => `${f.cuenta} (${f.motivo.replace(/\.$/, '')})`).join('; ')}{d.pdf.fallas.length > 5 ? ` y ${d.pdf.fallas.length - 5} más` : ''}.</Alert>}
+					{!generando && d.pdf.sin_mapa > 0 && <Alert severity="info" sx={{ mt: 2 }}>{plural(d.pdf.sin_mapa, 'ficha salió sin mapa', 'fichas salieron sin mapa')}: el servicio de mapas no respondió. En una entrega de verdad se intenta hasta tenerlo.</Alert>}
+					{reintento.error && <Alert severity="error" sx={{ mt: 2 }}>{reintento.error}</Alert>}
+					{!generando && fallas.length > 0 && <Box sx={{ mt: 2 }}><Fallas fallas={fallas} puedeCompletar={puedeCompletar} puedeReintentar ocupado={reintento.pidiendo} onCompletar={completar} onReintentar={reintentar} /></Box>}
 				</Tarjeta>
 			)}
 
@@ -179,11 +199,11 @@ const Comparacion = ({ id, url, poner, puede }) => {
 					</>
 				)}
 			</Tarjeta>
-			{abierta && <Detalle r={abierta} conPdf={Boolean(d.pdf) && !generando && !d.pdf.fallas.some((f) => f.cuenta === abierta.cuenta)} onPdf={() => setPdf(abierta.cuenta)} onCerrar={() => poner({ cuenta: null })} />}
+			{abierta && <Detalle r={abierta} conPdf={Boolean(d.pdf) && !generando && !d.pdf.fallas.some((f) => f.cuenta === abierta.cuenta)} onPdf={() => setPdf(abierta.cuenta)} onCompletar={puedeCompletar ? () => completar(abierta) : undefined} onCerrar={() => poner({ cuenta: null })} />}
 			{pdf && <VisorPdf titulo={`Ficha de prueba, cuenta ${pdf}`} nombre={nombrePdf(pdf)} pedir={() => pdfPruebaRequest(id, pdf)} onCerrar={() => setPdf(null)} />}
 		</>
 	)
 }
-Comparacion.propTypes = { id: PropTypes.string.isRequired, url: PropTypes.object.isRequired, poner: PropTypes.func.isRequired, puede: PropTypes.func.isRequired }
+Comparacion.propTypes = { ctx: PropTypes.object.isRequired, procesosServicio: PropTypes.array.isRequired, id: PropTypes.string.isRequired, url: PropTypes.object.isRequired, poner: PropTypes.func.isRequired, puede: PropTypes.func.isRequired }
 
 export default Comparacion

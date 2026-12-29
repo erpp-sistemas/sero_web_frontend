@@ -1,19 +1,22 @@
-// S18: una entrega. Avance, descarga, qué cambió desde que se hizo, regenerar una ficha (conserva su folio) y cancelar.
-import { useState } from 'react'
+// S18: una entrega y en qué va. En preparación se completa lo que falta; cerrada es la oficial y no se cambia; reabierta se corrigen y se vuelven a hacer
+// las fichas que cambiaron (conservan su folio) y se cierra otra vez. Reabrir y cancelar se piden aquí y los decide otra persona.
+import { useEffect, useRef, useState } from 'react'
 import PropTypes from 'prop-types'
-import { Alert, Box, Button, Dialog, DialogActions, DialogContent, DialogTitle, LinearProgress, Table, TableBody, TableCell, TableContainer, TableHead, TableRow, TextField, Typography } from '@mui/material'
+import { Alert, Box, Button, LinearProgress, Table, TableBody, TableCell, TableContainer, TableHead, TableRow, Typography } from '@mui/material'
 import Inventory2OutlinedIcon from '@mui/icons-material/Inventory2Outlined'
-import { avanceEntregaRequest, cambiosEntregaRequest, cancelarRequest, entregaRequest, excelEntregaRequest, pdfFichaRequest, regenerarRequest, reintentarRequest, versionesRequest, zipEntregaRequest } from '../../api/fichasBeta'
+import { aprobarRequest, avanceEntregaRequest, cambiosEntregaRequest, cerrarRequest, corregirRequest, entregaRequest, excelEntregaRequest, pdfFichaRequest, pedirRequest, rechazarRequest, reintentarRequest, retirarRequest, versionesRequest, zipEntregaRequest } from '../../api/fichasBeta'
 import { mensajeDeError } from '../../api/usuariosAdmin'
 import { Pill, Tarjeta } from '../../components/piezas'
 import { compacta, filaSolida, fijaIzquierda, fijaIzquierdaEncabezado, tablaEnTarjeta } from '../../components/piezas/estilos'
-import { enDias } from '../../hooks/useDiasPagos'
 import { colores, letra } from '../../tema/nombres'
 import PanelLateral from '../tableros/gerente/PanelLateral'
 import { celda } from '../tableros/gerente/comun'
 import { Accion, Paginas } from '../tableros/gerente/piezas'
-import { Campo, ChipEstado, EsqueletoTabla, EstadoPantalla } from '../usuarios/componentes/comunes'
-import { DATO, ESTADO_ENTREGA, cuandoFue, fecha, fichas, folio4, nombreMes, numero, pesos, plural, porciento, textoFalta, tnum, useAvance, useDescarga, useLectura, valorDe } from './comun'
+import { ChipEstado, EsqueletoTabla, EstadoPantalla } from '../usuarios/componentes/comunes'
+import { DATO, AVISO, ESTADO_ENTREGA, conQue, cuandoFue, fecha, fichas, folio4, nombreMes, numero, pesos, plural, porciento, textoFalta, tnum, useAlRegresar, useAvance, useDescarga, useLectura, valorDe } from './comun'
+import { Confirmar, Historial, Solicitud } from './Cierre'
+import Completar from './Completar'
+import Fallas from './Fallas'
 import { BotonesZip, VisorPdf } from './piezas'
 
 const POR_PAGINA = 50
@@ -21,40 +24,14 @@ const ESTADO_FICHA = { pendiente: ['info', 'En fila'], generando: ['info', 'Haci
 const CAMBIO = { datos: 'Cambió algún dato que se imprime', pagos: 'Cambiaron sus pagos', ya_no_valida: 'Con los datos de hoy ya no tendría un pago válido' }
 const estadoDe = (e) => ESTADO_FICHA[e] ?? ESTADO_FICHA.error
 
-// Pide el motivo y hace algo que no se repite.
-const ConMotivo = ({ titulo, texto, boton, hacer, onCerrar, onListo }) => {
-	const [motivo, setMotivo] = useState('')
-	const [enviando, setEnviando] = useState(false)
-	const [error, setError] = useState('')
-	const corto = motivo.trim().length < 5
-	const guardar = async () => {
-		if (corto) { setError('Escribe el motivo, con 5 letras o más.'); return }
-		setEnviando(true)
-		setError('')
-		try { await hacer(motivo.trim()); onListo() } catch (e) { setError(mensajeDeError(e, 'No se pudo guardar.')); setEnviando(false) }
-	}
-	return (
-		<Dialog open onClose={enviando ? undefined : onCerrar} maxWidth="xs" fullWidth aria-labelledby="con-motivo">
-			<DialogTitle id="con-motivo">{titulo}</DialogTitle>
-			<DialogContent sx={{ display: 'grid', gap: 2 }}>
-				<Typography sx={{ color: colores.texto2 }}>{texto}</Typography>
-				<Campo id="motivo" etiqueta="Motivo" error={error}><TextField id="motivo" size="small" fullWidth autoFocus multiline maxRows={4} value={motivo} onChange={(e) => setMotivo(e.target.value.slice(0, 300))} error={Boolean(error)} /></Campo>
-			</DialogContent>
-			<DialogActions sx={{ px: 3, pb: 2 }}><Button onClick={onCerrar} disabled={enviando}>Volver</Button><Button variant="contained" onClick={guardar} disabled={enviando}>{enviando ? 'Guardando…' : boton}</Button></DialogActions>
-		</Dialog>
-	)
-}
-ConMotivo.propTypes = { titulo: PropTypes.string.isRequired, texto: PropTypes.node.isRequired, boton: PropTypes.string.isRequired, hacer: PropTypes.func.isRequired, onCerrar: PropTypes.func.isRequired, onListo: PropTypes.func.isRequired }
-
-const Ficha = ({ entrega, f, cambio, puede, onPdf, onRegenerar, onCerrar }) => {
+const Ficha = ({ entrega, f, cambio, onPdf, onRegenerar, onCompletar, onCerrar }) => {
 	const { data, error } = useLectura(`${f.cuenta}|${f.version}|${f.estado}`, () => versionesRequest(entrega.id_entrega, f.cuenta), { base: f.cuenta, falla: 'No se pudieron cargar las versiones.' })
-	const cancelada = entrega.estado === 'cancelada'
 	const [tipo, texto] = estadoDe(f.estado)
 	return (
 		<PanelLateral titulo={`Cuenta ${f.cuenta}`} subtitulo={`Folio ${f.folio}`} onCerrar={onCerrar}>
-			<Box sx={{ mb: 2 }}><ChipEstado tipo={tipo}>{texto}</ChipEstado>{f.fallo && <Typography sx={{ color: colores.error, mt: 1 }}>{f.fallo}</Typography>}</Box>
+			<Box sx={{ mb: 2 }}><ChipEstado tipo={tipo}>{texto}</ChipEstado>{f.falla && <Typography sx={{ color: colores.error, mt: 1 }}>{f.falla.que} <Box component="span" sx={{ color: colores.texto2 }}>{f.falla.hacer}</Box></Typography>}</Box>
 			<Box sx={{ display: 'grid', gridTemplateColumns: '130px minmax(0, 1fr)', columnGap: 1.5, rowGap: 0.5, mb: 2, ...tnum }}>
-				{[['Monto pagado', pesos(f.total)], ['Pagos', numero(f.pagos)], ['Gestor', f.gestor], ['Visita', fecha(f.fecha_gestion)], ['Colonia', f.colonia || 'Sin colonia'], ['Al generarla', textoFalta(f.falta) === 'Lista' ? 'Su visita tenía todo' : textoFalta(f.falta)]].map(([a, b]) => <Box key={a} sx={{ display: 'contents' }}><Box component="span" sx={{ color: colores.texto3 }}>{a}</Box><span>{b}</span></Box>)}
+				{[['Monto pagado', pesos(f.total)], ['Pagos', numero(f.pagos)], ['Gestor', f.gestor], ['Visita', fecha(f.fecha_gestion)], ['Colonia', f.colonia || 'Sin colonia'], ['Al generarla', textoFalta(f.falta) === 'Lista' ? 'Su visita tenía todo' : textoFalta(f.falta)], ...f.avisos.map((a) => ['Ojo', AVISO[a]])].map(([a, b]) => <Box key={a + b} sx={{ display: 'contents' }}><Box component="span" sx={{ color: colores.texto3 }}>{a}</Box><span>{b}</span></Box>)}
 			</Box>
 			{cambio && (
 				<Alert severity="warning" sx={{ mb: 2 }}>
@@ -64,7 +41,8 @@ const Ficha = ({ entrega, f, cambio, puede, onPdf, onRegenerar, onCerrar }) => {
 			)}
 			<Box sx={{ display: 'flex', flexWrap: 'wrap', gap: 1, mb: 3 }}>
 				{f.vigente && <Button variant="outlined" onClick={() => onPdf(null)}>Ver la ficha</Button>}
-				{!cancelada && f.estado === 'lista' && puede('fichas_beta', 'update') && <Button variant="outlined" onClick={onRegenerar}>Volver a hacerla…</Button>}
+				{onCompletar && <Button variant="outlined" onClick={onCompletar}>Corregir fotos o ubicación</Button>}
+				{onRegenerar && f.estado === 'lista' && cambio?.tipo !== 'ya_no_valida' && <Button variant={cambio ? 'contained' : 'outlined'} onClick={onRegenerar}>Volver a hacerla…</Button>}
 			</Box>
 			<Typography component="h3" sx={{ fontWeight: 500, color: colores.tinta, mb: 0.5 }}>Versiones</Typography>
 			<Typography sx={{ fontSize: letra.apoyo, color: colores.texto2, mb: 1 }}>Al volver a hacerla conserva su folio. Las anteriores se guardan.</Typography>
@@ -73,8 +51,8 @@ const Ficha = ({ entrega, f, cambio, puede, onPdf, onRegenerar, onCerrar }) => {
 				<Box key={v.version} sx={{ borderTop: `1px solid ${colores.linea}`, py: 1, display: 'flex', gap: 2, alignItems: 'center' }}>
 					<Box sx={{ flex: 1, minWidth: 0 }}>
 						<Typography sx={{ color: colores.tinta }}>Versión {v.version}{v.version === f.vigente ? ', la vigente' : ''}</Typography>
-						<Typography sx={{ fontSize: letra.apoyo, color: colores.texto2, ...tnum }}>{cuandoFue(v.cuando)}, {v.quien}{v.motivo ? `. ${v.motivo}` : ''}</Typography>
-						{v.fallo && <Typography sx={{ fontSize: letra.apoyo, color: colores.error }}>{v.fallo}</Typography>}
+						<Typography sx={{ fontSize: letra.apoyo, color: colores.texto2, ...tnum }}>{cuandoFue(v.cuando)}, {v.quien}{v.motivo ? `. Motivo: ${v.motivo}` : ''}</Typography>
+						{v.falla && <Typography sx={{ fontSize: letra.apoyo, color: colores.error }}>{v.falla.que}</Typography>}
 					</Box>
 					{v.estado === 'lista' && <Accion onClick={() => onPdf(v.version)}>Ver</Accion>}
 				</Box>
@@ -82,63 +60,117 @@ const Ficha = ({ entrega, f, cambio, puede, onPdf, onRegenerar, onCerrar }) => {
 		</PanelLateral>
 	)
 }
-Ficha.propTypes = { entrega: PropTypes.object.isRequired, f: PropTypes.object.isRequired, cambio: PropTypes.object, puede: PropTypes.func.isRequired, onPdf: PropTypes.func.isRequired, onRegenerar: PropTypes.func.isRequired, onCerrar: PropTypes.func.isRequired }
+Ficha.propTypes = { entrega: PropTypes.object.isRequired, f: PropTypes.object.isRequired, cambio: PropTypes.object, onPdf: PropTypes.func.isRequired, onRegenerar: PropTypes.func, onCompletar: PropTypes.func, onCerrar: PropTypes.func.isRequired }
 
-const Entrega = ({ id, url, poner, puede }) => {
+// Lo primero que se lee: en qué va y qué se puede hacer.
+const Estado = ({ d }) => {
+	const mes = nombreMes(d.mes)
+	if (d.estado === 'cancelada') return <Alert severity="info" sx={{ mb: 2 }}><strong>Cancelada el {cuandoFue(d.cancelada_en)}.</strong> La aprobó {d.cancelada_por}. Motivo: {d.cancelada_motivo.replace(/\.$/, '')}. Sus pagos se pueden volver a generar, con folios nuevos.</Alert>
+	if (d.estado === 'cerrada') return <Alert severity="success" sx={{ mb: 2 }}><strong>Entrega oficial de {mes}, cerrada el {cuandoFue(d.cerrada_en)} por {d.cerrada_por}.</strong> No se puede cambiar nada y sus pagos no pueden ir en otra entrega.</Alert>
+	if (d.estado === 'reabierta') return <Alert severity="warning" sx={{ mb: 2 }}><strong>Reabierta para corregirla desde el {cuandoFue(d.reabierta_en)}.</strong> Corrige lo que haga falta, vuelve a hacer las fichas que cambiaron y ciérrala otra vez.</Alert>
+	return <Alert severity="info" sx={{ mb: 2 }}><strong>En preparación: todavía no se cierra.</strong> {d.estado === 'con_fallas' ? 'Completa lo que falta y vuelve a intentarlo. Cuando salgan todas, la entrega queda cerrada sola.' : 'Cuando salgan todas sus fichas, queda cerrada sola.'}</Alert>
+}
+Estado.propTypes = { d: PropTypes.object.isRequired }
+
+const Entrega = ({ ctx, id, url, poner, puede }) => {
 	const [vuelta, setVuelta] = useState(0)
 	const { data: d, error, recargar } = useLectura(`${id}|${vuelta}`, () => entregaRequest(id), { base: id, falla: 'No se pudo cargar la entrega.' })
 	const [avance, setAvance] = useState(null)
 	const [pdf, setPdf] = useState(null) // { cuenta, version }
-	const [pide, setPide] = useState(null) // 'cancelar' | 'regenerar'
+	const [pide, setPide] = useState(null) // qué diálogo está abierto
 	const [cambios, setCambios] = useState(null)
 	const [accion, setAccion] = useState({})
+	const [recorrido, setRecorrido] = useState([])
 	const excel = useDescarga()
 	const refrescar = () => { setAvance(null); setVuelta((v) => v + 1) }
-	const estado = avance?.estado ?? d?.estado
-	const generando = estado === 'generando'
-	useAvance(generando, () => avanceEntregaRequest(id), (a) => (a.estado === 'generando' ? setAvance(a) : refrescar()))
+	const haciendo = avance?.haciendo ?? d?.haciendo ?? 0
+	const reabierta = d?.estado === 'reabierta'
+	useAvance(haciendo > 0, () => avanceEntregaRequest(id), (a) => (a.haciendo ? setAvance(a) : refrescar()))
+	const con = async (cual, fn) => {
+		setAccion({ cual })
+		try { await fn(); setAccion({}) } catch (e) { setAccion({ error: mensajeDeError(e, 'No se pudo completar.') }) }
+	}
+	const buscarCambios = () => con('cambios', async () => { const { data } = await cambiosEntregaRequest(id); setCambios(data); return data })
+	// Reabierta: los cambios se buscan solos al abrirla, al regresar de corregir una cuenta y al terminar de volver a hacer fichas.
+	const buscar = useRef(buscarCambios)
+	buscar.current = buscarCambios
+	useEffect(() => { if (reabierta && !haciendo && !url.completar) buscar.current() }, [reabierta, haciendo > 0, vuelta]) // eslint-disable-line react-hooks/exhaustive-deps
+	const alCambiar = useAlRegresar(url.completar, refrescar)
 	if (error) return error.status === 404 ? <EstadoPantalla icono={Inventory2OutlinedIcon} titulo="Esa entrega no existe" descripcion="Puede ser de otra plaza." accion={<Button variant="outlined" onClick={() => poner({ abierta: null })}>Ver las entregas</Button>} /> : <Alert severity="error" action={<Button color="inherit" size="small" onClick={recargar}>Reintentar</Button>}>{error.mensaje}</Alert>
 	if (!d) return <EsqueletoTabla columnas={6} />
 
 	const listas = avance?.listas ?? d.listas
 	const cancelada = d.estado === 'cancelada'
+	const fallidas = d.cuentas.filter((f) => f.falla)
+	const seCorrige = reabierta || d.estado === 'con_fallas'
+	const puedeCompletar = seCorrige && puede('pagos_validos_beta', 'read')
+	if (url.completar && puedeCompletar) {
+		const lista = recorrido.length ? recorrido : d.cuentas
+		const suya = d.cuentas.find((f) => f.cuenta === url.completar)
+		return <Completar filtros={{ ...ctx, procesos: d.procesos.split(',').map(Number), dias: d.dias, desde: d.desde, hasta: d.hasta }} cuenta={url.completar} visita={suya?.fecha_gestion} lista={lista}
+			nota={suya?.falla ? `${suya.falla.que} ${suya.falla.hacer} Al volver, toca “Volver a intentar”.` : 'Al volver a la entrega, esta ficha se revisa sola: si cambió algo que se imprime, sale en la lista de las que hay que volver a hacer.'}
+			onIr={(f) => poner({ completar: f.cuenta })} onVolver={() => poner({ completar: null })} onCambio={alCambiar} />
+	}
+	const completar = (f, lista) => { setRecorrido(lista); poner({ completar: f.cuenta, cuenta: null }, { nuevo: true }) }
 	const cambioDe = new Map((cambios?.cambios ?? []).map((c) => [c.cuenta, c]))
-	const filtros = [['', 'Todas', () => true], ['fallas', 'No se pudieron hacer', (f) => !['pendiente', 'generando', 'lista'].includes(f.estado)], ['cambiaron', 'Cambiaron después', (f) => cambioDe.has(f.cuenta)]].map((x) => [...x, d.cuentas.filter(x[2]).length]).filter(([k, , , n]) => !k || n)
+	const porHacer = (cambios?.cambios ?? []).filter((c) => c.tipo === 'datos').map((c) => c.cuenta)
+	const corrige = reabierta && !haciendo && puede('fichas_beta', 'update')
+	const filtros = [['', 'Todas', () => true], ['fallas', 'No salieron', (f) => Boolean(f.falla)], ['cambiaron', 'Cambiaron después', (f) => cambioDe.has(f.cuenta)], ['corregidas', 'Corregidas', (f) => f.version > 1]].map((x) => [...x, d.cuentas.filter(x[2]).length]).filter(([k, , , n]) => !k || n)
 	const [ver, , cumple] = filtros.find(([k]) => k === (url.ver ?? '')) ?? filtros[0]
 	const lista = d.cuentas.filter(cumple)
 	const pagina = Math.min(url.pagina, Math.max(1, Math.ceil(lista.length / POR_PAGINA)))
 	const abierta = url.cuenta ? d.cuentas.find((f) => f.cuenta === url.cuenta) : null
-	const con = async (cual, fn) => {
-		setAccion({ cual })
-		try { await fn(); setAccion({}) } catch (e) { setAccion({ error: mensajeDeError(e, 'No se pudo completar.') }) }
-	}
+	const pedirSe = !cancelada && !d.solicitud && !haciendo && puede('fichas_beta_cierre', 'create')
+	const listo = () => { setPide(null); setCambios(null); refrescar() }
+	const cambiaron = cambios?.cambios.length ?? 0
+	const comunes = { onCerrar: () => setPide(null), onListo: listo }
 	return (
 		<>
 			<Accion onClick={() => poner({ abierta: null, cuenta: null, ver: null, pagina: null }, { nuevo: true })} sx={{ mb: 1 }}>‹ Entregas</Accion>
-			<Tarjeta id="entrega" titulo={`${fichas(d.fichas)} de ${nombreMes(d.mes)}`} descripcion={`Folios ${folio4(d.folio_desde)} a ${folio4(d.folio_hasta)}. Las generó ${d.quien} el ${cuandoFue(d.creado_en)}, con pagos hasta ${enDias(d.dias)} después de la visita.`} acciones={<ChipEstado tipo={ESTADO_ENTREGA[estado][0]}>{ESTADO_ENTREGA[estado][1]}</ChipEstado>}>
+			{d.solicitud && <Solicitud s={d.solicitud} onAprobar={() => setPide('aprobar')} onRechazar={() => setPide('rechazar')} onRetirar={() => setPide('retirar')} />}
+			<Tarjeta id="entrega" titulo={`${fichas(d.fichas)} de ${nombreMes(d.mes)}`} descripcion={`Folios ${folio4(d.folio_desde)} a ${folio4(d.folio_hasta)}. Las generó ${d.quien} el ${cuandoFue(d.creado_en)}. ${conQue(d.dias, d.porcentaje, d.procesos_nombres)}.`} acciones={<ChipEstado tipo={ESTADO_ENTREGA[d.estado][0]}>{ESTADO_ENTREGA[d.estado][1]}</ChipEstado>}>
+				<Estado d={d} />
 				<Box component="dl" sx={{ m: 0, mb: 2, display: 'grid', gridTemplateColumns: { xs: '1fr', sm: 'repeat(3, auto)' }, justifyContent: 'start', columnGap: 5, rowGap: 1.5, ...tnum }}>
 					{[['Monto pagado', pesos(d.monto)], [`Honorarios (${porciento(d.porcentaje)})`, pesos(d.honorarios)], ['IVA', pesos(d.iva)]].map(([a, b]) => <div key={a}><Box component="dt" sx={{ fontSize: letra.apoyo, color: colores.texto2 }}>{a}</Box><Box component="dd" sx={{ m: 0, fontSize: letra.destacado, fontWeight: 500, color: colores.tinta }}>{b}</Box></div>)}
 				</Box>
-				{cancelada && <Alert severity="info" sx={{ mb: 2 }}>La canceló {d.cancelada_por} el {cuandoFue(d.cancelada_en)}: {d.cancelada_motivo}. Sus pagos se pueden volver a generar, con folios nuevos.</Alert>}
-				{generando && (
+				{haciendo > 0 && (
 					<Box sx={{ mb: 2 }}>
-						<Typography role="status" sx={{ color: colores.tinta, mb: 1, ...tnum }}>{numero(listas)} de {fichas(d.fichas)}. Puedes salir de la pantalla: sigue sola.</Typography>
-						<LinearProgress variant="determinate" value={(listas / d.fichas) * 100} aria-label="Avance de las fichas" />
+						<Typography role="status" sx={{ color: colores.tinta, mb: 1, ...tnum }}>{reabierta ? `Se ${haciendo === 1 ? 'está haciendo 1 ficha' : `están haciendo ${numero(haciendo)} fichas`} otra vez.` : `${numero(listas)} de ${fichas(d.fichas)}.`} Puedes salir de la pantalla: sigue sola.</Typography>
+						<LinearProgress {...(reabierta ? {} : { variant: 'determinate', value: (listas / d.fichas) * 100 })} aria-label="Avance de las fichas" />
 					</Box>
 				)}
-				{d.fallas > 0 && !cancelada && <Alert severity="warning" sx={{ mb: 2 }} action={puede('fichas_beta', 'create') && !generando ? <Button color="inherit" size="small" disabled={Boolean(accion.cual)} onClick={() => con('reintentar', async () => { await reintentarRequest(id); refrescar() })}>{accion.cual === 'reintentar' ? 'Pidiendo…' : 'Reintentar'}</Button> : null}>{plural(d.fallas, 'ficha no se pudo hacer', 'fichas no se pudieron hacer')}. El motivo está en cada una.</Alert>}
+				{fallidas.length > 0 && !cancelada && !haciendo && <Fallas fallas={fallidas.map((f) => ({ ...f, ...f.falla }))} puedeCompletar={puedeCompletar} puedeReintentar={puede('fichas_beta', 'create')} ocupado={accion.cual === 'reintentar'} onCompletar={(f) => completar(f, fallidas)} onReintentar={() => con('reintentar', async () => { await reintentarRequest(id); refrescar() })} />}
+				{corrige && (
+					<Box data-ayuda="fichas-corregir" sx={{ border: `1px solid ${colores.linea}`, borderRadius: 1, p: 2, mb: 2 }}>
+						<Typography component="h3" sx={{ fontWeight: 500, color: colores.tinta }}>Corregir la entrega</Typography>
+						<Typography role="status" sx={{ color: colores.texto2, mt: 0.5, ...tnum }}>
+							{accion.cual === 'cambios' ? 'Revisando qué cambió…' : !cambios ? 'Todavía no se ha revisado qué cambió.' : porHacer.length ? `${plural(porHacer.length, 'ficha cambió', 'fichas cambiaron')} desde que se ${porHacer.length === 1 ? 'hizo' : 'hicieron'}. Al volver a ${porHacer.length === 1 ? 'hacerla conserva su folio' : 'hacerlas conservan sus folios'} y la versión anterior se guarda.` : 'Ninguna ficha tiene cambios por imprimir. Toca una cuenta de la lista para corregir sus fotos, su ubicación o la posición del predio.'}
+						</Typography>
+						{cambios && cambiaron > porHacer.length && <Typography sx={{ color: colores.aviso, mt: 0.5 }}>{plural(cambiaron - porHacer.length, 'ficha tiene', 'fichas tienen')} diferencias en sus pagos. Eso no se corrige aquí: ábrelas en “Cambiaron después” para ver cuáles.</Typography>}
+						<Box sx={{ display: 'flex', flexWrap: 'wrap', gap: 1, mt: 1.5 }}>
+							{porHacer.length > 0 && <Button variant="contained" onClick={() => setPide('corregir')}>{porHacer.length === 1 ? 'Volver a hacer la que cambió' : `Volver a hacer las ${porHacer.length} que cambiaron`}</Button>}
+							<Button variant={porHacer.length ? 'outlined' : 'contained'} disabled={fallidas.length > 0} onClick={() => setPide('cerrar')}>Cerrar la entrega otra vez</Button>
+						</Box>
+					</Box>
+				)}
 				{!cancelada && (
 					<Box data-ayuda="fichas-descargar" sx={{ display: 'flex', flexWrap: 'wrap', gap: 1, alignItems: 'center' }}>
-						{puede('fichas_beta', 'export') && <BotonesZip principal total={listas} porZip={d.fichas_por_zip} pedir={(n) => zipEntregaRequest(id, n)} nombre={`Fichas ${d.mes}`} disabled={generando || !listas} />}
+						{puede('fichas_beta', 'export') && <BotonesZip principal={!seCorrige} total={listas} porZip={d.fichas_por_zip} pedir={(n) => zipEntregaRequest(id, n)} nombre={`Fichas ${d.mes}`} disabled={haciendo > 0 || !listas} />}
 						{puede('fichas_beta', 'export') && <Button variant="outlined" disabled={excel.bajando} onClick={() => excel.bajar(() => excelEntregaRequest(id), `Fichas ${d.mes}.xlsx`)}>{excel.bajando ? 'Descargando…' : 'Descargar la relación (Excel)'}</Button>}
-						<Button variant="outlined" disabled={Boolean(accion.cual) || generando} onClick={() => con('cambios', async () => { const { data } = await cambiosEntregaRequest(id); setCambios(data); poner({ ver: data.cambios.length ? 'cambiaron' : null, pagina: null }) })}>{accion.cual === 'cambios' ? 'Revisando…' : 'Buscar cambios'}</Button>
-						{puede('fichas_beta', 'deactivate') && !generando && <Accion onClick={() => setPide('cancelar')} sx={{ ml: { sm: 'auto' } }}>Cancelar la entrega…</Accion>}
+						{d.estado === 'cerrada' && <Button variant="outlined" disabled={Boolean(accion.cual)} onClick={buscarCambios}>{accion.cual === 'cambios' ? 'Revisando…' : 'Buscar cambios'}</Button>}
+					</Box>
+				)}
+				{pedirSe && (
+					<Box data-ayuda="fichas-pedir" sx={{ display: 'flex', flexWrap: 'wrap', columnGap: 2, mt: 1.5 }}>
+						{d.estado === 'cerrada' && <Accion onClick={() => setPide('reapertura')}>Pedir reabrirla para corregirla…</Accion>}
+						<Accion onClick={() => setPide('cancelacion')}>Pedir cancelarla…</Accion>
 					</Box>
 				)}
 				{(accion.error || excel.error) && <Alert severity="error" sx={{ mt: 2 }}>{accion.error || excel.error}</Alert>}
-				{cambios && <Alert severity={cambios.cambios.length ? 'warning' : 'success'} sx={{ mt: 2 }}>{cambios.cambios.length ? cambios.cambios.length === 1 ? '1 ficha cambió desde que se hizo. Ábrela para ver qué cambió y, si hace falta, volver a hacerla.' : `${numero(cambios.cambios.length)} fichas cambiaron desde que se hicieron. Abre cada una para ver qué cambió y, si hace falta, volver a hacerla.` : `Ninguna de las ${numero(cambios.revisadas)} fichas ha cambiado desde que se hicieron.`}</Alert>}
+				{cambios && !reabierta && <Alert severity={cambiaron ? 'warning' : 'success'} sx={{ mt: 2 }} action={cambiaron ? <Button color="inherit" size="small" onClick={() => poner({ ver: 'cambiaron', pagina: null })}>{cambiaron === 1 ? 'Verla' : 'Verlas'}</Button> : null}>{cambiaron ? `${plural(cambiaron, 'ficha cambió', 'fichas cambiaron')} desde que se cerró. Lo entregado no se mueve: si hay que corregirlo, pide reabrir la entrega.` : `Ninguna de las ${numero(cambios.revisadas)} fichas ha cambiado desde que se hicieron.`}</Alert>}
 			</Tarjeta>
-			<Tarjeta id="entrega-lista" titulo="Ficha por ficha" descripcion="Toca una cuenta para ver su ficha, volver a hacerla o ver sus versiones." sx={{ mt: 2 }}>
+			<Historial historial={d.historial} />
+			<Tarjeta id="entrega-lista" titulo="Ficha por ficha" descripcion={seCorrige ? 'Toca una cuenta para ver su ficha, corregirla o ver sus versiones.' : 'Toca una cuenta para ver su ficha y sus versiones.'} sx={{ mt: 2 }}>
 				{filtros.length > 1 && <Box sx={{ display: 'flex', flexWrap: 'wrap', gap: 1, mb: 1.5 }}>{filtros.map(([k, t, , n]) => <Pill key={k} texto={t} conteo={numero(n)} activo={k === ver} onClick={() => poner({ ver: k, pagina: null })} />)}</Box>}
 				<TableContainer sx={tablaEnTarjeta}>
 					<Table size="small" aria-label="Fichas de la entrega" sx={{ ...compacta, minWidth: 680 }}>
@@ -158,13 +190,19 @@ const Entrega = ({ id, url, poner, puede }) => {
 				</TableContainer>
 				<Paginas pagina={pagina} porPagina={POR_PAGINA} total={lista.length} que="fichas" onPagina={(n) => poner({ pagina: n > 1 ? n : null })} />
 			</Tarjeta>
-			{abierta && <Ficha entrega={d} f={abierta} cambio={cambioDe.get(abierta.cuenta)} puede={puede} onPdf={(version) => setPdf({ cuenta: abierta.cuenta, version, folio: folio4(abierta.consecutivo) })} onRegenerar={() => setPide('regenerar')} onCerrar={() => poner({ cuenta: null })} />}
+			{abierta && <Ficha entrega={d} f={abierta} cambio={cambioDe.get(abierta.cuenta)} onPdf={(version) => setPdf({ cuenta: abierta.cuenta, version, folio: folio4(abierta.consecutivo) })} onRegenerar={corrige ? () => setPide('una') : undefined} onCompletar={puedeCompletar ? () => completar(abierta, lista) : undefined} onCerrar={() => poner({ cuenta: null })} />}
 			{pdf && <VisorPdf titulo={`Folio ${pdf.folio}, cuenta ${pdf.cuenta}${pdf.version ? `, versión ${pdf.version}` : ''}`} nombre={`${pdf.folio}_${pdf.cuenta}${pdf.version ? `_v${pdf.version}` : ''}.pdf`} pedir={() => pdfFichaRequest(id, pdf.cuenta, pdf.version)} onCerrar={() => setPdf(null)} />}
-			{pide === 'regenerar' && abierta && <ConMotivo titulo={`Volver a hacer la ficha ${folio4(abierta.consecutivo)}`} texto="Sale con los datos de hoy y el mismo folio. Los pagos y el porcentaje no cambian. La de ahora se guarda como versión anterior." boton="Volver a hacerla" hacer={(m) => regenerarRequest(id, abierta.cuenta, m)} onCerrar={() => setPide(null)} onListo={() => { setPide(null); setCambios(null); refrescar() }} />}
-			{pide === 'cancelar' && <ConMotivo titulo={`Cancelar la entrega de ${nombreMes(d.mes)}`} texto={`Las ${fichas(d.fichas)} dejan de contar y sus pagos se pueden volver a generar. Sus folios no se vuelven a usar. No se puede deshacer.`} boton="Cancelar la entrega" hacer={(m) => cancelarRequest(id, m)} onCerrar={() => setPide(null)} onListo={() => { setPide(null); refrescar() }} />}
+			{pide === 'una' && abierta && <Confirmar titulo={`Volver a hacer la ficha ${folio4(abierta.consecutivo)}`} boton="Volver a hacerla" hacer={() => corregirRequest(id, [abierta.cuenta])} {...comunes}>Sale con los datos de hoy y el mismo folio. Los pagos y el porcentaje no cambian. La de ahora se guarda como versión anterior.</Confirmar>}
+			{pide === 'corregir' && <Confirmar titulo={`Volver a hacer ${fichas(porHacer.length)}`} boton={`Volver a hacer ${fichas(porHacer.length)}`} hacer={() => corregirRequest(id, porHacer)} {...comunes}>Solo las que cambiaron. Salen con los datos de hoy y sus mismos folios. Los pagos y el porcentaje no cambian. Las de ahora se guardan como versión anterior.</Confirmar>}
+			{pide === 'cerrar' && <Confirmar titulo="Cerrar la entrega otra vez" boton="Cerrar la entrega" hacer={() => cerrarRequest(id)} {...comunes}>{porHacer.length > 0 && <Alert severity="warning" sx={{ mb: 1.5 }}>{plural(porHacer.length, 'ficha cambió', 'fichas cambiaron')} y no {porHacer.length === 1 ? 'se ha vuelto' : 'se han vuelto'} a hacer. Se {porHacer.length === 1 ? 'quedaría' : 'quedarían'} como {porHacer.length === 1 ? 'está' : 'están'}.</Alert>}Vuelve a ser la entrega oficial de {nombreMes(d.mes)}. Ya no se podrá cambiar nada sin pedir que se reabra.</Confirmar>}
+			{pide === 'reapertura' && <Confirmar titulo={`Pedir que se reabra la entrega de ${nombreMes(d.mes)}`} etiqueta="Qué hay que corregir" boton="Pedir que se reabra" hacer={(m) => pedirRequest(id, 'reapertura', m)} {...comunes}>Lo tiene que aprobar otra persona. Mientras, todo sigue igual. Al aprobarse, se corrigen los datos y se vuelven a hacer solo las fichas que cambien, con su mismo folio.</Confirmar>}
+			{pide === 'cancelacion' && <Confirmar titulo={`Pedir que se cancele la entrega de ${nombreMes(d.mes)}`} etiqueta="Por qué hay que cancelarla" boton="Pedir que se cancele" hacer={(m) => pedirRequest(id, 'cancelacion', m)} {...comunes}>Lo tiene que aprobar otra persona. Al aprobarse, las {fichas(d.fichas)} dejan de contar y sus pagos se pueden volver a generar con folios nuevos. No se puede deshacer.</Confirmar>}
+			{pide === 'aprobar' && d.solicitud && <Confirmar titulo={d.solicitud.tipo === 'reapertura' ? 'Aprobar que se reabra' : 'Aprobar que se cancele'} etiqueta="Comentario (opcional)" obligatorio={false} boton={d.solicitud.tipo === 'reapertura' ? 'Aprobar y reabrir' : 'Aprobar y cancelar la entrega'} hacer={(m) => aprobarRequest(id, m)} {...comunes}>{d.solicitud.tipo === 'reapertura' ? 'Se podrán corregir sus datos y volver a hacer las fichas que cambien, con su mismo folio. Lo que ya se imprimió se guarda.' : `Las ${fichas(d.fichas)} dejan de contar y sus pagos se pueden volver a generar. Sus folios no se vuelven a usar. No se puede deshacer.`}</Confirmar>}
+			{pide === 'rechazar' && d.solicitud && <Confirmar titulo="No aprobar" etiqueta="Por qué no" boton="No aprobar" hacer={(m) => rechazarRequest(id, m)} {...comunes}>La entrega se queda como está. {d.solicitud.quien} verá tu respuesta.</Confirmar>}
+			{pide === 'retirar' && d.solicitud && <Confirmar titulo="Retirar lo que pediste" boton="Retirarlo" hacer={() => retirarRequest(id)} {...comunes}>La entrega se queda como está y ya nadie tendrá que decidir.</Confirmar>}
 		</>
 	)
 }
-Entrega.propTypes = { id: PropTypes.string.isRequired, url: PropTypes.object.isRequired, poner: PropTypes.func.isRequired, puede: PropTypes.func.isRequired }
+Entrega.propTypes = { ctx: PropTypes.object.isRequired, id: PropTypes.string.isRequired, url: PropTypes.object.isRequired, poner: PropTypes.func.isRequired, puede: PropTypes.func.isRequired }
 
 export default Entrega

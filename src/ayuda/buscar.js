@@ -1,5 +1,7 @@
 // S21-c: reglas de la ayuda en Ctrl+K. No dibujan nada y todo pasa en el navegador (las revisa tests/ayuda-buscar.test.mjs).
 
+import { leToca } from './reglas.js'
+
 export const MAXIMO = 3
 const normalizar = (texto) => String(texto ?? '').normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase()
 const sueltas = (texto) => normalizar(texto).split(/[^a-z0-9]+/).filter(Boolean)
@@ -29,7 +31,7 @@ const conPeso = (texto) => sueltas(texto).filter((p) => !VACIAS.has(p) && !/^\d+
 
 // Las tareas que esta persona puede hacer, de los módulos que puede ver. contenidos: { asignacion: {...} }
 export const indiceDe = (modulos, contenidos, tiene) => modulos.filter((m) => tiene(m.permiso) && contenidos[m.modulo]).flatMap((m) =>
-	contenidos[m.modulo].tareas.filter((t) => !t.permiso || [].concat(t.permiso).some(tiene)).map((t) => {
+	contenidos[m.modulo].tareas.filter((t) => leToca(t, tiene)).map((t) => {
 		const frases = [t.titulo, ...t.preguntas].map((f) => conPeso(f).map((p) => ({ palabra: p, raiz: raiz(p) })))
 		return { modulo: m.modulo, nombre: m.nombre, tarea: t.clave, titulo: t.titulo, frases }
 	}))

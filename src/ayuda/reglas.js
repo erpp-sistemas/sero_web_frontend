@@ -7,22 +7,24 @@ export const moduloDe = (modulos, pathname, tiene) => modulos.find((m) => suya(m
 
 // permiso: uno, o varios (basta con uno). Sin permiso, es para todos los que ven el módulo.
 export const alcanza = (permiso, tiene) => !permiso || [].concat(permiso).some(tiene)
+// ademas: otras condiciones que también se piden, todas; cada una es un permiso o varios (basta con uno). Así no se explica lo que no se puede hacer.
+export const leToca = (x, tiene) => alcanza(x.permiso, tiene) && (x.ademas ?? []).every((p) => alcanza(p, tiene))
 
 // Los puntos de "Para qué sirve" que le tocan: un texto, o { texto, permiso }.
-export const puntosDe = (paraQue, tiene) => paraQue.filter((x) => alcanza(x.permiso, tiene)).map((x) => x.texto ?? x)
+export const puntosDe = (paraQue, tiene) => paraQue.filter((x) => leToca(x, tiene)).map((x) => x.texto ?? x)
 
 // Pasos que esta persona puede ver AHORA: con su permiso y con el control en pantalla. Con menos de dos no hay recorrido.
 export const MINIMO = 2
 export const pasosDe = (recorrido, tiene, enPantalla) => {
 	const pasos = recorrido.filter((p) => alcanza(p.permiso, tiene) && enPantalla(p.marca))
-		.map((p) => ({ marca: p.marca, titulo: p.titulo, texto: p.conPermiso && alcanza(p.conPermiso.permiso, tiene) ? p.conPermiso.texto : p.texto }))
+		.map((p) => ({ marca: p.marca, titulo: p.titulo, texto: p.conPermiso && leToca(p.conPermiso, tiene) ? p.conPermiso.texto : p.texto }))
 	return pasos.length >= MINIMO ? pasos : []
 }
 
 // `en`: la pestaña de la tarea; `tambienEn`: otras donde también aplica.
 // Tareas que puede hacer. La que pidió (desde Ctrl+K) o, si no, la de la pestaña donde está va primero y abierta: { tareas, abierta }.
 export const tareasDe = (tareas, tiene, busqueda, pedida) => {
-	const suyas = tareas.filter((t) => alcanza(t.permiso, tiene))
+	const suyas = tareas.filter((t) => leToca(t, tiene))
 	const params = new URLSearchParams(busqueda)
 	const aqui = suyas.find((t) => t.clave === pedida) ?? suyas.find((t) => [t.en, ...(t.tambienEn ?? [])].some((en) => en && Object.entries(en).every(([k, v]) => params.get(k) === v)))
 	return { tareas: aqui ? [aqui, ...suyas.filter((t) => t !== aqui)] : suyas, abierta: aqui?.clave ?? null }
