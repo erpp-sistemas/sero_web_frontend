@@ -4,7 +4,8 @@ import { renovarUrlFotoRequest } from '../api/uploads'
 // Si una pestaña queda abierta más tiempo, la foto deja de abrir (S3 responde 403). Este listener
 // global detecta el error de cualquier <img> de las fotos del sistema, pide una URL nueva al backend
 // y la pone en la imagen. Un solo intento por URL, para no entrar en ciclo.
-const FOTO_DEL_SISTEMA = /^https:\/\/(fotos-sero-movil|fotos-usuarios-sero)\.s3[.-][^/]*amazonaws\.com\//i
+// S23: las del almacén nuevo se reconocen por su nombre ("m1/…"), sin escribir aquí el bucket.
+const FOTO_DEL_SISTEMA = /^https:\/\/(?:(?:fotos-sero-movil|fotos-usuarios-sero)\.s3[.-][^/]*amazonaws\.com\/|[a-z0-9-]+\.s3[.-][^/]*amazonaws\.com\/m1\/)/i
 
 export const instalarRenovacionDeFotos = () => {
 	if (window.__renovacionDeFotosInstalada) return
