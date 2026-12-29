@@ -22,3 +22,8 @@ export const movimientoExcelRequest = (ctx, id, ver) => axios.get(de(id, '/excel
 export const aplicarRequest = (ctx, id) => axios.post(de(id, '/aplicar'), null, { params: params(ctx), timeout: LARGO })
 export const verDeshacerRequest = (ctx, id) => axios.get(de(id, '/deshacer'), { params: params(ctx), timeout: LARGO })
 export const deshacerRequest = (ctx, id) => axios.post(de(id, '/deshacer'), null, { params: params(ctx), timeout: LARGO })
+// S15-d: por colonia, en el mapa y repartir. Solo leen; el reparto se guarda con revisarListaRequest ({ partes }).
+export const coloniasRequest = (ctx, dias) => axios.get('/asignacion-beta/colonias', { params: params(ctx, { dias }), timeout: LARGO })
+export const mapaRequest = (ctx, dias, vista, signal) => axios.get('/asignacion-beta/mapa', { params: params(ctx, { dias, ...vista }), signal, timeout: LARGO })
+export const grupoRequest = (ctx, dias, grupo) => axios.post('/asignacion-beta/grupo', { grupo }, { params: params(ctx, { dias }), timeout: LARGO })
+export const repartirRequest = (ctx, dias, cuerpo) => axios.post('/asignacion-beta/repartir', cuerpo, { params: params(ctx, { dias }), timeout: LARGO })

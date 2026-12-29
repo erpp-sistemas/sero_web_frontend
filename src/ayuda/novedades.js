@@ -22,6 +22,11 @@ export const NOVEDADES = [
 		titulo: 'El Tablero de Dirección ya tiene ayuda',
 		texto: 'Toca ? en ese tablero: las cifras, qué hay que resolver y si conviene más gente.',
 	},
+	{
+		clave: 'asignacion-repartir', modulo: 'asignacion', fecha: '2026-12-28', tarea: 'repartir',
+		titulo: 'Asigna por colonia o en el mapa',
+		texto: 'En Asignación ya puedes elegir una zona y repartirla entre varios gestores.',
+	},
 ]
 
 // Regla 11: "hoy" es el de México.

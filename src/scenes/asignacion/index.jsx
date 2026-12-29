@@ -1,8 +1,8 @@
-// S15 Asignación › Asignación (beta) (/asignacion): etapas a, b y c (plan docs/sprints/S15-asignacion-beta-plan.md).
-// Gestores (su carga; el panel de cada uno quita y reasigna), Asignar (Excel o lista) y Movimientos (bitácora con Deshacer).
+// S15 Asignación › Asignación (beta) (/asignacion): etapas a, b, c y d (plan docs/sprints/S15-asignacion-beta-plan.md).
+// Gestores (su carga; el panel de cada uno quita y reasigna), Asignar (por colonia, mapa, lista o Excel, a uno o repartido) y Movimientos (bitácora con Deshacer).
 // Asignación › Manual y Administrador de cuentas siguen igual. Lo que se ve vive en la dirección. Permisos asignacion_beta.*.
 import { useCallback, useMemo, useState } from 'react'
-import { useSearchParams } from 'react-router-dom'
+import { useLocation, useNavigate, useSearchParams } from 'react-router-dom'
 import { Box, Button } from '@mui/material'
 import AssignmentIndOutlinedIcon from '@mui/icons-material/AssignmentIndOutlined'
 import ErrorOutlineIcon from '@mui/icons-material/ErrorOutline'
@@ -28,11 +28,15 @@ const ORDENES = ['nombre', 'alcanza_dias', 'asignadas', 'vencidas', 'sin_tocar',
 
 const Contenido = ({ ctx, puede }) => { // eslint-disable-line react/prop-types
 	const [busqueda, setBusqueda] = useSearchParams()
+	const location = useLocation()
+	const navigate = useNavigate()
 	const poner = useCallback((cambios, { nuevo = false } = {}) => setBusqueda((previa) => {
 		const p = new URLSearchParams(previa)
 		Object.entries(cambios).forEach(([k, v]) => (v === null || v === undefined || v === '' ? p.delete(k) : p.set(k, String(v))))
 		return p
-	}, { replace: !nuevo }), [setBusqueda])
+	}, { replace: !nuevo, state: nuevo ? { paso: true } : undefined }), [setBusqueda])
+	// El reparto y "Qué va a cambiar" son pasos: Atrás del navegador y el botón de volver regresan por el mismo camino.
+	const dejarPaso = (cambios) => (location.state?.paso ? navigate(-1) : poner(cambios))
 	const preferencia = useDiasPagos(ctx) // eslint-disable-line react/prop-types
 	const [version, setVersion] = useState(0)
 	const huboCambio = useCallback(() => setVersion((v) => v + 1), [])
@@ -49,7 +53,7 @@ const Contenido = ({ ctx, puede }) => { // eslint-disable-line react/prop-types
 
 	const carga = useLectura(dias && vista === 'gestores' ? `${base}|${dias}|${sinTocar}|${version}` : null, () => gestoresRequest(ctx, dias, sinTocar), { base, falla: 'No se pudo cargar la carga de los gestores.' })
 	const opciones = useLectura(base, () => opcionesRequest(ctx), { base, falla: 'No se pudieron cargar los gestores y las tareas.' })
-	const irA = (v) => poner({ vista: v === 'gestores' ? null : v, gestor: null, atajo: null, movimiento: null, pagina: null, lote: null }, { nuevo: true })
+	const irA = (v) => poner({ vista: v === 'gestores' ? null : v, gestor: null, atajo: null, movimiento: null, pagina: null, lote: null, reparto: null }, { nuevo: true })
 	const vistas = [{ clave: 'gestores', texto: 'Gestores', ayuda: 'asignacion-vista-gestores' }, ...(puedeAsignar ? [{ clave: 'asignar', texto: 'Asignar', ayuda: 'asignacion-vista-asignar' }] : []), { clave: 'movimientos', texto: 'Movimientos', ayuda: 'asignacion-movimientos' }].map((v) => ({ ...v, onClick: () => irA(v.clave) }))
 
 	return (
@@ -64,8 +68,9 @@ const Contenido = ({ ctx, puede }) => { // eslint-disable-line react/prop-types
 					onAbrir={(id, atajo) => poner({ gestor: id, atajo: atajo ?? null, pagina: null })} />
 			)}
 			{vista === 'asignar' && (
-				<Asignar ctx={ctx} opciones={opciones.data} errorOpciones={opciones.error} modo={busqueda.get('modo') === 'lista' ? 'lista' : 'excel'} onModo={(m) => poner({ modo: m === 'excel' ? null : m })}
-					cuentasIniciales={(busqueda.get('cuentas') ?? '').slice(0, 2000).split(',').filter(Boolean).join('\n')} idLote={entero(busqueda.get('lote'))} onLote={(id) => poner({ lote: id })} puede={puede} onCambio={huboCambio} />
+				<Asignar ctx={ctx} dias={dias} opciones={opciones.data} errorOpciones={opciones.error} modo={['mapa', 'lista', 'excel'].includes(busqueda.get('modo')) ? busqueda.get('modo') : 'colonia'} onModo={(m) => poner({ modo: m === 'colonia' ? null : m })}
+					enReparto={busqueda.get('reparto') === '1'} onReparto={(si) => (si ? poner({ reparto: 1 }, { nuevo: true }) : dejarPaso({ reparto: null }))} onSinReparto={() => poner({ reparto: null })}
+					cuentasIniciales={(busqueda.get('cuentas') ?? '').slice(0, 2000).split(',').filter(Boolean).join('\n')} idLote={entero(busqueda.get('lote'))} onLote={(id) => (id ? poner({ lote: id }, { nuevo: true }) : dejarPaso({ lote: null }))} puede={puede} onCambio={huboCambio} />
 			)}
 			{vista === 'movimientos' && <Movimientos ctx={ctx} pagina={pagina} onPagina={(p) => poner({ pagina: p > 1 ? p : null })} onAbrir={(id) => poner({ movimiento: id })} version={version} />}
 			{vista === 'gestores' && gestor && (

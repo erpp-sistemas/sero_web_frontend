@@ -35,8 +35,9 @@ test('las tareas: solo las suyas, y primero la de la pestaña donde está', () =
 	const m = tareasDe(contenido.tareas, todo, '?vista=movimientos&pagina=2')
 	assert.equal(m.abierta, 'deshacer')
 	assert.equal(claves(m)[0], 'deshacer')
-	assert.equal(m.tareas.length, 5)
+	assert.equal(m.tareas.length, 6)
 	assert.equal(tareasDe(contenido.tareas, con(LEER), '?vista=movimientos').abierta, null)
+	for (const [donde, clave] of [['', 'repartir'], ['&modo=mapa', 'repartir'], ['&modo=lista', 'asignar'], ['&modo=excel', 'asignar']]) assert.equal(tareasDe(contenido.tareas, todo, `?vista=asignar${donde}`).abierta, clave, donde)
 })
 test('para qué sirve: a quien solo ve no se le habla de cambiar', () => {
 	assert.equal(puntosDe(contenido.paraQue, todo).length, 3)

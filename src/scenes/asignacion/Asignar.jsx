@@ -1,19 +1,26 @@
-// S15 etapa b: asignar por Excel o por lista. Nada se guarda hasta aceptar "Qué va a cambiar".
-import { useMemo, useRef, useState } from 'react'
+// S15 etapas b y d: asignar por colonia, en el mapa, por lista o por Excel, a una persona o repartido entre varias. Nada se guarda hasta aceptar
+// "Qué va a cambiar".
+import { useEffect, useMemo, useRef, useState } from 'react'
 import PropTypes from 'prop-types'
-import { Alert, Autocomplete, Box, Button, MenuItem, TextField, Typography } from '@mui/material'
+import { Alert, Box, Button, Skeleton, TextField, Typography } from '@mui/material'
 import FileDownloadOutlinedIcon from '@mui/icons-material/FileDownloadOutlined'
 import UploadFileOutlinedIcon from '@mui/icons-material/UploadFileOutlined'
-import { revisarArchivoRequest, revisarListaRequest } from '../../api/asignacionBeta'
+import { coloniasRequest, gestoresRequest, grupoRequest, repartirRequest, revisarArchivoRequest, revisarListaRequest } from '../../api/asignacionBeta'
 import { mensajeDeError } from '../../api/usuariosAdmin'
+import LimiteMapa from '../../components/mapa/LimiteMapa'
 import { SelectorVista, Tarjeta } from '../../components/piezas'
 import { colores, esquinas, letra } from '../../tema/nombres'
 import { Campo } from '../usuarios/componentes/comunes'
 import Cambio from './Cambio'
-import { bajarPlantilla, cuentas, plural } from './comun'
+import Destino from './Destino'
+import Elegidas from './Elegidas'
+import MapaElegir from './MapaElegir'
+import PorColonia from './PorColonia'
+import Reparto from './Reparto'
+import { SIN_TOCAR_INICIAL, bajarPlantilla, cuentas, useLectura } from './comun'
+import { alternarCuenta, comoSeEligieron, conArea, conColonia, cuantasSon, fraseFalta, queFalta, useGrupo, vacio } from './grupo'
 
 const MAX_MB = 15
-const enLista = new Intl.ListFormat('es', { type: 'conjunction' })
 
 const PorExcel = ({ ctx, opciones, onLote }) => {
 	const [archivo, setArchivo] = useState(null)
@@ -64,63 +71,132 @@ const PorExcel = ({ ctx, opciones, onLote }) => {
 }
 PorExcel.propTypes = { ctx: PropTypes.object.isRequired, opciones: PropTypes.object, onLote: PropTypes.func.isRequired }
 
-const PorLista = ({ ctx, opciones, onLote, cuentasIniciales = '' }) => {
-	const [texto, setTexto] = useState(cuentasIniciales) // S22-c: "Volver a visitar" llega con la cuenta puesta
-	const [gestor, setGestor] = useState(null)
-	const [tarea, setTarea] = useState('')
-	const [enviando, setEnviando] = useState(false)
-	const [error, setError] = useState('')
-	const n = useMemo(() => texto.split(/[\s,;]+/).filter(Boolean).length, [texto])
-	const tareas = (opciones?.tareas ?? []).filter((t) => !gestor || gestor.procesos.includes(t.id_proceso))
+// Lo que se hace con el grupo elegido, sea por zona o por lista: a quién, y "Ver qué va a cambiar" (una persona) o "Ver cómo se reparte" (varias).
+const AQuien = ({ destino, onDestino, opciones, carga, faltan, enviando, error, onSeguir }) => {
 	const [intento, setIntento] = useState(false)
-	const faltan = [!n && 'escribir las cuentas', !gestor && 'elegir el gestor', !tarea && 'elegir la tarea'].filter(Boolean)
-	const revisar = async () => {
-		if (faltan.length) return setIntento(true)
-		setEnviando(true)
-		setError('')
-		try {
-			onLote((await revisarListaRequest(ctx, { operacion: 'asignar', texto, id_usuario: gestor.id_usuario, id_tarea: tarea })).data)
-		} catch (e) {
-			setError(mensajeDeError(e, 'No se pudo revisar la lista.'))
-		} finally {
-			setEnviando(false)
-		}
-	}
+	const pendiente = [...faltan, ...queFalta(destino)]
+	const varios = destino.gestores.length > 1
+	return (
+		<Box id="a-quien" sx={{ display: 'grid', gridTemplateColumns: 'minmax(0, 1fr)', gap: 2, alignContent: 'start' }}>
+			<Destino opciones={opciones} carga={carga} valor={destino} onCambio={onDestino} />
+			{error && <Alert severity="error">{error}</Alert>}
+			{intento && pendiente.length > 0 && <Alert severity="warning">{fraseFalta(pendiente)}</Alert>}
+			<Box><Button variant="contained" disabled={enviando} onClick={() => (pendiente.length ? setIntento(true) : onSeguir())}>{enviando ? (varios ? 'Repartiendo…' : 'Revisando…') : varios ? 'Ver cómo se reparte' : 'Ver qué va a cambiar'}</Button></Box>
+		</Box>
+	)
+}
+AQuien.propTypes = { destino: PropTypes.object.isRequired, onDestino: PropTypes.func.isRequired, opciones: PropTypes.object, carga: PropTypes.object, faltan: PropTypes.array.isRequired, enviando: PropTypes.bool, error: PropTypes.string, onSeguir: PropTypes.func.isRequired }
+
+const PorLista = ({ texto, onTexto, ...aQuien }) => {
+	const n = useMemo(() => texto.split(/[\s,;]+/).filter(Boolean).length, [texto])
 	return (
 		<Box sx={{ display: 'grid', gridTemplateColumns: { xs: '1fr', md: '1fr 1fr' }, gap: 3 }}>
 			<Campo id="cuentas-lista" etiqueta="Cuentas" ayuda={n ? cuentas(n) : 'Una por línea, o separadas por coma o espacio.'}>
-				<TextField id="cuentas-lista" fullWidth multiline minRows={8} maxRows={16} value={texto} onChange={(e) => setTexto(e.target.value)} placeholder={'101-1-15\n101-1-16'} />
+				<TextField id="cuentas-lista" fullWidth multiline minRows={8} maxRows={16} value={texto} onChange={(e) => onTexto(e.target.value)} placeholder={'101-1-15\n101-1-16'} />
 			</Campo>
-			<Box sx={{ display: 'grid', gap: 2, alignContent: 'start' }}>
-				<Campo id="gestor-lista" etiqueta="Gestor" ayuda={opciones ? `${plural(opciones.gestores.length, 'gestor activo', 'gestores activos')} con este servicio` : 'Cargando…'}>
-					<Autocomplete id="gestor-lista" size="small" options={opciones?.gestores ?? []} getOptionLabel={(g) => g.nombre} isOptionEqualToValue={(a, b) => a.id_usuario === b.id_usuario} value={gestor} noOptionsText="Ningún gestor activo con ese nombre"
-						onChange={(_, v) => { setGestor(v); if (v && tarea && !v.procesos.includes(opciones.tareas.find((t) => t.id_tarea === tarea)?.id_proceso)) setTarea('') }} renderInput={(p) => <TextField {...p} placeholder="Escribe su nombre" />} />
-				</Campo>
-				<Campo id="tarea-lista" etiqueta="Tarea" ayuda={gestor ? 'Solo las de los procesos que tiene.' : undefined}>
-					<TextField id="tarea-lista" select size="small" fullWidth value={tarea} onChange={(e) => setTarea(Number(e.target.value))} SelectProps={{ displayEmpty: true, renderValue: (v) => tareas.find((t) => t.id_tarea === v)?.nombre ?? <Box component="span" sx={{ color: colores.texto3 }}>Elige una tarea</Box> }}>
-						{tareas.map((t) => <MenuItem key={t.id_tarea} value={t.id_tarea}>{t.nombre}<Box component="span" sx={{ color: colores.texto3, ml: 1, fontSize: letra.nota }}>{t.proceso}</Box></MenuItem>)}
-					</TextField>
-				</Campo>
-				{error && <Alert severity="error">{error}</Alert>}
-				{intento && faltan.length > 0 && <Alert severity="warning">Falta {enLista.format(faltan)}.</Alert>}
-				<Box><Button variant="contained" disabled={enviando} onClick={revisar}>{enviando ? 'Revisando…' : 'Ver qué va a cambiar'}</Button></Box>
+			<AQuien {...aQuien} faltan={n ? [] : ['escribir las cuentas']} />
+		</Box>
+	)
+}
+PorLista.propTypes = { texto: PropTypes.string.isRequired, onTexto: PropTypes.func.isRequired }
+
+// Colonia y mapa: la misma selección en dos vistas; al lado (o abajo, si no cabe), lo elegido y a quién.
+const PorZona = ({ ctx, dias, modo, seleccion, ...aQuien }) => {
+	const base = `${ctx.idPlaza}|${ctx.idServicio}|${dias}`
+	const { grupo, cambiar } = seleccion
+	const colonias = useLectura(dias ? base : null, () => coloniasRequest(ctx, dias), { base, falla: 'No se pudieron cargar las colonias.' })
+	const resumen = useLectura(dias && !vacio(grupo) ? `${base}|${JSON.stringify(grupo)}` : null, () => grupoRequest(ctx, dias, grupo), { base, falla: 'No se pudieron contar las cuentas.' })
+	const d = colonias.data
+	const alternarColonia = (c) => cambiar((e) => ({ grupo: conColonia(e.grupo, c) }))
+	const elegidas = resumen.data && !vacio(grupo) ? cuantasSon(resumen.data, seleccion) : null
+	if (colonias.error && !d) return <Alert severity={colonias.error.codigo === 'preparando' ? 'info' : 'error'} action={<Button color="inherit" size="small" onClick={colonias.recargar}>Reintentar</Button>}>{colonias.error.mensaje}</Alert>
+	return (
+		<Box sx={{ display: 'grid', gridTemplateColumns: { xs: 'minmax(0, 1fr)', lg: 'minmax(0, 1fr) 340px' }, gap: 3 }}>
+			<Box sx={{ minWidth: 0 }}>
+				{!d ? <Box aria-busy="true" aria-label="Cargando las colonias"><Skeleton variant="rounded" height={420} /></Box>
+					: modo === 'mapa' ? <LimiteMapa alto={380}><MapaElegir ctx={ctx} dias={dias} colonias={d.colonias} seleccion={seleccion} onColonia={alternarColonia} onCuenta={(p) => cambiar((e) => ({ grupo: alternarCuenta(e, p) }))} onArea={(a) => cambiar((e) => ({ grupo: conArea(e.grupo, a) }))} /></LimiteMapa>
+						: <PorColonia colonias={d.colonias} dias={dias} elegidas={grupo.colonias} onAlternar={alternarColonia} />}
+			</Box>
+			<Box sx={{ display: 'grid', gridTemplateColumns: 'minmax(0, 1fr)', gap: 3, alignContent: 'start', minWidth: 0 }}>
+				<Box id="lo-elegido">
+					<Typography component="h3" sx={{ fontSize: letra.destacado, fontWeight: 500, color: colores.tinta, mb: 1 }}>Lo que llevas elegido</Typography>
+					<Elegidas lectura={resumen} seleccion={seleccion} mesAdeudo={d?.mes_adeudo} enMapa={modo === 'mapa'} />
+				</Box>
+				<AQuien {...aQuien} faltan={vacio(grupo) ? ['elegir las cuentas'] : elegidas === 0 ? ['elegir cuáles tomar: con lo prendido no queda ninguna'] : []} />
 			</Box>
 		</Box>
 	)
 }
-PorLista.propTypes = { ...PorExcel.propTypes, cuentasIniciales: PropTypes.string }
+PorZona.propTypes = { ctx: PropTypes.object.isRequired, dias: PropTypes.number, modo: PropTypes.string.isRequired, seleccion: PropTypes.object.isRequired }
 
-const Asignar = ({ ctx, opciones, errorOpciones, modo, onModo, idLote, onLote, puede, onCambio, cuentasIniciales }) => {
+const MODOS = [['colonia', 'Colonia'], ['mapa', 'Mapa'], ['lista', 'Lista'], ['excel', 'Excel']]
+const Asignar = ({ ctx, dias, opciones, errorOpciones, modo, onModo, idLote, onLote, enReparto, onReparto, onSinReparto, puede, onCambio, cuentasIniciales }) => {
 	const [lote, setLote] = useState(null)
-	if (idLote) return <Tarjeta><Cambio key={idLote} ctx={ctx} id={idLote} inicial={lote} puede={puede} onCambio={onCambio} onCancelar={() => onLote(null)} textoCancelar="Elegir otras" /></Tarjeta>
+	const base = `${ctx.idPlaza}|${ctx.idServicio}`
+	const seleccion = useGrupo(base)
+	const { destino, propuesta, cambiar, limpiar } = seleccion
+	const [texto, setTexto] = useState(cuentasIniciales ?? '') // S22-c: "Volver a visitar" llega con la cuenta puesta
+	const [enviando, setEnviando] = useState(false)
+	const [error, setError] = useState('')
+	const carga = useLectura(dias && modo !== 'excel' && !idLote ? `${base}|${dias}` : null, () => gestoresRequest(ctx, dias, SIN_TOCAR_INICIAL), { base })
+	// Cada paso (elegir, reparto, "Qué va a cambiar") empieza desde arriba.
+	const arriba = useRef(null)
+	const paso = idLote ? 'cambio' : enReparto && propuesta ? 'reparto' : 'elegir'
+	const antes = useRef(paso)
+	useEffect(() => {
+		if (antes.current !== paso) arriba.current?.scrollIntoView({ block: 'start' })
+		antes.current = paso
+	}, [paso])
+	// El reparto ya se guardó o la página se recargó: esa dirección vuelve a ser la de elegir.
+	const sobra = enReparto && !propuesta && !idLote
+	useEffect(() => { if (sobra) onSinReparto() }, [sobra]) // eslint-disable-line react-hooks/exhaustive-deps
 	const recibir = (l) => { setLote(l); onLote(l.id) }
+	if (paso === 'cambio') {
+		return (
+			<Tarjeta>
+				<Box ref={arriba} />
+				<Cambio key={idLote} ctx={ctx} id={idLote} inicial={lote} puede={puede} onCambio={() => { limpiar(); setTexto(''); onCambio() }} onCancelar={() => onLote(null)} textoCancelar={enReparto && propuesta ? 'Volver al reparto' : 'Elegir otras'} />
+			</Tarjeta>
+		)
+	}
+	const conAviso = async (hacer, falla) => {
+		setEnviando(true)
+		setError('')
+		try {
+			await hacer()
+		} catch (e) {
+			setError(mensajeDeError(e, falla))
+		} finally {
+			setEnviando(false)
+		}
+	}
+	const partesDe = (d) => d.personas.map((p) => ({ id_usuario: p.id_usuario, cuentas: [...p.cuentas.map((c) => c[0]), ...p.resto] })).filter((p) => p.cuentas.length)
+	const revisar = async (d) => recibir((await revisarListaRequest(ctx, { operacion: 'asignar', partes: partesDe(d), id_tarea: d.id_tarea, detalle: d.detalle })).data)
+	const deLista = modo === 'lista'
+	const seguir = () => conAviso(async () => {
+		// Una lista para una sola persona va directo, como siempre.
+		if (deLista && destino.gestores.length === 1) return recibir((await revisarListaRequest(ctx, { operacion: 'asignar', texto, id_usuario: destino.gestores[0], id_tarea: destino.tarea })).data)
+		const quienes = { gestores: destino.gestores, id_tarea: destino.tarea, cuantas: destino.cuantas, juntar: destino.juntar }
+		const { data } = await repartirRequest(ctx, dias, deLista ? { texto, ...quienes } : { grupo: seleccion.grupo, colores: seleccion.colores, con_gestor: seleccion.conGestor, ...quienes })
+		const d = { ...data, detalle: comoSeEligieron(deLista ? { colonias: [], areas: [], cuentas: [] } : seleccion.grupo, data.personas.filter((p) => p.n).length) }
+		if (destino.gestores.length === 1) return revisar(d)
+		cambiar({ propuesta: d })
+		return onReparto(true)
+	}, deLista ? 'No se pudo revisar la lista.' : 'No se pudieron repartir las cuentas.')
+	if (enReparto && propuesta) return <><Box ref={arriba} /><Reparto propuesta={propuesta} enviando={enviando} error={error} onRevisar={() => conAviso(() => revisar(propuesta), 'No se pudo revisar.')} onVolver={() => { setError(''); onReparto(false) }} /></>
+
+	const aQuien = { destino, onDestino: (d) => cambiar({ destino: d }), opciones, carga: carga.data, enviando, error, onSeguir: seguir }
 	return (
-		<Tarjeta id="titulo-asignar" data-ayuda="asignacion-elegir" titulo="Elige las cuentas" acciones={<SelectorVista etiqueta="Cómo elegir las cuentas" actual={modo} vistas={[{ clave: 'excel', texto: 'Excel', onClick: () => onModo('excel') }, { clave: 'lista', texto: 'Lista', onClick: () => onModo('lista') }]} />}>
+		<Tarjeta id="titulo-asignar" data-ayuda="asignacion-elegir" titulo="Elige las cuentas" acciones={<SelectorVista etiqueta="Cómo elegir las cuentas" actual={modo} vistas={MODOS.map(([clave, t]) => ({ clave, texto: t, onClick: () => { setError(''); onModo(clave) } }))} />}>
+			<Box ref={arriba} />
 			{errorOpciones && <Alert severity="error" sx={{ mb: 2 }}>{errorOpciones.mensaje}</Alert>}
-			{modo === 'lista' ? <PorLista ctx={ctx} opciones={opciones} onLote={recibir} cuentasIniciales={cuentasIniciales} /> : <PorExcel ctx={ctx} opciones={opciones} onLote={recibir} />}
+			{deLista ? <PorLista texto={texto} onTexto={setTexto} {...aQuien} /> : modo === 'excel' ? <PorExcel ctx={ctx} opciones={opciones} onLote={recibir} /> : <PorZona ctx={ctx} dias={dias} modo={modo} seleccion={seleccion} {...aQuien} />}
 		</Tarjeta>
 	)
 }
-Asignar.propTypes = { cuentasIniciales: PropTypes.string, ctx: PropTypes.object.isRequired, opciones: PropTypes.object, errorOpciones: PropTypes.object, modo: PropTypes.string.isRequired, onModo: PropTypes.func.isRequired, idLote: PropTypes.number, onLote: PropTypes.func.isRequired, puede: PropTypes.func.isRequired, onCambio: PropTypes.func.isRequired }
+Asignar.propTypes = {
+	cuentasIniciales: PropTypes.string, ctx: PropTypes.object.isRequired, dias: PropTypes.number, opciones: PropTypes.object, errorOpciones: PropTypes.object, modo: PropTypes.string.isRequired, onModo: PropTypes.func.isRequired,
+	idLote: PropTypes.number, onLote: PropTypes.func.isRequired, enReparto: PropTypes.bool, onReparto: PropTypes.func.isRequired, onSinReparto: PropTypes.func.isRequired, puede: PropTypes.func.isRequired, onCambio: PropTypes.func.isRequired,
+}
 
 export default Asignar

@@ -60,6 +60,9 @@ const elegir = async (page, elemento, opcion, donde) => {
 	await abridor.click()
 	const li = await hallar(page, { css: '[role="listbox"]' }, donde).then(() => page.waitForFunction((t) => [...document.querySelectorAll('[role="option"]')].find((o) => o.textContent.includes(t)), { timeout: ESPERA }, opcion))
 	await li.asElement().click()
+	// Donde se eligen varias personas, la lista se queda abierta y taparía lo que sigue. (Escape con la lista ya cerrada cerraría un panel.)
+	await quieta(page)
+	if (await abridor.evaluate((el) => el.matches('input') && Boolean(document.querySelector('[role="listbox"]')))) await page.keyboard.press('Escape')
 }
 
 // El mapa real pide sus calles a un servicio externo, con una llave que aquí no hay: donde sale el aviso se dibuja un plano inventado,

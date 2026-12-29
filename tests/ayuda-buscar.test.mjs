@@ -35,7 +35,8 @@ test('cada tarea sale entre las tres primeras con todas sus formas de preguntarl
 })
 test('preguntas como las escribe una persona: la suya va primero', () => {
 	const banco = {
-		asignar: ['como asigno cuentas', 'cómo asigno 20 cuentas', 'como reparto cuentas', 'como le doy cuentas a un gestor', 'subir excel', 'asignar', 'como asig'],
+		asignar: ['como asigno cuentas', 'cómo asigno 20 cuentas', 'como le doy cuentas a un gestor', 'subir excel', 'asignar', 'como asig'],
+		repartir: ['como reparto cuentas', 'como asigno por colonia', 'como asigno en el mapa', 'dibujar un area'],
 		reasignar: ['como paso cuentas a otro gestor', 'como muevo las cuentas', 'renuncio un gestor', 'como reasigno'],
 		quitar: ['como le quito cuentas a un gestor', 'como dejo sin gestor una cuenta', 'desasignar', 'como quito'],
 		'quien-tiene-lugar': ['quien tiene menos carga', 'para cuantos dias tiene', 'quién se quedó sin cuentas'],

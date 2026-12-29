@@ -56,6 +56,37 @@ const movimientos = [
 const fila = (n, datos) => ({ fila: n, cuenta: `99001${n}`, para: 'Elisa Tapia Moreno', tarea: TAREA.nombre, tenia: null, asignada: null, asignada_hoy: false, en_app: true, estado: 'valida', motivo: null, cuenta_probable: null, usuario: 'ejemplo.9105', ...datos })
 const filas = { total: 4, pagina: 1, por_pagina: 50, filas: [fila(1, {}), fila(2, {}), fila(3, {}), fila(4, { tenia: 'Bruno Cisneros Lara', asignada: '2027-01-08T09:10' })] }
 
+// Por colonia y repartir. Colonias que no existen y cuentas sin posición: el mapa se dibuja con el plano inventado.
+const COLORES = ['negro', 'gris', 'rojo', 'naranja', 'amarillo', 'verde', 'azul', 'blanco']
+const COLONIA = (colonia, cuentas_, con_gestor, negro, gris, azul) => ({
+	colonia, cuentas: cuentas_, con_gestor, sin_adeudo: 0, por_visitar: negro + gris, libres: negro + gris - con_gestor, sin_posicion: 0,
+	...Object.fromEntries(COLORES.map((k) => [k, 0])), negro, gris, azul, lat: 0, lon: 0,
+})
+const colonias = [
+	COLONIA('Colonia Ejemplo', 214, 6, 38, 142, 34), COLONIA('Colonia Prueba', 168, 0, 12, 118, 38), COLONIA('Colonia Muestra', 131, 22, 20, 64, 47),
+	COLONIA('Colonia Modelo', 96, 0, 9, 41, 46), COLONIA('Colonia Imaginaria', 72, 4, 3, 30, 39),
+]
+const COLOR = (libres, con_gestor = 0) => ({ libres, con_gestor })
+const grupo = {
+	dias: 60, total: 382, sueltas: 0, sin_adeudo: 0, sin_posicion: 0, maximo: 60000,
+	colores: { ...Object.fromEntries(COLORES.map((k) => [k, COLOR(0)])), negro: COLOR(48, 2), gris: COLOR(256, 4), azul: COLOR(72) },
+}
+const PARTE = (id, n, alcanzaria_dias, principales) => {
+	const g = gestores.find((x) => x.id_usuario === id)
+	return {
+		id_usuario: id, nombre: g.nombre, app: true, n, tiene: g.asignadas, tendria: g.asignadas + n, visitas_por_dia: g.visitas_por_dia, alcanza_dias: g.alcanza_dias, alcanzaria_dias,
+		colonias: principales.length, principales, cuentas: Array.from({ length: n }, (_, i) => [`99${id}${i}`, 0, 0]), resto: [],
+	}
+}
+const reparto = {
+	total: 304, no_asignables: 0, cuantas: 'cabe', juntar: 'calle', partidas: 0, ritmo_normal: 14, sin_posicion: 0, id_tarea: TAREA.id_tarea, tarea: TAREA.nombre,
+	personas: [PARTE(9103, 118, 13, [{ colonia: 'Colonia Prueba', n: 118 }]), PARTE(9104, 186, 13, [{ colonia: 'Colonia Ejemplo', n: 174 }, { colonia: 'Colonia Prueba', n: 12 }])],
+}
+// [izquierda %, arriba %, tamaño]: las de la persona elegida en azul y las demás en gris, como en la pantalla.
+const DE_ELLA = [[20, 34, 21], [31, 52, 34], [24, 70, 12], [39, 30, 18], [44, 62, 23], [35, 80, 10]]
+const DE_OTRO = [[62, 28, 26], [71, 48, 31], [80, 33, 17], [66, 70, 38], [84, 66, 22]]
+const plano = [...DE_ELLA.map((p) => [...p, '#254061', '#FFFFFF']), ...DE_OTRO.map((p) => [...p, '#C3C9D1', '#1C1917'])].map(([x, y, n, relleno, tinta]) => ({ x, y, n, relleno, tinta }))
+
 export const respuestas = {
 	...comunes(['asignacion_beta.read', 'asignacion_beta.create', 'asignacion_beta.update', 'asignacion_beta.export']),
 	'GET /pagos-dias': { dias: 60, recordado: true, opciones: [60, 90, 120], minimo: 1, maximo: 730 },
@@ -71,6 +102,9 @@ export const respuestas = {
 		hoy: '2027-01-13', dias: 60, personas: gestores.filter((g) => g.id_usuario === 9104).map((g) => ({ id_usuario: g.id_usuario, nombre: g.nombre, estado: null, app: true })), cuentas,
 	},
 	'POST /asignacion-beta/lista': lote({}),
+	'GET /asignacion-beta/colonias': { dias: 60, mes_adeudo: '2027-01', colonias },
+	'POST /asignacion-beta/grupo': grupo,
+	'POST /asignacion-beta/repartir': reparto,
 	'GET /asignacion-beta/movimientos/42/cuentas': filas,
 	'GET /asignacion-beta/movimientos': { total: movimientos.length, pagina: 1, por_pagina: 20, movimientos },
 	'GET /asignacion-beta/movimientos/41': lote({
@@ -84,6 +118,12 @@ export const respuestas = {
 // Las tomas. Cada marca lleva el número del paso de la ayuda al que corresponde. Cómo se señala algo en la pantalla:
 //   { marca }  data-ayuda     { boton }  botón o pestaña por su texto   { campo }  campo por su etiqueta
 //   { encabezado }  columna de una tabla    { texto }  la línea que empieza así    { css }
+// Dos colonias marcadas, dos personas y la tarea.
+const REPARTO = [
+	{ clic: { css: '[aria-label="Elegir Colonia Ejemplo"]' } }, { clic: { css: '[aria-label="Elegir Colonia Prueba"]' } }, { esperar: { texto: 'Se asignarían 304' } },
+	{ elegir: { css: '#gestor-lista' }, opcion: 'Bruno Cisneros Lara' }, { elegir: { css: '#gestor-lista' }, opcion: 'Daniel Ponce Rivas' }, { elegir: { css: '#tarea-lista' }, opcion: TAREA.nombre },
+	{ clic: { css: 'input[type="radio"][value="cabe"]' } },
+]
 export const tomas = [
 	{
 		nombre: 'asignar-lista', ruta: '/asignacion?vista=asignar&modo=lista', listo: { boton: 'Ver qué va a cambiar' },
@@ -106,6 +146,27 @@ export const tomas = [
 		],
 		recorte: [{ seccion: 'Qué va a cambiar' }],
 		marcas: [{ n: 5, en: { texto: 'No se asigna' } }, { n: 6, en: { boton: 'Asignar 4 cuentas' } }],
+	},
+	{
+		nombre: 'repartir-colonias', ancho: 1000, ruta: '/asignacion?vista=asignar', listo: { css: '[data-ayuda="asignacion-colonias"] table' },
+		antes: REPARTO.slice(0, 3), arriba: true,
+		recorte: [{ marca: 'asignacion-elegir' }], alto: 700,
+		marcas: [
+			{ n: 1, en: { boton: 'Colonia' } }, { n: 1, en: { boton: 'Mapa' }, lado: 'derecha' }, { n: 2, en: { css: '[data-ayuda="asignacion-colonias"] tbody tr:nth-child(1) input' } },
+			{ n: 3, en: { css: '[aria-label="Cuáles tomar"]' } },
+		],
+	},
+	{
+		nombre: 'repartir-entre', ruta: '/asignacion?vista=asignar', listo: { css: '[data-ayuda="asignacion-colonias"] table' },
+		antes: [...REPARTO, { esperar: { boton: 'Ver cómo se reparte' } }],
+		recorte: [{ css: '#a-quien' }],
+		marcas: [{ n: 4, en: { css: '.MuiAutocomplete-root' } }, { n: 5, en: { marca: 'asignacion-repartir' } }, { n: 5, en: { boton: 'Ver cómo se reparte' } }],
+	},
+	{
+		nombre: 'repartir-propuesta', ruta: '/asignacion?vista=asignar', listo: { css: '[data-ayuda="asignacion-colonias"] table' },
+		antes: [...REPARTO, { clic: { boton: 'Ver cómo se reparte' } }, { esperar: { texto: 'Mapa no disponible' } }, { plano }],
+		recorte: [{ marca: 'asignacion-reparto' }], orilla: 0,
+		marcas: [{ n: 6, en: { encabezado: 'Le tocan' } }, { n: 6, en: { css: '[data-plano]' } }, { n: 6, en: { boton: 'Ver qué va a cambiar' } }],
 	},
 	{
 		nombre: 'reasignar', ruta: '/asignacion?gestor=9104', listo: { texto: 'Seleccionar las' },
