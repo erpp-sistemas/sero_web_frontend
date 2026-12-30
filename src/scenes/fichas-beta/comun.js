@@ -34,7 +34,7 @@ export const leerPorcentaje = (t) => {
 
 export const ESTADO_PRUEBA = { generando: ['info', 'Haciendo los PDF'], lista: ['exito', 'Terminada'], detenida: ['neutro', 'Detenida'] }
 // En qué va una entrega. Mientras no se cierra está en preparación; cerrada es la oficial.
-export const ESTADO_ENTREGA = { generando: ['info', 'En preparación'], con_fallas: ['advertencia', 'En preparación, faltan fichas'], cerrada: ['exito', 'Cerrada y entregada'], reabierta: ['advertencia', 'Reabierta para corregirla'], cancelada: ['neutro', 'Cancelada'] }
+export const ESTADO_ENTREGA = { generando: ['info', 'En preparación'], con_fallas: ['advertencia', 'En preparación, falta algo'], cerrada: ['exito', 'Cerrada y entregada'], reabierta: ['advertencia', 'Reabierta para corregirla'], cancelada: ['neutro', 'Cancelada'] }
 export const AVISO = { sin_domicilio: 'Sin domicilio: saldrá “0”', sin_posicion: 'Sin posición: saldrá sin mapa' }
 export const enLista = (l) => (l.length < 2 ? l[0] ?? '' : `${l.slice(0, -1).join(', ')} y ${l.at(-1)}`)
 export const nombresDe = (ids, procesos) => ids.map((id) => procesos.find((p) => p.id_proceso === id)?.nombre_proceso ?? `Proceso ${id}`)
@@ -66,10 +66,19 @@ const nombreFoto = (v) => {
 	return /^https?:/.test(v) ? `Foto de ${new URL(v).hostname}` : 'Otra foto'
 }
 
-// Vuelve a preguntar cada 2 segundos mientras `activo`. `alLeer` recibe la respuesta.
-export const useAvance = (activo, pedir, alLeer) => {
+// Cuánto falta, al ritmo que lleva desde que se abrió la pantalla. Solo se dice si son muchas y ya se midió un minuto.
+export const cuantoFalta = (inicio, { listas, haciendo }, ahora = Date.now()) => {
+	const minutos = inicio ? (ahora - inicio.t) / 60000 : 0
+	if (haciendo < 300 || minutos < 1 || listas <= inicio.listas) return ''
+	const faltan = Math.ceil((haciendo * minutos) / (listas - inicio.listas))
+	const [n, uno, varios] = faltan < 60 ? [faltan, 'minuto', 'minutos'] : [Math.round(faltan / 60), 'hora', 'horas']
+	return ` Terminan en cerca de ${plural(n, uno, varios)}.`
+}
+
+// Vuelve a preguntar mientras `activo`: cada 2 segundos, o cada 10 si faltan muchas (`cada`). `alLeer` recibe la respuesta.
+export const useAvance = (activo, pedir, alLeer, cada = 2000) => {
 	const ahora = useRef({})
-	ahora.current = { pedir, alLeer }
+	ahora.current = { pedir, alLeer, cada }
 	useEffect(() => {
 		if (!activo) return undefined
 		let vivo = true
@@ -77,7 +86,7 @@ export const useAvance = (activo, pedir, alLeer) => {
 		const otra = () => { espera = setTimeout(async () => {
 			try { const { data } = await ahora.current.pedir(); if (vivo) ahora.current.alLeer(data) } catch { /* se intenta otra vez */ }
 			if (vivo) otra()
-		}, 2000) }
+		}, ahora.current.cada) }
 		otra()
 		return () => { vivo = false; clearTimeout(espera) }
 	}, [activo])

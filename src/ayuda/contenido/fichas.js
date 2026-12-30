@@ -73,6 +73,7 @@ export default {
 			permiso: 'fichas_beta.create',
 			titulo: 'Generar las fichas de un mes',
 			donde: [
+				{ marca: 'fichas-pdf', texto: 'Aquí dice cuántos PDF ya están.' },
 				{ marca: 'fichas-generar', texto: 'Se generan aquí. Si está apagado, dice por qué.' },
 				{ marca: 'fichas-vista-mes', texto: 'Empieza en esta pestaña.' },
 			],
@@ -83,7 +84,7 @@ export default {
 				'Toca “Generar fichas…”.',
 				'Si quedan incompletas, elige si se quedan fuera o salen así.',
 				'Revisa el resumen: días, procesos, folios, monto, honorarios e IVA. Luego confirma.',
-				'Espera a que terminen los PDF. Puedes salir: siguen solos. Al terminar todos, la entrega se cierra sola.',
+				'Se comprueba que las fotos existan y la entrega se cierra sola, casi siempre en pocos minutos. Los PDF se hacen después: puedes salir de la pantalla.',
 			],
 			cuidado: 'Una entrega cerrada ya no se cambia: para corregirla, otra persona tiene que aprobarlo. Un mes entregado con el sistema anterior solo se puede probar.',
 			imagenes: [
@@ -103,7 +104,8 @@ export default {
 			preguntas: ['descargar fichas', 'bajar las fichas en pdf', 'zip de fichas', 'relación de fichas en excel', 'fichas que ya entregué'],
 			pasos: [
 				'En “Entregas”, toca el mes.',
-				'Toca “Descargar fichas (ZIP)”. Si son muchas, sale un botón por cada parte.',
+				'Toca “Descargar fichas (ZIP)”. Si son muchas, sale en partes: cada una dice cuánto pesa y se baja y se abre por su cuenta.',
+				'Si todavía se están haciendo los PDF, puedes bajar las partes que ya están.',
 				'“Descargar la relación (Excel)” trae la lista con folios y montos.',
 				'Para una sola ficha, toca la cuenta y luego “Ver la ficha”.',
 			],
@@ -163,7 +165,7 @@ export default {
 				'Abre la entrega. Debe decir “Reabierta para corregirla”.',
 				'Toca la cuenta y luego “Corregir fotos o ubicación”. Corrige y regresa a la entrega.',
 				'La entrega revisa sola qué cambió. Toca “Volver a hacer la que cambió”.',
-				'Espera a que termine el PDF. En “Versiones” sigue la ficha anterior.',
+				'Espera a que se compruebe. En “Versiones” sigue la ficha anterior.',
 				'Toca “Cerrar la entrega otra vez” y confirma.',
 			],
 			cuidado: 'La ficha conserva su folio, sus pagos y el porcentaje. Si la anterior ya se entregó al municipio, avísale que hay una versión nueva.',

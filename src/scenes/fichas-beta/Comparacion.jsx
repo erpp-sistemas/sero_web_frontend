@@ -19,7 +19,6 @@ import Fallas from './Fallas'
 import { BotonesZip, VisorPdf } from './piezas'
 
 const POR_PAGINA = 50
-const FICHAS_POR_ZIP = 300
 const ESTADO = {
 	igual: ['exito', 'Igual', 'Sale igual que la que se entregó.'],
 	distinta: ['advertencia', 'Cambia algo', 'Está en las dos, pero cambia algún dato.'],
@@ -93,7 +92,7 @@ const Comparacion = ({ ctx, procesosServicio, id, url, poner, puede }) => {
 	const [completada, setCompletada] = useState(false)
 	const d = data && { ...data, ...(avance ?? {}) }
 	const generando = d?.estado === 'generando'
-	useAvance(generando, () => avancePruebaRequest(id), setAvance)
+	useAvance(generando, () => avancePruebaRequest(id), setAvance, (d?.pdf?.total ?? 0) - (avance?.pdf?.listos ?? 0) > 500 ? 10000 : 2000)
 	useEffect(() => { setAvance(null) }, [id])
 	if (error) return error.status === 404 ? <EstadoPantalla icono={FactCheckOutlinedIcon} titulo="Esa prueba ya no existe" descripcion={error.mensaje} accion={<Button variant="outlined" onClick={() => poner({ abierta: null })}>Ver tus pruebas</Button>} /> : <Alert severity="error" action={<Button color="inherit" size="small" onClick={recargar}>Reintentar</Button>}>{error.mensaje}</Alert>
 	if (!d) return <EsqueletoTabla columnas={5} />
@@ -159,7 +158,7 @@ const Comparacion = ({ ctx, procesosServicio, id, url, poner, puede }) => {
 						</Box>
 					)}
 					<Box sx={{ display: 'flex', flexWrap: 'wrap', gap: 1, alignItems: 'center' }}>
-						{!generando && d.pdf.listos > 0 && puede('fichas_beta', 'export') && <BotonesZip total={d.pdf.listos} porZip={FICHAS_POR_ZIP} pedir={(n) => zipPruebaRequest(id, n)} nombre={`PRUEBA fichas ${p.mes}`} />}
+						{!generando && d.pdf.listos > 0 && puede('fichas_beta', 'export') && <BotonesZip partes={d.partes ?? []} pedir={(n) => zipPruebaRequest(id, n)} nombre={`PRUEBA fichas ${p.mes}`} />}
 						{generando && <Button variant="outlined" disabled={deteniendo === 'si'} onClick={detener}>Detener</Button>}
 					</Box>
 					{deteniendo.length > 2 && <Alert severity="error" sx={{ mt: 1 }}>{deteniendo}</Alert>}

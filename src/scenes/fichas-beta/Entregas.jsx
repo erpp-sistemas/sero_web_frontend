@@ -9,12 +9,13 @@ import { enDias } from '../../hooks/useDiasPagos'
 import { colores, letra } from '../../tema/nombres'
 import { celda } from '../tableros/gerente/comun'
 import { ChipEstado, EsqueletoTabla, EstadoPantalla } from '../usuarios/componentes/comunes'
-import { ESTADO_ENTREGA, cuandoFue, enLista, fichas, folio4, nombreMes, pesos, porciento, tnum, useAvance, useLectura } from './comun'
+import { ESTADO_ENTREGA, cuandoFue, enLista, fichas, folio4, nombreMes, numero, pesos, porciento, tnum, useAvance, useLectura } from './comun'
 
 const Entregas = ({ ctx, onAbrir }) => {
 	const base = `${ctx.idPlaza}|${ctx.idServicio}`
 	const { data, error, recargar } = useLectura(base, () => entregasRequest(ctx), { base, falla: 'No se pudieron cargar las entregas.' })
-	useAvance(Boolean(data?.entregas.some((e) => e.estado === 'generando')), async () => ({}), recargar)
+	const enCurso = data?.entregas.filter((e) => e.estado !== 'cancelada' && (e.haciendo || e.pdf_haciendo)) ?? []
+	useAvance(enCurso.length > 0, async () => ({}), recargar, enCurso.some((e) => e.haciendo) ? 2000 : 10000)
 	if (error) return <Alert severity="error" action={<Button color="inherit" size="small" onClick={recargar}>Reintentar</Button>}>{error.mensaje}</Alert>
 	if (!data) return <EsqueletoTabla columnas={5} filas={4} />
 	if (!data.entregas.length) return <EstadoPantalla icono={Inventory2OutlinedIcon} titulo="Todavía no hay entregas hechas aquí" descripcion="Las que se hicieron con el sistema anterior siguen en Fichas técnicas › Registro." />
@@ -30,7 +31,7 @@ const Entregas = ({ ctx, onAbrir }) => {
 									<ButtonBase onClick={() => onAbrir(e.id_entrega)} sx={{ font: 'inherit', color: colores.accion, fontWeight: 500, '&:hover': { textDecoration: 'underline' } }}>{nombreMes(e.mes)} ›</ButtonBase>
 									<Typography sx={{ fontSize: letra.nota, color: colores.texto2, whiteSpace: 'normal', maxWidth: 220, ...tnum }}>Folios {folio4(e.folio_desde)} a {folio4(e.folio_hasta)}. Con {enDias(e.dias)}: {enLista(e.procesos_nombres)}</Typography>
 								</TableCell>
-								<TableCell><ChipEstado tipo={ESTADO_ENTREGA[e.estado][0]}>{ESTADO_ENTREGA[e.estado][1]}</ChipEstado>{e.solicitud && <Typography sx={{ fontSize: letra.nota, color: colores.aviso, mt: 0.25 }}>{e.solicitud.quien} pidió {e.solicitud.tipo === 'reapertura' ? 'reabrirla' : 'cancelarla'}</Typography>}</TableCell>
+								<TableCell><ChipEstado tipo={ESTADO_ENTREGA[e.estado][0]}>{ESTADO_ENTREGA[e.estado][1]}</ChipEstado>{e.estado !== 'cancelada' && !e.haciendo && e.listas < e.fichas && <Typography sx={{ fontSize: letra.nota, color: colores.texto2, mt: 0.25, ...tnum }}>PDF listos: {numero(e.listas)} de {numero(e.fichas)}</Typography>}{e.solicitud && <Typography sx={{ fontSize: letra.nota, color: colores.aviso, mt: 0.25 }}>{e.solicitud.quien} pidió {e.solicitud.tipo === 'reapertura' ? 'reabrirla' : 'cancelarla'}</Typography>}</TableCell>
 								<TableCell sx={celda}>{pesos(e.monto)}<Typography sx={{ fontSize: letra.nota, color: colores.texto2 }}>{fichas(e.fichas)}</Typography></TableCell>
 								<TableCell sx={celda}>{pesos(e.honorarios + e.iva)}<Typography sx={{ fontSize: letra.nota, color: colores.texto2 }}>Con {porciento(e.porcentaje)}</Typography></TableCell>
 								<TableCell>{e.quien}<Typography sx={{ fontSize: letra.nota, color: colores.texto2, whiteSpace: 'nowrap', ...tnum }}>{cuandoFue(e.creado_en)}</Typography></TableCell>

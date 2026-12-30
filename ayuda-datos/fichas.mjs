@@ -32,19 +32,19 @@ const prueba = {
 const P = ['Persona de ejemplo', 'Otra persona']
 const E = {
 	id_entrega: 1, id_paquete: 1, id_plaza: 99, id_servicio: 1, mes: '2026-11', dias: 90, procesos: '1', procesos_nombres: ['Carta invitación'], porcentaje: 20, porcentaje_origen: 'escrito', incluye_incompletas: false, fichas: 6, pagos: 6, monto: 20275.5, honorarios: 4055.1, iva: 648.82, folio_desde: 115, folio_hasta: 120,
-	creado_en: hora('11:20', '2026-12-08'), terminada_en: hora('11:24', '2026-12-08'), cancelada_en: null, cancelada_motivo: null, quien: P[0], cancelada_por: null, cerrada_en: hora('11:24', '2026-12-08'), cerrada_por: P[0], reabierta_en: null, listas: 6, fallas: 0, en_fila: 0, haciendo: 0, estado: 'cerrada', solicitud: null,
+	creado_en: hora('11:20', '2026-12-08'), terminada_en: hora('11:24', '2026-12-08'), cancelada_en: null, cancelada_motivo: null, quien: P[0], cancelada_por: null, cerrada_en: hora('11:21', '2026-12-08'), cerrada_por: P[0], reabierta_en: null, congeladas: 6, fallas: 0, haciendo: 0, listas: 6, pdf_fallas: 0, pdf_haciendo: 0, estado: 'cerrada', solicitud: null,
 	desde: '2026-11-01', hasta: '2026-11-30',
 }
-const ev = (id_evento, tipo, quien, h, detalle = null) => ({ id_evento, tipo, quien, cuando: hora(h, id_evento < 3 ? '2026-12-08' : '2027-01-12'), cuenta: null, version: null, detalle })
-const historial = [ev(1, 'generada', P[0], '11:20'), ev(2, 'cerrada', null, '11:24')]
+const ev = (id_evento, tipo, quien, h, detalle = null) => ({ id_evento, tipo, quien, cuando: hora(h, id_evento < 4 ? '2026-12-08' : '2027-01-12'), cuenta: null, version: null, detalle })
+const historial = [ev(1, 'generada', P[0], '11:20'), ev(2, 'cerrada', null, '11:21'), ev(3, 'pdf_listos', null, '11:24')]
 const MOTIVO = 'La foto de fachada de una cuenta no es la correcta'
-const pedida = ev(3, 'reapertura_pedida', P[1], '09:40', MOTIVO)
-const fichasDe = (version = 1) => listas.map((x, i) => ({ ...x, folio: `EJ/PRED/${x.cuenta}/0${115 + i}`, consecutivo: 115 + i, version, vigente: 1, estado: 'lista', falla: null, avisos: [] }))
+const pedida = ev(4, 'reapertura_pedida', P[1], '09:40', MOTIVO)
+const fichasDe = (version = 1) => listas.map((x, i) => ({ ...x, folio: `EJ/PRED/${x.cuenta}/0${115 + i}`, consecutivo: 115 + i, version, vigente: 1, congelada: true, estado: 'lista', falla: null, avisos: [] }))
 const entrega = { ...E, historial, fichas_por_zip: 300, cuentas: fichasDe() }
 const conSolicitud = { ...entrega, id_entrega: 2, historial: [...historial, pedida], solicitud: { id_solicitud: 1, tipo: 'reapertura', motivo: MOTIVO, quien: P[1], id_usuario: 9002, cuando: pedida.cuando, mia: false, puedo_decidir: true, deciden: 2 } }
-const reabierta = { ...entrega, id_entrega: 3, estado: 'reabierta', reabierta_en: hora('10:05', '2027-01-12'), historial: [...historial, pedida, ev(4, 'reapertura_aprobada', P[0], '10:05', 'De acuerdo')] }
+const reabierta = { ...entrega, id_entrega: 3, estado: 'reabierta', reabierta_en: hora('10:05', '2027-01-12'), historial: [...historial, pedida, ev(5, 'reapertura_aprobada', P[0], '10:05', 'De acuerdo')] }
 const CAMBIOS = { revisadas: 6, cambios: [{ cuenta: '990013', tipo: 'datos', campos: [{ campo: 'fachada', antes: 'https://ejemplo/2026-11-13T10:24:00.000Z', ahora: 'https://ejemplo/2026-11-13T10:26:00.000Z' }] }] }
-const VERSIONES = { versiones: [{ version: 1, estado: 'lista', falla: null, motivo: null, bytes: 51000, cuando: hora('11:21', '2026-12-08'), quien: P[0] }] }
+const VERSIONES = { versiones: [{ version: 1, congelada: true, estado: 'lista', falla: null, motivo: null, bytes: 51000, cuando: hora('11:21', '2026-12-08'), quien: P[0] }] }
 
 export const respuestas = {
 	...comunes(['fichas_beta.read', 'fichas_beta.create', 'fichas_beta.update', 'fichas_beta.export', 'fichas_beta.approve', 'fichas_beta_cierre.create', 'fichas_beta_cierre.approve', 'pagos_validos_beta.read']),

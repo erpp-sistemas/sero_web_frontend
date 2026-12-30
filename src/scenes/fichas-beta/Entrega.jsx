@@ -1,4 +1,4 @@
-// S18: una entrega y en qué va. En preparación se completa lo que falta; cerrada es la oficial y no se cambia; reabierta se corrigen y se vuelven a hacer
+// S18: una entrega y en qué va. En preparación se comprueban sus datos y sus fotos; cerrada es la oficial y no se cambia, aunque sus PDF se sigan haciendo; reabierta se corrigen y se vuelven a hacer
 // las fichas que cambiaron (conservan su folio) y se cierra otra vez. Reabrir y cancelar se piden aquí y los decide otra persona.
 import { useEffect, useRef, useState } from 'react'
 import PropTypes from 'prop-types'
@@ -13,20 +13,22 @@ import PanelLateral from '../tableros/gerente/PanelLateral'
 import { celda } from '../tableros/gerente/comun'
 import { Accion, Paginas } from '../tableros/gerente/piezas'
 import { ChipEstado, EsqueletoTabla, EstadoPantalla } from '../usuarios/componentes/comunes'
-import { DATO, AVISO, ESTADO_ENTREGA, conQue, cuandoFue, fecha, fichas, folio4, nombreMes, numero, pesos, plural, porciento, textoFalta, tnum, useAlRegresar, useAvance, useDescarga, useLectura, valorDe } from './comun'
+import { DATO, AVISO, ESTADO_ENTREGA, conQue, cuantoFalta, cuandoFue, fecha, fichas, folio4, nombreMes, numero, pesos, plural, porciento, textoFalta, tnum, useAlRegresar, useAvance, useDescarga, useLectura, valorDe } from './comun'
 import { Confirmar, Historial, Solicitud } from './Cierre'
 import Completar from './Completar'
 import Fallas from './Fallas'
 import { BotonesZip, VisorPdf } from './piezas'
 
 const POR_PAGINA = 50
-const ESTADO_FICHA = { pendiente: ['info', 'En fila'], generando: ['info', 'Haciéndose'], lista: ['exito', 'Lista'], error: ['error', 'No se pudo hacer'] }
+// Antes de congelarse se comprueba que tenga todo. Después ya es oficial, y lo que falta es su PDF.
+const SIN_CONGELAR = { pendiente: ['info', 'Comprobándose'], fallo: ['error', 'Le falta algo'] }
+const CONGELADA = { pendiente: ['info', 'PDF en fila'], generando: ['info', 'Haciendo su PDF'], lista: ['exito', 'Lista'], fallo: ['advertencia', 'Su PDF no salió'] }
 const CAMBIO = { datos: 'Cambió algún dato que se imprime', pagos: 'Cambiaron sus pagos', ya_no_valida: 'Con los datos de hoy ya no tendría un pago válido' }
-const estadoDe = (e) => ESTADO_FICHA[e] ?? ESTADO_FICHA.error
+const estadoDe = (f) => (f.congelada ? CONGELADA : SIN_CONGELAR)[f.estado] ?? ['info', 'En fila']
 
 const Ficha = ({ entrega, f, cambio, onPdf, onRegenerar, onCompletar, onCerrar }) => {
-	const { data, error } = useLectura(`${f.cuenta}|${f.version}|${f.estado}`, () => versionesRequest(entrega.id_entrega, f.cuenta), { base: f.cuenta, falla: 'No se pudieron cargar las versiones.' })
-	const [tipo, texto] = estadoDe(f.estado)
+	const { data, error } = useLectura(`${f.cuenta}|${f.version}|${f.estado}|${f.congelada}`, () => versionesRequest(entrega.id_entrega, f.cuenta), { base: f.cuenta, falla: 'No se pudieron cargar las versiones.' })
+	const [tipo, texto] = estadoDe(f)
 	return (
 		<PanelLateral titulo={`Cuenta ${f.cuenta}`} subtitulo={`Folio ${f.folio}`} onCerrar={onCerrar}>
 			<Box sx={{ mb: 2 }}><ChipEstado tipo={tipo}>{texto}</ChipEstado>{f.falla && <Typography sx={{ color: colores.error, mt: 1 }}>{f.falla.que} <Box component="span" sx={{ color: colores.texto2 }}>{f.falla.hacer}</Box></Typography>}</Box>
@@ -42,7 +44,7 @@ const Ficha = ({ entrega, f, cambio, onPdf, onRegenerar, onCompletar, onCerrar }
 			<Box sx={{ display: 'flex', flexWrap: 'wrap', gap: 1, mb: 3 }}>
 				{f.vigente && <Button variant="outlined" onClick={() => onPdf(null)}>Ver la ficha</Button>}
 				{onCompletar && <Button variant="outlined" onClick={onCompletar}>Corregir fotos o ubicación</Button>}
-				{onRegenerar && f.estado === 'lista' && cambio?.tipo !== 'ya_no_valida' && <Button variant={cambio ? 'contained' : 'outlined'} onClick={onRegenerar}>Volver a hacerla…</Button>}
+				{onRegenerar && f.congelada && cambio?.tipo !== 'ya_no_valida' && <Button variant={cambio ? 'contained' : 'outlined'} onClick={onRegenerar}>Volver a hacerla…</Button>}
 			</Box>
 			<Typography component="h3" sx={{ fontWeight: 500, color: colores.tinta, mb: 0.5 }}>Versiones</Typography>
 			<Typography sx={{ fontSize: letra.apoyo, color: colores.texto2, mb: 1 }}>Al volver a hacerla conserva su folio. Las anteriores se guardan.</Typography>
@@ -54,7 +56,7 @@ const Ficha = ({ entrega, f, cambio, onPdf, onRegenerar, onCompletar, onCerrar }
 						<Typography sx={{ fontSize: letra.apoyo, color: colores.texto2, ...tnum }}>{cuandoFue(v.cuando)}, {v.quien}{v.motivo ? `. Motivo: ${v.motivo}` : ''}</Typography>
 						{v.falla && <Typography sx={{ fontSize: letra.apoyo, color: colores.error }}>{v.falla.que}</Typography>}
 					</Box>
-					{v.estado === 'lista' && <Accion onClick={() => onPdf(v.version)}>Ver</Accion>}
+					{v.congelada && <Accion onClick={() => onPdf(v.version)}>Ver</Accion>}
 				</Box>
 			))}
 		</PanelLateral>
@@ -68,7 +70,7 @@ const Estado = ({ d }) => {
 	if (d.estado === 'cancelada') return <Alert severity="info" sx={{ mb: 2 }}><strong>Cancelada el {cuandoFue(d.cancelada_en)}.</strong> La aprobó {d.cancelada_por}. Motivo: {d.cancelada_motivo.replace(/\.$/, '')}. Sus pagos se pueden volver a generar, con folios nuevos.</Alert>
 	if (d.estado === 'cerrada') return <Alert severity="success" sx={{ mb: 2 }}><strong>Entrega oficial de {mes}, cerrada el {cuandoFue(d.cerrada_en)} por {d.cerrada_por}.</strong> No se puede cambiar nada y sus pagos no pueden ir en otra entrega.</Alert>
 	if (d.estado === 'reabierta') return <Alert severity="warning" sx={{ mb: 2 }}><strong>Reabierta para corregirla desde el {cuandoFue(d.reabierta_en)}.</strong> Corrige lo que haga falta, vuelve a hacer las fichas que cambiaron y ciérrala otra vez.</Alert>
-	return <Alert severity="info" sx={{ mb: 2 }}><strong>En preparación: todavía no se cierra.</strong> {d.estado === 'con_fallas' ? 'Completa lo que falta y vuelve a intentarlo. Cuando salgan todas, la entrega queda cerrada sola.' : 'Cuando salgan todas sus fichas, queda cerrada sola.'}</Alert>
+	return <Alert severity="info" sx={{ mb: 2 }}><strong>En preparación: todavía no se cierra.</strong> {d.estado === 'con_fallas' ? 'Completa lo que falta y vuelve a intentarlo. Con todas completas, la entrega queda cerrada sola.' : 'Se comprueba que todas tengan sus fotos y queda cerrada sola. Sus PDF se hacen después.'}</Alert>
 }
 Estado.propTypes = { d: PropTypes.object.isRequired }
 
@@ -76,6 +78,7 @@ const Entrega = ({ ctx, id, url, poner, puede }) => {
 	const [vuelta, setVuelta] = useState(0)
 	const { data: d, error, recargar } = useLectura(`${id}|${vuelta}`, () => entregaRequest(id), { base: id, falla: 'No se pudo cargar la entrega.' })
 	const [avance, setAvance] = useState(null)
+	const inicio = useRef(null) // desde cuándo se mide el ritmo
 	const [pdf, setPdf] = useState(null) // { cuenta, version }
 	const [pide, setPide] = useState(null) // qué diálogo está abierto
 	const [cambios, setCambios] = useState(null)
@@ -83,9 +86,16 @@ const Entrega = ({ ctx, id, url, poner, puede }) => {
 	const [recorrido, setRecorrido] = useState([])
 	const excel = useDescarga()
 	const refrescar = () => { setAvance(null); setVuelta((v) => v + 1) }
-	const haciendo = avance?.haciendo ?? d?.haciendo ?? 0
+	const va = { ...d, ...avance } // el avance se pregunta cada pocos segundos
+	const haciendo = va.haciendo ?? 0
+	const pdfs = va.pdf_haciendo ?? 0
 	const reabierta = d?.estado === 'reabierta'
-	useAvance(haciendo > 0, () => avanceEntregaRequest(id), (a) => (a.haciendo ? setAvance(a) : refrescar()))
+	useAvance(haciendo > 0 || pdfs > 0, () => avanceEntregaRequest(id), (a) => {
+		if (!a.haciendo) inicio.current ??= { t: Date.now(), listas: a.listas }
+		if (!a.haciendo && !a.pdf_haciendo) { inicio.current = null; return refrescar() }
+		setAvance(a)
+		if (a.estado !== d.estado || (d.haciendo && !a.haciendo)) setVuelta((v) => v + 1) // ya se cerró, o ya se sabe qué falta
+	}, pdfs > 500 ? 10000 : 2000)
 	const con = async (cual, fn) => {
 		setAccion({ cual })
 		try { await fn(); setAccion({}) } catch (e) { setAccion({ error: mensajeDeError(e, 'No se pudo completar.') }) }
@@ -98,10 +108,12 @@ const Entrega = ({ ctx, id, url, poner, puede }) => {
 	const alCambiar = useAlRegresar(url.completar, refrescar)
 	if (error) return error.status === 404 ? <EstadoPantalla icono={Inventory2OutlinedIcon} titulo="Esa entrega no existe" descripcion="Puede ser de otra plaza." accion={<Button variant="outlined" onClick={() => poner({ abierta: null })}>Ver las entregas</Button>} /> : <Alert severity="error" action={<Button color="inherit" size="small" onClick={recargar}>Reintentar</Button>}>{error.mensaje}</Alert>
 	if (!d) return <EsqueletoTabla columnas={6} />
+	// Con la dirección escrita a mano: nunca se ve ni se corrige una entrega bajo el nombre de otra plaza.
+	if (Number(d.id_plaza) !== Number(ctx.idPlaza) || Number(d.id_servicio) !== Number(ctx.idServicio)) return <EstadoPantalla icono={Inventory2OutlinedIcon} titulo="Esa entrega es de otra plaza o servicio" descripcion="Elige su plaza y su servicio en el menú para verla." accion={<Button variant="outlined" onClick={() => poner({ abierta: null })}>Ver las entregas</Button>} />
 
-	const listas = avance?.listas ?? d.listas
 	const cancelada = d.estado === 'cancelada'
-	const fallidas = d.cuentas.filter((f) => f.falla)
+	const fallidas = d.cuentas.filter((f) => f.falla && !f.congelada) // les falta algo: la entrega no se cierra
+	const sinPdf = d.cuentas.filter((f) => f.falla && f.congelada) // ya son oficiales; solo falta su PDF
 	const seCorrige = reabierta || d.estado === 'con_fallas'
 	const puedeCompletar = seCorrige && puede('pagos_validos_beta', 'read')
 	if (url.completar && puedeCompletar) {
@@ -115,7 +127,7 @@ const Entrega = ({ ctx, id, url, poner, puede }) => {
 	const cambioDe = new Map((cambios?.cambios ?? []).map((c) => [c.cuenta, c]))
 	const porHacer = (cambios?.cambios ?? []).filter((c) => c.tipo === 'datos').map((c) => c.cuenta)
 	const corrige = reabierta && !haciendo && puede('fichas_beta', 'update')
-	const filtros = [['', 'Todas', () => true], ['fallas', 'No salieron', (f) => Boolean(f.falla)], ['cambiaron', 'Cambiaron después', (f) => cambioDe.has(f.cuenta)], ['corregidas', 'Corregidas', (f) => f.version > 1]].map((x) => [...x, d.cuentas.filter(x[2]).length]).filter(([k, , , n]) => !k || n)
+	const filtros = [['', 'Todas', () => true], ['fallas', 'Les falta algo', (f) => Boolean(f.falla) && !f.congelada], ['pdf', 'Su PDF no salió', (f) => Boolean(f.falla) && f.congelada], ['cambiaron', 'Cambiaron después', (f) => cambioDe.has(f.cuenta)], ['corregidas', 'Corregidas', (f) => f.version > 1]].map((x) => [...x, d.cuentas.filter(x[2]).length]).filter(([k, , , n]) => !k || n)
 	const [ver, , cumple] = filtros.find(([k]) => k === (url.ver ?? '')) ?? filtros[0]
 	const lista = d.cuentas.filter(cumple)
 	const pagina = Math.min(url.pagina, Math.max(1, Math.ceil(lista.length / POR_PAGINA)))
@@ -135,10 +147,17 @@ const Entrega = ({ ctx, id, url, poner, puede }) => {
 				</Box>
 				{haciendo > 0 && (
 					<Box sx={{ mb: 2 }}>
-						<Typography role="status" sx={{ color: colores.tinta, mb: 1, ...tnum }}>{reabierta ? `Se ${haciendo === 1 ? 'está haciendo 1 ficha' : `están haciendo ${numero(haciendo)} fichas`} otra vez.` : `${numero(listas)} de ${fichas(d.fichas)}.`} Puedes salir de la pantalla: sigue sola.</Typography>
-						<LinearProgress {...(reabierta ? {} : { variant: 'determinate', value: (listas / d.fichas) * 100 })} aria-label="Avance de las fichas" />
+						<Typography role="status" sx={{ color: colores.tinta, mb: 1, ...tnum }}>{reabierta ? `Se ${haciendo === 1 ? 'está comprobando 1 ficha corregida' : `están comprobando ${numero(haciendo)} fichas corregidas`}.` : `Comprobadas ${numero(va.congeladas)} de ${fichas(d.fichas)}. Puedes salir de la pantalla: sigue sola.`}</Typography>
+						<LinearProgress {...(reabierta ? {} : { variant: 'determinate', value: (va.congeladas / d.fichas) * 100 })} aria-label="Avance de la comprobación" />
 					</Box>
 				)}
+				{!haciendo && pdfs > 0 && !cancelada && (
+					<Box data-ayuda="fichas-pdf" sx={{ mb: 2 }}>
+						<Typography role="status" sx={{ color: colores.tinta, mb: 1, ...tnum }}>PDF listos: {numero(va.listas)} de {numero(d.fichas)}.{avance ? cuantoFalta(inicio.current, { listas: va.listas, haciendo: pdfs }) : ''} Puedes salir de la pantalla: siguen solos.{va.pdf_fallas > 0 ? ` ${plural(va.pdf_fallas, 'no salió', 'no salieron')}: al terminar los demás verás por qué.` : ''}</Typography>
+						<LinearProgress variant="determinate" value={(va.listas / d.fichas) * 100} aria-label="Avance de los PDF" />
+					</Box>
+				)}
+				{sinPdf.length > 0 && !cancelada && !haciendo && !pdfs && <Fallas sonPdf cerrada={d.estado === 'cerrada'} fallas={sinPdf.map((f) => ({ ...f, ...f.falla }))} puedeReintentar={puede('fichas_beta', 'create')} ocupado={accion.cual === 'reintentar'} onReintentar={() => con('reintentar', async () => { await reintentarRequest(id); refrescar() })} />}
 				{fallidas.length > 0 && !cancelada && !haciendo && <Fallas fallas={fallidas.map((f) => ({ ...f, ...f.falla }))} puedeCompletar={puedeCompletar} puedeReintentar={puede('fichas_beta', 'create')} ocupado={accion.cual === 'reintentar'} onCompletar={(f) => completar(f, fallidas)} onReintentar={() => con('reintentar', async () => { await reintentarRequest(id); refrescar() })} />}
 				{corrige && (
 					<Box data-ayuda="fichas-corregir" sx={{ border: `1px solid ${colores.linea}`, borderRadius: 1, p: 2, mb: 2 }}>
@@ -155,8 +174,8 @@ const Entrega = ({ ctx, id, url, poner, puede }) => {
 				)}
 				{!cancelada && (
 					<Box data-ayuda="fichas-descargar" sx={{ display: 'flex', flexWrap: 'wrap', gap: 1, alignItems: 'center' }}>
-						{puede('fichas_beta', 'export') && <BotonesZip principal={!seCorrige} total={listas} porZip={d.fichas_por_zip} pedir={(n) => zipEntregaRequest(id, n)} nombre={`Fichas ${d.mes}`} disabled={haciendo > 0 || !listas} />}
-						{puede('fichas_beta', 'export') && <Button variant="outlined" disabled={excel.bajando} onClick={() => excel.bajar(() => excelEntregaRequest(id), `Fichas ${d.mes}.xlsx`)}>{excel.bajando ? 'Descargando…' : 'Descargar la relación (Excel)'}</Button>}
+						{puede('fichas_beta', 'export') && <BotonesZip principal={!seCorrige} partes={haciendo > 0 ? [] : va.partes ?? []} pedir={(n) => zipEntregaRequest(id, n)} nombre={`Fichas ${d.mes}`} disabled={haciendo > 0 || !va.listas} />}
+						{puede('fichas_beta', 'export') && <Button variant="outlined" disabled={excel.bajando || haciendo > 0} onClick={() => excel.bajar(() => excelEntregaRequest(id), `Fichas ${d.mes}.xlsx`)}>{excel.bajando ? 'Descargando…' : 'Descargar la relación (Excel)'}</Button>}
 						{d.estado === 'cerrada' && <Button variant="outlined" disabled={Boolean(accion.cual)} onClick={buscarCambios}>{accion.cual === 'cambios' ? 'Revisando…' : 'Buscar cambios'}</Button>}
 					</Box>
 				)}
@@ -182,7 +201,7 @@ const Entrega = ({ ctx, id, url, poner, puede }) => {
 									<TableCell sx={tnum}>{folio4(f.consecutivo)}{f.version > 1 ? `, versión ${f.version}` : ''}</TableCell>
 									<TableCell>{f.gestor}</TableCell>
 									<TableCell sx={celda}>{pesos(f.total)}</TableCell>
-									<TableCell>{cambioDe.has(f.cuenta) ? <ChipEstado tipo="advertencia">Cambió después</ChipEstado> : <ChipEstado tipo={estadoDe(f.estado)[0]}>{estadoDe(f.estado)[1]}</ChipEstado>}</TableCell>
+									<TableCell>{cambioDe.has(f.cuenta) ? <ChipEstado tipo="advertencia">Cambió después</ChipEstado> : <ChipEstado tipo={estadoDe(f)[0]}>{estadoDe(f)[1]}</ChipEstado>}</TableCell>
 								</TableRow>
 							))}
 						</TableBody>
@@ -191,7 +210,7 @@ const Entrega = ({ ctx, id, url, poner, puede }) => {
 				<Paginas pagina={pagina} porPagina={POR_PAGINA} total={lista.length} que="fichas" onPagina={(n) => poner({ pagina: n > 1 ? n : null })} />
 			</Tarjeta>
 			{abierta && <Ficha entrega={d} f={abierta} cambio={cambioDe.get(abierta.cuenta)} onPdf={(version) => setPdf({ cuenta: abierta.cuenta, version, folio: folio4(abierta.consecutivo) })} onRegenerar={corrige ? () => setPide('una') : undefined} onCompletar={puedeCompletar ? () => completar(abierta, lista) : undefined} onCerrar={() => poner({ cuenta: null })} />}
-			{pdf && <VisorPdf titulo={`Folio ${pdf.folio}, cuenta ${pdf.cuenta}${pdf.version ? `, versión ${pdf.version}` : ''}`} nombre={`${pdf.folio}_${pdf.cuenta}${pdf.version ? `_v${pdf.version}` : ''}.pdf`} pedir={() => pdfFichaRequest(id, pdf.cuenta, pdf.version)} onCerrar={() => setPdf(null)} />}
+			{pdf && <VisorPdf titulo={`Folio ${pdf.folio}, cuenta ${pdf.cuenta}${pdf.version ? `, versión ${pdf.version}` : ''}`} nombre={`${Number(pdf.folio)}_${pdf.cuenta}${pdf.version ? `_v${pdf.version}` : ''}.pdf`} pedir={() => pdfFichaRequest(id, pdf.cuenta, pdf.version)} onCerrar={() => setPdf(null)} />}
 			{pide === 'una' && abierta && <Confirmar titulo={`Volver a hacer la ficha ${folio4(abierta.consecutivo)}`} boton="Volver a hacerla" hacer={() => corregirRequest(id, [abierta.cuenta])} {...comunes}>Sale con los datos de hoy y el mismo folio. Los pagos y el porcentaje no cambian. La de ahora se guarda como versión anterior.</Confirmar>}
 			{pide === 'corregir' && <Confirmar titulo={`Volver a hacer ${fichas(porHacer.length)}`} boton={`Volver a hacer ${fichas(porHacer.length)}`} hacer={() => corregirRequest(id, porHacer)} {...comunes}>Solo las que cambiaron. Salen con los datos de hoy y sus mismos folios. Los pagos y el porcentaje no cambian. Las de ahora se guardan como versión anterior.</Confirmar>}
 			{pide === 'cerrar' && <Confirmar titulo="Cerrar la entrega otra vez" boton="Cerrar la entrega" hacer={() => cerrarRequest(id)} {...comunes}>{porHacer.length > 0 && <Alert severity="warning" sx={{ mb: 1.5 }}>{plural(porHacer.length, 'ficha cambió', 'fichas cambiaron')} y no {porHacer.length === 1 ? 'se ha vuelto' : 'se han vuelto'} a hacer. Se {porHacer.length === 1 ? 'quedaría' : 'quedarían'} como {porHacer.length === 1 ? 'está' : 'están'}.</Alert>}Vuelve a ser la entrega oficial de {nombreMes(d.mes)}. Ya no se podrá cambiar nada sin pedir que se reabra.</Confirmar>}

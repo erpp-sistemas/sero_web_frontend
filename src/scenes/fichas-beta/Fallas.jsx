@@ -1,18 +1,18 @@
-// S18: las fichas que no salieron. De cada una, qué pasó, qué hacer y el botón que lo arregla.
+// S18: las fichas a las que les falta algo (la entrega no se cierra) o, ya cerrada, los PDF que no salieron. De cada una, qué pasó, qué hacer y el botón que lo arregla.
 import { useState } from 'react'
 import PropTypes from 'prop-types'
 import { Alert, Box, Button, Typography } from '@mui/material'
 import { colores, letra } from '../../tema/nombres'
-import { plural } from './comun'
+import { numero, plural } from './comun'
 
 const DE_ENTRADA = 5
-const Fallas = ({ fallas, puedeCompletar, puedeReintentar, ocupado, onCompletar, onReintentar }) => {
+const Fallas = ({ fallas, sonPdf = false, cerrada = false, puedeCompletar, puedeReintentar, ocupado, onCompletar, onReintentar }) => {
 	const [todas, setTodas] = useState(false)
 	const vistas = todas ? fallas : fallas.slice(0, DE_ENTRADA)
 	const pasajeras = fallas.filter((f) => f.accion === 'reintentar').length
 	return (
 		<Alert severity="warning" sx={{ mb: 2, '& .MuiAlert-message': { flex: 1, minWidth: 0 } }}>
-			<Typography sx={{ fontWeight: 500, color: colores.tinta }}>{plural(fallas.length, 'ficha no salió', 'fichas no salieron')}</Typography>
+			<Typography sx={{ fontWeight: 500, color: colores.tinta }}>{sonPdf ? `${plural(fallas.length, 'PDF no salió', 'PDF no salieron')}.${cerrada ? ' La entrega sigue cerrada.' : ''}` : fallas.length === 1 ? 'A 1 ficha le falta algo' : `A ${numero(fallas.length)} fichas les falta algo`}</Typography>
 			<Box component="ul" sx={{ listStyle: 'none', m: 0, p: 0 }}>
 				{vistas.map((f) => (
 					<Box component="li" key={f.cuenta} sx={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', columnGap: 2, rowGap: 0.75, py: 1, borderBottom: `1px solid ${colores.linea}` }}>
@@ -31,6 +31,6 @@ const Fallas = ({ fallas, puedeCompletar, puedeReintentar, ocupado, onCompletar,
 		</Alert>
 	)
 }
-Fallas.propTypes = { fallas: PropTypes.array.isRequired, puedeCompletar: PropTypes.bool, puedeReintentar: PropTypes.bool, ocupado: PropTypes.bool, onCompletar: PropTypes.func, onReintentar: PropTypes.func }
+Fallas.propTypes = { fallas: PropTypes.array.isRequired, sonPdf: PropTypes.bool, cerrada: PropTypes.bool, puedeCompletar: PropTypes.bool, puedeReintentar: PropTypes.bool, ocupado: PropTypes.bool, onCompletar: PropTypes.func, onReintentar: PropTypes.func }
 
 export default Fallas

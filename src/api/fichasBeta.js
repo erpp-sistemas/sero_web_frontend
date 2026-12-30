@@ -5,6 +5,7 @@ const LARGO = 180000
 const de = ({ idPlaza, idServicio }, mas = {}) => ({ place_id: idPlaza, service_id: idServicio, ...mas })
 const delMes = (ctx, { mes, dias, procesos }) => de(ctx, { mes, dias, procesos: procesos.join(',') })
 const ficha = (id, cuenta, parte = '') => `/fichas-beta/entregas/${id}/fichas/${encodeURIComponent(cuenta)}${parte}`
+const DE_UN_ZIP = 30 * 60000 // una parte puede pesar 280 MB: con internet lento tarda varios minutos
 const archivo = (params) => ({ params, responseType: 'blob', timeout: LARGO })
 
 export const mesesRequest = (ctx) => axios.get('/fichas-beta/meses', { params: de(ctx) })
@@ -18,7 +19,7 @@ export const avancePruebaRequest = (id) => axios.get(`/fichas-beta/pruebas/${id}
 export const detenerPruebaRequest = (id) => axios.post(`/fichas-beta/pruebas/${id}/detener`)
 export const reintentarPruebaRequest = (id) => axios.post(`/fichas-beta/pruebas/${id}/reintentar`, {}, { timeout: LARGO })
 export const pdfPruebaRequest = (id, cuenta) => axios.get(`/fichas-beta/pruebas/${id}/pdf/${encodeURIComponent(cuenta)}`, archivo())
-export const zipPruebaRequest = (id, parte) => axios.get(`/fichas-beta/pruebas/${id}/zip`, archivo({ parte }))
+export const zipPruebaRequest = (id, parte) => axios.get(`/fichas-beta/pruebas/${id}/zip`, { ...archivo({ parte }), timeout: DE_UN_ZIP })
 export const excelPruebaRequest = (id) => axios.get(`/fichas-beta/pruebas/${id}/excel`, archivo())
 
 export const generarRequest = (ctx, filtros, cuerpo) => axios.post('/fichas-beta/entregas', { ...delMes(ctx, filtros), ...cuerpo }, { timeout: LARGO })
@@ -32,9 +33,12 @@ export const pedirRequest = (id, tipo, motivo) => axios.post(`/fichas-beta/entre
 export const aprobarRequest = (id, respuesta) => axios.post(`/fichas-beta/entregas/${id}/solicitudes/aprobar`, { respuesta })
 export const rechazarRequest = (id, respuesta) => axios.post(`/fichas-beta/entregas/${id}/solicitudes/rechazar`, { respuesta })
 export const retirarRequest = (id) => axios.post(`/fichas-beta/entregas/${id}/solicitudes/retirar`)
-export const corregirRequest = (id, cuentas) => axios.post(`/fichas-beta/entregas/${id}/corregir`, { cuentas }, { timeout: LARGO })
+// De mil en mil: es lo que se puede apartar de una vez sin detener a los demás.
+export const corregirRequest = async (id, cuentas) => {
+	for (let i = 0; i < cuentas.length; i += 1000) await axios.post(`/fichas-beta/entregas/${id}/corregir`, { cuentas: cuentas.slice(i, i + 1000) }, { timeout: LARGO })
+}
 export const cerrarRequest = (id) => axios.post(`/fichas-beta/entregas/${id}/cerrar`)
-export const zipEntregaRequest = (id, parte) => axios.get(`/fichas-beta/entregas/${id}/zip`, archivo({ parte }))
+export const zipEntregaRequest = (id, parte) => axios.get(`/fichas-beta/entregas/${id}/zip`, { ...archivo({ parte }), timeout: DE_UN_ZIP })
 export const excelEntregaRequest = (id) => axios.get(`/fichas-beta/entregas/${id}/excel`, archivo())
 export const versionesRequest = (id, cuenta) => axios.get(ficha(id, cuenta, '/versiones'))
 export const pdfFichaRequest = (id, cuenta, version) => axios.get(ficha(id, cuenta, '/pdf'), archivo(version ? { version } : undefined))

@@ -62,7 +62,8 @@ const punto = (t) => (/[.!?]$/.test(t) ? t : `${t}.`)
 const con = (t) => (t ? `: ${t}` : '.')
 const FRASES = {
 	generada: (e) => `${e.quien} generó las fichas.`,
-	cerrada: () => 'Terminaron los PDF y la entrega quedó cerrada y oficial.',
+	cerrada: () => 'Se comprobaron sus datos y sus fotos, y la entrega quedó cerrada y oficial.',
+	pdf_listos: () => 'Terminaron todos sus PDF.',
 	reapertura_pedida: (e) => `${e.quien} pidió reabrirla${con(e.detalle)}`,
 	reapertura_aprobada: (e) => `${e.quien} aprobó reabrirla${con(e.detalle)}`,
 	reapertura_rechazada: (e) => `${e.quien} no aprobó reabrirla${con(e.detalle)}`,

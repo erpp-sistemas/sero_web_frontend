@@ -49,7 +49,7 @@ const DialogoGenerar = ({ ctx, filtros, datos, porcentaje, origen, procesos, onC
 				<Box component="dl" sx={{ m: 0, display: 'grid', gridTemplateColumns: 'auto 1fr', columnGap: 3, rowGap: 0.75, ...tnum }}>
 					{filas.map(([a, b]) => <Box key={a} sx={{ display: 'contents' }}><Box component="dt" sx={{ color: colores.texto2 }}>{a}</Box><Box component="dd" sx={{ m: 0, textAlign: 'right', color: colores.tinta, fontWeight: a.startsWith('Honorarios más') ? 500 : 400 }}>{b}</Box></Box>)}
 				</Box>
-				<Typography sx={{ fontSize: letra.apoyo, color: colores.texto2, mt: 2 }}>Al terminar los PDF, la entrega queda cerrada y oficial, con tu nombre. Sus {plural(suma.pagos, 'pago', 'pagos')} no podrán ir en otra entrega. Para corregirla o cancelarla después, otra persona tendrá que aprobarlo.</Typography>
+				<Typography sx={{ fontSize: letra.apoyo, color: colores.texto2, mt: 2 }}>Se comprueba que las fotos existan y la entrega queda cerrada y oficial, con tu nombre. Los PDF se hacen después, solos. Sus {plural(suma.pagos, 'pago', 'pagos')} no podrán ir en otra entrega. Para corregirla o cancelarla después, otra persona tendrá que aprobarlo.</Typography>
 				{datos.real.almacen === 'carpeta' && <Alert severity="info" sx={{ mt: 2 }}>Este servidor es de pruebas: los PDF se guardan en una carpeta local.</Alert>}
 				{error && <Alert severity={error.cambio ? 'warning' : 'error'} sx={{ mt: 2 }}>{error.mensaje}</Alert>}
 			</DialogContent>
