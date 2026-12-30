@@ -17,6 +17,7 @@ import { DATO, AVISO, ESTADO_ENTREGA, conQue, cuantoFalta, cuandoFue, fecha, fic
 import { Confirmar, Historial, Solicitud } from './Cierre'
 import Completar from './Completar'
 import Fallas from './Fallas'
+import Imprimir from './Imprimir'
 import { BotonesZip, VisorPdf } from './piezas'
 
 const POR_PAGINA = 50
@@ -179,6 +180,7 @@ const Entrega = ({ ctx, id, url, poner, puede }) => {
 						{d.estado === 'cerrada' && <Button variant="outlined" disabled={Boolean(accion.cual)} onClick={buscarCambios}>{accion.cual === 'cambios' ? 'Revisando…' : 'Buscar cambios'}</Button>}
 					</Box>
 				)}
+				{d.estado === 'cerrada' && puede('fichas_beta', 'export') && va.listas > 0 && <Imprimir id={id} mes={d.mes} partes={va.partes ?? []} />}
 				{pedirSe && (
 					<Box data-ayuda="fichas-pedir" sx={{ display: 'flex', flexWrap: 'wrap', columnGap: 2, mt: 1.5 }}>
 						{d.estado === 'cerrada' && <Accion onClick={() => setPide('reapertura')}>Pedir reabrirla para corregirla…</Accion>}

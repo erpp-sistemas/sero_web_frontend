@@ -40,7 +40,7 @@ const historial = [ev(1, 'generada', P[0], '11:20'), ev(2, 'cerrada', null, '11:
 const MOTIVO = 'La foto de fachada de una cuenta no es la correcta'
 const pedida = ev(4, 'reapertura_pedida', P[1], '09:40', MOTIVO)
 const fichasDe = (version = 1) => listas.map((x, i) => ({ ...x, folio: `EJ/PRED/${x.cuenta}/0${115 + i}`, consecutivo: 115 + i, version, vigente: 1, congelada: true, estado: 'lista', falla: null, avisos: [] }))
-const entrega = { ...E, historial, fichas_por_zip: 300, cuentas: fichasDe() }
+const entrega = { ...E, historial, fichas_por_zip: 300, partes: [{ parte: 1, desde: 0, cuantas: 6, bytes: 306000, listas: 6, faltan: 0, lista: true }], cuentas: fichasDe() }
 const conSolicitud = { ...entrega, id_entrega: 2, historial: [...historial, pedida], solicitud: { id_solicitud: 1, tipo: 'reapertura', motivo: MOTIVO, quien: P[1], id_usuario: 9002, cuando: pedida.cuando, mia: false, puedo_decidir: true, deciden: 2 } }
 const reabierta = { ...entrega, id_entrega: 3, estado: 'reabierta', reabierta_en: hora('10:05', '2027-01-12'), historial: [...historial, pedida, ev(5, 'reapertura_aprobada', P[0], '10:05', 'De acuerdo')] }
 const CAMBIOS = { revisadas: 6, cambios: [{ cuenta: '990013', tipo: 'datos', campos: [{ campo: 'fachada', antes: 'https://ejemplo/2026-11-13T10:24:00.000Z', ahora: 'https://ejemplo/2026-11-13T10:26:00.000Z' }] }] }
@@ -89,6 +89,11 @@ export const tomas = [
 		nombre: 'fichas-entrega', ruta: '/fichas-beta?vista=entregas&abierta=1', ancho: 1140, listo: { marca: 'fichas-descargar' },
 		recorte: [{ css: '[aria-labelledby="entrega"]' }], arriba: true, alto: 900,
 		marcas: [{ n: 2, en: { boton: 'Descargar fichas (ZIP)' } }, { n: 3, en: { boton: 'Descargar la relación (Excel)' } }],
+	},
+	{
+		nombre: 'fichas-imprimir', ruta: '/fichas-beta?vista=entregas&abierta=1', ancho: 1140, listo: { marca: 'fichas-imprimir' },
+		recorte: [{ marca: 'fichas-imprimir' }], arriba: true, alto: 900,
+		marcas: [{ n: 3, en: { boton: 'Descargar para imprimir (PDF)' } }, { n: 5, en: { boton: 'Descargar la hoja de control (PDF)' } }],
 	},
 	{
 		nombre: 'fichas-solicitud', ruta: '/fichas-beta?vista=entregas&abierta=2', ancho: 1140, listo: { marca: 'fichas-solicitud' },

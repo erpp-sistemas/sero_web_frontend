@@ -113,6 +113,26 @@ export default {
 			imagenes: [{ nombre: 'fichas-entrega', alt: 'Una entrega cerrada, con quién la cerró y cuándo. Están señalados el ZIP y el Excel.' }],
 		},
 		{
+			clave: 'imprimir',
+			permiso: 'fichas_beta.export',
+			titulo: 'Imprimir las fichas para entregarlas',
+			donde: [
+				{ marca: 'fichas-imprimir', texto: 'Los dos botones están aquí.' },
+				{ marca: 'fichas-entregas', texto: 'Toca el mes de una entrega cerrada.' },
+				{ marca: 'fichas-vista-entregas', texto: 'Empieza en esta pestaña.' },
+			],
+			preguntas: ['imprimir fichas', 'fichas en un solo pdf', 'hoja de control', 'lista de folios para firmar', 'entregar fichas al municipio'],
+			pasos: [
+				'En “Entregas”, toca el mes. La entrega debe estar cerrada.',
+				'Si son muchas fichas, elige la parte.',
+				'Toca “Descargar para imprimir (PDF)”. Trae las fichas en orden de folio, una por hoja.',
+				'Imprímelas al 100 %, en tamaño carta y por un solo lado.',
+				'Toca “Descargar la hoja de control (PDF)” e imprímela. Ahí se marca cada ficha entregada y firmada.',
+			],
+			cuidado: 'Si a una ficha no le salió su PDF, no viene en lo impreso. La hoja de control dice cuál es.',
+			imagenes: [{ nombre: 'fichas-imprimir', alt: 'La parte “Para entregar impreso” de una entrega cerrada. Están señalados el PDF para imprimir y la hoja de control.' }],
+		},
+		{
 			clave: 'pedir-reabrir',
 			permiso: 'fichas_beta_cierre.create',
 			titulo: 'Pedir que se reabra una entrega para corregirla',
