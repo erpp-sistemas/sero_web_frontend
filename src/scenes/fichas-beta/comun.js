@@ -40,6 +40,9 @@ export const enLista = (l) => (l.length < 2 ? l[0] ?? '' : `${l.slice(0, -1).joi
 export const nombresDe = (ids, procesos) => ids.map((id) => procesos.find((p) => p.id_proceso === id)?.nombre_proceso ?? `Proceso ${id}`)
 // Lo que se eligió, en una frase: siempre igual en el mes, la prueba, el resumen y la entrega.
 export const conQue = (dias, porcentaje, procesos) => `Con ${enDias(dias)} después de la visita, ${porciento(porcentaje)} y ${procesos.length === 1 ? 'el proceso' : 'los procesos'} ${enLista(procesos)}`
+// Con qué calidad de foto salen las fichas de una entrega o de una prueba. Lo hecho antes de guardarla es la ligera.
+const CALIDAD = { A: 'alta', B: 'ligera', C: 'media' }
+export const textoCalidad = (letra) => `Calidad de las fotos: ${CALIDAD[letra ?? 'B']}.`
 // Al regresar de completar una cuenta (con el botón o con Atrás), se vuelve a leer solo si algo cambió.
 export const useAlRegresar = (abierta, alRegresar) => {
 	const estado = useRef({ antes: false, cambio: false })

@@ -39,5 +39,5 @@ const Imprimir = ({ id, mes, partes }) => {
 		</Box>
 	)
 }
-Imprimir.propTypes = { id: PropTypes.number.isRequired, mes: PropTypes.string.isRequired, partes: PropTypes.array.isRequired }
+Imprimir.propTypes = { id: PropTypes.oneOfType([PropTypes.number, PropTypes.string]).isRequired, mes: PropTypes.string.isRequired, partes: PropTypes.array.isRequired }
 export default Imprimir
