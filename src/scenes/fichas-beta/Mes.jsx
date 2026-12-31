@@ -2,17 +2,16 @@
 import { useMemo, useState } from 'react'
 import PropTypes from 'prop-types'
 import { Link as Enlace } from 'react-router-dom'
-import { Alert, Box, Button, Checkbox, FormControlLabel, InputAdornment, Link, MenuItem, Skeleton, Table, TableBody, TableCell, TableContainer, TableHead, TableRow, TextField, Typography } from '@mui/material'
+import { Alert, AlertTitle, Box, Button, Checkbox, FormControlLabel, InputAdornment, Link, MenuItem, Skeleton, Table, TableBody, TableCell, TableContainer, TableHead, TableRow, TextField, Typography } from '@mui/material'
 import DescriptionOutlinedIcon from '@mui/icons-material/DescriptionOutlined'
-import ErrorOutlineIcon from '@mui/icons-material/ErrorOutline'
-import { mesRequest, mesesRequest, probarRequest } from '../../api/fichasBeta'
+import { mesRequest, probarRequest } from '../../api/fichasBeta'
 import { mensajeDeError } from '../../api/usuariosAdmin'
 import SelectorDias from '../../components/pagos/SelectorDias'
 import { Cifra, Pill, Tarjeta } from '../../components/piezas'
 import { compacta, filaSolida, fijaIzquierda, fijaIzquierdaEncabezado, tablaEnTarjeta } from '../../components/piezas/estilos'
 import useAlCambiarPlaza from '../../hooks/useAlCambiarPlaza'
 import useContexto from '../../hooks/useContexto'
-import useDiasPagos, { enDias } from '../../hooks/useDiasPagos'
+import useDiasPagos from '../../hooks/useDiasPagos'
 import { colores, letra } from '../../tema/nombres'
 import { celda } from '../tableros/gerente/comun'
 import { Accion, Paginas } from '../tableros/gerente/piezas'
@@ -20,6 +19,7 @@ import { Campo, ChipEstado, EsqueletoTabla, EstadoPantalla } from '../usuarios/c
 import Completar from './Completar'
 import DialogoGenerar from './DialogoGenerar'
 import Interruptor from './Interruptor'
+import { sinPagosValidos } from './textos'
 import { AVISO, cobroDe, cuandoFue, ESTADO_ENTREGA, fecha, fichas, folio4, alInicio, leerPorcentaje, nombreMes, nombresDe, numero, pesos, plural, porciento, textoFalta, tnum, ultimoDia, useAlRegresar, useLectura } from './comun'
 
 const POR_PAGINA = 50
@@ -114,9 +114,8 @@ const EnQueVa = ({ mes, d, onEntrega }) => {
 }
 EnQueVa.propTypes = { mes: PropTypes.string.isRequired, d: PropTypes.object.isRequired, onEntrega: PropTypes.func.isRequired }
 
-const Mes = ({ ctx, servicio, procesosServicio, mes: pedido, procesosUrl, url, poner, puede, esSuperadmin, version, onCambio, onPrueba, onEntrega }) => {
+const Mes = ({ ctx, meses, servicio, procesosServicio, mes: pedido, procesosUrl, url, poner, puede, esSuperadmin, version, onCambio, onPrueba, onEntrega }) => {
 	const base = `${ctx.idPlaza}|${ctx.idServicio}`
-	const meses = useLectura(`${base}|${version}`, () => mesesRequest(ctx), { base, falla: 'No se pudieron cargar los meses.' })
 	const preferencia = useDiasPagos(ctx)
 	const { dias } = preferencia
 	const todos = useMemo(() => procesosServicio.map((p) => p.id_proceso), [procesosServicio])
@@ -193,7 +192,9 @@ const Mes = ({ ctx, servicio, procesosServicio, mes: pedido, procesosUrl, url, p
 				</Box>
 			</Tarjeta>
 			{d && datos.actual && <EnQueVa mes={mes} d={d} onEntrega={onEntrega} />}
-			{datos.error && <EstadoPantalla icono={ErrorOutlineIcon} titulo={datos.error.codigo === 'sin_impreso' ? 'Aquí todavía no se pueden hacer fichas' : 'No se pudieron leer las fichas'} descripcion={datos.error.mensaje} accion={datos.error.status === 409 ? null : <Button variant="outlined" onClick={datos.recargar}>Reintentar</Button>} />}
+			{datos.error && (datos.error.status === 409
+				? <EstadoPantalla icono={DescriptionOutlinedIcon} titulo={datos.error.codigo === 'sin_impreso' ? 'Aquí todavía no se pueden hacer fichas' : 'No se pudieron leer las fichas'} descripcion={datos.error.mensaje} />
+				: <Alert severity="error" action={<Button color="inherit" size="small" onClick={datos.recargar}>Reintentar</Button>}><AlertTitle>No se pudieron leer las fichas</AlertTitle>{datos.error.mensaje}</Alert>)}
 			{!d && !datos.error && <><Box sx={{ display: 'grid', gridTemplateColumns: { xs: '1fr', md: 'repeat(3, 1fr)' }, gap: 2, mb: 2 }}>{[0, 1, 2].map((i) => <Skeleton key={i} variant="rounded" height={104} />)}</Box><EsqueletoTabla columnas={6} /></>}
 			{d && (
 				<Box aria-busy={!datos.actual} sx={{ opacity: datos.actual ? 1 : 0.6, pointerEvents: datos.actual ? 'auto' : 'none' }}>
@@ -207,7 +208,9 @@ const Mes = ({ ctx, servicio, procesosServicio, mes: pedido, procesosUrl, url, p
 						{total > 0 && d.conteos.incompletas.fichas > 0 && <Alert severity="warning">{d.conteos.incompletas.fichas === 1 ? 'Queda 1 ficha con pago válido a la que le falta algo. Si generas ahora, saldría sin eso o se quedaría fuera.' : `Quedan ${fichas(d.conteos.incompletas.fichas)} con pago válido a las que les falta algo. Si generas ahora, saldrían sin eso o se quedarían fuera.`}</Alert>}
 						{d.conteos.sin_revisar > 0 && !d.anteriores.length && <Alert severity="info" action={<Button component={Enlace} to={enlacePagos('listos', '&rev=sin')} color="inherit" size="small">Revisarlas</Button>}>{d.conteos.sin_revisar === d.conteos.listas.fichas ? `Nadie ha revisado las fotos de las ${fichas(d.conteos.sin_revisar)} listas.` : `Faltan por revisar las fotos de ${numero(d.conteos.sin_revisar)} de las ${fichas(d.conteos.listas.fichas)} listas.`}</Alert>}
 					</Box>
-					{!total && !d.anteriores.length ? <EstadoPantalla icono={DescriptionOutlinedIcon} titulo={`No quedan fichas por hacer en ${nombreMes(mes)}`} descripcion={d.conteos.ya_entregadas.fichas ? 'Todas las de este mes ya se entregaron. Están en “Entregas”.' : `Con ${enDias(dias)} después de la visita y los procesos elegidos, no hay ningún pago válido.`} accion={encender} /> : (
+					{!total && !d.anteriores.length ? <EstadoPantalla icono={DescriptionOutlinedIcon} accion={encender}
+						titulo={d.conteos.ya_entregadas.fichas ? `No quedan fichas por hacer en ${nombreMes(mes)}` : d.pagos_cargados.total ? `No hay pagos válidos en ${nombreMes(mes)}` : 'Todavía no hay pagos cargados'}
+						descripcion={d.conteos.ya_entregadas.fichas ? 'Todas las de este mes ya se entregaron. Están en “Entregas”.' : d.pagos_cargados.total ? sinPagosValidos(d.pagos_cargados.total, dias) : 'Las fichas salen de los pagos que manda el municipio.'} /> : (
 						<>
 							<Porcentaje propuesta={d.porcentaje} texto={texto} mal={intento} lista={listas.length ? listas : d.cuentas} sinCompletar={!listas.length} onTexto={(t, origen) => setPct({ clave: mes, texto: t, origen })} />
 							<Tarjeta id="fichas-hacer" data-ayuda="fichas-hacer" titulo="Probar o generar" sx={{ mt: 2 }}>
@@ -243,6 +246,7 @@ const Mes = ({ ctx, servicio, procesosServicio, mes: pedido, procesosUrl, url, p
 	)
 }
 Mes.propTypes = {
+	meses: PropTypes.object.isRequired,
 	ctx: PropTypes.object.isRequired, servicio: PropTypes.string.isRequired, procesosServicio: PropTypes.array.isRequired, mes: PropTypes.string, procesosUrl: PropTypes.string, url: PropTypes.object.isRequired, poner: PropTypes.func.isRequired, puede: PropTypes.func.isRequired,
 	esSuperadmin: PropTypes.bool, version: PropTypes.number.isRequired, onCambio: PropTypes.func.isRequired, onPrueba: PropTypes.func.isRequired, onEntrega: PropTypes.func.isRequired,
 }

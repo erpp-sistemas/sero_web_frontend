@@ -1,7 +1,7 @@
 // Generado por `npm run ayuda:imagenes -- fichas`. No se edita a mano.
 // codigo: huella de la pantalla cuando se tomaron; chrome: con qué versión.
 export default {
-	codigo: '89c06bf5e018c196',
+	codigo: '392d18c16b7466e6',
 	chrome: '159.0.8154.113',
 	imagenes: {
 		'fichas-mes': { ancho: 868, alto: 526, v: 'f4af0070' },
