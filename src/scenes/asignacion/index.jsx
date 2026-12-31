@@ -2,7 +2,7 @@
 // Gestores (su carga; el panel de cada uno quita y reasigna), Asignar (por colonia, mapa, lista o Excel, a uno o repartido) y Movimientos (bitácora con Deshacer).
 // Asignación › Manual y Administrador de cuentas siguen igual. Lo que se ve vive en la dirección. Permisos asignacion_beta.*.
 import { useCallback, useMemo, useState } from 'react'
-import { useLocation, useNavigate, useSearchParams } from 'react-router-dom'
+import { Navigate, useLocation, useNavigate, useSearchParams } from 'react-router-dom'
 import { Box, Button } from '@mui/material'
 import AssignmentIndOutlinedIcon from '@mui/icons-material/AssignmentIndOutlined'
 import ErrorOutlineIcon from '@mui/icons-material/ErrorOutline'
@@ -10,6 +10,7 @@ import LockOutlinedIcon from '@mui/icons-material/LockOutlined'
 import { gestoresRequest, opcionesRequest } from '../../api/asignacionBeta'
 import { SelectorVista } from '../../components/piezas'
 import useContexto from '../../hooks/useContexto'
+import useDeLaPlaza from '../../hooks/useDeLaPlaza'
 import useDiasPagos from '../../hooks/useDiasPagos'
 import useMisPermisos from '../../hooks/useMisPermisos'
 import TemaSero from '../../tema/TemaSero'
@@ -88,11 +89,13 @@ const AsignacionBeta = () => {
 	const { puede, cargando, error } = useMisPermisos()
 	const { plaza, servicio } = useContexto()
 	const ctx = useMemo(() => (plaza && servicio ? { idPlaza: plaza.id_plaza, idServicio: servicio.id_servicio } : null), [plaza, servicio])
+	const deOtra = useDeLaPlaza(ctx) // "Qué va a cambiar" o las cuentas de un enlace son de otra plaza o servicio: se regresa al inicio
 	let contenido
 	if (cargando) contenido = <EsqueletoTabla columnas={6} />
 	else if (error) contenido = <EstadoPantalla icono={ErrorOutlineIcon} titulo="No se pudieron revisar tus permisos" descripcion="Vuelve a cargar la página." />
 	else if (!puede('asignacion_beta', 'read')) contenido = <EstadoPantalla icono={LockOutlinedIcon} titulo="No tienes acceso a Asignación (beta)" descripcion="Pide a un administrador el permiso “Asignación (beta) · Ver”." />
 	else if (!ctx) contenido = <EstadoPantalla icono={AssignmentIndOutlinedIcon} titulo="Elige plaza y servicio" descripcion="Usa el selector del menú. El proceso no importa: aquí se ve todo el servicio." />
+	else if (deOtra) contenido = <Navigate to="/asignacion" replace />
 	else contenido = <Contenido key={`${ctx.idPlaza}|${ctx.idServicio}`} ctx={ctx} puede={puede} />
 	return (
 		<TemaSero>

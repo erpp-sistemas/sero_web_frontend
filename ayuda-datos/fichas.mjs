@@ -16,7 +16,7 @@ const mes = {
 const FOTO = (h) => `https://ejemplo/2026-10-14T${h}:00.000Z`
 const igual = (n, total) => ({ cuenta: `9900${10 + n}`, folio: `EJ/PRED/9900${10 + n}/00${10 + n}`, id_paquete: 1, estado: 'igual', total_entregada: total, total_nueva: total, falta: [], diferencias: [] })
 const prueba = {
-	id: 'ejemplo', id_usuario: 9001, creada_en: '2027-01-13T15:40:00.000Z', estado: 'lista', parametros: { place_id: 99, service_id: 1, mes: '2026-10', procesos: [1], dias: 90, porcentaje: 20, calidad: 'C' },
+	id: 'ejemplo', id_usuario: 9001, creada_en: '2027-01-13T15:40:00.000Z', estado: 'lista', parametros: { place_id: 99, service_id: 1, mes: '2026-10', procesos: [1], procesos_nombres: ['Carta invitación'], dias: 90, porcentaje: 20, calidad: 'C' },
 	resumen: {
 		iguales: 46, distintas: 1, solo_entregada: 1, solo_nueva: 0, entregado: { fichas: 48, pagos: 49, monto: 164310.5, porcentaje: 20, honorarios: 32862.1, iva: 5257.94, por_cobrar: 38120.04 }, nuevo: { fichas: 47, pagos: 48, monto: 161890.5, porcentaje: 20, honorarios: 32378.1, iva: 5180.5, por_cobrar: 37558.6 },
 		causas: [{ clave: 'fuera_de_rango', texto: 'La visita quedó más lejos del pago que los días elegidos', fichas: 1 }, { clave: 'foto_posterior', texto: 'Después de la entrega se subió otra foto', fichas: 1 }], dias_para_todas: 97, hay_entrega: true, incompletas: 0,

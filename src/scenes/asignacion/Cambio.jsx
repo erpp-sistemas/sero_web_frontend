@@ -8,6 +8,8 @@ import { aplicarRequest, deshacerRequest, movimientoCuentasRequest, movimientoEx
 import { mensajeDeError } from '../../api/usuariosAdmin'
 import EnlaceFicha from '../../components/cuenta/EnlaceFicha'
 import { Pill } from '../../components/piezas'
+import useAlCambiarPlaza from '../../hooks/useAlCambiarPlaza'
+import useContexto from '../../hooks/useContexto'
 import { colores, letra } from '../../tema/nombres'
 import { nombreMes, tnum } from '../tableros/gerente/comun'
 import { Paginas } from '../tableros/gerente/piezas'
@@ -126,6 +128,9 @@ const Cambio = ({ ctx, id, inicial = null, puede, onCambio, onCancelar, textoCan
 	const [aviso, setAviso] = useState(null)
 	const [previaDeshacer, setPreviaDeshacer] = useState(null)
 	const [errorDeshacer, setErrorDeshacer] = useState('')
+	const { plaza, servicio } = useContexto()
+	const sinAplicar = d?.estado === 'vista_previa' && d.es_suyo && d.cambian.cuentas > 0
+	useAlCambiarPlaza(sinAplicar, `Preparaste un cambio de asignaciones de ${servicio?.nombre_servicio} en ${plaza?.nombre_plaza} y todavía no lo aplicas. Si cambias, se descarta y las cuentas quedan como están.`, 'Cambiar y descartarlo')
 
 	if (lectura.error && !d) return <Alert severity="error" action={lectura.error.status === 404 ? undefined : <Button color="inherit" size="small" onClick={lectura.recargar}>Reintentar</Button>}>{lectura.error.mensaje}</Alert>
 	if (!d) return <Box aria-busy="true" aria-label="Cargando">{[0, 1, 2, 3, 4].map((i) => <Skeleton key={i} height={32} />)}</Box>
@@ -142,7 +147,7 @@ const Cambio = ({ ctx, id, inicial = null, puede, onCambio, onCancelar, textoCan
 		setEnviando(true)
 		setAviso(null)
 		try {
-			const { data } = await aplicarRequest(ctx, id)
+			const { data } = await aplicarRequest(ctx, id, d.preparada_en)
 			setHecho(data)
 			setVersion((v) => v + 1)
 			setAviso({ tipo: data.saltadas.n ? 'warning' : 'success', texto: `Listo: ${cuentas(data.aplicadas)} ${operacion === 'quitar' ? 'sin gestor' : operacion === 'reasignar' ? 'con nuevo gestor' : segun(data.aplicadas, 'asignada', 'asignadas')}.${data.saltadas.n ? ` ${numero(data.saltadas.n)} se saltaron porque cambiaron mientras las revisabas.` : ''} Los gestores lo ven la próxima vez que actualicen la app.` })
@@ -169,7 +174,7 @@ const Cambio = ({ ctx, id, inicial = null, puede, onCambio, onCancelar, textoCan
 		setEnviando(true)
 		setErrorDeshacer('')
 		try {
-			const { data } = await deshacerRequest(ctx, id)
+			const { data } = await deshacerRequest(ctx, id, d.preparada_en)
 			const quedan = data.visitadas + data.movidas
 			setAviso({ tipo: quedan ? 'warning' : 'success', texto: `Se deshizo en ${cuentas(data.deshechas)}.${quedan ? ` ${numero(quedan)} se quedaron igual porque ya se visitaron o cambiaron otra vez.` : ''}` })
 			setPreviaDeshacer(null)

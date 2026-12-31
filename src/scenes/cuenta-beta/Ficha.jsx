@@ -4,7 +4,7 @@
 // bitácora. Cada sección carga y falla por su cuenta. La pestaña, el panel abierto y los días viven en la dirección.
 import { useRef, useState } from 'react'
 import PropTypes from 'prop-types'
-import { Link as RouterLink, useParams, useSearchParams } from 'react-router-dom'
+import { Link as RouterLink, Navigate, useParams, useSearchParams } from 'react-router-dom'
 import { Alert, Box, Button, Link, Skeleton, Tab, Tabs, Typography } from '@mui/material'
 import ErrorOutlineIcon from '@mui/icons-material/ErrorOutline'
 import LockOutlinedIcon from '@mui/icons-material/LockOutlined'
@@ -15,6 +15,7 @@ import { Cifra, Tarjeta } from '../../components/piezas'
 import { rutaDeCuenta } from '../../components/armazon/buscador'
 import SelectorDias from '../../components/pagos/SelectorDias'
 import useContexto from '../../hooks/useContexto'
+import useDeLaPlaza from '../../hooks/useDeLaPlaza'
 import useDiasPagos, { enDias } from '../../hooks/useDiasPagos'
 import { fichaRequest, pdfRequest, propietarioRequest, seccionRequest } from '../../api/cuentaFicha'
 import { mensajeDeError } from '../../api/usuariosAdmin'
@@ -284,23 +285,33 @@ const Contenido = ({ cuenta, contexto, preferencia, dias, elegirDias, procesos }
 }
 Contenido.propTypes = { cuenta: PropTypes.string.isRequired, contexto: PropTypes.object.isRequired, preferencia: PropTypes.object.isRequired, dias: PropTypes.number, elegirDias: PropTypes.func.isRequired, procesos: PropTypes.array.isRequired }
 
+// La ficha de su plaza. Va aparte: al cerrarse por un cambio de plaza, nada suyo (los días) puede volver a escribir su dirección.
+const Abierta = ({ cuenta, contexto, procesos }) => {
+	const preferencia = useDiasPagos(contexto)
+	return (
+		// La llave reinicia la ficha (y el nombre mostrado) al cambiar de cuenta, plaza o servicio.
+		<Contenido
+			key={`${contexto.idPlaza}|${contexto.idServicio}|${cuenta}`}
+			cuenta={cuenta} contexto={contexto} preferencia={preferencia} dias={preferencia.dias} elegirDias={preferencia.elegir}
+			procesos={procesos}
+		/>
+	)
+}
+Abierta.propTypes = { cuenta: PropTypes.string.isRequired, contexto: PropTypes.object.isRequired, procesos: PropTypes.array.isRequired }
+
 const Ficha = () => {
 	const { cuenta } = useParams()
 	const { plaza, servicio } = useContexto()
 	const contexto = { idPlaza: plaza?.id_plaza, idServicio: servicio?.id_servicio }
-	const preferencia = useDiasPagos(contexto)
 	const listo = Boolean(contexto.idPlaza && contexto.idServicio)
+	// La cuenta abierta es de una plaza: al cambiar, se cierra. El mismo número puede ser de otra persona en la nueva.
+	const deOtra = useDeLaPlaza(listo ? contexto : null, { siempre: true })
+	if (deOtra) return <Navigate to="/cuenta" replace state={{ cerrada: true }} />
 	return (
 		<TemaSero>
 			<Box sx={estiloPagina}>
-				{listo ? (
-					// La llave reinicia la ficha (y el nombre mostrado) al cambiar de cuenta, plaza o servicio.
-					<Contenido
-						key={`${contexto.idPlaza}|${contexto.idServicio}|${cuenta}`}
-						cuenta={cuenta} contexto={contexto} preferencia={preferencia} dias={preferencia.dias} elegirDias={preferencia.elegir}
-						procesos={(servicio.procesos ?? []).map((p) => p.id_proceso)}
-					/>
-				) : <EstadoPantalla icono={ManageSearchIcon} titulo="Elige plaza y servicio" descripcion="Usa el selector de la barra lateral." />}
+				{listo ? <Abierta cuenta={cuenta} contexto={contexto} procesos={(servicio.procesos ?? []).map((p) => p.id_proceso)} />
+					: <EstadoPantalla icono={ManageSearchIcon} titulo="Elige plaza y servicio" descripcion="Usa el selector de la barra lateral." />}
 			</Box>
 		</TemaSero>
 	)

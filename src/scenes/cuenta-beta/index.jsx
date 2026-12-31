@@ -1,7 +1,7 @@
 // S16 Información de la cuenta (beta): buscar una cuenta por su inicio o por su dirección. Plan: docs/sprints/S16-informacion-cuenta-beta-plan.md.
 import { useEffect, useState } from 'react'
 import PropTypes from 'prop-types'
-import { Link as RouterLink, useSearchParams } from 'react-router-dom'
+import { Link as RouterLink, Navigate, useLocation, useSearchParams } from 'react-router-dom'
 import { Alert, Box, ButtonBase, OutlinedInput, Skeleton, Typography } from '@mui/material'
 import ErrorOutlineIcon from '@mui/icons-material/ErrorOutline'
 import LockOutlinedIcon from '@mui/icons-material/LockOutlined'
@@ -11,6 +11,7 @@ import TemaSero from '../../tema/TemaSero'
 import { colores, estiloPagina, fuentes, letra } from '../../tema/nombres'
 import { Tarjeta } from '../../components/piezas'
 import useContexto from '../../hooks/useContexto'
+import useDeLaPlaza from '../../hooks/useDeLaPlaza'
 import useMisPermisos from '../../hooks/useMisPermisos'
 import { buscarPadronRequest } from '../../api/cuentaFicha'
 import { mensajeDeError } from '../../api/usuariosAdmin'
@@ -70,6 +71,9 @@ const CuentaBeta = () => {
 	const [busqueda, setBusqueda] = useSearchParams()
 	const texto = busqueda.get('q') ?? ''
 	const contexto = { idPlaza: plaza?.id_plaza, idServicio: servicio?.id_servicio }
+	const cerrada = Boolean(useLocation().state?.cerrada) // se llegó aquí porque la cuenta abierta era de otra plaza o servicio
+	const deOtra = useDeLaPlaza(contexto.idPlaza && contexto.idServicio ? contexto : null) // tampoco se repite la búsqueda en la nueva
+	if (deOtra) return <Navigate to="/cuenta" replace />
 
 	const contenido = () => {
 		if (cargando) return <Skeleton variant="rounded" height={160} />
@@ -78,6 +82,7 @@ const CuentaBeta = () => {
 		if (!contexto.idPlaza || !contexto.idServicio) return <EstadoPantalla icono={ManageSearchIcon} titulo="Elige plaza y servicio" descripcion="Usa el selector de la barra lateral." />
 		return (
 			<Tarjeta data-ayuda="cuenta-buscar">
+				{cerrada && <Alert severity="info" sx={{ mb: 2 }}>Cerramos la cuenta que estaba abierta porque es de otra plaza o servicio. El mismo número puede ser de otra persona.</Alert>}
 				<OutlinedInput
 					fullWidth autoFocus value={texto} placeholder="Cuenta o dirección" inputProps={{ 'aria-label': 'Cuenta o dirección', maxLength: 60 }}
 					onChange={(e) => setBusqueda(e.target.value ? { q: e.target.value } : {}, { replace: true })}

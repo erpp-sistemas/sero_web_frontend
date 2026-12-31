@@ -10,6 +10,8 @@ import { mensajeDeError } from '../../api/usuariosAdmin'
 import SelectorDias from '../../components/pagos/SelectorDias'
 import { Cifra, Pill, Tarjeta } from '../../components/piezas'
 import { compacta, filaSolida, fijaIzquierda, fijaIzquierdaEncabezado, tablaEnTarjeta } from '../../components/piezas/estilos'
+import useAlCambiarPlaza from '../../hooks/useAlCambiarPlaza'
+import useContexto from '../../hooks/useContexto'
 import useDiasPagos, { enDias } from '../../hooks/useDiasPagos'
 import { colores, letra } from '../../tema/nombres'
 import { celda } from '../tableros/gerente/comun'
@@ -135,6 +137,8 @@ const Mes = ({ ctx, servicio, procesosServicio, mes: pedido, procesosUrl, url, p
 	const [recorrido, setRecorrido] = useState([]) // la lista con la que se entró a completar: no cambia mientras se recorre
 	const alCambiar = useAlRegresar(url.completar, onCambio)
 	const puedeCompletar = puede('pagos_validos_beta', 'read')
+	const { plaza } = useContexto()
+	useAlCambiarPlaza(pct.clave === mes && Boolean(pct.texto), `Escribiste un porcentaje para las fichas de ${servicio} en ${plaza?.nombre_plaza} y todavía no lo usas. Si cambias, se borra.`, 'Cambiar y borrarlo')
 
 	if (meses.error) return <Alert severity="error" action={<Button color="inherit" size="small" onClick={meses.recargar}>Reintentar</Button>}>{meses.error.mensaje}</Alert>
 	if (!meses.data) return <EsqueletoTabla columnas={5} />

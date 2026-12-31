@@ -19,9 +19,10 @@ export const movimientosRequest = (ctx, pagina) => axios.get('/asignacion-beta/m
 export const movimientoRequest = (ctx, id) => axios.get(de(id), { params: params(ctx) })
 export const movimientoCuentasRequest = (ctx, id, ver, pagina) => axios.get(de(id, '/cuentas'), { params: params(ctx, { ver, pagina }) })
 export const movimientoExcelRequest = (ctx, id, ver) => axios.get(de(id, '/excel'), { params: params(ctx, { ver }), responseType: 'blob', timeout: LARGO })
-export const aplicarRequest = (ctx, id) => axios.post(de(id, '/aplicar'), null, { params: params(ctx), timeout: LARGO })
+// preparadaEn = de qué plaza y servicio era lo que se estaba viendo; el servidor lo compara antes de cambiar nada.
+export const aplicarRequest = (ctx, id, preparadaEn) => axios.post(de(id, '/aplicar'), { preparada_en: preparadaEn }, { params: params(ctx), timeout: LARGO })
 export const verDeshacerRequest = (ctx, id) => axios.get(de(id, '/deshacer'), { params: params(ctx), timeout: LARGO })
-export const deshacerRequest = (ctx, id) => axios.post(de(id, '/deshacer'), null, { params: params(ctx), timeout: LARGO })
+export const deshacerRequest = (ctx, id, preparadaEn) => axios.post(de(id, '/deshacer'), { preparada_en: preparadaEn }, { params: params(ctx), timeout: LARGO })
 // S15-d: por colonia, en el mapa y repartir. Solo leen; el reparto se guarda con revisarListaRequest ({ partes }).
 export const coloniasRequest = (ctx, dias) => axios.get('/asignacion-beta/colonias', { params: params(ctx, { dias }), timeout: LARGO })
 export const mapaRequest = (ctx, dias, vista, signal) => axios.get('/asignacion-beta/mapa', { params: params(ctx, { dias, ...vista }), signal, timeout: LARGO })

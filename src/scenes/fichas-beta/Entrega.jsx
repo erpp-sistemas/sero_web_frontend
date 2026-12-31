@@ -110,7 +110,7 @@ const Entrega = ({ ctx, id, url, poner, puede }) => {
 	if (error) return error.status === 404 ? <EstadoPantalla icono={Inventory2OutlinedIcon} titulo="Esa entrega no existe" descripcion="Puede ser de otra plaza." accion={<Button variant="outlined" onClick={() => poner({ abierta: null })}>Ver las entregas</Button>} /> : <Alert severity="error" action={<Button color="inherit" size="small" onClick={recargar}>Reintentar</Button>}>{error.mensaje}</Alert>
 	if (!d) return <EsqueletoTabla columnas={6} />
 	// Con la dirección escrita a mano: nunca se ve ni se corrige una entrega bajo el nombre de otra plaza.
-	if (Number(d.id_plaza) !== Number(ctx.idPlaza) || Number(d.id_servicio) !== Number(ctx.idServicio)) return <EstadoPantalla icono={Inventory2OutlinedIcon} titulo="Esa entrega es de otra plaza o servicio" descripcion="Elige su plaza y su servicio en el menú para verla." accion={<Button variant="outlined" onClick={() => poner({ abierta: null })}>Ver las entregas</Button>} />
+	if (Number(d.id_plaza) !== Number(ctx.idPlaza) || Number(d.id_servicio) !== Number(ctx.idServicio)) return <EstadoPantalla icono={Inventory2OutlinedIcon} titulo="Esa entrega es de otra plaza o servicio" descripcion="Elige su plaza y su servicio en el menú y búscala en Entregas." accion={<Button variant="outlined" onClick={() => poner({ abierta: null })}>Ver las entregas</Button>} />
 
 	const cancelada = d.estado === 'cancelada'
 	const fallidas = d.cuentas.filter((f) => f.falla && !f.congelada) // les falta algo: la entrega no se cierra
@@ -120,7 +120,7 @@ const Entrega = ({ ctx, id, url, poner, puede }) => {
 	if (url.completar && puedeCompletar) {
 		const lista = recorrido.length ? recorrido : d.cuentas
 		const suya = d.cuentas.find((f) => f.cuenta === url.completar)
-		return <Completar filtros={{ ...ctx, procesos: d.procesos.split(',').map(Number), dias: d.dias, desde: d.desde, hasta: d.hasta }} cuenta={url.completar} visita={suya?.fecha_gestion} lista={lista}
+		return <Completar filtros={{ idPlaza: d.id_plaza, idServicio: d.id_servicio, procesos: d.procesos.split(',').map(Number), dias: d.dias, desde: d.desde, hasta: d.hasta }} cuenta={url.completar} visita={suya?.fecha_gestion} lista={lista}
 			nota={suya?.falla ? `${suya.falla.que} ${suya.falla.hacer} Al volver, toca “Volver a intentar”.` : 'Al volver a la entrega, esta ficha se revisa sola: si cambió algo que se imprime, sale en la lista de las que hay que volver a hacer.'}
 			onIr={(f) => poner({ completar: f.cuenta })} onVolver={() => poner({ completar: null })} onCambio={alCambiar} />
 	}

@@ -2,7 +2,7 @@
 // Genera las fichas técnicas desde Pagos válidos (beta), sin Excel. Mes (qué hay, completar lo que falta, porcentaje, probar y generar), Pruebas
 // (la comparación contra lo entregado) y Entregas (folios, PDF, cierre, corrección e historial). Registro, Creación y Backup siguen igual (regla 12). Lo que se ve vive en la dirección.
 import { useCallback, useMemo, useState } from 'react'
-import { useSearchParams } from 'react-router-dom'
+import { Navigate, useSearchParams } from 'react-router-dom'
 import { Box } from '@mui/material'
 import DescriptionOutlinedIcon from '@mui/icons-material/DescriptionOutlined'
 import ErrorOutlineIcon from '@mui/icons-material/ErrorOutline'
@@ -10,6 +10,7 @@ import LockOutlinedIcon from '@mui/icons-material/LockOutlined'
 import useAvisoAbierto from '../../components/avisos/useAvisoAbierto'
 import { SelectorVista } from '../../components/piezas'
 import useContexto from '../../hooks/useContexto'
+import useDeLaPlaza from '../../hooks/useDeLaPlaza'
 import useMisPermisos from '../../hooks/useMisPermisos'
 import TemaSero from '../../tema/TemaSero'
 import { estiloPagina } from '../../tema/nombres'
@@ -38,7 +39,7 @@ const Contenido = ({ ctx, servicio, procesosServicio, puede, esSuperadmin }) => 
 		<>
 			<Box sx={{ display: 'flex', mb: 3 }}><SelectorVista vistas={vistas} actual={id ? '' : vista} etiqueta="Vistas de fichas" /></Box>
 			{vista === 'mes' && <Mes ctx={ctx} servicio={servicio} procesosServicio={procesosServicio} mes={busqueda.get('mes')} procesosUrl={busqueda.get('procesos')} url={url} poner={poner} puede={puede} esSuperadmin={esSuperadmin} version={version} onCambio={() => setVersion((v) => v + 1)} onPrueba={(x) => abrir('pruebas', x)} onEntrega={(x) => abrir('entregas', x)} />}
-			{vista === 'pruebas' && (id ? <Comparacion key={id} ctx={ctx} procesosServicio={procesosServicio} id={id} url={url} poner={poner} puede={puede} /> : <Pruebas ctx={ctx} procesosServicio={procesosServicio} onAbrir={(x) => abrir('pruebas', x)} onMes={() => irA('mes')} />)}
+			{vista === 'pruebas' && (id ? <Comparacion key={id} ctx={ctx} id={id} url={url} poner={poner} puede={puede} /> : <Pruebas ctx={ctx} onAbrir={(x) => abrir('pruebas', x)} onMes={() => irA('mes')} />)}
 			{vista === 'entregas' && (id ? <Entrega key={id} ctx={ctx} id={id} url={url} poner={poner} puede={puede} /> : <Entregas ctx={ctx} onAbrir={(x) => abrir('entregas', x)} />)}
 		</>
 	)
@@ -49,12 +50,14 @@ const FichasBeta = () => {
 	const { plaza, servicio } = useContexto()
 	const { listo, nota } = useAvisoAbierto() // desde un aviso o el Inicio: elige su plaza y servicio
 	const ctx = useMemo(() => (plaza && servicio ? { idPlaza: plaza.id_plaza, idServicio: servicio.id_servicio } : null), [plaza, servicio])
+	const deOtra = useDeLaPlaza(listo ? ctx : null) // lo abierto es de otra plaza o servicio: se regresa a Mes
 	let contenido
 	if (cargando || !listo) contenido = <EsqueletoTabla columnas={5} />
 	else if (error) contenido = <EstadoPantalla icono={ErrorOutlineIcon} titulo="No se pudieron revisar tus permisos" descripcion="Vuelve a cargar la página." />
 	else if (!puede('fichas_beta', 'read')) contenido = <EstadoPantalla icono={LockOutlinedIcon} titulo="No tienes acceso a Fichas (beta)" descripcion="Pide a un administrador el permiso “Fichas (beta) · Ver”." />
 	else if (nota) contenido = <EstadoPantalla icono={DescriptionOutlinedIcon} titulo="Esa entrega es de otra plaza" descripcion="Ya no la tienes asignada. Pide a un administrador que te la asigne en Usuarios." />
 	else if (!ctx) contenido = <EstadoPantalla icono={DescriptionOutlinedIcon} titulo="Elige plaza y servicio" descripcion="Usa el selector del menú. Los procesos se eligen aquí." />
+	else if (deOtra) contenido = <Navigate to="/fichas-beta" replace />
 	else contenido = <Contenido key={`${ctx.idPlaza}|${ctx.idServicio}`} ctx={ctx} servicio={servicio.nombre_servicio} procesosServicio={servicio.procesos ?? []} puede={puede} esSuperadmin={idRol === 1} />
 	return (
 		<TemaSero>

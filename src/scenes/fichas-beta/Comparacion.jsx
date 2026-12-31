@@ -13,7 +13,7 @@ import PanelLateral from '../tableros/gerente/PanelLateral'
 import { celda } from '../tableros/gerente/comun'
 import { Accion, Paginas } from '../tableros/gerente/piezas'
 import { ChipEstado, EsqueletoTabla, EstadoPantalla } from '../usuarios/componentes/comunes'
-import { DATO, alInicio, conQue, enMexico, fichas, folio4, nombreMes, nombresDe, numero, pesos, plural, porciento, textoCalidad, textoFalta, tnum, ultimoDia, useAvance, useDescarga, useLectura, valorDe } from './comun'
+import { DATO, alInicio, conQue, enMexico, fichas, folio4, nombreMes, numero, pesos, plural, porciento, textoCalidad, textoFalta, tnum, ultimoDia, useAvance, useDescarga, useLectura, valorDe } from './comun'
 import Completar from './Completar'
 import Fallas from './Fallas'
 import { BotonesZip, VisorPdf } from './piezas'
@@ -81,7 +81,7 @@ const Detalle = ({ r, conPdf, onPdf, onCompletar, onCerrar }) => (
 )
 Detalle.propTypes = { r: PropTypes.object.isRequired, conPdf: PropTypes.bool, onPdf: PropTypes.func.isRequired, onCompletar: PropTypes.func, onCerrar: PropTypes.func.isRequired }
 
-const Comparacion = ({ ctx, procesosServicio, id, url, poner, puede }) => {
+const Comparacion = ({ ctx, id, url, poner, puede }) => {
 	const { data, error, recargar } = useLectura(id, () => pruebaRequest(id), { base: id, falla: 'No se pudo cargar la prueba.' })
 	const [avance, setAvance] = useState(null)
 	const [texto, setTexto] = useState('')
@@ -99,12 +99,13 @@ const Comparacion = ({ ctx, procesosServicio, id, url, poner, puede }) => {
 
 	const r = d.resumen
 	const p = d.parametros
+	if (p.place_id !== ctx.idPlaza || p.service_id !== ctx.idServicio) return <EstadoPantalla icono={FactCheckOutlinedIcon} titulo="Esa prueba es de otra plaza o servicio" descripcion="Elige su plaza y su servicio en el menú y ábrela desde Pruebas." accion={<Button variant="outlined" onClick={() => poner({ abierta: null })}>Ver tus pruebas</Button>} />
 	const puedeCompletar = puede('pagos_validos_beta', 'read')
 	const fallas = d.pdf?.fallas ?? []
 	if (url.completar && puedeCompletar) {
 		const deFallas = fallas.find((f) => f.cuenta === url.completar)
 		const lista = deFallas ? fallas : d.renglones.filter((x) => x.falta?.length)
-		return <Completar filtros={{ ...ctx, procesos: p.procesos, dias: p.dias, desde: `${p.mes}-01`, hasta: ultimoDia(p.mes) }} cuenta={url.completar} visita={lista.find((x) => x.cuenta === url.completar)?.fecha_gestion} lista={lista}
+		return <Completar filtros={{ idPlaza: p.place_id, idServicio: p.service_id, procesos: p.procesos, dias: p.dias, desde: `${p.mes}-01`, hasta: ultimoDia(p.mes) }} cuenta={url.completar} visita={lista.find((x) => x.cuenta === url.completar)?.fecha_gestion} lista={lista}
 			nota={deFallas ? `${deFallas.que} ${deFallas.hacer} Al volver, toca “Volver a intentar”.` : undefined} onIr={(f) => poner({ completar: f.cuenta })} onVolver={() => poner({ completar: null })} onCambio={() => setCompletada(true)} />
 	}
 	const completar = (f) => poner({ completar: f.cuenta, cuenta: null }, { nuevo: true })
@@ -131,7 +132,7 @@ const Comparacion = ({ ctx, procesosServicio, id, url, poner, puede }) => {
 		<>
 			<Accion onClick={() => poner({ abierta: null, cuenta: null, ver: null, pagina: null, causa: null }, { nuevo: true })} sx={{ mb: 1 }}>‹ Tus pruebas</Accion>
 			<Tarjeta id="comparacion-resumen" data-ayuda="fichas-resultado" titulo={titulo}
-				descripcion={`Prueba de ${nombreMes(p.mes)}, hecha el ${enMexico(d.creada_en)}. ${conQue(p.dias, p.porcentaje, nombresDe(p.procesos, procesosServicio))}. No se guardó nada. ${textoCalidad(p.calidad)}`}
+				descripcion={`Prueba de ${nombreMes(p.mes)}, hecha el ${enMexico(d.creada_en)}. ${conQue(p.dias, p.porcentaje, p.procesos_nombres)}. No se guardó nada. ${textoCalidad(p.calidad)}`}
 				acciones={puede('fichas_beta', 'export') && <Button variant="outlined" disabled={excel.bajando} onClick={() => excel.bajar(() => excelPruebaRequest(id), `Comparación de fichas ${p.mes}.xlsx`)}>{excel.bajando ? 'Descargando…' : 'Descargar Excel'}</Button>}>
 				{excel.error && <Alert severity="error" sx={{ mb: 2 }}>{excel.error}</Alert>}
 				{!hay && <Alert severity="info" sx={{ mb: 2 }}>{alInicio(nombreMes(p.mes))} todavía no se entrega: no hay con qué comparar.</Alert>}
@@ -203,6 +204,6 @@ const Comparacion = ({ ctx, procesosServicio, id, url, poner, puede }) => {
 		</>
 	)
 }
-Comparacion.propTypes = { ctx: PropTypes.object.isRequired, procesosServicio: PropTypes.array.isRequired, id: PropTypes.string.isRequired, url: PropTypes.object.isRequired, poner: PropTypes.func.isRequired, puede: PropTypes.func.isRequired }
+Comparacion.propTypes = { ctx: PropTypes.object.isRequired, id: PropTypes.string.isRequired, url: PropTypes.object.isRequired, poner: PropTypes.func.isRequired, puede: PropTypes.func.isRequired }
 
 export default Comparacion

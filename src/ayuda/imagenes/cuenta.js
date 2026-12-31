@@ -1,7 +1,7 @@
 // Generado por `npm run ayuda:imagenes -- cuenta`. No se edita a mano.
 // codigo: huella de la pantalla cuando se tomaron; chrome: con qué versión.
 export default {
-	codigo: '6e442a8280103cbb',
+	codigo: 'f4fae8c5ec0c21b8',
 	chrome: '159.0.8154.113',
 	imagenes: {
 		'cuenta-buscar': { ancho: 628, alto: 293, v: '6c5c0dfe' },

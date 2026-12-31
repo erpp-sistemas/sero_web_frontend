@@ -5,12 +5,13 @@
 // Las pantallas viejas todavía no lo usan; las rehechas lo leen con useContexto().
 import { useState } from 'react'
 import { useDispatch, useSelector } from 'react-redux'
-import { Box, ButtonBase, List, ListItemButton, Popover, Tooltip, Typography } from '@mui/material'
+import { Box, Button, ButtonBase, Dialog, DialogActions, DialogContent, DialogTitle, List, ListItemButton, Popover, Tooltip, Typography } from '@mui/material'
 import PlaceOutlinedIcon from '@mui/icons-material/PlaceOutlined'
 import UnfoldMoreIcon from '@mui/icons-material/UnfoldMore'
 import ChevronRightIcon from '@mui/icons-material/ChevronRight'
 import PropTypes from 'prop-types'
 import { setContexto } from '../../features/contexto/contextoSlice'
+import { avisoPendiente } from '../../hooks/useAlCambiarPlaza'
 import useContexto from '../../hooks/useContexto'
 import useMisPermisos from '../../hooks/useMisPermisos'
 import { colores, esquinas, iconos, letra, medidas, sombras } from '../../tema/nombres'
@@ -65,6 +66,7 @@ const SelectorContexto = ({ soloPlaza = false, sinProceso = false, variante = 'c
 	const { plaza, servicio, proceso } = useContexto()
 	const { alcance, cargando, error } = useMisPermisos()
 	const [ancla, setAncla] = useState(null)
+	const [porConfirmar, setPorConfirmar] = useState(null) // { aviso, contexto }: el cambio espera a que la persona lo confirme
 
 	const todasLasPlazas = Array.isArray(asignado) ? asignado : []
 	const plazas = soloPlaza ? todasLasPlazas.filter((p) => alcance.some((a) => Number(a.id_plaza) === Number(p.id_plaza))) : todasLasPlazas
@@ -72,14 +74,20 @@ const SelectorContexto = ({ soloPlaza = false, sinProceso = false, variante = 'c
 	const servicios = plaza?.servicios || []
 	const procesos = servicio?.procesos || []
 
+	// Cambiar de plaza o servicio cierra lo abierto: si la pantalla tiene algo sin terminar, primero se pregunta.
+	const cambiar = (contexto) => {
+		const otra = contexto.id_plaza !== plaza?.id_plaza || contexto.id_servicio !== servicio?.id_servicio
+		const aviso = otra ? avisoPendiente() : null
+		if (!aviso) return dispatch(setContexto(contexto))
+		setAncla(null)
+		return setPorConfirmar({ aviso, contexto })
+	}
 	const elegirPlaza = (p) => {
 		const s = p.servicios?.[0]
-		dispatch(setContexto({ id_plaza: p.id_plaza, id_servicio: s?.id_servicio ?? null, id_proceso: s?.procesos?.[0]?.id_proceso ?? null }))
+		cambiar({ id_plaza: p.id_plaza, id_servicio: s?.id_servicio ?? null, id_proceso: s?.procesos?.[0]?.id_proceso ?? null })
 		if (soloPlaza) setAncla(null)
 	}
-	const elegirServicio = (s) => {
-		dispatch(setContexto({ id_plaza: plaza?.id_plaza, id_servicio: s.id_servicio, id_proceso: s.procesos?.[0]?.id_proceso ?? null }))
-	}
+	const elegirServicio = (s) => cambiar({ id_plaza: plaza?.id_plaza, id_servicio: s.id_servicio, id_proceso: s.procesos?.[0]?.id_proceso ?? null })
 	const elegirProceso = (p) => {
 		dispatch(setContexto({ id_plaza: plaza?.id_plaza, id_servicio: servicio?.id_servicio, id_proceso: p.id_proceso }))
 		setAncla(null)
@@ -209,6 +217,17 @@ const SelectorContexto = ({ soloPlaza = false, sinProceso = false, variante = 'c
 					{!soloPlaza && !sinProceso && <Columna titulo="Proceso" opciones={procesos} idSeleccionado={proceso?.id_proceso} campoId="id_proceso" campoNombre="nombre_proceso" onElegir={elegirProceso} vacio="Sin procesos" />}
 				</Box>
 			</Popover>
+
+			{porConfirmar && (
+				<Dialog open onClose={() => setPorConfirmar(null)} maxWidth="xs" fullWidth aria-labelledby="titulo-cambiar-plaza">
+					<DialogTitle id="titulo-cambiar-plaza">¿Cambiar de plaza o servicio?</DialogTitle>
+					<DialogContent><Typography sx={{ color: colores.texto2 }}>{porConfirmar.aviso.texto}</Typography></DialogContent>
+					<DialogActions sx={{ px: 3, pb: 2, flexWrap: 'wrap', gap: 1 }}>
+						<Button variant="outlined" onClick={() => setPorConfirmar(null)}>Seguir aquí</Button>
+						<Button variant="contained" onClick={() => { dispatch(setContexto(porConfirmar.contexto)); setPorConfirmar(null) }}>{porConfirmar.aviso.accion}</Button>
+					</DialogActions>
+				</Dialog>
+			)}
 		</>
 	)
 }
