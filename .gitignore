@@ -8,8 +8,11 @@ pnpm-debug.log*
 lerna-debug.log*
 
 node_modules
-.env
+# Cualquier .env y sus copias: solo van en git los de ejemplo y .env.production (abajo).
 .env*
+*.env
+!.env.example
+!.env.production.example
 dist
 dist-ssr
 *.local
