@@ -1,10 +1,10 @@
 // S18 Fichas (beta): textos y cuentas que comparten sus vistas.
 import { useCallback, useEffect, useRef } from 'react'
 import { enDias } from '../../hooks/useDiasPagos'
-import { fecha, numero, pesos, plural, tnum } from '../tableros/gerente/comun'
+import { fecha, guardarArchivo, numero, pesos, plural, tnum } from '../tableros/gerente/comun'
 import { cuandoFue, useDescarga, useLectura } from '../asignacion/comun'
 
-export { cuandoFue, fecha, numero, pesos, plural, tnum, useDescarga, useLectura }
+export { cuandoFue, fecha, guardarArchivo, numero, pesos, plural, tnum, useDescarga, useLectura }
 
 const MESES = ['enero', 'febrero', 'marzo', 'abril', 'mayo', 'junio', 'julio', 'agosto', 'septiembre', 'octubre', 'noviembre', 'diciembre']
 export const nombreMes = (m) => `${MESES[Number(m.slice(5, 7)) - 1]} de ${m.slice(0, 4)}`

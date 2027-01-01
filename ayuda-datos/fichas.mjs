@@ -93,7 +93,7 @@ export const tomas = [
 	{
 		nombre: 'fichas-imprimir', ruta: '/fichas-beta?vista=entregas&abierta=1', ancho: 1140, listo: { marca: 'fichas-imprimir' },
 		recorte: [{ marca: 'fichas-imprimir' }], arriba: true, alto: 900,
-		marcas: [{ n: 3, en: { boton: 'Descargar para imprimir (PDF)' } }, { n: 5, en: { boton: 'Descargar la hoja de control (PDF)' } }],
+		marcas: [{ n: 3, en: { boton: 'Descargar para imprimir (PDF)' } }, { n: 4, en: { boton: 'Descargar la prueba de impresión (PDF)' } }, { n: 6, en: { boton: 'Descargar la hoja de control (PDF)' } }],
 	},
 	{
 		nombre: 'fichas-solicitud', ruta: '/fichas-beta?vista=entregas&abierta=2', ancho: 1140, listo: { marca: 'fichas-solicitud' },

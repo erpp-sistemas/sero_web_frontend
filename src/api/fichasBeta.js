@@ -42,6 +42,8 @@ export const zipEntregaRequest = (id, parte) => axios.get(`/fichas-beta/entregas
 // Lo que se entrega impreso: las fichas de una parte en un solo PDF, y su hoja de control.
 export const imprimirEntregaRequest = (id, parte) => axios.get(`/fichas-beta/entregas/${id}/imprimir`, { ...archivo({ parte }), timeout: DE_UN_ZIP })
 export const controlEntregaRequest = (id, parte) => axios.get(`/fichas-beta/entregas/${id}/control`, archivo({ parte }))
+// La hoja para revisar la impresora. No lleva datos de la entrega, solo su calidad de foto.
+export const pruebaImpresionRequest = (id) => axios.get(`/fichas-beta/entregas/${id}/prueba-impresion`, archivo())
 export const excelEntregaRequest = (id) => axios.get(`/fichas-beta/entregas/${id}/excel`, archivo())
 export const versionesRequest = (id, cuenta) => axios.get(ficha(id, cuenta, '/versiones'))
 export const pdfFichaRequest = (id, cuenta, version) => axios.get(ficha(id, cuenta, '/pdf'), archivo(version ? { version } : undefined))
