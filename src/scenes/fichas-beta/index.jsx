@@ -31,7 +31,7 @@ import Interruptor from './Interruptor'
 import Mes from './Mes'
 import { dondeFunciona } from './textos'
 
-const CERRADO = { cambiar: null, abierta: null, cuenta: null, ver: null, pagina: null, causa: null, completar: null, paso: null }
+const CERRADO = { cambiar: null, abierta: null, cuenta: null, ver: null, pagina: null, causa: null, completar: null, ficha: null, paso: null }
 
 /* eslint-disable react/prop-types */
 const Contenido = ({ ctx, plaza, servicio, procesosServicio, puede, esSuperadmin }) => {
@@ -56,7 +56,7 @@ const Contenido = ({ ctx, plaza, servicio, procesosServicio, puede, esSuperadmin
 	const id = vista === 'entregas' || vista === 'pruebas' ? busqueda.get('abierta') : null
 	const irA = (v) => poner({ ...CERRADO, vista: v === 'mes' ? null : v }, { nuevo: true })
 	const abrir = (v, cual) => poner({ ...CERRADO, vista: v, abierta: cual }, { nuevo: true })
-	const url = { paso: busqueda.get('paso'), cuenta: busqueda.get('cuenta'), completar: busqueda.get('completar'), ver: busqueda.get('ver'), causa: busqueda.get('causa'), pagina: Math.max(1, Number(busqueda.get('pagina')) || 1) }
+	const url = { paso: busqueda.get('paso'), cuenta: busqueda.get('cuenta'), completar: busqueda.get('completar'), ficha: busqueda.get('ficha'), ver: busqueda.get('ver'), causa: busqueda.get('causa'), pagina: Math.max(1, Number(busqueda.get('pagina')) || 1) }
 	const abrirInterruptor = async () => {
 		setAviso(null)
 		try { setInterruptor((await leerInterruptorRequest(ctx)).data) } catch (e) { setAviso({ tipo: 'error', texto: mensajeDeError(e, 'No se pudo leer cómo está la generación.') }) }

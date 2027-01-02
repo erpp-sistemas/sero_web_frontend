@@ -23,6 +23,10 @@ export const pagosBetaRevisionRequest = (filtros, cuenta, gestion) =>
 export const pagosBetaMarcaRequest = (filtros, cuenta, gestion, cuerpo) =>
 	axios.post('/pagos-validos-beta/revision/marca', cuerpo, { params: { ...params(filtros), cuenta, gestion: gestion ?? '' }, timeout: 60000 })
 
+// Quita la marca "sirve" de una foto. La marca de antes queda en el historial.
+export const pagosBetaQuitarMarcaRequest = (filtros, cuenta, gestion, idFoto) =>
+	axios.post('/pagos-validos-beta/revision/quitar-marca', { id_foto: idFoto }, { params: { ...params(filtros), cuenta, gestion: gestion ?? '' }, timeout: 60000 })
+
 // cuerpo: { id_foto_origen, comentario? }
 export const pagosBetaCopiarFachadaRequest = (filtros, cuenta, gestion, cuerpo) =>
 	axios.post('/pagos-validos-beta/revision/copiar-fachada', cuerpo, { params: { ...params(filtros), cuenta, gestion: gestion ?? '' }, timeout: 60000 })

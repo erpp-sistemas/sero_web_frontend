@@ -13,7 +13,7 @@ import { EsqueletoTabla, EstadoPantalla } from '../usuarios/componentes/comunes'
 // La visita que usa la ficha: la que se pide o, si ya no es esa, la que tiene el pago válido.
 const elegir = (grupos, visita) => grupos.find((g) => visita && g.fecha_gestion === visita) ?? grupos.find((g) => g.foco === 'incompletos') ?? grupos.find((g) => g.foco === 'listos') ?? null
 
-const Completar = ({ filtros, cuenta, visita, lista, nota, onIr, onVolver, onCambio }) => {
+const Completar = ({ filtros, cuenta, visita, lista, nota, textoVolver, onIr, onVolver, onCambio }) => {
 	const [datos, setDatos] = useState({})
 	const clave = `${JSON.stringify(filtros)}|${cuenta}`
 	const estables = useMemo(() => filtros, [clave]) // eslint-disable-line react-hooks/exhaustive-deps
@@ -44,7 +44,7 @@ const Completar = ({ filtros, cuenta, visita, lista, nota, onIr, onVolver, onCam
 	const alCambiar = useCallback(async () => { onCambio(); await leer() }, [leer, onCambio])
 	const { data, error } = datos.clave === clave ? datos : {}
 	const marco = (contenido) => <Box ref={aqui} data-ayuda="fichas-completar">{contenido}</Box>
-	const volver = <Button variant="outlined" onClick={onVolver}>Volver a las fichas</Button>
+	const volver = <Button variant="outlined" onClick={onVolver}>{textoVolver ?? 'Volver a las fichas'}</Button>
 	if (error) return marco(<EstadoPantalla icono={ErrorOutlineIcon} titulo="No se pudo abrir la cuenta" descripcion={error} accion={<Box sx={{ display: 'flex', gap: 1 }}><Button variant="contained" onClick={() => { setDatos({}); leer() }}>Reintentar</Button>{volver}</Box>} />)
 	if (!data) return marco(<EsqueletoTabla columnas={4} filas={6} />)
 	const fila = elegir(data.grupos, visita)
@@ -56,13 +56,13 @@ const Completar = ({ filtros, cuenta, visita, lista, nota, onIr, onVolver, onCam
 		<>
 			{nota && <Alert severity="info" sx={{ mb: 2 }}>{nota}</Alert>}
 			<Revision key={`${cuenta}|${fila.fecha_gestion}`} filtros={estables} fila={fila} focos={data.focos ?? []} focoLista="Fichas" posicion={{ i: Math.max(0, i), total: Math.max(1, lista.length) }}
-				onAnterior={ir(lista[i - 1])} onSiguiente={i < 0 ? undefined : ir(lista[i + 1])} onSiguienteIncompleta={ir(siguienteIncompleta)} onVolver={onVolver} onCambio={alCambiar} />
+				onAnterior={ir(lista[i - 1])} onSiguiente={i < 0 ? undefined : ir(lista[i + 1])} onSiguienteIncompleta={ir(siguienteIncompleta)} onVolver={onVolver} textoVolver={textoVolver} onCambio={alCambiar} />
 		</>,
 	)
 }
 Completar.propTypes = {
 	filtros: PropTypes.shape({ idPlaza: PropTypes.number, idServicio: PropTypes.number, procesos: PropTypes.array, dias: PropTypes.number, desde: PropTypes.string, hasta: PropTypes.string }).isRequired,
-	cuenta: PropTypes.string.isRequired, visita: PropTypes.string, lista: PropTypes.array.isRequired, nota: PropTypes.string, onIr: PropTypes.func.isRequired, onVolver: PropTypes.func.isRequired, onCambio: PropTypes.func.isRequired,
+	cuenta: PropTypes.string.isRequired, visita: PropTypes.string, lista: PropTypes.array.isRequired, nota: PropTypes.string, textoVolver: PropTypes.string, onIr: PropTypes.func.isRequired, onVolver: PropTypes.func.isRequired, onCambio: PropTypes.func.isRequired,
 }
 
 export default Completar

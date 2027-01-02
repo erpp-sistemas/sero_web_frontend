@@ -29,6 +29,10 @@ export const vistaPreviaRequest = (ctx, mes, cuenta, opciones) => axios.post('/f
 export const guardarFormatoRequest = (ctx, cuerpo) => axios.post('/fichas-beta/formato', de(ctx, cuerpo))
 export const anularFormatoRequest = (ctx, id, motivo) => axios.post(`/fichas-beta/formato/${id}/anular`, de(ctx, { motivo }))
 
+// Revisar: una ficha como va a salir. vista = la huella de lo que se vio; si la ficha ya cambió, no se marca.
+export const verFichaRequest = (ctx, mes, cuenta, signal) => axios.get('/fichas-beta/mes/ficha', { params: de(ctx, { mes, cuenta }), timeout: LARGO, signal })
+export const seVeBienRequest = (ctx, mes, cuenta, vista) => axios.post('/fichas-beta/mes/ficha/bien', de(ctx, { mes, cuenta, vista }), { timeout: LARGO })
+export const quitarRevisionRequest = (ctx, mes, cuenta) => axios.post('/fichas-beta/mes/ficha/quitar-revision', de(ctx, { mes, cuenta }), { timeout: LARGO })
 // Cómo van a quedar las fichas del mes: todas en PDF, con la marca PRUEBA.
 export const prepararRequest = (ctx, mes) => axios.post('/fichas-beta/pruebas/preparar', de(ctx, { mes }), { timeout: LARGO })
 // Comparar con el sistema anterior (solo Superadmin): aquí sí se eligen los días.

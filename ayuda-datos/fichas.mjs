@@ -54,14 +54,14 @@ const version = (v, desde_mes, motivo, mas) => ({ id_formato: v, version: v, des
 const formato = { actual: 2, ultima: 2, siguiente: 3, calidad_servidor: 'C', ejemplo_folio: 'EJ/PRED/CUENTA/0001', base: BASE, meses: ['2026-11', '2026-12', '2027-01', '2027-02', '2027-03'], versiones: [version(2, '2026-11', 'Cada pago lleva su propio periodo.', { opciones: BASE, fichas: 6 }), version(1, null, 'La ficha de siempre.')] }
 
 export const respuestas = {
-	...comunes(['fichas_beta.read', 'fichas_beta.create', 'fichas_beta.update', 'fichas_beta.export', 'fichas_beta.approve', 'fichas_beta_cierre.create', 'fichas_beta_cierre.approve', 'fichas_beta_formato.read', 'fichas_beta_formato.create', 'pagos_validos_beta.read', 'operacion_fotos.create', 'operacion_ubicacion.create', 'predio_posicion.update']),
+	...comunes(['fichas_beta.read', 'fichas_beta.create', 'fichas_beta.update', 'fichas_beta.export', 'fichas_beta.approve', 'fichas_beta_cierre.create', 'fichas_beta_cierre.approve', 'fichas_beta_formato.read', 'fichas_beta_formato.create', 'pagos_validos_beta.read', 'pagos_validos_beta.update', 'operacion_fotos.create', 'operacion_ubicacion.create', 'predio_posicion.update']),
 	'GET /pagos-dias': { dias: 90, recordado: true, opciones: [60, 90, 120], minimo: 1, maximo: 730 },
 	'GET /fichas-beta/meses': { meses: [{ mes: '2026-12', pagos: 40, entregado_en: null }, { mes: '2026-11', pagos: 38, entregado_en: 'aqui' }] },
 	'GET /fichas-beta/mes': mes,
 	'GET /fichas-beta/interruptor': { real: mes.real, folio_siguiente: 121 },
 	'GET /fichas-beta/mes/eleccion': mes.eleccion,
 	'GET /fichas-beta/pruebas': { pruebas: [preparadas], porcentaje: mes.porcentaje },
-	'GET /fichas-beta/pruebas/preparadas/avance': { estado: 'lista', pdf: PDF, partes: [{ parte: 1, desde: 0, cuantas: 8, bytes: 408000 }], cuentas: cuentas.map((x) => x.cuenta) },
+	'GET /fichas-beta/pruebas/preparadas/avance': { estado: 'lista', pdf: PDF, partes: [{ parte: 1, desde: 0, cuantas: 8, bytes: 408000 }] },
 	'GET /fichas-beta/formato': formato,
 	'GET /fichas-beta/formato/cuentas': { cuentas: [{ cuenta: '990011', pagos: 2 }, { cuenta: '990012', pagos: 1 }] },
 	'POST /fichas-beta/formato/vista-previa': { hojas: 1, pdf: '' },
@@ -79,7 +79,7 @@ export const tomas = [
 	{
 		nombre: 'fichas-revisar', ruta: `${MES}&paso=revisar`, ancho: 1140, listo: { boton: 'Ver la ficha' },
 		recorte: [{ marca: 'fichas-revisar' }], arriba: true, alto: 620,
-		marcas: [{ n: 2, en: { marca: 'fichas-preparar' } }, { n: 3, en: { boton: 'Ver la ficha' } }],
+		marcas: [{ n: 2, en: { boton: 'Ver la ficha' } }, { n: 4, en: { marca: 'fichas-preparar' } }],
 	},
 	{
 		nombre: 'fichas-mes', ruta: `${MES}&paso=generar`, ancho: 1140, listo: { marca: 'fichas-porcentaje' }, antes: [conPorcentaje],

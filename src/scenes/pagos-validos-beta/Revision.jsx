@@ -24,7 +24,7 @@ import { Tarjeta } from '../../components/piezas'
 import { RELLENO, estiloTarjeta } from '../../components/piezas/estilos'
 import { enDias } from '../../hooks/useDiasPagos'
 import { mensajeDeError } from '../../api/usuariosAdmin'
-import { pagosBetaCopiarFachadaRequest, pagosBetaMarcaRequest, pagosBetaRevisionRequest, pagosBetaUsarPrincipalRequest } from '../../api/pagosValidosBeta'
+import { pagosBetaCopiarFachadaRequest, pagosBetaMarcaRequest, pagosBetaQuitarMarcaRequest, pagosBetaRevisionRequest, pagosBetaUsarPrincipalRequest } from '../../api/pagosValidosBeta'
 import { operacionDeshacerFotoRequest, operacionOrdenFotoRequest } from '../../api/operacion'
 import { ChipEstado, EstadoPantalla } from '../usuarios/componentes/comunes'
 import DialogoAjusteFoto from '../operacion/componentes/DialogoAjusteFoto'
@@ -196,7 +196,7 @@ const DialogoUsarPrincipal = ({ pedido, onCerrar, onConfirmar }) => {
 DialogoUsarPrincipal.propTypes = { pedido: PropTypes.object, onCerrar: PropTypes.func.isRequired, onConfirmar: PropTypes.func.isRequired }
 
 // ---------------------------------------------------------------------------------------------------------------
-const Revision = ({ filtros, fila, focos, focoLista, fotoInicial, posicion, onAnterior, onSiguiente, onSiguienteIncompleta, onVolver, onCambio }) => {
+const Revision = ({ filtros, fila, focos, focoLista, fotoInicial, posicion, onAnterior, onSiguiente, onSiguienteIncompleta, onVolver, textoVolver = 'Volver a la lista', onCambio }) => {
 	const [datos, setDatos] = useState(null)
 	const [cargando, setCargando] = useState(true)
 	const [error, setError] = useState(null)
@@ -288,6 +288,19 @@ const Revision = ({ filtros, fila, focos, focoLista, fotoInicial, posicion, onAn
 			const texto = mensajeDeError(e, 'No se pudo guardar la revisión.')
 			if (resultado === 'sirve') setAviso({ tipo: 'error', texto })
 			return texto
+		} finally {
+			setOcupado(false)
+		}
+	}
+	// Quita la marca "Revisada, sirve". Queda registrado quién la puso y quién la quitó.
+	const quitarMarca = async (foto) => {
+		setOcupado(true)
+		setAviso(null)
+		try {
+			await pagosBetaQuitarMarcaRequest(filtros, cuenta, gestion, foto.id_foto)
+			await trasCambio(`${TITULO[foto.clase]}: se quitó la revisión. Está sin revisar.`)
+		} catch (e) {
+			setAviso({ tipo: 'error', texto: mensajeDeError(e, 'No se pudo quitar la revisión.') })
 		} finally {
 			setOcupado(false)
 		}
@@ -427,8 +440,10 @@ const Revision = ({ filtros, fila, focos, focoLista, fotoInicial, posicion, onAn
 						<Typography sx={{ fontSize: letra.nota, color: colores.texto3, ...tnum }}>{textoHoraFoto(foto)}</Typography>
 						<Typography sx={{ fontSize: letra.nota, color: colores.texto3 }}>{origenFoto(foto)}</Typography>
 						{rev?.estado === 'sirve' && <Typography sx={{ fontSize: letra.nota, color: colores.texto3 }}>Revisada por {rev.por ?? 'alguien'} el {cuandoFue(rev.cuando)}</Typography>}
+						{rev?.quitada && <Typography sx={{ fontSize: letra.nota, color: colores.texto3 }}>{rev.por ?? 'Alguien'} quitó la revisión el {cuandoFue(rev.cuando)}</Typography>}
 						<Box sx={{ display: 'flex', gap: 0.5, flexWrap: 'wrap', '& .MuiButton-root': { px: 1.25 } }}>
-							{datos?.puede?.marcar && <Button size="small" variant="outlined" onClick={() => { setEnfocada(i); marcar(foto, 'sirve') }} disabled={ocupado || rev?.estado === 'sirve'}>Revisada, sirve (S)</Button>}
+							{rev?.puedo_quitar && <Button size="small" variant="outlined" onClick={() => { setEnfocada(i); quitarMarca(foto) }} disabled={ocupado}>Quitar la revisión</Button>}
+							{datos?.puede?.marcar && !rev?.puedo_quitar && <Button size="small" variant="outlined" onClick={() => { setEnfocada(i); marcar(foto, 'sirve') }} disabled={ocupado || rev?.estado === 'sirve'}>Revisada, sirve (S)</Button>}
 							{datos?.puede?.marcar && puedeQuitar && <Button size="small" onClick={() => { setEnfocada(i); setNoSirve(foto) }} disabled={ocupado}>No sirve (N)</Button>}
 							<Button size="small" startIcon={<ZoomInOutlinedIcon />} onClick={() => setVisor({ indice: visibles.indexOf(foto) })}>Ampliar</Button>
 							{puedeEditar && <Button size="small" onClick={(e) => setMenu({ ancla: e.currentTarget, foto })}>Cambiar…</Button>}
@@ -451,7 +466,7 @@ const Revision = ({ filtros, fila, focos, focoLista, fotoInicial, posicion, onAn
 		<Box data-ayuda="pagos-revision">
 			{/* Navegación: volver conserva la lista; anterior/siguiente recorre el foco actual. */}
 			<Box sx={{ display: 'flex', alignItems: 'center', gap: 1, flexWrap: 'wrap', mb: 2 }}>
-				<Button startIcon={<ChevronLeftIcon />} onClick={onVolver} sx={{ ml: -1 }}>Volver a la lista</Button>
+				<Button startIcon={<ChevronLeftIcon />} onClick={onVolver} sx={{ ml: -1 }}>{textoVolver}</Button>
 				<Typography sx={{ fontSize: letra.apoyo, color: colores.texto3, ...tnum }}>Calculado con {enDias(filtros.dias)}</Typography>
 				<Box sx={{ flex: 1 }} />
 				<Button startIcon={<ChevronLeftIcon />} onClick={onAnterior} disabled={!onAnterior}>Anterior</Button>
@@ -500,7 +515,7 @@ const Revision = ({ filtros, fila, focos, focoLista, fotoInicial, posicion, onAn
 			)}
 			{!cargando && error && (
 				<EstadoPantalla icono={ErrorOutlineIcon} titulo={error.status === 404 ? 'Esa fila ya no está en la lista' : 'No se pudo abrir la revisión'} descripcion={error.mensaje}
-					accion={<Button variant="outlined" onClick={error.status === 404 ? onVolver : () => cargar()}>{error.status === 404 ? 'Volver a la lista' : 'Reintentar'}</Button>} />
+					accion={<Button variant="outlined" onClick={error.status === 404 ? onVolver : () => cargar()}>{error.status === 404 ? textoVolver : 'Reintentar'}</Button>} />
 			)}
 			{!cargando && datos && !datos.gestion && (
 				<EstadoPantalla icono={ErrorOutlineIcon} titulo="Este pago no tiene visita" descripcion="La cuenta no tiene visitas de los procesos elegidos: no hay fotos que revisar." />
@@ -518,7 +533,7 @@ const Revision = ({ filtros, fila, focos, focoLista, fotoInicial, posicion, onAn
 					{datos.puede?.marcar && revisables.length > 0 && (
 						<Box sx={{ mb: 2 }}>
 							<Typography sx={{ fontSize: letra.apoyo, color: colores.texto2 }}>
-								<b>Revisada, sirve:</b> la marca como revisada (no cambia nada). <b>No sirve:</b> la quita de la visita y, si no hay otra foto de ese tipo ese día, la visita queda incompleta (se puede deshacer en los cambios de la visita). <b>Cambiar…:</b> pone otra foto (reemplazar, cambiar de tipo o quitar).
+								<b>Revisada, sirve:</b> la marca como revisada (no cambia nada) y se puede quitar. <b>No sirve:</b> la quita de la visita y, si no hay otra foto de ese tipo ese día, la visita queda incompleta (se puede deshacer en los cambios de la visita). <b>Cambiar…:</b> pone otra foto (reemplazar, cambiar de tipo o quitar).
 							</Typography>
 							<Typography sx={{ fontSize: letra.nota, color: colores.texto3 }}>Con el teclado: la S marca “Revisada, sirve” y la N, “No sirve” (después un número del 1 al 4). Las flechas cambian de foto y, al llegar a la orilla, de cuenta.</Typography>
 						</Box>
@@ -644,6 +659,7 @@ Revision.propTypes = {
 	onSiguiente: PropTypes.func,
 	onSiguienteIncompleta: PropTypes.func,
 	onVolver: PropTypes.func.isRequired,
+	textoVolver: PropTypes.string,
 	onCambio: PropTypes.func.isRequired,
 }
 

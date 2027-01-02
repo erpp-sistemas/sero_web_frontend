@@ -98,3 +98,11 @@ export const useAvance = (activo, pedir, alLeer, cada = 2000) => {
 	}, [activo])
 }
 
+// Ver una ficha a la vez (VerFicha.jsx): las que ya se hicieron, cuenta → { pidiendo, direccion, vista, falta, revisada, marca, sinMapa, error, yaNo }. Viven en Mes: siguen ahí al volver de corregir una.
+export const soltar = (hechas, cuenta) => {
+	const v = hechas.get(cuenta)
+	v?.pidiendo?.abort()
+	if (v?.direccion) URL.revokeObjectURL(v.direccion)
+	hechas.delete(cuenta)
+}
+export const soltarTodas = (hechas) => [...hechas.keys()].forEach((c) => soltar(hechas, c))

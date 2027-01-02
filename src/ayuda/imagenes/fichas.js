@@ -1,10 +1,10 @@
 // Generado por `npm run ayuda:imagenes -- fichas`. No se edita a mano.
 // codigo: huella de la pantalla cuando se tomaron; chrome: con qué versión.
 export default {
-	codigo: '20db5a7cd7f547a1',
+	codigo: '1cc0f8a578c98862',
 	chrome: '159.0.8154.113',
 	imagenes: {
-		'fichas-revisar': { ancho: 868, alto: 620, v: '4ab2514a' },
+		'fichas-revisar': { ancho: 868, alto: 620, v: 'b2f701c7' },
 		'fichas-mes': { ancho: 868, alto: 485, v: 'd03a7044' },
 		'fichas-resumen': { ancho: 624, alto: 474, v: 'b9e1f6c3' },
 		'fichas-comparacion': { ancho: 868, alto: 584, v: 'f882e632' },

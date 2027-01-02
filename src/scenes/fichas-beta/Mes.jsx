@@ -1,6 +1,7 @@
 // S18 Fichas (beta) › Fichas del mes: cómo va el mes y el camino para terminarlo (Completar, Revisar, Generar, Entregar). Plan docs/sprints/S18-rediseno-experiencia-plan.md.
 // Los días y los procesos son del mes, no de quien lo abre: los sabe el servidor. El mes, el paso y lo abierto viven en la dirección.
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
+import { useNavigate } from 'react-router-dom'
 import PropTypes from 'prop-types'
 import { Alert, AlertTitle, Box, Button, MenuItem, Skeleton, TextField, Typography } from '@mui/material'
 import DescriptionOutlinedIcon from '@mui/icons-material/DescriptionOutlined'
@@ -18,9 +19,10 @@ import PasoEntregar from './PasoEntregar'
 import PasoGenerar from './PasoGenerar'
 import PasoRevisar from './PasoRevisar'
 import Camino from './Camino'
+import VerFicha from './VerFicha'
 import { conQueSeCuenta, conMayuscula, estadoDePasos, mesInicial, PASOS, pasoQueSigue, queSigue, soloMes, todasDelMes } from './pasos'
 import { sinPagosValidos } from './textos'
-import { fichas, nombreMes, nombresDe, numero, pesos, tnum, ultimoDia, useAlRegresar, useLectura } from './comun'
+import { fichas, nombreMes, nombresDe, numero, pesos, soltar, soltarTodas, tnum, ultimoDia, useAlRegresar, useLectura } from './comun'
 
 const SIN_ESCRIBIR = { porcentaje: '', origen: 'escrito', motivo: '', todas: false }
 const CLAVES = PASOS.map(([k]) => k)
@@ -38,6 +40,13 @@ const Mes = ({ ctx, meses, servicio, procesosServicio, mes: pedido, url, poner, 
 	const [otro, setOtro] = useState('') // quién cambió los días mientras se trabajaba
 	const [recorrido, setRecorrido] = useState([]) // la lista con la que se entró a completar o revisar: no cambia mientras se recorre
 	const alCambiar = useAlRegresar(url.completar, onCambio)
+	const alMarcar = useAlRegresar(url.ficha, onCambio) // el mes se vuelve a leer al cerrar, no con cada "Se ve bien"
+	const [porVer, setPorVer] = useState([]) // las cuentas con las que se entró a ver fichas, en su orden
+	const hechas = useRef(new Map()).current
+	const desdeFicha = useRef(false) // se entró a corregir desde la ficha: al volver se regresa a ella
+	const navigate = useNavigate()
+	const conQueSeHacen = `${base}|${mes}|${d?.dias}|${d?.procesos}`
+	useEffect(() => () => soltarTodas(hechas), [conQueSeHacen, hechas])
 	const verRevision = puede('pagos_validos_beta', 'read')
 	const { plaza } = useContexto()
 	const deEsteMes = escrito.mes === mes ? escrito : SIN_ESCRIBIR
@@ -68,11 +77,12 @@ const Mes = ({ ctx, meses, servicio, procesosServicio, mes: pedido, url, poner, 
 	if (!meses.data) return <EsqueletoTabla columnas={5} />
 	if (!lista.length) return <EstadoPantalla icono={DescriptionOutlinedIcon} titulo="Todavía no hay pagos cargados" descripcion="Las fichas salen de los pagos que manda el municipio." />
 
-	const revisarCuenta = (f, filas) => { setRecorrido(filas); poner({ completar: f.cuenta }, { nuevo: true }) }
+	const revisarCuenta = (f, filas, deFicha = false) => { desdeFicha.current = deFicha; setRecorrido(filas); poner({ completar: f.cuenta }, { nuevo: true }) }
+	const verFicha = (f, filas) => { setPorVer(filas.map((x) => x.cuenta)); poner({ paso: 'revisar', ficha: f.cuenta }) }
 	if (url.completar && verRevision && (d ? filtros : !datos.error)) {
 		if (!d) return <EsqueletoTabla columnas={4} />
 		const filas = recorrido.length ? recorrido : d.cuentas
-		return <Completar filtros={filtros} cuenta={url.completar} visita={filas.find((x) => x.cuenta === url.completar)?.fecha_gestion} lista={filas} onIr={(f) => poner({ completar: f.cuenta })} onVolver={() => poner({ completar: null })} onCambio={alCambiar} />
+		return <Completar filtros={filtros} cuenta={url.completar} visita={filas.find((x) => x.cuenta === url.completar)?.fecha_gestion} lista={filas} textoVolver={url.ficha ? 'Volver a la ficha' : undefined} onIr={(f) => poner({ completar: f.cuenta })} onVolver={() => (desdeFicha.current ? navigate(-1) : poner({ completar: null }))} onCambio={alCambiar} />
 	}
 	const irAPaso = (k) => poner({ paso: k, ver: null, pagina: null }, { nuevo: true })
 	const elegirMes = (
@@ -139,11 +149,15 @@ const Mes = ({ ctx, meses, servicio, procesosServicio, mes: pedido, url, poner, 
 			{paso === pasoQueSigue(d) && <Typography data-ayuda="fichas-sigue" sx={{ color: colores.tinta, fontWeight: 500, mb: 2 }}>{queSigue(d)}</Typography>}
 			<Box aria-busy={leyendo} sx={{ opacity: leyendo ? 0.7 : 1, pointerEvents: leyendo ? 'none' : 'auto' }}>
 				{paso === 'completar' && <PasoCompletar ctx={ctx} d={d} filtros={filtros} url={url} poner={poner} puede={puede} leyendo={leyendo} onRevision={revisarCuenta} onCambio={onCambio} />}
-				{paso === 'revisar' && <PasoRevisar ctx={ctx} d={d} url={url} poner={poner} puede={puede} onRevision={revisarCuenta} />}
+				{paso === 'revisar' && <PasoRevisar ctx={ctx} d={d} url={url} poner={poner} puede={puede} onVer={verFicha} onRevision={revisarCuenta} />}
 				{paso === 'generar' && <PasoGenerar ctx={ctx} d={d} procesosServicio={procesosServicio} escrito={deEsteMes} onEscribir={escribir} poner={poner} puede={puede} onEncender={onEncender} onCambio={onCambio} onEntrega={onEntrega} />}
 				{paso === 'entregar' && <PasoEntregar ctx={ctx} d={d} poner={poner} puede={puede} onEntrega={onEntrega} />}
 			</Box>
 			{dialogo}
+			{url.ficha && (
+				<VerFicha ctx={ctx} mes={mes} cuenta={url.ficha} lista={porVer.length ? porVer : d.cuentas.filter((f) => !f.falta.length).map((f) => f.cuenta)} hechas={hechas} puede={puede} onIr={(c) => poner({ ficha: c })} onMarcada={alMarcar}
+					onCorregir={(c) => { soltar(hechas, c); revisarCuenta({ cuenta: c }, d.cuentas.filter((f) => f.cuenta === c), true) }} onCerrar={() => { soltarTodas(hechas); setPorVer([]); poner({ ficha: null }) }} />
+			)}
 		</>
 	)
 }
