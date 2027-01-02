@@ -12,6 +12,15 @@ export const mesesRequest = (ctx) => axios.get('/fichas-beta/meses', { params: d
 export const mesRequest = (ctx, filtros) => axios.get('/fichas-beta/mes', { params: delMes(ctx, filtros), timeout: LARGO })
 export const interruptorRequest = (ctx, cuerpo) => axios.put('/fichas-beta/interruptor', de(ctx, cuerpo))
 
+// La hoja para revisar la impresora, sin ninguna entrega: con la calidad que tendría la siguiente de ese mes.
+export const pruebaImpresionAntesRequest = (ctx, mes) => axios.get('/fichas-beta/prueba-impresion', archivo(de(ctx, { mes })))
+// Cómo se ve la ficha. Una versión no se edita: se guarda otra. La vista previa no guarda nada.
+export const formatoRequest = (ctx) => axios.get('/fichas-beta/formato', { params: de(ctx) })
+export const cuentasFormatoRequest = (ctx, filtros) => axios.get('/fichas-beta/formato/cuentas', { params: delMes(ctx, filtros), timeout: LARGO })
+export const vistaPreviaRequest = (ctx, filtros, cuenta, opciones) => axios.post('/fichas-beta/formato/vista-previa', { ...delMes(ctx, filtros), cuenta, opciones }, { timeout: LARGO })
+export const guardarFormatoRequest = (ctx, cuerpo) => axios.post('/fichas-beta/formato', de(ctx, cuerpo))
+export const anularFormatoRequest = (ctx, id, motivo) => axios.post(`/fichas-beta/formato/${id}/anular`, de(ctx, { motivo }))
+
 export const probarRequest = (ctx, filtros, cuerpo) => axios.post('/fichas-beta/pruebas', { ...delMes(ctx, filtros), ...cuerpo }, { timeout: LARGO })
 export const pruebasRequest = () => axios.get('/fichas-beta/pruebas')
 export const pruebaRequest = (id) => axios.get(`/fichas-beta/pruebas/${id}`)

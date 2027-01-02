@@ -13,7 +13,7 @@ import PanelLateral from '../tableros/gerente/PanelLateral'
 import { celda } from '../tableros/gerente/comun'
 import { Accion, Paginas } from '../tableros/gerente/piezas'
 import { ChipEstado, EsqueletoTabla, EstadoPantalla } from '../usuarios/componentes/comunes'
-import { DATO, alInicio, conQue, enMexico, fichas, folio4, nombreMes, numero, pesos, plural, porciento, textoCalidad, textoFalta, tnum, ultimoDia, useAvance, useDescarga, useLectura, valorDe } from './comun'
+import { DATO, alInicio, conQue, enMexico, fichas, folio4, nombreMes, numero, pesos, plural, porciento, textoCalidad, textoFalta, textoFormato, tnum, ultimoDia, useAvance, useDescarga, useLectura, valorDe } from './comun'
 import Completar from './Completar'
 import Fallas from './Fallas'
 import { BotonesZip, VisorPdf } from './piezas'
@@ -132,7 +132,7 @@ const Comparacion = ({ ctx, id, url, poner, puede }) => {
 		<>
 			<Accion onClick={() => poner({ abierta: null, cuenta: null, ver: null, pagina: null, causa: null }, { nuevo: true })} sx={{ mb: 1 }}>‹ Tus pruebas</Accion>
 			<Tarjeta id="comparacion-resumen" data-ayuda="fichas-resultado" titulo={titulo}
-				descripcion={`Prueba de ${nombreMes(p.mes)}, hecha el ${enMexico(d.creada_en)}. ${conQue(p.dias, p.porcentaje, p.procesos_nombres)}. No se guardó nada. ${textoCalidad(p.calidad)}`}
+				descripcion={`Prueba de ${nombreMes(p.mes)}, hecha el ${enMexico(d.creada_en)}. ${conQue(p.dias, p.porcentaje, p.procesos_nombres)}. No se guardó nada. ${textoCalidad(p.calidad)}${textoFormato(p.formato?.version)}`}
 				acciones={puede('fichas_beta', 'export') && <Button variant="outlined" disabled={excel.bajando} onClick={() => excel.bajar(() => excelPruebaRequest(id), `Comparación de fichas ${p.mes}.xlsx`)}>{excel.bajando ? 'Descargando…' : 'Descargar Excel'}</Button>}>
 				{excel.error && <Alert severity="error" sx={{ mb: 2 }}>{excel.error}</Alert>}
 				{!hay && <Alert severity="info" sx={{ mb: 2 }}>{alInicio(nombreMes(p.mes))} todavía no se entrega: no hay con qué comparar.</Alert>}

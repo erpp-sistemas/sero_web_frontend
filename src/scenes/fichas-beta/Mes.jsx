@@ -19,6 +19,7 @@ import { Campo, ChipEstado, EsqueletoTabla, EstadoPantalla } from '../usuarios/c
 import Completar from './Completar'
 import DialogoGenerar from './DialogoGenerar'
 import Interruptor from './Interruptor'
+import PruebaImpresion from './PruebaImpresion'
 import { sinPagosValidos } from './textos'
 import { AVISO, cobroDe, cuandoFue, ESTADO_ENTREGA, fecha, fichas, folio4, alInicio, leerPorcentaje, nombreMes, nombresDe, numero, pesos, plural, porciento, textoFalta, tnum, ultimoDia, useAlRegresar, useLectura } from './comun'
 
@@ -165,6 +166,8 @@ const Mes = ({ ctx, meses, servicio, procesosServicio, mes: pedido, procesosUrl,
 			{d.real.encendida && <Typography sx={{ fontSize: letra.nota, color: colores.texto3 }}>Encendida desde {nombreMes(d.real.desde_mes)} por {d.real.quien}, el {cuandoFue(d.real.cuando)}.</Typography>}
 		</Box>
 	)
+	// Está siempre que haya un mes elegido, aunque todavía no haya nada que generar: sirve para revisar la impresora antes.
+	const hojaDePrueba = puede('fichas_beta', 'export') && <PruebaImpresion ctx={ctx} mes={mes} />
 	const completar = (f, lista) => { setRecorrido(lista); poner({ completar: f.cuenta }, { nuevo: true }) }
 	if (url.completar && puedeCompletar) {
 		if (!clave || (!d && !datos.error)) return <EsqueletoTabla columnas={4} />
@@ -208,9 +211,9 @@ const Mes = ({ ctx, meses, servicio, procesosServicio, mes: pedido, procesosUrl,
 						{total > 0 && d.conteos.incompletas.fichas > 0 && <Alert severity="warning">{d.conteos.incompletas.fichas === 1 ? 'Queda 1 ficha con pago válido a la que le falta algo. Si generas ahora, saldría sin eso o se quedaría fuera.' : `Quedan ${fichas(d.conteos.incompletas.fichas)} con pago válido a las que les falta algo. Si generas ahora, saldrían sin eso o se quedarían fuera.`}</Alert>}
 						{d.conteos.sin_revisar > 0 && !d.anteriores.length && <Alert severity="info" action={<Button component={Enlace} to={enlacePagos('listos', '&rev=sin')} color="inherit" size="small">Revisarlas</Button>}>{d.conteos.sin_revisar === d.conteos.listas.fichas ? `Nadie ha revisado las fotos de las ${fichas(d.conteos.sin_revisar)} listas.` : `Faltan por revisar las fotos de ${numero(d.conteos.sin_revisar)} de las ${fichas(d.conteos.listas.fichas)} listas.`}</Alert>}
 					</Box>
-					{!total && !d.anteriores.length ? <EstadoPantalla icono={DescriptionOutlinedIcon} accion={encender}
+					{!total && !d.anteriores.length ? <><EstadoPantalla icono={DescriptionOutlinedIcon} accion={encender}
 						titulo={d.conteos.ya_entregadas.fichas ? `No quedan fichas por hacer en ${nombreMes(mes)}` : d.pagos_cargados.total ? `No hay pagos válidos en ${nombreMes(mes)}` : 'Todavía no hay pagos cargados'}
-						descripcion={d.conteos.ya_entregadas.fichas ? 'Todas las de este mes ya se entregaron. Están en “Entregas”.' : d.pagos_cargados.total ? sinPagosValidos(d.pagos_cargados.total, dias) : 'Las fichas salen de los pagos que manda el municipio.'} /> : (
+						descripcion={d.conteos.ya_entregadas.fichas ? 'Todas las de este mes ya se entregaron. Están en “Entregas”.' : d.pagos_cargados.total ? sinPagosValidos(d.pagos_cargados.total, dias) : 'Las fichas salen de los pagos que manda el municipio.'} />{hojaDePrueba}</> : (
 						<>
 							<Porcentaje propuesta={d.porcentaje} texto={texto} mal={intento} lista={listas.length ? listas : d.cuentas} sinCompletar={!listas.length} onTexto={(t, origen) => setPct({ clave: mes, texto: t, origen })} />
 							<Tarjeta id="fichas-hacer" data-ayuda="fichas-hacer" titulo="Probar o generar" sx={{ mt: 2 }}>
@@ -235,6 +238,7 @@ const Mes = ({ ctx, meses, servicio, procesosServicio, mes: pedido, procesosUrl,
 								</Box>
 								{error && <Alert severity="error" sx={{ mt: 2 }}>{error}</Alert>}
 							</Tarjeta>
+							{hojaDePrueba}
 							{total > 0 && <Cuentas cuentas={d.cuentas} url={url} poner={poner} onCompletar={puedeCompletar ? completar : undefined} />}
 						</>
 					)}

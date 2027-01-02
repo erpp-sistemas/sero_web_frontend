@@ -43,6 +43,8 @@ export const conQue = (dias, porcentaje, procesos) => `Con ${enDias(dias)} despu
 // Con qué calidad de foto salen las fichas de una entrega o de una prueba. Lo hecho antes de guardarla es la ligera.
 const CALIDAD = { A: 'alta', B: 'ligera', C: 'media' }
 export const textoCalidad = (letra) => `Calidad de las fotos: ${CALIDAD[letra ?? 'B']}.`
+// Con qué versión del formato se hizo. Lo hecho antes de guardarla no dice nada.
+export const textoFormato = (version) => (version ? ` Formato: versión ${version}.` : '')
 // Al regresar de completar una cuenta (con el botón o con Atrás), se vuelve a leer solo si algo cambió.
 export const useAlRegresar = (abierta, alRegresar) => {
 	const estado = useRef({ antes: false, cambio: false })

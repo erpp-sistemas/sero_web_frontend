@@ -15,3 +15,30 @@ export const sinPagosValidos = (pagos, dias) => {
 	const inicio = pagos === 1 ? `Hay 1 pago cargado de ese mes, pero no llegó dentro ${plazo}` : `Hay ${pagos.toLocaleString('es-MX')} pagos cargados de ese mes, pero ninguno llegó dentro ${plazo}`
 	return `${inicio} después de una visita de los procesos elegidos. Puedes cambiar los días o los procesos arriba.`
 }
+
+// Las opciones de un formato, en frases. op = null: el diseño de siempre, que no tiene opciones. servidor: la letra de calidad que usa el servidor.
+const CALIDAD = { A: 'alta', B: 'ligera', C: 'media' }
+const LADO = { izquierda: 'a la izquierda', derecha: 'a la derecha' }
+const unaFirma = (f) => `${f.nombre}, ${f.puesto}, ${LADO[f.lado]}`
+export const frasesDeFormato = (op, servidor) => {
+	if (!op) return ['Es la ficha de siempre, igual a la del sistema anterior.', 'Si una cuenta tiene varios pagos, todos llevan el periodo del primero.']
+	const frases = [
+		op.firmas.length === 0 ? 'No lleva firmas.' : op.firmas.length === 1 ? `Lleva una firma: ${unaFirma(op.firmas[0])}.` : `Lleva dos firmas: ${op.firmas.map(unaFirma).join('; y ')}.`,
+		{ pago: 'Cada pago sale en su renglón.', dia: 'Los pagos del mismo día salen en un solo renglón, con la suma.', uno: 'Todos los pagos salen en un solo renglón, con la suma.' }[op.renglones],
+		{ completa: 'La descripción del pago sale completa.', conceptos: 'La descripción del pago sale sin repetir conceptos.', no: 'No sale la descripción del pago.' }[op.descripcion],
+		op.total ? 'Sale el total pagado.' : 'No sale el total pagado.',
+		op.valor_catastral ? 'Sale el valor catastral.' : 'No sale el valor catastral.',
+		`Arriba dice “${op.empresa}” y “${op.titulo}”.`,
+	]
+	const pie = [op.pie, op.pagina].filter(Boolean).map((t) => `“${t}”`)
+	frases.push(pie.length ? `Abajo dice ${pie.join(' y ')}.` : 'Abajo no lleva texto propio.')
+	frases.push(op.calidad ? `Las fotos salen en calidad ${CALIDAD[op.calidad]}.` : `Las fotos salen con la calidad del servidor, que hoy es ${CALIDAD[servidor]}.`)
+	return frases
+}
+// Qué le falta al formulario antes de guardar. '' = nada.
+export const faltaEnFormato = ({ opciones, motivo }) => {
+	if (opciones.firmas.some((f) => !f.nombre.trim() || !f.puesto.trim())) return 'Escribe el nombre y el puesto de cada firma.'
+	if (opciones.firmas.length === 2 && opciones.firmas[0].lado === opciones.firmas[1].lado) return 'Las dos firmas no pueden ir del mismo lado.'
+	if (!opciones.empresa.trim() || !opciones.titulo.trim()) return 'Escribe el nombre de la empresa y el título de la ficha.'
+	return motivo.trim().length < 5 ? 'Escribe por qué cambia.' : ''
+}

@@ -21,7 +21,7 @@ const DialogoGenerar = ({ ctx, filtros, datos, porcentaje, origen, procesos, onC
 		setEnviando(true)
 		setError(null)
 		try {
-			const { data } = await generarRequest(ctx, filtros, { porcentaje, porcentaje_origen: origen, incluir_incompletas: todas, esperado: { ...suma, honorarios: cobro.honorarios, iva: cobro.iva } })
+			const { data } = await generarRequest(ctx, filtros, { porcentaje, porcentaje_origen: origen, incluir_incompletas: todas, esperado: { ...suma, honorarios: cobro.honorarios, iva: cobro.iva, id_formato: datos.formato.id_formato } })
 			onLista(data.id_entrega)
 		} catch (e) {
 			setError({ mensaje: mensajeDeError(e, 'No se pudieron generar las fichas.'), cambio: e?.response?.status === 409 })
@@ -29,7 +29,7 @@ const DialogoGenerar = ({ ctx, filtros, datos, porcentaje, origen, procesos, onC
 		}
 	}
 	const filas = [
-		['Días después de la visita', enDias(filtros.dias)], ['Procesos', enLista(procesos)], ['Fichas', numero(suma.fichas)], ['Folios', `${folio4(datos.folio_siguiente)} a ${folio4(datos.folio_siguiente + suma.fichas - 1)}`], ['Monto pagado', pesos(suma.monto)],
+		['Días después de la visita', enDias(filtros.dias)], ['Procesos', enLista(procesos)], ['Formato', `Versión ${datos.formato.version}`], ['Fichas', numero(suma.fichas)], ['Folios', `${folio4(datos.folio_siguiente)} a ${folio4(datos.folio_siguiente + suma.fichas - 1)}`], ['Monto pagado', pesos(suma.monto)],
 		[`Honorarios (${porciento(porcentaje)})`, pesos(cobro.honorarios)], ['IVA', pesos(cobro.iva)], ['Honorarios más IVA', pesos(cobro.total)],
 	]
 	return (

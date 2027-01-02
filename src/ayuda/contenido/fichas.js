@@ -113,6 +113,25 @@ export default {
 			imagenes: [{ nombre: 'fichas-entrega', alt: 'Una entrega cerrada, con quién la cerró y cuándo. Están señalados el ZIP y el Excel.' }],
 		},
 		{
+			clave: 'impresora',
+			permiso: 'fichas_beta.export',
+			titulo: 'Revisar la impresora antes de generar',
+			donde: [
+				{ marca: 'fichas-impresora', texto: 'La hoja se descarga aquí.' },
+				{ marca: 'fichas-vista-mes', texto: 'Empieza en esta pestaña.' },
+			],
+			preguntas: ['prueba de impresión', 'revisar la impresora', 'la ficha sale de otro tamaño', 'cómo se verán las fotos impresas'],
+			pasos: [
+				'En “Mes”, baja a “Revisar la impresora”.',
+				'Toca “Descargar la prueba de impresión (PDF)”.',
+				'Imprímela al 100 %, en tamaño carta y por un solo lado.',
+				'Mide su línea con una regla. Si mide 10 cm, la impresora respeta el tamaño.',
+				'Mira la foto de la hoja: así de claras saldrán las de las fichas.',
+			],
+			cuidado: 'No necesitas tener una entrega. La hoja no lleva datos de ninguna cuenta.',
+			imagenes: [{ nombre: 'fichas-impresora', alt: 'La parte “Revisar la impresora” de la pestaña Mes, con el botón para descargar la hoja señalado.' }],
+		},
+		{
 			clave: 'imprimir',
 			permiso: 'fichas_beta.export',
 			titulo: 'Imprimir las fichas para entregarlas',
@@ -121,7 +140,7 @@ export default {
 				{ marca: 'fichas-entregas', texto: 'Toca el mes de una entrega cerrada.' },
 				{ marca: 'fichas-vista-entregas', texto: 'Empieza en esta pestaña.' },
 			],
-			preguntas: ['imprimir fichas', 'fichas en un solo pdf', 'hoja de control', 'lista de folios para firmar', 'entregar fichas al municipio', 'prueba de impresión', 'la ficha sale de otro tamaño'],
+			preguntas: ['imprimir fichas', 'fichas en un solo pdf', 'hoja de control', 'lista de folios para firmar', 'entregar fichas al municipio'],
 			pasos: [
 				'En “Entregas”, toca el mes. La entrega debe estar cerrada.',
 				'Si son muchas fichas, elige la parte.',
@@ -194,6 +213,26 @@ export default {
 				{ nombre: 'fichas-corregir', alt: 'Una entrega reabierta. Están señalados el botón para volver a hacer la ficha que cambió y el botón para cerrarla.' },
 				{ nombre: 'fichas-versiones', alt: 'Una ficha abierta con lo que cambió. Están señalados el botón para corregirla y sus versiones.' },
 			],
+		},
+		{
+			clave: 'formato',
+			permiso: 'fichas_beta_formato.create',
+			titulo: 'Cambiar cómo se ve la ficha',
+			donde: [
+				{ marca: 'fichas-formato-opciones', texto: 'Aquí se elige qué cambia.' },
+				{ marca: 'fichas-formato-cambiar', texto: 'Se cambia con este botón.' },
+				{ marca: 'fichas-vista-formato', texto: 'Empieza en esta pestaña.' },
+			],
+			preguntas: ['cambiar el formato de la ficha', 'agregar firmas a la ficha', 'quién firma la ficha', 'juntar los pagos en un renglón', 'quitar la descripción del pago', 'poner el total pagado'],
+			pasos: [
+				'En “Formato”, toca “Cambiar el formato”.',
+				'Elige qué cambia: las firmas, los renglones de pago, la descripción o los textos.',
+				'Toca “Ver con mis cambios”. Verás la ficha de una cuenta real.',
+				'Elige desde qué mes aplica y escribe por qué cambia.',
+				'Guarda la versión nueva con el botón de abajo y confirma.',
+			],
+			cuidado: 'Lo ya entregado no cambia. Si guardaste una versión por error y ninguna ficha la ha usado, anúlala en “Versiones”.',
+			imagenes: [{ nombre: 'fichas-formato', alt: 'El formulario para cambiar el formato. Están señaladas las firmas, la primera de las opciones.' }],
 		},
 		{
 			clave: 'historial',

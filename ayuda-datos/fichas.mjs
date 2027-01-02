@@ -11,7 +11,7 @@ const [listas, incompletas] = [cuentas.filter((x) => !x.falta.length), cuentas.f
 const mes = {
 	mes: '2026-12', dias: 90, procesos: [1], real: { encendida: true, desde_mes: '2026-12', quien: 'Persona de ejemplo', cuando: hora('09:10', '2027-01-11'), comentario: null, puede: true, motivo: null, almacen: 's3' },
 	procesos_nombres: ['Carta invitación'], porcentaje: { propuesto: 20, origen: 'ultimo', texto: 'El último que se usó aquí, en noviembre de 2026.', actual: 20 }, folio_siguiente: 121, pagos_cargados: { total: 40, ultimo: '2026-12-31' }, mes_sin_terminar: false,
-	conteos: { listas: conteo(listas), incompletas: conteo(incompletas), ya_entregadas: { fichas: 0, pagos: 0, monto: 0 }, sin_revisar: 3, sin_revisar_incompletas: 2 }, cuentas, anteriores: [], entregas: [],
+	conteos: { listas: conteo(listas), incompletas: conteo(incompletas), ya_entregadas: { fichas: 0, pagos: 0, monto: 0 }, sin_revisar: 3, sin_revisar_incompletas: 2 }, cuentas, anteriores: [], entregas: [], formato: { id_formato: 2, version: 2, calidad: 'C' },
 }
 const FOTO = (h) => `https://ejemplo/2026-10-14T${h}:00.000Z`
 const igual = (n, total) => ({ cuenta: `9900${10 + n}`, folio: `EJ/PRED/9900${10 + n}/00${10 + n}`, id_paquete: 1, estado: 'igual', total_entregada: total, total_nueva: total, falta: [], diferencias: [] })
@@ -31,7 +31,7 @@ const prueba = {
 }
 const P = ['Persona de ejemplo', 'Otra persona']
 const E = {
-	id_entrega: 1, id_paquete: 1, id_plaza: 99, id_servicio: 1, mes: '2026-11', dias: 90, procesos: '1', procesos_nombres: ['Carta invitación'], porcentaje: 20, porcentaje_origen: 'escrito', calidad_foto: 'C', incluye_incompletas: false, fichas: 6, pagos: 6, monto: 20275.5, honorarios: 4055.1, iva: 648.82, folio_desde: 115, folio_hasta: 120,
+	id_entrega: 1, id_paquete: 1, id_plaza: 99, id_servicio: 1, mes: '2026-11', dias: 90, procesos: '1', procesos_nombres: ['Carta invitación'], porcentaje: 20, porcentaje_origen: 'escrito', calidad_foto: 'C', formato: 2, incluye_incompletas: false, fichas: 6, pagos: 6, monto: 20275.5, honorarios: 4055.1, iva: 648.82, folio_desde: 115, folio_hasta: 120,
 	creado_en: hora('11:20', '2026-12-08'), terminada_en: hora('11:24', '2026-12-08'), cancelada_en: null, cancelada_motivo: null, quien: P[0], cancelada_por: null, cerrada_en: hora('11:21', '2026-12-08'), cerrada_por: P[0], reabierta_en: null, congeladas: 6, fallas: 0, haciendo: 0, listas: 6, pdf_fallas: 0, pdf_haciendo: 0, estado: 'cerrada', solicitud: null,
 	desde: '2026-11-01', hasta: '2026-11-30',
 }
@@ -46,11 +46,18 @@ const reabierta = { ...entrega, id_entrega: 3, estado: 'reabierta', reabierta_en
 const CAMBIOS = { revisadas: 6, cambios: [{ cuenta: '990013', tipo: 'datos', campos: [{ campo: 'fachada', antes: 'https://ejemplo/2026-11-13T10:24:00.000Z', ahora: 'https://ejemplo/2026-11-13T10:26:00.000Z' }] }] }
 const VERSIONES = { versiones: [{ version: 1, congelada: true, estado: 'lista', falla: null, motivo: null, bytes: 51000, cuando: hora('11:21', '2026-12-08'), quien: P[0] }] }
 
+const BASE = { firmas: [], renglones: 'pago', descripcion: 'no', total: false, valor_catastral: true, empresa: 'Empresa de ejemplo', titulo: 'Ficha técnica comprobación de pago', pie: 'Plaza de ejemplo', pagina: '', calidad: null }
+const version = (v, desde_mes, motivo, mas) => ({ id_formato: v, version: v, desde_mes, motivo, creado_en: hora('09:00', '2026-11-02'), quien: null, anulado_en: null, anulado_motivo: null, anulado_por: null, fichas: 0, opciones: null, se_puede_anular: false, ...mas })
+const formato = { actual: 2, ultima: 2, siguiente: 3, calidad_servidor: 'C', ejemplo_folio: 'EJ/PRED/CUENTA/0001', base: BASE, meses: ['2026-11', '2026-12', '2027-01', '2027-02', '2027-03'], versiones: [version(2, '2026-11', 'Cada pago lleva su propio periodo.', { opciones: BASE, fichas: 6 }), version(1, null, 'La ficha de siempre.')] }
+
 export const respuestas = {
-	...comunes(['fichas_beta.read', 'fichas_beta.create', 'fichas_beta.update', 'fichas_beta.export', 'fichas_beta.approve', 'fichas_beta_cierre.create', 'fichas_beta_cierre.approve', 'pagos_validos_beta.read']),
+	...comunes(['fichas_beta.read', 'fichas_beta.create', 'fichas_beta.update', 'fichas_beta.export', 'fichas_beta.approve', 'fichas_beta_cierre.create', 'fichas_beta_cierre.approve', 'fichas_beta_formato.read', 'fichas_beta_formato.create', 'pagos_validos_beta.read']),
 	'GET /pagos-dias': { dias: 90, recordado: true, opciones: [60, 90, 120], minimo: 1, maximo: 730 },
 	'GET /fichas-beta/meses': { meses: [{ mes: '2026-12', pagos: 40, entregado_en: null }, { mes: '2026-11', pagos: 38, entregado_en: 'aqui' }] },
 	'GET /fichas-beta/mes': mes,
+	'GET /fichas-beta/formato': formato,
+	'GET /fichas-beta/formato/cuentas': { cuentas: [{ cuenta: '990011', pagos: 2 }, { cuenta: '990012', pagos: 1 }] },
+	'POST /fichas-beta/formato/vista-previa': { hojas: 1, pdf: '' },
 	'GET /fichas-beta/pruebas/ejemplo': prueba,
 	'GET /fichas-beta/entregas/1': entrega,
 	'GET /fichas-beta/entregas/2': conSolicitud,
@@ -109,5 +116,14 @@ export const tomas = [
 		nombre: 'fichas-versiones', ruta: '/fichas-beta?vista=entregas&abierta=3', ancho: 1140, listo: { texto: 'Cambió después' },
 		antes: [{ clic: { boton: '990013' } }, { esperar: { texto: 'Versión 1, la vigente' } }],
 		recorte: [{ css: '.MuiDrawer-paper' }], alto: 720, marcas: [{ n: 2, en: { boton: 'Corregir fotos o ubicación' } }, { n: 4, en: { texto: 'Versiones' } }],
+	},
+	{
+		nombre: 'fichas-impresora', ruta: MES, ancho: 1140, listo: { marca: 'fichas-impresora' },
+		recorte: [{ marca: 'fichas-impresora' }], alto: 400, marcas: [{ n: 2, en: { boton: 'Descargar la prueba de impresión (PDF)' } }],
+	},
+	{
+		nombre: 'fichas-formato', ruta: '/fichas-beta?vista=formato&cambiar=1', ancho: 1140, listo: { texto: 'Vista previa' },
+		recorte: [{ css: '[aria-labelledby="formato-cambiar"]' }], arriba: true, alto: 620, // el visor de PDF no se dibuja aquí: la imagen es solo del formulario
+		marcas: [{ n: 2, en: { css: '[aria-labelledby="f-firmas"]' } }],
 	},
 ]
