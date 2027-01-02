@@ -10,10 +10,11 @@ export const dondeFunciona = (lugares) => {
 }
 
 // Un mes con pagos cargados en el que ninguno es válido.
-export const sinPagosValidos = (pagos, dias) => {
+// puede: quien lo lee puede cambiar los días y los procesos del mes.
+export const sinPagosValidos = (pagos, dias, puede = true) => {
 	const plazo = dias === 1 ? 'de 1 día' : `de los ${dias} días`
 	const inicio = pagos === 1 ? `Hay 1 pago cargado de ese mes, pero no llegó dentro ${plazo}` : `Hay ${pagos.toLocaleString('es-MX')} pagos cargados de ese mes, pero ninguno llegó dentro ${plazo}`
-	return `${inicio} después de una visita de los procesos elegidos. Puedes cambiar los días o los procesos arriba.`
+	return `${inicio} después de una visita de los procesos elegidos.${puede ? ' Puedes cambiar los días o los procesos arriba.' : ''}`
 }
 
 // Las opciones de un formato, en frases. op = null: el diseño de siempre, que no tiene opciones. servidor: la letra de calidad que usa el servidor.
@@ -21,7 +22,7 @@ const CALIDAD = { A: 'alta', B: 'ligera', C: 'media' }
 const LADO = { izquierda: 'a la izquierda', derecha: 'a la derecha' }
 const unaFirma = (f) => `${f.nombre}, ${f.puesto}, ${LADO[f.lado]}`
 export const frasesDeFormato = (op, servidor) => {
-	if (!op) return ['Es la ficha de siempre, igual a la del sistema anterior.', 'Si una cuenta tiene varios pagos, todos llevan el periodo del primero.']
+	if (!op) return ['Es la ficha de siempre.', 'Si una cuenta tiene varios pagos, todos llevan el periodo del primero.']
 	const frases = [
 		op.firmas.length === 0 ? 'No lleva firmas.' : op.firmas.length === 1 ? `Lleva una firma: ${unaFirma(op.firmas[0])}.` : `Lleva dos firmas: ${op.firmas.map(unaFirma).join('; y ')}.`,
 		{ pago: 'Cada pago sale en su renglón.', dia: 'Los pagos del mismo día salen en un solo renglón, con la suma.', uno: 'Todos los pagos salen en un solo renglón, con la suma.' }[op.renglones],
@@ -42,3 +43,9 @@ export const faltaEnFormato = ({ opciones, motivo }) => {
 	if (!opciones.empresa.trim() || !opciones.titulo.trim()) return 'Escribe el nombre de la empresa y el título de la ficha.'
 	return motivo.trim().length < 5 ? 'Escribe por qué cambia.' : ''
 }
+
+// Comparar con el sistema anterior: con qué se compara cada mes o por qué no se puede. Las entregas de antes sí guardaron sus datos (registros_paquete): cuando
+// no hay con qué comparar es porque el mes no se entregó allá. entregado_en: 'actual' (Fichas actual), 'aqui' (esta pantalla) o null (ninguna entrega en SERO).
+export const conQueSeCompara = (entregado_en) => (entregado_en === 'actual' ? 'Entregado con el sistema anterior'
+	: entregado_en === 'aqui' ? 'Se entregó con esta pantalla, no con el sistema anterior, así que no hay con qué comparar.'
+		: 'En SERO todavía no hay una entrega de este mes, así que no hay con qué comparar.')

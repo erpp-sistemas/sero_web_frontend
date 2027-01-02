@@ -1,34 +1,45 @@
-// S18 Fichas técnicas › Fichas (beta) (/fichas-beta). Plan docs/sprints/S18-fichas-beta-plan.md.
-// Genera las fichas técnicas desde Pagos válidos (beta), sin Excel. Mes (qué hay, completar lo que falta, porcentaje, probar y generar), Pruebas
-// (la comparación contra lo entregado), Entregas (folios, PDF, cierre, corrección e historial) y Formato (cómo se ve la ficha, con permiso propio). Registro, Creación y Backup siguen igual (regla 12). Lo que se ve vive en la dirección.
-// Donde Fichas todavía no está lista (sin formato impreso o plaza sin conectar) no hay ninguna de las cuatro: un aviso dice dónde sí funciona.
+// S18 Fichas técnicas › Fichas (beta) (/fichas-beta). Planes docs/sprints/S18-fichas-beta-plan.md y S18-rediseno-experiencia-plan.md.
+// Gira alrededor de una tarea: preparar y entregar las fichas del mes. Dos pestañas, "Fichas del mes" (cómo va y los cuatro pasos) y "Entregas" (lo hecho). Formato,
+// comparar con el sistema anterior y encender la generación están en Ajustes, sin pestañas: cada quien ve solo los que puede usar.
+// Registro, Creación y Backup siguen igual (regla 12). Lo que se ve vive en la dirección, y los enlaces de antes siguen sirviendo.
+// Donde Fichas todavía no está lista (sin formato impreso o plaza sin conectar) un aviso dice dónde sí funciona.
 import { useCallback, useMemo, useState } from 'react'
 import { Navigate, useSearchParams } from 'react-router-dom'
-import { Box } from '@mui/material'
+import { Alert, Box, Button, Menu, MenuItem, Typography } from '@mui/material'
 import DescriptionOutlinedIcon from '@mui/icons-material/DescriptionOutlined'
 import ErrorOutlineIcon from '@mui/icons-material/ErrorOutline'
 import LockOutlinedIcon from '@mui/icons-material/LockOutlined'
-import { mesesRequest } from '../../api/fichasBeta'
+import SettingsOutlinedIcon from '@mui/icons-material/SettingsOutlined'
+import { leerInterruptorRequest, mesesRequest } from '../../api/fichasBeta'
+import { mensajeDeError } from '../../api/usuariosAdmin'
 import useAvisoAbierto from '../../components/avisos/useAvisoAbierto'
 import { SelectorVista } from '../../components/piezas'
 import useContexto from '../../hooks/useContexto'
 import useDeLaPlaza from '../../hooks/useDeLaPlaza'
 import useMisPermisos from '../../hooks/useMisPermisos'
 import TemaSero from '../../tema/TemaSero'
-import { estiloPagina } from '../../tema/nombres'
+import { colores, estiloPagina, letra } from '../../tema/nombres'
+import { Accion } from '../tableros/gerente/piezas'
 import { EncabezadoPagina, EsqueletoTabla, EstadoPantalla } from '../usuarios/componentes/comunes'
-import { useLectura } from './comun'
+import { cuandoFue, nombreMes, useLectura } from './comun'
 import Comparacion from './Comparacion'
+import Comparar from './Comparar'
 import Entrega from './Entrega'
 import Entregas from './Entregas'
 import Formato from './Formato'
+import Interruptor from './Interruptor'
 import Mes from './Mes'
-import Pruebas from './Pruebas'
 import { dondeFunciona } from './textos'
 
-const Contenido = ({ ctx, plaza, servicio, procesosServicio, puede, esSuperadmin }) => { // eslint-disable-line react/prop-types
+const CERRADO = { cambiar: null, abierta: null, cuenta: null, ver: null, pagina: null, causa: null, completar: null, paso: null }
+
+/* eslint-disable react/prop-types */
+const Contenido = ({ ctx, plaza, servicio, procesosServicio, puede, esSuperadmin }) => {
 	const [busqueda, setBusqueda] = useSearchParams()
 	const [version, setVersion] = useState(0)
+	const [ancla, setAncla] = useState(null)
+	const [interruptor, setInterruptor] = useState(null) // cómo está hoy la generación, para encenderla o apagarla
+	const [aviso, setAviso] = useState(null)
 	const poner = useCallback((cambios, { nuevo = false } = {}) => setBusqueda((previa) => {
 		const p = new URLSearchParams(previa)
 		Object.entries(cambios).forEach(([k, v]) => (v === null || v === undefined || v === '' ? p.delete(k) : p.set(k, String(v))))
@@ -36,33 +47,64 @@ const Contenido = ({ ctx, plaza, servicio, procesosServicio, puede, esSuperadmin
 	}, { replace: !nuevo }), [setBusqueda])
 	const base = `${ctx.idPlaza}|${ctx.idServicio}`
 	const meses = useLectura(`${base}|${version}`, () => mesesRequest(ctx), { base, falla: 'No se pudieron cargar los meses.' })
+	const cambio = useCallback(() => setVersion((v) => v + 1), [])
 	const veFormato = puede('fichas_beta_formato', 'read')
-	const vista = ['pruebas', 'entregas', ...(veFormato ? ['formato'] : [])].includes(busqueda.get('vista')) ? busqueda.get('vista') : 'mes'
-	const id = busqueda.get('abierta')
-	const irA = (v) => poner({ cambiar: null, vista: v === 'mes' ? null : v, abierta: null, cuenta: null, ver: null, pagina: null, causa: null, completar: null }, { nuevo: true })
-	const abrir = (v, cual) => poner({ vista: v, abierta: cual, cuenta: null, ver: null, pagina: null, causa: null, completar: null }, { nuevo: true })
-	const url = { cuenta: busqueda.get('cuenta'), completar: busqueda.get('completar'), ver: busqueda.get('ver'), causa: busqueda.get('causa'), pagina: Math.max(1, Number(busqueda.get('pagina')) || 1) }
-	const vistas = [{ clave: 'mes', texto: 'Mes', ayuda: 'fichas-vista-mes' }, { clave: 'pruebas', texto: 'Pruebas' }, { clave: 'entregas', texto: 'Entregas', ayuda: 'fichas-vista-entregas' }, ...(veFormato ? [{ clave: 'formato', texto: 'Formato', ayuda: 'fichas-vista-formato' }] : [])].map((v) => ({ ...v, onClick: () => irA(v.clave) }))
+	const enciende = esSuperadmin && puede('fichas_beta', 'approve')
+	const generacion = useLectura(enciende && `${base}|${version}|generacion`, () => leerInterruptorRequest(ctx), { base: `${base}|generacion` }) // si ya está encendida, el menú dice Apagar
+	const pedida = busqueda.get('vista')
+	const vista = pedida === 'entregas' || (pedida === 'formato' && veFormato) || (pedida === 'pruebas' && esSuperadmin) ? pedida : 'mes'
+	const id = vista === 'entregas' || vista === 'pruebas' ? busqueda.get('abierta') : null
+	const irA = (v) => poner({ ...CERRADO, vista: v === 'mes' ? null : v }, { nuevo: true })
+	const abrir = (v, cual) => poner({ ...CERRADO, vista: v, abierta: cual }, { nuevo: true })
+	const url = { paso: busqueda.get('paso'), cuenta: busqueda.get('cuenta'), completar: busqueda.get('completar'), ver: busqueda.get('ver'), causa: busqueda.get('causa'), pagina: Math.max(1, Number(busqueda.get('pagina')) || 1) }
+	const abrirInterruptor = async () => {
+		setAviso(null)
+		try { setInterruptor((await leerInterruptorRequest(ctx)).data) } catch (e) { setAviso({ tipo: 'error', texto: mensajeDeError(e, 'No se pudo leer cómo está la generación.') }) }
+	}
 	// Lo abierto por su número no espera ni se tapa: él mismo dice si es de otra plaza.
 	if (!id && !meses.data && !meses.error) return <EsqueletoTabla columnas={5} />
 	if (!id && meses.data?.disponible === false) return <EstadoPantalla icono={DescriptionOutlinedIcon} titulo={`Fichas todavía no está lista para ${servicio} en ${plaza}`} descripcion={dondeFunciona(meses.data.funciona)} />
+
+	const ajustes = [
+		...(veFormato ? [['formato', 'Formato de las fichas', () => irA('formato')]] : []),
+		...(esSuperadmin ? [['pruebas', 'Comparar con el sistema anterior', () => irA('pruebas')]] : []),
+		...(enciende && meses.data?.meses.length ? [['encender', generacion.data?.real.encendida ? 'Apagar la generación' : 'Encender la generación', abrirInterruptor]] : []),
+	]
+	const enPestanas = vista === 'mes' || vista === 'entregas'
 	return (
 		<>
-			<Box sx={{ display: 'flex', mb: 3 }}><SelectorVista vistas={vistas} actual={id ? '' : vista} etiqueta="Vistas de fichas" /></Box>
-			{vista === 'mes' && <Mes ctx={ctx} meses={meses} servicio={servicio} procesosServicio={procesosServicio} mes={busqueda.get('mes')} procesosUrl={busqueda.get('procesos')} url={url} poner={poner} puede={puede} esSuperadmin={esSuperadmin} version={version} onCambio={() => setVersion((v) => v + 1)} onPrueba={(x) => abrir('pruebas', x)} onEntrega={(x) => abrir('entregas', x)} />}
-			{vista === 'pruebas' && (id ? <Comparacion key={id} ctx={ctx} id={id} url={url} poner={poner} puede={puede} /> : <Pruebas ctx={ctx} onAbrir={(x) => abrir('pruebas', x)} onMes={() => irA('mes')} />)}
-			{vista === 'formato' && <Formato ctx={ctx} meses={meses} servicio={servicio} plaza={plaza} procesosServicio={procesosServicio} cambiar={busqueda.get('cambiar') === '1'} poner={poner} puede={puede} onCambio={() => setVersion((v) => v + 1)} />}
+			<Box sx={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', justifyContent: 'space-between', gap: 1, mb: 3 }}>
+				{enPestanas ? <SelectorVista vistas={[{ clave: 'mes', texto: 'Fichas del mes', ayuda: 'fichas-vista-mes' }, { clave: 'entregas', texto: 'Entregas', ayuda: 'fichas-vista-entregas' }].map((v) => ({ ...v, onClick: () => irA(v.clave) }))} actual={vista} etiqueta="Vistas de fichas" />
+					: <Accion onClick={() => irA('mes')}>‹ Volver a Fichas del mes</Accion>}
+				{ajustes.length > 0 && <Button data-ayuda="fichas-ajustes" startIcon={<SettingsOutlinedIcon />} aria-haspopup="menu" aria-expanded={Boolean(ancla)} onClick={(e) => setAncla(e.currentTarget)}>Ajustes</Button>}
+				<Menu anchorEl={ancla} open={Boolean(ancla)} onClose={() => setAncla(null)} MenuListProps={{ 'aria-label': 'Ajustes' }}>
+					{ajustes.map(([k, t, hacer]) => <MenuItem key={k} selected={k === vista} onClick={() => { setAncla(null); hacer() }}>{t}</MenuItem>)}
+				</Menu>
+			</Box>
+			{aviso && <Alert severity={aviso.tipo} role="status" onClose={() => setAviso(null)} sx={{ mb: 2 }}>{aviso.texto}</Alert>}
+			{vista === 'mes' && <Mes ctx={ctx} meses={meses} servicio={servicio} procesosServicio={procesosServicio} mes={busqueda.get('mes')} url={url} poner={poner} puede={puede} version={version} onCambio={cambio} onEncender={enciende ? abrirInterruptor : undefined} onEntrega={(x) => abrir('entregas', x)} />}
+			{vista === 'pruebas' && (id ? <Comparacion key={id} ctx={ctx} id={id} url={url} poner={poner} puede={puede} /> : <Comparar ctx={ctx} meses={meses} servicio={servicio} procesosServicio={procesosServicio} onAbrir={(x) => abrir('pruebas', x)} />)}
+			{vista === 'formato' && <Formato ctx={ctx} meses={meses} servicio={servicio} plaza={plaza} cambiar={busqueda.get('cambiar') === '1'} poner={poner} puede={puede} onCambio={cambio} />}
 			{vista === 'entregas' && (id ? <Entrega key={id} ctx={ctx} id={id} url={url} poner={poner} puede={puede} /> : <Entregas ctx={ctx} onAbrir={(x) => abrir('entregas', x)} />)}
+			{interruptor && (
+				<Interruptor ctx={ctx} real={interruptor.real} meses={meses.data?.meses ?? []} siguiente={interruptor.folio_siguiente} onCerrar={(si) => {
+					setInterruptor(null)
+					if (si) { setAviso({ tipo: 'success', texto: interruptor.real.encendida ? 'La generación quedó apagada.' : 'La generación quedó encendida.' }); cambio() }
+				}}>
+					{interruptor.real.encendida && <Typography sx={{ fontSize: letra.apoyo, color: colores.texto3 }}>La encendió {interruptor.real.quien} el {cuandoFue(interruptor.real.cuando)}, desde {nombreMes(interruptor.real.desde_mes)}.</Typography>}
+				</Interruptor>
+			)}
 		</>
 	)
 }
+/* eslint-enable react/prop-types */
 
 const FichasBeta = () => {
 	const { puede, cargando, error, idRol } = useMisPermisos()
 	const { plaza, servicio } = useContexto()
 	const { listo, nota } = useAvisoAbierto() // desde un aviso o el Inicio: elige su plaza y servicio
 	const ctx = useMemo(() => (plaza && servicio ? { idPlaza: plaza.id_plaza, idServicio: servicio.id_servicio } : null), [plaza, servicio])
-	const deOtra = useDeLaPlaza(listo ? ctx : null) // lo abierto es de otra plaza o servicio: se regresa a Mes
+	const deOtra = useDeLaPlaza(listo ? ctx : null) // lo abierto es de otra plaza o servicio: se regresa al inicio
 	let contenido
 	if (cargando || !listo) contenido = <EsqueletoTabla columnas={5} />
 	else if (error) contenido = <EstadoPantalla icono={ErrorOutlineIcon} titulo="No se pudieron revisar tus permisos" descripcion="Vuelve a cargar la página." />
@@ -74,7 +116,7 @@ const FichasBeta = () => {
 	return (
 		<TemaSero>
 			<Box sx={estiloPagina}>
-				<EncabezadoPagina eyebrow="Fichas técnicas · beta" titulo="Fichas" descripcion={`Las fichas de los pagos válidos${servicio ? ` de ${servicio.nombre_servicio}` : ''}, sin pasar por Excel.`} />
+				<EncabezadoPagina eyebrow="Fichas técnicas · beta" titulo="Fichas" descripcion={`Prepara y entrega las fichas de los pagos válidos${servicio ? ` de ${servicio.nombre_servicio}` : ''}.`} />
 				{contenido}
 			</Box>
 		</TemaSero>

@@ -8,11 +8,11 @@ export { cuandoFue, fecha, guardarArchivo, numero, pesos, plural, tnum, useDesca
 
 const MESES = ['enero', 'febrero', 'marzo', 'abril', 'mayo', 'junio', 'julio', 'agosto', 'septiembre', 'octubre', 'noviembre', 'diciembre']
 export const nombreMes = (m) => `${MESES[Number(m.slice(5, 7)) - 1]} de ${m.slice(0, 4)}`
-export const alInicio = (s) => s.charAt(0).toUpperCase() + s.slice(1)
 // Hora de México de un momento que viene en UTC.
 export const enMexico = (iso) => { const p = Object.fromEntries(new Intl.DateTimeFormat('en-CA', { timeZone: 'America/Mexico_City', year: 'numeric', month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit', hourCycle: 'h23' }).formatToParts(new Date(iso)).map((x) => [x.type, x.value])); return `${p.day}/${p.month}/${p.year} a las ${p.hour}:${p.minute}` }
 export const fichas = (n) => plural(n, 'ficha', 'fichas')
 export const folio4 = (n) => String(n).padStart(4, '0')
+export const folios = (e) => (e.folio_desde === e.folio_hasta ? `Folio ${folio4(e.folio_desde)}` : `Folios ${folio4(e.folio_desde)} a ${folio4(e.folio_hasta)}`)
 export const porciento = (n) => `${Number(n).toLocaleString('es-MX', { maximumFractionDigits: 2 })} %`
 export const FALTA = { fachada: 'foto de fachada', evidencia: 'foto de evidencia', ubicacion: 'ubicación' }
 export const textoFalta = (falta) => (falta?.length ? `Falta ${falta.map((f) => FALTA[f]).join(' y ')}` : 'Lista')
@@ -39,7 +39,8 @@ export const AVISO = { sin_domicilio: 'Sin domicilio: saldrá “0”', sin_posi
 export const enLista = (l) => (l.length < 2 ? l[0] ?? '' : `${l.slice(0, -1).join(', ')} y ${l.at(-1)}`)
 export const nombresDe = (ids, procesos) => ids.map((id) => procesos.find((p) => p.id_proceso === id)?.nombre_proceso ?? `Proceso ${id}`)
 // Lo que se eligió, en una frase: siempre igual en el mes, la prueba, el resumen y la entrega.
-export const conQue = (dias, porcentaje, procesos) => `Con ${enDias(dias)} después de la visita, ${porciento(porcentaje)} y ${procesos.length === 1 ? 'el proceso' : 'los procesos'} ${enLista(procesos)}`
+// Sin porcentaje: quien lo lee no ve lo que se cobra.
+export const conQue = (dias, porcentaje, procesos) => `Con ${enDias(dias)} después de la visita${porcentaje === undefined ? '' : `, ${porciento(porcentaje)}`} y ${procesos.length === 1 ? 'el proceso' : 'los procesos'} ${enLista(procesos)}`
 // Con qué calidad de foto salen las fichas de una entrega o de una prueba. Lo hecho antes de guardarla es la ligera.
 const CALIDAD = { A: 'alta', B: 'ligera', C: 'media' }
 export const textoCalidad = (letra) => `Calidad de las fotos: ${CALIDAD[letra ?? 'B']}.`

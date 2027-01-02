@@ -1,27 +1,24 @@
 // S18: el resumen antes de generar de verdad. Lo que se ve aquí se manda al servidor: si algo cambió mientras tanto, no se genera y se vuelve a pedir.
-import { useMemo, useState } from 'react'
+import { useState } from 'react'
 import PropTypes from 'prop-types'
-import { Alert, Box, Button, Dialog, DialogActions, DialogContent, DialogTitle, FormControlLabel, Radio, RadioGroup, Typography } from '@mui/material'
+import { Alert, Box, Button, Dialog, DialogActions, DialogContent, DialogTitle, Typography } from '@mui/material'
 import { generarRequest } from '../../api/fichasBeta'
 import { mensajeDeError } from '../../api/usuariosAdmin'
 import { enDias } from '../../hooks/useDiasPagos'
 import { colores, letra } from '../../tema/nombres'
-import { cobroDe, enLista, fichas, folio4, nombreMes, numero, pesos, plural, porciento, sumar, tnum } from './comun'
+import { cobroDe, enLista, fichas, folio4, nombreMes, numero, pesos, porciento, sumar, tnum } from './comun'
 
-const DialogoGenerar = ({ ctx, filtros, datos, porcentaje, origen, procesos, onCerrar, onLista }) => {
-	const listas = useMemo(() => datos.cuentas.filter((f) => !f.falta.length), [datos])
-	const faltan = datos.cuentas.length - listas.length
-	const [todas, setTodas] = useState(!listas.length)
+// d = el mes como se leyó; van = las fichas que se van a generar (todas = también a las que les falta algo).
+const DialogoGenerar = ({ ctx, d, van, todas, porcentaje, origen, motivo, procesos, onCerrar, onLista }) => {
 	const [enviando, setEnviando] = useState(false)
 	const [error, setError] = useState(null)
-	const van = todas ? datos.cuentas : listas
 	const suma = sumar(van)
 	const cobro = cobroDe(van, porcentaje)
 	const generar = async () => {
 		setEnviando(true)
 		setError(null)
 		try {
-			const { data } = await generarRequest(ctx, filtros, { porcentaje, porcentaje_origen: origen, incluir_incompletas: todas, esperado: { ...suma, honorarios: cobro.honorarios, iva: cobro.iva, id_formato: datos.formato.id_formato } })
+			const { data } = await generarRequest(ctx, d.mes, { porcentaje, porcentaje_origen: origen, porcentaje_motivo: motivo, incluir_incompletas: todas, esperado: { ...suma, honorarios: cobro.honorarios, iva: cobro.iva, id_formato: d.formato.id_formato, dias: d.dias, procesos: d.procesos } })
 			onLista(data.id_entrega)
 		} catch (e) {
 			setError({ mensaje: mensajeDeError(e, 'No se pudieron generar las fichas.'), cambio: e?.response?.status === 409 })
@@ -29,28 +26,19 @@ const DialogoGenerar = ({ ctx, filtros, datos, porcentaje, origen, procesos, onC
 		}
 	}
 	const filas = [
-		['Días después de la visita', enDias(filtros.dias)], ['Procesos', enLista(procesos)], ['Formato', `Versión ${datos.formato.version}`], ['Fichas', numero(suma.fichas)], ['Folios', `${folio4(datos.folio_siguiente)} a ${folio4(datos.folio_siguiente + suma.fichas - 1)}`], ['Monto pagado', pesos(suma.monto)],
+		['Días después de la visita', enDias(d.dias)], ['Procesos', enLista(procesos)], ['Formato', `Versión ${d.formato.version}`], ['Fichas', numero(suma.fichas)], suma.fichas === 1 ? ['Folio', folio4(d.folio_siguiente)] : ['Folios', `${folio4(d.folio_siguiente)} a ${folio4(d.folio_siguiente + suma.fichas - 1)}`], ['Monto pagado', pesos(suma.monto)],
 		[`Honorarios (${porciento(porcentaje)})`, pesos(cobro.honorarios)], ['IVA', pesos(cobro.iva)], ['Honorarios más IVA', pesos(cobro.total)],
 	]
 	return (
 		<Dialog open onClose={enviando ? undefined : () => onCerrar(Boolean(error?.cambio))} maxWidth="sm" fullWidth aria-labelledby="generar-titulo">
-			<DialogTitle id="generar-titulo">Generar {fichas(suma.fichas)} de {nombreMes(filtros.mes)}</DialogTitle>
+			<DialogTitle id="generar-titulo">Generar {fichas(suma.fichas)} de {nombreMes(d.mes)}</DialogTitle>
 			<DialogContent>
-				{faltan > 0 && listas.length > 0 && (
-					<Box sx={{ mb: 2 }}>
-						<Typography id="generar-cuales" sx={{ color: colores.tinta }}>{faltan === 1 ? 'A 1 ficha le falta algo. ¿Qué hacemos con ella?' : `A ${fichas(faltan)} les falta algo. ¿Qué hacemos con ellas?`}</Typography>
-						<RadioGroup aria-labelledby="generar-cuales" value={todas ? 'todas' : 'listas'} onChange={(e) => setTodas(e.target.value === 'todas')}>
-							<FormControlLabel value="listas" control={<Radio size="small" />} label="Dejarlas fuera por ahora. Se pueden generar después, cuando estén completas." />
-							<FormControlLabel value="todas" control={<Radio size="small" />} label="Generarlas así. Saldrán sin lo que les falta." />
-						</RadioGroup>
-					</Box>
-				)}
-				{!listas.length && <Alert severity="warning" sx={{ mb: 2 }}>A todas les falta algo. Saldrán sin eso.</Alert>}
+				{todas && <Alert severity="warning" sx={{ mb: 2 }}>Van también las fichas a las que les falta algo. Saldrán sin eso.</Alert>}
 				<Box component="dl" sx={{ m: 0, display: 'grid', gridTemplateColumns: 'auto 1fr', columnGap: 3, rowGap: 0.75, ...tnum }}>
 					{filas.map(([a, b]) => <Box key={a} sx={{ display: 'contents' }}><Box component="dt" sx={{ color: colores.texto2 }}>{a}</Box><Box component="dd" sx={{ m: 0, textAlign: 'right', color: colores.tinta, fontWeight: a.startsWith('Honorarios más') ? 500 : 400 }}>{b}</Box></Box>)}
 				</Box>
-				<Typography sx={{ fontSize: letra.apoyo, color: colores.texto2, mt: 2 }}>Se comprueba que las fotos existan y la entrega queda cerrada y oficial, con tu nombre. Los PDF se hacen después, solos. Sus {plural(suma.pagos, 'pago', 'pagos')} no podrán ir en otra entrega. Para corregirla o cancelarla después, otra persona tendrá que aprobarlo.</Typography>
-				{datos.real.almacen === 'carpeta' && <Alert severity="info" sx={{ mt: 2 }}>Este servidor es de pruebas: los PDF se guardan en una carpeta local.</Alert>}
+				<Typography sx={{ fontSize: letra.apoyo, color: colores.texto2, mt: 2 }}>Se comprueba que las fotos existan y la entrega queda cerrada y oficial, con tu nombre. Los PDF se hacen después, solos. {suma.pagos === 1 ? 'Su pago no podrá' : `Sus ${numero(suma.pagos)} pagos no podrán`} ir en otra entrega. Para corregirla o cancelarla después, otra persona tendrá que aprobarlo.</Typography>
+				{d.real.almacen === 'carpeta' && <Alert severity="info" sx={{ mt: 2 }}>Este servidor es de pruebas: los PDF se guardan en una carpeta local.</Alert>}
 				{error && <Alert severity={error.cambio ? 'warning' : 'error'} sx={{ mt: 2 }}>{error.mensaje}</Alert>}
 			</DialogContent>
 			<DialogActions sx={{ px: 3, pb: 2 }}>
@@ -60,6 +48,6 @@ const DialogoGenerar = ({ ctx, filtros, datos, porcentaje, origen, procesos, onC
 		</Dialog>
 	)
 }
-DialogoGenerar.propTypes = { ctx: PropTypes.object.isRequired, filtros: PropTypes.object.isRequired, datos: PropTypes.object.isRequired, porcentaje: PropTypes.number.isRequired, origen: PropTypes.string.isRequired, procesos: PropTypes.array.isRequired, onCerrar: PropTypes.func.isRequired, onLista: PropTypes.func.isRequired }
+DialogoGenerar.propTypes = { ctx: PropTypes.object.isRequired, d: PropTypes.object.isRequired, van: PropTypes.array.isRequired, todas: PropTypes.bool.isRequired, porcentaje: PropTypes.number.isRequired, origen: PropTypes.string.isRequired, motivo: PropTypes.string, procesos: PropTypes.array.isRequired, onCerrar: PropTypes.func.isRequired, onLista: PropTypes.func.isRequired }
 
 export default DialogoGenerar

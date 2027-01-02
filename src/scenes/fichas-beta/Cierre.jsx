@@ -61,7 +61,7 @@ Solicitud.propTypes = { s: PropTypes.object.isRequired, onAprobar: PropTypes.fun
 const punto = (t) => (/[.!?]$/.test(t) ? t : `${t}.`)
 const con = (t) => (t ? `: ${t}` : '.')
 const FRASES = {
-	generada: (e) => `${e.quien} generó las fichas.`,
+	generada: (e) => (e.detalle ? `${e.quien} generó las fichas con un porcentaje distinto al de la última vez: ${e.detalle}` : `${e.quien} generó las fichas.`),
 	cerrada: () => 'Se comprobaron sus datos y sus fotos, y la entrega quedó cerrada y oficial.',
 	pdf_listos: () => 'Terminaron todos sus PDF.',
 	reapertura_pedida: (e) => `${e.quien} pidió reabrirla${con(e.detalle)}`,

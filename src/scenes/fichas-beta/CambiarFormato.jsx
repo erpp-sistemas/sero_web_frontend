@@ -1,13 +1,12 @@
 // S18 Fichas (beta) › Formato › Cambiar el formato. A la izquierda las opciones; a la derecha la ficha real de una cuenta, con la marca VISTA PREVIA.
 // Es el mismo PDF que saldrá, con un mapa de ejemplo. Nada se guarda hasta confirmar.
-import { useEffect, useMemo, useRef, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import PropTypes from 'prop-types'
 import { Alert, Box, Button, Checkbox, Dialog, DialogActions, DialogContent, DialogTitle, FormControlLabel, MenuItem, Radio, RadioGroup, Skeleton, TextField, Typography } from '@mui/material'
 import { cuentasFormatoRequest, guardarFormatoRequest, vistaPreviaRequest } from '../../api/fichasBeta'
 import { mensajeDeError } from '../../api/usuariosAdmin'
 import { Tarjeta } from '../../components/piezas'
 import useAlCambiarPlaza from '../../hooks/useAlCambiarPlaza'
-import useDiasPagos from '../../hooks/useDiasPagos'
 import { colores, esquinas, letra } from '../../tema/nombres'
 import { Accion } from '../tableros/gerente/piezas'
 import { Campo } from '../usuarios/componentes/comunes'
@@ -38,8 +37,8 @@ const Texto = ({ id, etiqueta, valor, max = 80, onCambio, sx }) => <Campo id={id
 Texto.propTypes = { id: PropTypes.string.isRequired, etiqueta: PropTypes.string.isRequired, valor: PropTypes.string.isRequired, max: PropTypes.number, onCambio: PropTypes.func.isRequired, sx: PropTypes.object }
 
 // La ficha de una cuenta real con esas opciones. Se pide sola al abrir o cambiar de cuenta; después, con el botón: cada una tarda un par de segundos.
-const Vista = ({ ctx, meses, filtros, onMes, opciones }) => {
-	const cuentas = useLectura(filtros.dias ? `${ctx.idPlaza}|${ctx.idServicio}|${filtros.mes}|${filtros.dias}` : null, () => cuentasFormatoRequest(ctx, filtros), { base: 'vista', falla: 'No se pudieron leer las cuentas de ese mes.' })
+const Vista = ({ ctx, meses, mes, onMes, opciones }) => {
+	const cuentas = useLectura(`${ctx.idPlaza}|${ctx.idServicio}|${mes}`, () => cuentasFormatoRequest(ctx, mes), { base: 'vista', falla: 'No se pudieron leer las cuentas de ese mes.' })
 	const lista = (cuentas.actual && cuentas.data?.cuentas) || []
 	const [elegida, setElegida] = useState(null)
 	const cuenta = lista.some((c) => c.cuenta === elegida) ? elegida : lista[0]?.cuenta ?? null
@@ -50,7 +49,7 @@ const Vista = ({ ctx, meses, filtros, onMes, opciones }) => {
 		const mio = ++turno.current
 		setV((x) => ({ ...x, cargando: true, error: '' }))
 		try {
-			const { data } = await vistaPreviaRequest(ctx, filtros, cuenta, opciones)
+			const { data } = await vistaPreviaRequest(ctx, mes, cuenta, opciones)
 			if (mio !== turno.current) return
 			const bytes = Uint8Array.from(atob(data.pdf), (c) => c.charCodeAt(0))
 			setV({ direccion: URL.createObjectURL(new Blob([bytes], { type: 'application/pdf' })), hojas: data.hojas, clave })
@@ -58,13 +57,13 @@ const Vista = ({ ctx, meses, filtros, onMes, opciones }) => {
 			if (mio === turno.current) setV({ error: mensajeDeError(e, 'No se pudo hacer la vista previa.') })
 		}
 	}
-	useEffect(() => { if (cuenta) pedir(); else { turno.current++; setV({}) } }, [cuenta, filtros.mes]) // eslint-disable-line react-hooks/exhaustive-deps
+	useEffect(() => { if (cuenta) pedir(); else { turno.current++; setV({}) } }, [cuenta, mes]) // eslint-disable-line react-hooks/exhaustive-deps
 	useEffect(() => () => { if (v.direccion) URL.revokeObjectURL(v.direccion) }, [v.direccion])
 	const vieja = v.direccion && v.clave !== clave
 	return (
 		<Tarjeta id="formato-vista" titulo="Vista previa" descripcion="Así se verá la ficha de esta cuenta. El mapa es de ejemplo.">
 			<Box sx={{ display: 'flex', flexWrap: 'wrap', gap: 1.5, mb: 1.5 }}>
-				<TextField select size="small" label="Mes de ejemplo" value={filtros.mes} onChange={(e) => onMes(e.target.value)} sx={{ minWidth: 190 }}>{meses.map((m) => <MenuItem key={m.mes} value={m.mes}>{nombreMes(m.mes)}</MenuItem>)}</TextField>
+				<TextField select size="small" label="Mes de ejemplo" value={mes} onChange={(e) => onMes(e.target.value)} sx={{ minWidth: 190 }}>{meses.map((m) => <MenuItem key={m.mes} value={m.mes}>{nombreMes(m.mes)}</MenuItem>)}</TextField>
 				{lista.length > 0 && <TextField select size="small" label="Cuenta de ejemplo" value={cuenta} onChange={(e) => setElegida(e.target.value)} sx={{ minWidth: 240 }}>{lista.map((c) => <MenuItem key={c.cuenta} value={c.cuenta}>{`${c.cuenta}, ${plural(c.pagos, 'pago', 'pagos')}`}</MenuItem>)}</TextField>}
 				{cuenta && <Button variant="outlined" disabled={v.cargando || !vieja} onClick={pedir}>{v.cargando ? 'Haciéndola…' : 'Ver con mis cambios'}</Button>}
 			</Box>
@@ -78,11 +77,9 @@ const Vista = ({ ctx, meses, filtros, onMes, opciones }) => {
 		</Tarjeta>
 	)
 }
-Vista.propTypes = { ctx: PropTypes.object.isRequired, meses: PropTypes.array.isRequired, filtros: PropTypes.object.isRequired, onMes: PropTypes.func.isRequired, opciones: PropTypes.object.isRequired }
+Vista.propTypes = { ctx: PropTypes.object.isRequired, meses: PropTypes.array.isRequired, mes: PropTypes.string.isRequired, onMes: PropTypes.func.isRequired, opciones: PropTypes.object.isRequired }
 
-const CambiarFormato = ({ ctx, d, meses, plaza, servicio, procesosServicio, onVolver, onListo }) => {
-	const { dias } = useDiasPagos(ctx)
-	const procesos = useMemo(() => procesosServicio.map((p) => p.id_proceso), [procesosServicio])
+const CambiarFormato = ({ ctx, d, meses, plaza, servicio, onVolver, onListo }) => {
 	const [op, setOp] = useState(d.base)
 	const [guardadas, setGuardadas] = useState(d.base.firmas) // lo escrito en las firmas no se pierde al probar sin ellas
 	const poner = (cambio) => setOp((x) => ({ ...x, ...cambio }))
@@ -165,7 +162,7 @@ const CambiarFormato = ({ ctx, d, meses, plaza, servicio, procesosServicio, onVo
 					</Box>
 				</Tarjeta>
 				<Box sx={{ minWidth: 0, position: { md: 'sticky' }, top: { md: 16 } }}>
-					{ejemplo ? <Vista ctx={ctx} meses={meses} filtros={{ mes: ejemplo, dias, procesos }} onMes={setEjemplo} opciones={op} /> : <Tarjeta titulo="Vista previa"><Typography sx={{ color: colores.texto2 }}>Saldrá cuando haya pagos cargados.</Typography></Tarjeta>}
+					{ejemplo ? <Vista ctx={ctx} meses={meses} mes={ejemplo} onMes={setEjemplo} opciones={op} /> : <Tarjeta titulo="Vista previa"><Typography sx={{ color: colores.texto2 }}>Saldrá cuando haya pagos cargados.</Typography></Tarjeta>}
 				</Box>
 			</Box>
 			{confirmar && (
@@ -182,7 +179,7 @@ const CambiarFormato = ({ ctx, d, meses, plaza, servicio, procesosServicio, onVo
 	)
 }
 CambiarFormato.propTypes = {
-	ctx: PropTypes.object.isRequired, d: PropTypes.object.isRequired, meses: PropTypes.array.isRequired, plaza: PropTypes.string.isRequired, servicio: PropTypes.string.isRequired, procesosServicio: PropTypes.array.isRequired,
+	ctx: PropTypes.object.isRequired, d: PropTypes.object.isRequired, meses: PropTypes.array.isRequired, plaza: PropTypes.string.isRequired, servicio: PropTypes.string.isRequired,
 	onVolver: PropTypes.func.isRequired, onListo: PropTypes.func.isRequired,
 }
 

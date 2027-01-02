@@ -2,13 +2,12 @@
 import PropTypes from 'prop-types'
 import { Alert, Button, ButtonBase, Table, TableBody, TableCell, TableContainer, TableHead, TableRow, Typography } from '@mui/material'
 import FactCheckOutlinedIcon from '@mui/icons-material/FactCheckOutlined'
-import { pruebasRequest } from '../../api/fichasBeta'
 import { Tarjeta } from '../../components/piezas'
 import { compacta, filaSolida, fijaIzquierda, fijaIzquierdaEncabezado, tablaEnTarjeta } from '../../components/piezas/estilos'
 import { enDias } from '../../hooks/useDiasPagos'
 import { colores, letra } from '../../tema/nombres'
 import { ChipEstado, EsqueletoTabla, EstadoPantalla } from '../usuarios/componentes/comunes'
-import { ESTADO_PRUEBA, enLista, enMexico, fichas, nombreMes, porciento, tnum, useLectura } from './comun'
+import { ESTADO_PRUEBA, enLista, enMexico, fichas, nombreMes, porciento, tnum } from './comun'
 
 const resultado = (r) => {
 	if (!r.hay_entrega) return `${fichas(r.nuevo.fichas)}. No había con qué comparar`
@@ -16,12 +15,12 @@ const resultado = (r) => {
 	return partes.length ? `${r.iguales} iguales, ${partes.join(', ')}` : `Las ${r.iguales} iguales`
 }
 
-const Pruebas = ({ ctx, onAbrir, onMes }) => {
-	const { data, error, recargar } = useLectura('pruebas', pruebasRequest, { falla: 'No se pudieron cargar las pruebas.' })
+const Pruebas = ({ ctx, lectura, onAbrir }) => {
+	const { data, error, recargar } = lectura
 	if (error) return <Alert severity="error" action={<Button color="inherit" size="small" onClick={recargar}>Reintentar</Button>}>{error.mensaje}</Alert>
 	if (!data) return <EsqueletoTabla columnas={5} filas={4} />
-	const lista = data.pruebas.filter((p) => p.parametros.place_id === ctx.idPlaza && p.parametros.service_id === ctx.idServicio)
-	if (!lista.length) return <EstadoPantalla icono={FactCheckOutlinedIcon} titulo="No tienes pruebas" descripcion="Elige un mes y haz una prueba. Aquí queda 24 horas; luego se borra sola." accion={<Button variant="contained" onClick={onMes}>Ir al mes</Button>} />
+	const lista = data.pruebas.filter((p) => p.modo === 'comparar' && p.parametros.place_id === ctx.idPlaza && p.parametros.service_id === ctx.idServicio)
+	if (!lista.length) return <EstadoPantalla icono={FactCheckOutlinedIcon} titulo="No tienes pruebas" descripcion="Cada comparación que hagas queda aquí 24 horas. Después se borra sola." />
 	return (
 		<Tarjeta id="fichas-pruebas" titulo="Tus pruebas" descripcion="Solo las ves tú. Se borran solas a las 24 horas.">
 			<TableContainer sx={tablaEnTarjeta}>
@@ -43,6 +42,6 @@ const Pruebas = ({ ctx, onAbrir, onMes }) => {
 		</Tarjeta>
 	)
 }
-Pruebas.propTypes = { ctx: PropTypes.object.isRequired, onAbrir: PropTypes.func.isRequired, onMes: PropTypes.func.isRequired }
+Pruebas.propTypes = { ctx: PropTypes.object.isRequired, lectura: PropTypes.object.isRequired, onAbrir: PropTypes.func.isRequired }
 
 export default Pruebas

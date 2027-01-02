@@ -1,4 +1,5 @@
-// S18 Fichas (beta): /fichas-beta/*. Probar no guarda nada en la base; generar de verdad está apagado hasta que un Superadmin lo enciende.
+// S18 Fichas (beta): /fichas-beta/*. Los días y los procesos son de cada mes, iguales para todos: los sabe el servidor. Generar está apagado hasta que un
+// Superadmin lo enciende.
 import axios from './axios'
 
 const LARGO = 180000
@@ -9,20 +10,30 @@ const DE_UN_ZIP = 30 * 60000 // una parte puede pesar 280 MB: con internet lento
 const archivo = (params) => ({ params, responseType: 'blob', timeout: LARGO })
 
 export const mesesRequest = (ctx) => axios.get('/fichas-beta/meses', { params: de(ctx) })
-export const mesRequest = (ctx, filtros) => axios.get('/fichas-beta/mes', { params: delMes(ctx, filtros), timeout: LARGO })
+export const mesRequest = (ctx, mes) => axios.get('/fichas-beta/mes', { params: de(ctx, { mes }), timeout: LARGO })
+export const eleccionRequest = (ctx, mes) => axios.get('/fichas-beta/mes/eleccion', { params: de(ctx, { mes }) })
+// Qué fichas habría con otros días o procesos (no guarda nada), y cambiarlos para todos.
+export const conOtrosRequest = (ctx, filtros) => axios.get('/fichas-beta/mes/con-otros', { params: delMes(ctx, filtros), timeout: LARGO })
+export const cambiarEleccionRequest = (ctx, filtros) => axios.put('/fichas-beta/mes/eleccion', delMes(ctx, filtros))
+export const sinDomicilioRequest = (ctx, mes) => axios.get('/fichas-beta/mes/sin-domicilio', archivo(de(ctx, { mes })))
+export const avisarListasRequest = (ctx, mes) => axios.post('/fichas-beta/mes/avisar', de(ctx, { mes }))
+export const leerInterruptorRequest = (ctx) => axios.get('/fichas-beta/interruptor', { params: de(ctx) })
 export const interruptorRequest = (ctx, cuerpo) => axios.put('/fichas-beta/interruptor', de(ctx, cuerpo))
 
 // La hoja para revisar la impresora, sin ninguna entrega: con la calidad que tendría la siguiente de ese mes.
 export const pruebaImpresionAntesRequest = (ctx, mes) => axios.get('/fichas-beta/prueba-impresion', archivo(de(ctx, { mes })))
 // Cómo se ve la ficha. Una versión no se edita: se guarda otra. La vista previa no guarda nada.
 export const formatoRequest = (ctx) => axios.get('/fichas-beta/formato', { params: de(ctx) })
-export const cuentasFormatoRequest = (ctx, filtros) => axios.get('/fichas-beta/formato/cuentas', { params: delMes(ctx, filtros), timeout: LARGO })
-export const vistaPreviaRequest = (ctx, filtros, cuenta, opciones) => axios.post('/fichas-beta/formato/vista-previa', { ...delMes(ctx, filtros), cuenta, opciones }, { timeout: LARGO })
+export const cuentasFormatoRequest = (ctx, mes) => axios.get('/fichas-beta/formato/cuentas', { params: de(ctx, { mes }), timeout: LARGO })
+export const vistaPreviaRequest = (ctx, mes, cuenta, opciones) => axios.post('/fichas-beta/formato/vista-previa', de(ctx, { mes, cuenta, opciones }), { timeout: LARGO })
 export const guardarFormatoRequest = (ctx, cuerpo) => axios.post('/fichas-beta/formato', de(ctx, cuerpo))
 export const anularFormatoRequest = (ctx, id, motivo) => axios.post(`/fichas-beta/formato/${id}/anular`, de(ctx, { motivo }))
 
+// Cómo van a quedar las fichas del mes: todas en PDF, con la marca PRUEBA.
+export const prepararRequest = (ctx, mes) => axios.post('/fichas-beta/pruebas/preparar', de(ctx, { mes }), { timeout: LARGO })
+// Comparar con el sistema anterior (solo Superadmin): aquí sí se eligen los días.
 export const probarRequest = (ctx, filtros, cuerpo) => axios.post('/fichas-beta/pruebas', { ...delMes(ctx, filtros), ...cuerpo }, { timeout: LARGO })
-export const pruebasRequest = () => axios.get('/fichas-beta/pruebas')
+export const pruebasRequest = (ctx) => axios.get('/fichas-beta/pruebas', { params: ctx ? de(ctx) : undefined })
 export const pruebaRequest = (id) => axios.get(`/fichas-beta/pruebas/${id}`)
 export const avancePruebaRequest = (id) => axios.get(`/fichas-beta/pruebas/${id}/avance`)
 export const detenerPruebaRequest = (id) => axios.post(`/fichas-beta/pruebas/${id}/detener`)
@@ -31,7 +42,7 @@ export const pdfPruebaRequest = (id, cuenta) => axios.get(`/fichas-beta/pruebas/
 export const zipPruebaRequest = (id, parte) => axios.get(`/fichas-beta/pruebas/${id}/zip`, { ...archivo({ parte }), timeout: DE_UN_ZIP })
 export const excelPruebaRequest = (id) => axios.get(`/fichas-beta/pruebas/${id}/excel`, archivo())
 
-export const generarRequest = (ctx, filtros, cuerpo) => axios.post('/fichas-beta/entregas', { ...delMes(ctx, filtros), ...cuerpo }, { timeout: LARGO })
+export const generarRequest = (ctx, mes, cuerpo) => axios.post('/fichas-beta/entregas', de(ctx, { mes, ...cuerpo }), { timeout: LARGO })
 export const entregasRequest = (ctx) => axios.get('/fichas-beta/entregas', { params: de(ctx) })
 export const entregaRequest = (id) => axios.get(`/fichas-beta/entregas/${id}`)
 export const avanceEntregaRequest = (id) => axios.get(`/fichas-beta/entregas/${id}/avance`)

@@ -10,13 +10,13 @@ const [listas, incompletas] = [cuentas.filter((x) => !x.falta.length), cuentas.f
 
 const mes = {
 	mes: '2026-12', dias: 90, procesos: [1], real: { encendida: true, desde_mes: '2026-12', quien: 'Persona de ejemplo', cuando: hora('09:10', '2027-01-11'), comentario: null, puede: true, motivo: null, almacen: 's3' },
-	procesos_nombres: ['Carta invitación'], porcentaje: { propuesto: 20, origen: 'ultimo', texto: 'El último que se usó aquí, en noviembre de 2026.', actual: 20 }, folio_siguiente: 121, pagos_cargados: { total: 40, ultimo: '2026-12-31' }, mes_sin_terminar: false,
-	conteos: { listas: conteo(listas), incompletas: conteo(incompletas), ya_entregadas: { fichas: 0, pagos: 0, monto: 0 }, sin_revisar: 3, sin_revisar_incompletas: 2 }, cuentas, anteriores: [], entregas: [], formato: { id_formato: 2, version: 2, calidad: 'C' },
+	entregado_antes: false, eleccion: { dias: 90, procesos: [1], id: 1, quien: 'Persona de ejemplo', id_usuario: 9001, cuando: hora('09:20', '2027-01-11'), puede: true }, porcentaje: { propuesto: 20, origen: 'ultimo' }, folio_siguiente: 121, pagos_cargados: { total: 40, ultimo: '2026-12-31' }, mes_sin_terminar: false,
+	conteos: { listas: conteo(listas), incompletas: conteo(incompletas), ya_entregadas: { fichas: 0, pagos: 0, monto: 0 }, sin_revisar: 3, sin_revisar_incompletas: 2 }, cuentas, entregas: [], formato: { id_formato: 2, version: 2, calidad: 'C' },
 }
 const FOTO = (h) => `https://ejemplo/2026-10-14T${h}:00.000Z`
 const igual = (n, total) => ({ cuenta: `9900${10 + n}`, folio: `EJ/PRED/9900${10 + n}/00${10 + n}`, id_paquete: 1, estado: 'igual', total_entregada: total, total_nueva: total, falta: [], diferencias: [] })
 const prueba = {
-	id: 'ejemplo', id_usuario: 9001, creada_en: '2027-01-13T15:40:00.000Z', estado: 'lista', parametros: { place_id: 99, service_id: 1, mes: '2026-10', procesos: [1], procesos_nombres: ['Carta invitación'], dias: 90, porcentaje: 20, calidad: 'C' },
+	id: 'ejemplo', modo: 'comparar', id_usuario: 9001, creada_en: '2027-01-13T15:40:00.000Z', estado: 'lista', parametros: { place_id: 99, service_id: 1, mes: '2026-10', procesos: [1], procesos_nombres: ['Carta invitación'], dias: 90, porcentaje: 20, calidad: 'C' },
 	resumen: {
 		iguales: 46, distintas: 1, solo_entregada: 1, solo_nueva: 0, entregado: { fichas: 48, pagos: 49, monto: 164310.5, porcentaje: 20, honorarios: 32862.1, iva: 5257.94, por_cobrar: 38120.04 }, nuevo: { fichas: 47, pagos: 48, monto: 161890.5, porcentaje: 20, honorarios: 32378.1, iva: 5180.5, por_cobrar: 37558.6 },
 		causas: [{ clave: 'fuera_de_rango', texto: 'La visita quedó más lejos del pago que los días elegidos', fichas: 1 }, { clave: 'foto_posterior', texto: 'Después de la entrega se subió otra foto', fichas: 1 }], dias_para_todas: 97, hay_entrega: true, incompletas: 0,
@@ -29,6 +29,9 @@ const prueba = {
 	],
 	paquetes: [], pdf: null,
 }
+// Las fichas del mes preparadas para verlas.
+const PDF = { total: 8, listos: 8, fallas: [], sin_mapa: 0 }
+const preparadas = { id: 'preparadas', modo: 'revisar', id_usuario: 9001, creada_en: '2027-01-13T15:40:00.000Z', vence_en: '2027-01-14T15:40:00.000Z', estado: 'lista', parametros: { place_id: 99, service_id: 1, mes: '2026-12', procesos: [1], procesos_nombres: ['Carta invitación'], dias: 90, porcentaje: null, calidad: 'C' }, resumen: { fichas: 8 }, pdf: PDF }
 const P = ['Persona de ejemplo', 'Otra persona']
 const E = {
 	id_entrega: 1, id_paquete: 1, id_plaza: 99, id_servicio: 1, mes: '2026-11', dias: 90, procesos: '1', procesos_nombres: ['Carta invitación'], porcentaje: 20, porcentaje_origen: 'escrito', calidad_foto: 'C', formato: 2, incluye_incompletas: false, fichas: 6, pagos: 6, monto: 20275.5, honorarios: 4055.1, iva: 648.82, folio_desde: 115, folio_hasta: 120,
@@ -51,10 +54,14 @@ const version = (v, desde_mes, motivo, mas) => ({ id_formato: v, version: v, des
 const formato = { actual: 2, ultima: 2, siguiente: 3, calidad_servidor: 'C', ejemplo_folio: 'EJ/PRED/CUENTA/0001', base: BASE, meses: ['2026-11', '2026-12', '2027-01', '2027-02', '2027-03'], versiones: [version(2, '2026-11', 'Cada pago lleva su propio periodo.', { opciones: BASE, fichas: 6 }), version(1, null, 'La ficha de siempre.')] }
 
 export const respuestas = {
-	...comunes(['fichas_beta.read', 'fichas_beta.create', 'fichas_beta.update', 'fichas_beta.export', 'fichas_beta.approve', 'fichas_beta_cierre.create', 'fichas_beta_cierre.approve', 'fichas_beta_formato.read', 'fichas_beta_formato.create', 'pagos_validos_beta.read']),
+	...comunes(['fichas_beta.read', 'fichas_beta.create', 'fichas_beta.update', 'fichas_beta.export', 'fichas_beta.approve', 'fichas_beta_cierre.create', 'fichas_beta_cierre.approve', 'fichas_beta_formato.read', 'fichas_beta_formato.create', 'pagos_validos_beta.read', 'operacion_fotos.create', 'operacion_ubicacion.create', 'predio_posicion.update']),
 	'GET /pagos-dias': { dias: 90, recordado: true, opciones: [60, 90, 120], minimo: 1, maximo: 730 },
 	'GET /fichas-beta/meses': { meses: [{ mes: '2026-12', pagos: 40, entregado_en: null }, { mes: '2026-11', pagos: 38, entregado_en: 'aqui' }] },
 	'GET /fichas-beta/mes': mes,
+	'GET /fichas-beta/interruptor': { real: mes.real, folio_siguiente: 121 },
+	'GET /fichas-beta/mes/eleccion': mes.eleccion,
+	'GET /fichas-beta/pruebas': { pruebas: [preparadas], porcentaje: mes.porcentaje },
+	'GET /fichas-beta/pruebas/preparadas/avance': { estado: 'lista', pdf: PDF, partes: [{ parte: 1, desde: 0, cuantas: 8, bytes: 408000 }], cuentas: cuentas.map((x) => x.cuenta) },
 	'GET /fichas-beta/formato': formato,
 	'GET /fichas-beta/formato/cuentas': { cuentas: [{ cuenta: '990011', pagos: 2 }, { cuenta: '990012', pagos: 1 }] },
 	'POST /fichas-beta/formato/vista-previa': { hojas: 1, pdf: '' },
@@ -70,27 +77,32 @@ const MES = '/fichas-beta?mes=2026-12'
 const conPorcentaje = { escribir: { css: '#porcentaje' }, texto: '20' }
 export const tomas = [
 	{
-		nombre: 'fichas-mes', ruta: MES, ancho: 1140, listo: { marca: 'fichas-porcentaje' }, antes: [conPorcentaje],
-		recorte: [{ marca: 'fichas-porcentaje' }, { marca: 'fichas-hacer' }], arriba: true, alto: 900,
-		marcas: [{ n: 2, en: { css: '#porcentaje' } }, { n: 3, en: { boton: 'Generar fichas…' } }],
+		nombre: 'fichas-revisar', ruta: `${MES}&paso=revisar`, ancho: 1140, listo: { boton: 'Ver la ficha' },
+		recorte: [{ marca: 'fichas-revisar' }], arriba: true, alto: 620,
+		marcas: [{ n: 2, en: { marca: 'fichas-preparar' } }, { n: 3, en: { boton: 'Ver la ficha' } }],
 	},
 	{
-		nombre: 'fichas-resumen', ruta: MES, ancho: 1140, listo: { marca: 'fichas-porcentaje' }, antes: [conPorcentaje, { clic: { boton: 'Generar fichas…' } }, { esperar: { boton: 'Generar 6 fichas' } }],
+		nombre: 'fichas-mes', ruta: `${MES}&paso=generar`, ancho: 1140, listo: { marca: 'fichas-porcentaje' }, antes: [conPorcentaje],
+		recorte: [{ marca: 'fichas-generar' }], arriba: true, alto: 900,
+		marcas: [{ n: 2, en: { css: '#porcentaje' } }, { n: 3, en: { css: '[aria-labelledby="generar-cuales"]' } }, { n: 4, en: { boton: 'Generar 6 fichas' } }],
+	},
+	{
+		nombre: 'fichas-resumen', ruta: `${MES}&paso=generar`, ancho: 1140, listo: { marca: 'fichas-porcentaje' }, antes: [conPorcentaje, { clic: { boton: 'Generar 6 fichas' } }, { esperar: { css: '[aria-labelledby="generar-titulo"] dl' } }],
 		recorte: [{ css: '[aria-labelledby="generar-titulo"]' }], alto: 900,
-		marcas: [{ n: 4, en: { css: '[aria-labelledby="generar-cuales"]' } }, { n: 5, en: { css: '[aria-labelledby="generar-titulo"] dl' } }],
+		marcas: [{ n: 5, en: { css: '[aria-labelledby="generar-titulo"] dl' } }],
 	},
 	{
 		nombre: 'fichas-comparacion', ruta: '/fichas-beta?vista=pruebas&abierta=ejemplo', ancho: 1140, listo: { marca: 'fichas-resultado' },
 		recorte: [{ marca: 'fichas-resultado' }], arriba: true, alto: 900,
-		marcas: [{ n: 5, en: { texto: 'Por qué cambian' } }],
+		marcas: [{ n: 4, en: { texto: 'Por qué cambian' } }],
 	},
 	{
 		nombre: 'fichas-diferencia', ruta: '/fichas-beta?vista=pruebas&abierta=ejemplo&cuenta=990012', ancho: 1140, listo: { css: '#panel-titulo' },
-		recorte: [{ css: '.MuiDrawer-paper' }], alto: 460, marcas: [{ n: 6, en: { texto: 'Foto de fachada' } }],
+		recorte: [{ css: '.MuiDrawer-paper' }], alto: 460, marcas: [{ n: 5, en: { texto: 'Foto de fachada' } }],
 	},
 	{
-		nombre: 'fichas-faltan', ruta: `${MES}&ver=incompletas`, ancho: 1140, listo: { marca: 'fichas-cifras' },
-		recorte: [{ marca: 'fichas-cifras' }], arriba: true, alto: 900, marcas: [{ n: 1, en: { boton: 'Completarlas aquí ›' } }],
+		nombre: 'fichas-faltan', ruta: `${MES}&paso=completar`, ancho: 1140, listo: { marca: 'fichas-faltan' },
+		recorte: [{ marca: 'fichas-faltan' }], arriba: true, alto: 900, marcas: [{ n: 2, en: { boton: 'Agregar fachada' } }, { n: 5, en: { boton: 'Completar la primera' } }],
 	},
 	{
 		nombre: 'fichas-entrega', ruta: '/fichas-beta?vista=entregas&abierta=1', ancho: 1140, listo: { marca: 'fichas-descargar' },
@@ -118,7 +130,7 @@ export const tomas = [
 		recorte: [{ css: '.MuiDrawer-paper' }], alto: 720, marcas: [{ n: 2, en: { boton: 'Corregir fotos o ubicación' } }, { n: 4, en: { texto: 'Versiones' } }],
 	},
 	{
-		nombre: 'fichas-impresora', ruta: MES, ancho: 1140, listo: { marca: 'fichas-impresora' },
+		nombre: 'fichas-impresora', ruta: `${MES}&paso=entregar`, ancho: 1140, listo: { marca: 'fichas-impresora' },
 		recorte: [{ marca: 'fichas-impresora' }], alto: 400, marcas: [{ n: 2, en: { boton: 'Descargar la prueba de impresión (PDF)' } }],
 	},
 	{

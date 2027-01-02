@@ -102,8 +102,11 @@ test('Fichas: completar y corregir, solo a quien puede guardar algo en la revisi
 	const tareas = (...p) => indiceDe(fichas, CONTENIDOS, (x) => ['fichas_beta.read', ...p].includes(x)).map((t) => t.tarea)
 	const puntos = (...p) => puntosDe(CONTENIDOS.fichas.paraQue, (x) => p.includes(x)).length
 	const ver = 'pagos_validos_beta.read'
-	assert.deepEqual(tareas(), ['probar', 'historial'], 'con solo ver')
-	assert.deepEqual(tareas(ver), ['probar', 'historial'], 'ver la revisión no es completar')
+	assert.deepEqual(tareas(), ['revisar', 'historial'], 'con solo ver')
+	assert.deepEqual(tareas(ver), ['revisar', 'historial'], 'ver la revisión no es completar ni marcar fotos')
+	assert.ok(tareas(ver, 'pagos_validos_beta.update').includes('revisar-fotos'))
+	assert.ok(!tareas('pagos_validos_beta.update').includes('revisar-fotos'), 'sin poder abrir la revisión')
+	assert.ok(!tareas(ver, 'fichas_beta.create', 'fichas_beta.approve').includes('comparar') && tareas('rol.superadmin').includes('comparar'), 'comparar es solo de Superadmin')
 	assert.equal(puntos(ver), 1)
 	for (const p of ['operacion_fotos.create', 'pagos_validos_fachada.create', 'operacion_ubicacion.create', 'predio_posicion.update']) {
 		assert.ok(tareas(ver, p).includes('completar'), p)
@@ -113,9 +116,7 @@ test('Fichas: completar y corregir, solo a quien puede guardar algo en la revisi
 	assert.ok(!tareas(ver, 'operacion_fotos.update').includes('completar'), 'cambiar el orden de las fotos no completa nada')
 	assert.ok(!tareas(ver, 'fichas_beta.update').includes('corregir'))
 	assert.ok(tareas(ver, 'fichas_beta.update', 'operacion_fotos.create').includes('corregir'))
-	const cifras = (...p) => pasosDe(CONTENIDOS.fichas.recorrido, (x) => p.includes(x), () => true).find((x) => x.marca === 'fichas-cifras').texto
-	assert.doesNotMatch(cifras(ver), /se completa/)
-	assert.match(cifras(ver, 'predio_posicion.update'), /se completa/)
+	assert.equal(pasosDe(CONTENIDOS.fichas.recorrido, () => false, () => true).length, 5, 'el recorrido es igual para todos')
 })
 
 test('las novedades salen del 4 al 17 de enero de 2027', () => {

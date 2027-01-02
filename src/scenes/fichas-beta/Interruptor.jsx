@@ -10,7 +10,7 @@ import { nombreMes } from './comun'
 
 const sumarMes = (m) => { const [a, n] = m.split('-').map(Number); return new Date(Date.UTC(a, n, 1)).toISOString().slice(0, 7) }
 
-const Interruptor = ({ ctx, real, meses, siguiente, onCerrar }) => {
+const Interruptor = ({ ctx, real, meses, siguiente, onCerrar, children }) => {
 	const encender = !real.encendida
 	// Los que aún no se entregan con el sistema anterior, y el que sigue al último cargado.
 	const opciones = [sumarMes(meses[0].mes), ...meses.filter((m) => m.entregado_en !== 'actual').map((m) => m.mes)]
@@ -34,9 +34,10 @@ const Interruptor = ({ ctx, real, meses, siguiente, onCerrar }) => {
 	}
 	return (
 		<Dialog open onClose={enviando ? undefined : () => onCerrar(false)} maxWidth="sm" fullWidth aria-labelledby="interruptor-titulo">
-			<DialogTitle id="interruptor-titulo">{encender ? 'Encender la generación real' : 'Apagar la generación real'}</DialogTitle>
+			<DialogTitle id="interruptor-titulo">{encender ? 'Encender la generación' : 'Apagar la generación'}</DialogTitle>
 			<DialogContent sx={{ display: 'grid', gap: 2 }}>
-				<Typography sx={{ color: colores.texto2 }}>{encender ? 'A partir del mes que elijas, las fichas se podrán generar aquí con folio. Los meses que ya se entregaron con el sistema anterior solo se pueden probar.' : 'Ya no se podrán generar fichas aquí. Las que ya se entregaron se quedan igual y se pueden descargar.'}</Typography>
+				<Typography sx={{ color: colores.texto2 }}>{encender ? 'A partir del mes que elijas, las fichas se podrán generar aquí con folio. Los meses que ya se entregaron con el sistema anterior solo se pueden comparar.' : 'Ya no se podrán generar fichas aquí. Las que ya se entregaron se quedan igual y se pueden descargar.'}</Typography>
+				{children}
 				{encender && (
 					<>
 						<Campo id="desde-mes" etiqueta="Desde qué mes de pagos">
@@ -58,6 +59,6 @@ const Interruptor = ({ ctx, real, meses, siguiente, onCerrar }) => {
 		</Dialog>
 	)
 }
-Interruptor.propTypes = { ctx: PropTypes.object.isRequired, real: PropTypes.object.isRequired, meses: PropTypes.array.isRequired, siguiente: PropTypes.number.isRequired, onCerrar: PropTypes.func.isRequired }
+Interruptor.propTypes = { ctx: PropTypes.object.isRequired, real: PropTypes.object.isRequired, meses: PropTypes.array.isRequired, siguiente: PropTypes.number.isRequired, onCerrar: PropTypes.func.isRequired, children: PropTypes.node }
 
 export default Interruptor

@@ -34,12 +34,12 @@ const DEL_SERVIDOR = {
 	pagos: [...FOTOS, 'pagos_validos_beta.update', 'pagos_validos_fachada.create', 'operacion_ubicacion.create', 'predio_posicion.update'],
 	cuenta: ['cuenta_beta.export', 'predio_posicion.read', 'operacion_fotos.read', 'operacion_fotos.update', 'cuenta_observaciones.read'],
 	asistencia: ['asistencia_correccion.approve'],
-	fichas: ['fichas_beta_cierre.approve', 'operacion_fotos.create', 'pagos_validos_fachada.create', 'operacion_ubicacion.create', 'predio_posicion.update'],
+	fichas: ['rol.superadmin', 'pagos_validos_beta.update', 'fichas_beta_cierre.approve', 'operacion_fotos.create', 'pagos_validos_fachada.create', 'operacion_ubicacion.create', 'predio_posicion.update'],
 	plazas: ['rol.superadmin', 'plazas.deactivate', 'servicios.update', 'procesos.update'], // la comisión y la checada las guarda el servidor solo a Superadmin
 }
 export const carpetasDe = (modulo) => [...(CODIGO[modulo] ?? []), ...(COMPARTIDO[modulo] ?? [])]
 // Botones cuyo texto se arma al vuelo (llevan un número): el nombre que usa la ayuda y lo que debe seguir en el código.
-export const ARMADOS = { asignacion: { 'Asignar…': ["asignar: 'Asignar'", '`${verbo} ${cuentas(n)}`'] }, asistencia: { 'Por aprobar': ['Por aprobar'] }, fichas: { Usar: ['>Usar {porciento(propuesto)}<'], 'Completarlas aquí': ['>Completarlas aquí ›<'] } }
+export const ARMADOS = { asignacion: { 'Asignar…': ["asignar: 'Asignar'", '`${verbo} ${cuentas(n)}`'] }, asistencia: { 'Por aprobar': ['Por aprobar'] }, fichas: { 'Generar 220 fichas': ['>Generar {fichas(van.length)}<'] } }
 
 const PROHIBIDAS = /\b(base de datos|json|endpoint|backend|frontend|api|sql|token|cach[eé]|servidor|payload|query|script|id_\w+|\w+_\w+|null|undefined|deploy|lote|beta)\b/i
 // “beta” es técnica, salvo en el nombre con que una pantalla sale en el menú.

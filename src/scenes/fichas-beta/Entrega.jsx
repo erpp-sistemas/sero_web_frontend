@@ -13,7 +13,7 @@ import PanelLateral from '../tableros/gerente/PanelLateral'
 import { celda } from '../tableros/gerente/comun'
 import { Accion, Paginas } from '../tableros/gerente/piezas'
 import { ChipEstado, EsqueletoTabla, EstadoPantalla } from '../usuarios/componentes/comunes'
-import { DATO, AVISO, ESTADO_ENTREGA, conQue, textoCalidad, textoFormato, cuantoFalta, cuandoFue, fecha, fichas, folio4, nombreMes, numero, pesos, plural, porciento, textoFalta, tnum, useAlRegresar, useAvance, useDescarga, useLectura, valorDe } from './comun'
+import { DATO, AVISO, ESTADO_ENTREGA, conQue, textoCalidad, textoFormato, cuantoFalta, cuandoFue, fecha, fichas, folio4, folios, nombreMes, numero, pesos, plural, porciento, textoFalta, tnum, useAlRegresar, useAvance, useDescarga, useLectura, valorDe } from './comun'
 import { Confirmar, Historial, Solicitud } from './Cierre'
 import Completar from './Completar'
 import Fallas from './Fallas'
@@ -141,10 +141,10 @@ const Entrega = ({ ctx, id, url, poner, puede }) => {
 		<>
 			<Accion onClick={() => poner({ abierta: null, cuenta: null, ver: null, pagina: null }, { nuevo: true })} sx={{ mb: 1 }}>‹ Entregas</Accion>
 			{d.solicitud && <Solicitud s={d.solicitud} onAprobar={() => setPide('aprobar')} onRechazar={() => setPide('rechazar')} onRetirar={() => setPide('retirar')} />}
-			<Tarjeta id="entrega" titulo={`${fichas(d.fichas)} de ${nombreMes(d.mes)}`} descripcion={`Folios ${folio4(d.folio_desde)} a ${folio4(d.folio_hasta)}. Las generó ${d.quien} el ${cuandoFue(d.creado_en)}. ${conQue(d.dias, d.porcentaje, d.procesos_nombres)}. ${textoCalidad(d.calidad_foto)}${textoFormato(d.formato)}`} acciones={<ChipEstado tipo={ESTADO_ENTREGA[d.estado][0]}>{ESTADO_ENTREGA[d.estado][1]}</ChipEstado>}>
+			<Tarjeta id="entrega" titulo={`${fichas(d.fichas)} de ${nombreMes(d.mes)}`} descripcion={`${folios(d)}. ${d.fichas === 1 ? 'La' : 'Las'} generó ${d.quien} el ${cuandoFue(d.creado_en)}. ${conQue(d.dias, d.porcentaje, d.procesos_nombres)}. ${textoCalidad(d.calidad_foto)}${textoFormato(d.formato)}`} acciones={<ChipEstado tipo={ESTADO_ENTREGA[d.estado][0]}>{ESTADO_ENTREGA[d.estado][1]}</ChipEstado>}>
 				<Estado d={d} />
 				<Box component="dl" sx={{ m: 0, mb: 2, display: 'grid', gridTemplateColumns: { xs: '1fr', sm: 'repeat(3, auto)' }, justifyContent: 'start', columnGap: 5, rowGap: 1.5, ...tnum }}>
-					{[['Monto pagado', pesos(d.monto)], [`Honorarios (${porciento(d.porcentaje)})`, pesos(d.honorarios)], ['IVA', pesos(d.iva)]].map(([a, b]) => <div key={a}><Box component="dt" sx={{ fontSize: letra.apoyo, color: colores.texto2 }}>{a}</Box><Box component="dd" sx={{ m: 0, fontSize: letra.destacado, fontWeight: 500, color: colores.tinta }}>{b}</Box></div>)}
+					{[['Monto pagado', pesos(d.monto)], ...(d.honorarios === undefined ? [] : [[`Honorarios (${porciento(d.porcentaje)})`, pesos(d.honorarios)], ['IVA', pesos(d.iva)]])].map(([a, b]) => <div key={a}><Box component="dt" sx={{ fontSize: letra.apoyo, color: colores.texto2 }}>{a}</Box><Box component="dd" sx={{ m: 0, fontSize: letra.destacado, fontWeight: 500, color: colores.tinta }}>{b}</Box></div>)}
 				</Box>
 				{haciendo > 0 && (
 					<Box sx={{ mb: 2 }}>

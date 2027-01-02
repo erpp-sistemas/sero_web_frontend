@@ -71,7 +71,7 @@ const Version = ({ v, actual, servidor, onAnular }) => {
 }
 Version.propTypes = { v: PropTypes.object.isRequired, actual: PropTypes.bool.isRequired, servidor: PropTypes.string.isRequired, onAnular: PropTypes.func }
 
-const Formato = ({ ctx, meses, plaza, servicio, procesosServicio, cambiar, poner, puede, onCambio }) => {
+const Formato = ({ ctx, meses, plaza, servicio, cambiar, poner, puede, onCambio }) => {
 	const base = `${ctx.idPlaza}|${ctx.idServicio}`
 	const [vez, setVez] = useState(0)
 	const datos = useLectura(`${base}|formato|${vez}`, () => formatoRequest(ctx), { base, falla: 'No se pudo leer el formato.' })
@@ -82,7 +82,7 @@ const Formato = ({ ctx, meses, plaza, servicio, procesosServicio, cambiar, poner
 	if (datos.error) return <Alert severity="error" action={<Button color="inherit" size="small" onClick={datos.recargar}>Reintentar</Button>}>{datos.error.mensaje}</Alert>
 	if (!d) return <EsqueletoTabla columnas={3} />
 	const listo = (texto) => { setHecho(texto); setVez((v) => v + 1); onCambio(); document.querySelector('main')?.scrollTo({ top: 0 }) }
-	if (cambiar && puedeCambiar) return <CambiarFormato key={d.ultima} ctx={ctx} d={d} meses={meses.data?.meses ?? []} plaza={plaza} servicio={servicio} procesosServicio={procesosServicio} onVolver={() => poner({ cambiar: null })} onListo={(texto) => { poner({ cambiar: null }); listo(texto) }} />
+	if (cambiar && puedeCambiar) return <CambiarFormato key={d.ultima} ctx={ctx} d={d} meses={meses.data?.meses ?? []} plaza={plaza} servicio={servicio} onVolver={() => poner({ cambiar: null })} onListo={(texto) => { poner({ cambiar: null }); listo(texto) }} />
 	const actual = d.versiones.find((v) => v.id_formato === d.actual)
 	return (
 		<>
@@ -103,7 +103,7 @@ const Formato = ({ ctx, meses, plaza, servicio, procesosServicio, cambiar, poner
 	)
 }
 Formato.propTypes = {
-	ctx: PropTypes.object.isRequired, meses: PropTypes.object.isRequired, plaza: PropTypes.string.isRequired, servicio: PropTypes.string.isRequired, procesosServicio: PropTypes.array.isRequired, cambiar: PropTypes.bool.isRequired,
+	ctx: PropTypes.object.isRequired, meses: PropTypes.object.isRequired, plaza: PropTypes.string.isRequired, servicio: PropTypes.string.isRequired, cambiar: PropTypes.bool.isRequired,
 	poner: PropTypes.func.isRequired, puede: PropTypes.func.isRequired, onCambio: PropTypes.func.isRequired,
 }
 

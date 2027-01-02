@@ -13,7 +13,7 @@ import PanelLateral from '../tableros/gerente/PanelLateral'
 import { celda } from '../tableros/gerente/comun'
 import { Accion, Paginas } from '../tableros/gerente/piezas'
 import { ChipEstado, EsqueletoTabla, EstadoPantalla } from '../usuarios/componentes/comunes'
-import { DATO, alInicio, conQue, enMexico, fichas, folio4, nombreMes, numero, pesos, plural, porciento, textoCalidad, textoFalta, textoFormato, tnum, ultimoDia, useAvance, useDescarga, useLectura, valorDe } from './comun'
+import { DATO, conQue, enMexico, fichas, folio4, nombreMes, numero, pesos, plural, porciento, textoCalidad, textoFalta, textoFormato, tnum, ultimoDia, useAvance, useDescarga, useLectura, valorDe } from './comun'
 import Completar from './Completar'
 import Fallas from './Fallas'
 import { BotonesZip, VisorPdf } from './piezas'
@@ -99,6 +99,7 @@ const Comparacion = ({ ctx, id, url, poner, puede }) => {
 
 	const r = d.resumen
 	const p = d.parametros
+	if (d.modo !== 'comparar') return <EstadoPantalla icono={FactCheckOutlinedIcon} titulo="Esa prueba no compara nada" descripcion="Es de las fichas de un mes que se está preparando. Está en el paso Revisar de ese mes." accion={<Button variant="outlined" onClick={() => poner({ abierta: null })}>Ver tus pruebas</Button>} />
 	if (p.place_id !== ctx.idPlaza || p.service_id !== ctx.idServicio) return <EstadoPantalla icono={FactCheckOutlinedIcon} titulo="Esa prueba es de otra plaza o servicio" descripcion="Elige su plaza y su servicio en el menú y ábrela desde Pruebas." accion={<Button variant="outlined" onClick={() => poner({ abierta: null })}>Ver tus pruebas</Button>} />
 	const puedeCompletar = puede('pagos_validos_beta', 'read')
 	const fallas = d.pdf?.fallas ?? []
@@ -135,7 +136,7 @@ const Comparacion = ({ ctx, id, url, poner, puede }) => {
 				descripcion={`Prueba de ${nombreMes(p.mes)}, hecha el ${enMexico(d.creada_en)}. ${conQue(p.dias, p.porcentaje, p.procesos_nombres)}. No se guardó nada. ${textoCalidad(p.calidad)}${textoFormato(p.formato?.version)}`}
 				acciones={puede('fichas_beta', 'export') && <Button variant="outlined" disabled={excel.bajando} onClick={() => excel.bajar(() => excelPruebaRequest(id), `Comparación de fichas ${p.mes}.xlsx`)}>{excel.bajando ? 'Descargando…' : 'Descargar Excel'}</Button>}>
 				{excel.error && <Alert severity="error" sx={{ mb: 2 }}>{excel.error}</Alert>}
-				{!hay && <Alert severity="info" sx={{ mb: 2 }}>{alInicio(nombreMes(p.mes))} todavía no se entrega: no hay con qué comparar.</Alert>}
+				{!hay && <Alert severity="info" sx={{ mb: 2 }}>El sistema anterior no tiene fichas generadas de {nombreMes(p.mes)}, así que no hay con qué comparar.</Alert>}
 				<Resumen d={d} />
 				<Folios f={r.folios} fichas={r.nuevo.fichas} />
 				{hay && r.causas.length > 0 && (

@@ -1,6 +1,6 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import { dondeFunciona, faltaEnFormato, frasesDeFormato, sinPagosValidos } from '../src/scenes/fichas-beta/textos.js'
+import { conQueSeCompara, dondeFunciona, faltaEnFormato, frasesDeFormato, sinPagosValidos } from '../src/scenes/fichas-beta/textos.js'
 
 const morelia = { plaza: 'Morelia', servicio: 'Regularización predial' }
 
@@ -8,6 +8,12 @@ test('dónde funciona: uno, varios o ninguno', () => {
 	assert.equal(dondeFunciona([morelia]), 'Por ahora solo funciona con Regularización predial de Morelia. Para usarla, elige esa plaza y ese servicio en el menú.')
 	assert.equal(dondeFunciona([morelia, { plaza: 'Zinacantepec', servicio: 'Regularización agua' }]), 'Por ahora funciona con Regularización predial de Morelia y con Regularización agua de Zinacantepec. Para usarla, elige una de esas en el menú.')
 	assert.equal(dondeFunciona([]), '')
+})
+
+test('comparar: con qué, o el motivo real de que no se pueda', () => {
+	assert.equal(conQueSeCompara('actual'), 'Entregado con el sistema anterior')
+	assert.match(conQueSeCompara('aqui'), /^Se entregó con esta pantalla/)
+	assert.match(conQueSeCompara(null), /todavía no hay una entrega de este mes/)
 })
 
 test('mes con pagos y ninguno válido', () => {
