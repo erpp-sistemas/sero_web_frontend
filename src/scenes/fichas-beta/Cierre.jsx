@@ -3,11 +3,12 @@ import { useState } from 'react'
 import PropTypes from 'prop-types'
 import { Alert, Box, Button, Dialog, DialogActions, DialogContent, DialogTitle, TextField, Typography } from '@mui/material'
 import { mensajeDeError } from '../../api/usuariosAdmin'
-import { Tarjeta } from '../../components/piezas'
 import { colores, letra } from '../../tema/nombres'
 import { Accion } from '../tableros/gerente/piezas'
 import { Campo } from '../usuarios/componentes/comunes'
-import { cuandoFue, tnum } from './comun'
+import { cuandoFue, fichas, tnum } from './comun'
+import { diaDe } from './pasos'
+import { Plegada } from './piezas'
 
 // Confirma algo que no se hace solo. Con motivo (obligatorio u opcional) o sin él.
 export const Confirmar = ({ titulo, children, boton, etiqueta, obligatorio = true, hacer, onCerrar, onListo }) => {
@@ -58,6 +59,7 @@ export const Solicitud = ({ s, onAprobar, onRechazar, onRetirar }) => (
 )
 Solicitud.propTypes = { s: PropTypes.object.isRequired, onAprobar: PropTypes.func, onRechazar: PropTypes.func, onRetirar: PropTypes.func }
 
+const cualesMarco = (e) => (e.marcas.fichas === 1 ? `la ficha de la cuenta ${e.cuentas[0]}` : fichas(e.marcas.fichas))
 const punto = (t) => (/[.!?]$/.test(t) ? t : `${t}.`)
 const con = (t) => (t ? `: ${t}` : '.')
 const FRASES = {
@@ -74,6 +76,9 @@ const FRASES = {
 	cancelacion_aprobada: (e) => `${punto(`${e.quien} aprobó cancelarla${con(e.detalle)}`)} Sus pagos se pueden volver a generar.`,
 	cancelacion_rechazada: (e) => `${e.quien} no aprobó cancelarla${con(e.detalle)}`,
 	cancelacion_retirada: (e) => `${e.quien} ya no necesitó cancelarla.`,
+	entregadas: (e) => `${e.quien} marcó ${cualesMarco(e)} como ${e.marcas.fichas === 1 ? 'entregada' : 'entregadas'} el ${diaDe(e.marcas.fecha)}.${e.marcas.recibio ? ` ${e.marcas.fichas === 1 ? 'La' : 'Las'} recibió ${e.marcas.recibio}.` : ''}`,
+	firmadas: (e) => `${e.quien} marcó ${cualesMarco(e)} como ${e.marcas.fichas === 1 ? 'firmada' : 'firmadas'} el ${diaDe(e.marcas.fecha)}.`,
+	marca_quitada: (e) => `${e.quien} quitó la marca de ${e.marcas.que === 'firmada' ? 'firmada' : 'entregada'} a ${cualesMarco(e)}.`,
 }
 // Las corregidas al mismo tiempo por la misma persona van en una sola frase.
 const juntar = (historial) => historial.reduce((l, e) => {
@@ -87,7 +92,8 @@ export const Historial = ({ historial }) => {
 	const [todo, setTodo] = useState(false)
 	const lista = juntar(historial).reverse()
 	return (
-		<Tarjeta id="entrega-historial" data-ayuda="fichas-historial" titulo="Qué ha pasado con esta entrega" descripcion="Lo más reciente primero. No se puede borrar." sx={{ mt: 2 }}>
+		<Plegada id="entrega-historial" data-ayuda="fichas-historial" titulo="Qué ha pasado con esta entrega">
+			<Typography sx={{ fontSize: letra.apoyo, color: colores.texto2, mb: 1 }}>Lo más reciente primero. No se puede borrar.</Typography>
 			<Box component="ol" reversed sx={{ listStyle: 'none', m: 0, p: 0 }}>
 				{(todo ? lista : lista.slice(0, DE_ENTRADA)).map((e) => (
 					<Box component="li" key={e.id_evento} sx={{ borderTop: `1px solid ${colores.linea}`, py: 1 }}>
@@ -97,7 +103,7 @@ export const Historial = ({ historial }) => {
 				))}
 			</Box>
 			{lista.length > DE_ENTRADA && <Accion onClick={() => setTodo((x) => !x)}>{todo ? 'Ver menos' : `Ver los ${lista.length} movimientos ›`}</Accion>}
-		</Tarjeta>
+		</Plegada>
 	)
 }
 Historial.propTypes = { historial: PropTypes.array.isRequired }

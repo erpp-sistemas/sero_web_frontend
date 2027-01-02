@@ -2,6 +2,7 @@
 import { useCallback, useEffect, useRef } from 'react'
 import { enDias } from '../../hooks/useDiasPagos'
 import { fecha, guardarArchivo, numero, pesos, plural, tnum } from '../tableros/gerente/comun'
+import { reciboRequest } from '../../api/fichasBeta'
 import { cuandoFue, useDescarga, useLectura } from '../asignacion/comun'
 
 export { cuandoFue, fecha, guardarArchivo, numero, pesos, plural, tnum, useDescarga, useLectura }
@@ -33,8 +34,6 @@ export const leerPorcentaje = (t) => {
 }
 
 export const ESTADO_PRUEBA = { generando: ['info', 'Haciendo los PDF'], lista: ['exito', 'Terminada'], detenida: ['neutro', 'Detenida'] }
-// En qué va una entrega. Mientras no se cierra está en preparación; cerrada es la oficial.
-export const ESTADO_ENTREGA = { generando: ['info', 'En preparación'], con_fallas: ['advertencia', 'En preparación, falta algo'], cerrada: ['exito', 'Cerrada y entregada'], reabierta: ['advertencia', 'Reabierta para corregirla'], cancelada: ['neutro', 'Cancelada'] }
 export const AVISO = { sin_domicilio: 'Sin domicilio: saldrá “0”', sin_posicion: 'Sin posición: saldrá sin mapa' }
 export const enLista = (l) => (l.length < 2 ? l[0] ?? '' : `${l.slice(0, -1).join(', ')} y ${l.at(-1)}`)
 export const nombresDe = (ids, procesos) => ids.map((id) => procesos.find((p) => p.id_proceso === id)?.nombre_proceso ?? `Proceso ${id}`)
@@ -43,8 +42,9 @@ export const nombresDe = (ids, procesos) => ids.map((id) => procesos.find((p) =>
 export const conQue = (dias, porcentaje, procesos) => `Con ${enDias(dias)} después de la visita${porcentaje === undefined ? '' : `, ${porciento(porcentaje)}`} y ${procesos.length === 1 ? 'el proceso' : 'los procesos'} ${enLista(procesos)}`
 // Con qué calidad de foto salen las fichas de una entrega o de una prueba. Lo hecho antes de guardarla es la ligera.
 const CALIDAD = { A: 'alta', B: 'ligera', C: 'media' }
-export const textoCalidad = (letra) => `Calidad de las fotos: ${CALIDAD[letra ?? 'B']}.`
-// Con qué versión del formato se hizo. Lo hecho antes de guardarla no dice nada.
+export const nombreCalidad = (letra) => CALIDAD[letra ?? 'B']
+export const textoCalidad = (letra) => `Calidad de las fotos: ${nombreCalidad(letra)}.`
+// Con qué versión del formato se hizo (al comparar). Lo hecho antes de guardarla no dice nada.
 export const textoFormato = (version) => (version ? ` Formato: versión ${version}.` : '')
 // Al regresar de completar una cuenta (con el botón o con Atrás), se vuelve a leer solo si algo cambió.
 export const useAlRegresar = (abierta, alRegresar) => {
@@ -106,3 +106,13 @@ export const soltar = (hechas, cuenta) => {
 	hechas.delete(cuenta)
 }
 export const soltarTodas = (hechas) => [...hechas.keys()].forEach((c) => soltar(hechas, c))
+
+// Qué fichas de una entrega ya recibió el municipio y cuáles están firmadas.
+export const useRecibo = (id, clave, activo = true) => useLectura(activo && `recibo|${id}|${clave}`, () => reciboRequest(id), { base: `recibo|${id}`, falla: 'No se pudo leer qué fichas ya se entregaron.' })
+export const contar = (lista) => ({ entregadas: lista.filter((f) => f.entregada).length, firmadas: lista.filter((f) => f.firmada).length, entregada_el: lista.reduce((m, f) => (f.entregada && (!m || f.entregada > m) ? f.entregada : m), null) })
+
+// Por cuenta o por folio, entre las fichas que ya están en la pantalla.
+export const buscarEn = (lista, texto) => {
+	const t = texto.trim().toUpperCase()
+	return t ? lista.filter((f) => f.cuenta.toUpperCase().includes(t) || (f.consecutivo !== null && folio4(f.consecutivo).includes(t))) : lista
+}

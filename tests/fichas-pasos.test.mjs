@@ -1,7 +1,7 @@
 // S18 Fichas (beta), rediseño etapa 1: en qué va el mes y qué sigue.
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import { accionDe, conQueSeCuenta, diaDe, estadoDePasos, mesInicial, pasoQueSigue, queCambiaria, queLeFalta, queSigue, todasDelMes } from '../src/scenes/fichas-beta/pasos.js'
+import { accionDe, conQueSeCuenta, diaDe, enQueVa, estadoDePasos, mesInicial, pasoQueSigue, queCambiaria, queLeFalta, queSigue, todasDelMes, yaLaRecibio } from '../src/scenes/fichas-beta/pasos.js'
 
 const mes = ({ listas = 220, faltan = 12, sin = 220, ya = 0, entregas = [] } = {}) => ({
 	conteos: { listas: { fichas: listas, monto: 10.1 }, incompletas: { fichas: faltan, monto: 20.2 }, ya_entregadas: { fichas: ya, monto: ya ? 5 : 0 }, sin_revisar: sin }, entregas,
@@ -58,4 +58,24 @@ test('cada ficha trae su acción', () => {
 	assert.equal(accionDe(['ubicacion']).texto, 'Poner la ubicación')
 	assert.equal(accionDe([]), null)
 	assert.equal(queLeFalta(['fachada', 'evidencia']), 'Foto de fachada y foto de evidencia')
+})
+
+const conMarcas = (entregadas, firmadas, mas = {}) => ({ ...entrega('cerrada'), mes: '2026-10', fichas: 220, entregadas, firmadas, entregada_el: entregadas ? '2026-11-06' : null, ...mas })
+test('etapa 3: qué falta entregar y firmar', () => {
+	const paso = (e, mas = { faltan: 0, listas: 0, sin: 0, ya: 220 }) => { const d = { ...mes({ ...mas, entregas: [].concat(e) }), mes: '2026-10' }; return [estadoDePasos(d).entregar.texto, estadoDePasos(d).entregar.listo, queSigue(d)] }
+	assert.deepEqual(paso(conMarcas(0, 0)), ['Listas para entregar', false, 'Sigue: entregar las fichas al municipio.'])
+	assert.deepEqual(paso(conMarcas(219, 0)), ['Falta 1 por entregar', false, 'Sigue: entregar las fichas al municipio.'])
+	assert.deepEqual(paso(conMarcas(220, 210)), ['Faltan 10 por firmar', false, 'Sigue: marcar las fichas que ya estén firmadas.'])
+	assert.deepEqual(paso(conMarcas(220, 220)), ['Terminado', true, 'Octubre quedó completo: 220 fichas entregadas y firmadas.'])
+	assert.equal(paso(conMarcas(220, 220), { faltan: 12, listas: 0, sin: 0, ya: 220 })[2], 'Sigue: completar las 12 fichas a las que les falta algo.') // las que quedaron fuera
+	assert.deepEqual(paso([conMarcas(0, 0, { fichas: 12 }), conMarcas(220, 220)]), ['Faltan 12 por entregar', false, 'Sigue: entregar las fichas al municipio.']) // dos entregas del mismo mes
+	assert.equal(paso(conMarcas(220, 220, { estado: 'reabierta' }))[0], 'Abierta para corregirla')
+})
+test('etapa 3: en qué va cada entrega y qué se avisa al pedir reabrirla', () => {
+	const va = (e, f, mas) => enQueVa(conMarcas(e, f, mas))[1]
+	assert.deepEqual([va(0, 0), va(200, 0), va(220, 210), va(220, 219), va(220, 220)], ['Generada, falta entregarla', 'Faltan 20 por entregar', 'Entregada, faltan 10 por firmar', 'Entregada, falta 1 por firmar', 'Entregada y firmada'])
+	assert.deepEqual([va(0, 0, { estado: 'generando' }), va(220, 220, { estado: 'reabierta' }), va(1, 1, { estado: 'cancelada' })], ['Preparándose', 'Abierta para corregirla', 'Cancelada'])
+	assert.equal(yaLaRecibio(conMarcas(220, 210), '2026-12-01'), 'El municipio ya la recibió el 6 de noviembre y 210 fichas están firmadas.')
+	assert.equal(yaLaRecibio(conMarcas(100, 1), '2026-12-01'), 'El municipio ya recibió 100 fichas y 1 ficha está firmada.')
+	assert.equal(yaLaRecibio(conMarcas(0, 0)), null)
 })

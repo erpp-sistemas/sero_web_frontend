@@ -71,3 +71,12 @@ export const pruebaImpresionRequest = (id) => axios.get(`/fichas-beta/entregas/$
 export const excelEntregaRequest = (id) => axios.get(`/fichas-beta/entregas/${id}/excel`, archivo())
 export const versionesRequest = (id, cuenta) => axios.get(ficha(id, cuenta, '/versiones'))
 export const pdfFichaRequest = (id, cuenta, version) => axios.get(ficha(id, cuenta, '/pdf'), archivo(version ? { version } : undefined))
+// Qué fichas ya recibió el municipio y cuáles ya están firmadas. Deshacer: un movimiento completo ({ evento }) o una ficha ({ cuenta, tipo }).
+export const reciboRequest = (id) => axios.get(`/fichas-beta/entregas/${id}/recibo`)
+export const marcarRequest = (id, cuerpo) => axios.post(`/fichas-beta/entregas/${id}/recibo`, cuerpo)
+export const deshacerMarcaRequest = (id, cuerpo) => axios.post(`/fichas-beta/entregas/${id}/recibo/deshacer`, cuerpo)
+// Los meses que se entregaron antes de esta pantalla: sus fichas tal como se guardaron.
+export const mesAnteriorRequest = (ctx, mes) => axios.get(`/fichas-beta/anteriores/${mes}`, { params: de(ctx), timeout: LARGO })
+// anterior: sin nada es la última que se generó; 1 es la de antes, 2 la de antes de esa…
+export const pdfAnteriorRequest = (ctx, mes, cuenta, anterior) => axios.get(`/fichas-beta/anteriores/${mes}/pdf/${encodeURIComponent(cuenta)}`, archivo(de(ctx, anterior ? { anterior } : {})))
+export const zipAnteriorRequest = (ctx, mes, parte) => axios.get(`/fichas-beta/anteriores/${mes}/zip`, { ...archivo(de(ctx, { parte })), timeout: DE_UN_ZIP })

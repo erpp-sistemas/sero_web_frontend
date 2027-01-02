@@ -16,13 +16,20 @@ export const mesInicial = (meses, hoy = hoyEnMexico()) => meses.slice(0, RECIENT
 // Las entregas de este mes que siguen contando, la más nueva primero.
 export const vivas = (d) => d.entregas.filter((e) => e.estado !== 'cancelada')
 export const seHace = (e) => ['generando', 'con_fallas'].includes(e.estado) // todavía no se cierra
+// Las que ya se generaron: lo que falta es entregarlas al municipio y que las firme.
+const hechas = (d) => vivas(d).filter((e) => !seHace(e))
+const suma = (l, k) => l.reduce((s, e) => s + (e[k] ?? 0), 0)
+const firmado = (d) => hechas(d).length > 0 && vivas(d).every((e) => !seHace(e) && e.estado === 'cerrada' && e.fichas > 0 && e.firmadas === e.fichas)
+const falta = (n, que) => `${n === 1 ? 'Falta' : 'Faltan'} ${miles(n)} por ${que}`
 const numeros = (d) => ({ faltan: d.conteos.incompletas.fichas, listas: d.conteos.listas.fichas, revisadas: d.conteos.listas.fichas - d.conteos.sin_revisar, ya: d.conteos.ya_entregadas.fichas })
 
-// El primer paso que tiene algo pendiente. Con una entrega hecha, lo que sigue es entregarla.
+// El primer paso que tiene algo pendiente. Con una entrega hecha, lo que sigue es entregarla y que la firmen; después, las fichas que hayan quedado fuera.
 export const pasoQueSigue = (d) => {
 	const { faltan, listas, revisadas } = numeros(d)
 	const [e] = vivas(d)
-	if (e) return seHace(e) ? 'generar' : 'entregar'
+	if (e && seHace(e)) return 'generar'
+	if (e && !firmado(d)) return 'entregar'
+	if (e && !faltan && !listas) return 'entregar' // todo entregado y firmado
 	if (faltan) return 'completar'
 	if (revisadas < listas) return 'revisar'
 	return 'generar'
@@ -36,16 +43,39 @@ export const estadoDePasos = (d) => {
 		completar: { texto: faltan ? `${faltan === 1 ? 'Falta' : 'Faltan'} ${miles(faltan)}` : 'Nada pendiente', listo: !faltan },
 		revisar: { texto: listas ? `Revisadas ${miles(revisadas)} de ${miles(listas)}` : 'Nada pendiente', listo: revisadas === listas },
 		generar: { texto: !e ? 'Todavía no' : e.estado === 'con_fallas' ? 'Falta algo' : seHace(e) ? 'Generándose' : listas ? `${listas === 1 ? 'Falta' : 'Faltan'} ${miles(listas)}` : `Generadas el ${diaDe(e.cerrada_en ?? e.creado_en)}`, listo: Boolean(e) && !seHace(e) && !listas },
-		entregar: { texto: !e || seHace(e) ? 'Todavía no' : e.estado === 'reabierta' ? 'Abierta para corregirla' : 'Listas para entregar', listo: false },
+		entregar: alEntregar(d),
 	}
 }
+const alEntregar = (d) => {
+	const l = hechas(d)
+	if (!l.length) return { texto: 'Todavía no', listo: false }
+	if (l.some((e) => e.estado === 'reabierta')) return { texto: 'Abierta para corregirla', listo: false }
+	const [fichas, entregadas, firmadas] = ['fichas', 'entregadas', 'firmadas'].map((k) => suma(l, k))
+	return { texto: !entregadas ? 'Listas para entregar' : entregadas < fichas ? falta(fichas - entregadas, 'entregar') : firmadas < fichas ? falta(fichas - firmadas, 'firmar') : 'Terminado', listo: firmado(d) }
+}
+// En qué va una entrega, en la lista y al abrirla: [tipo de etiqueta, texto].
+export const enQueVa = (e) => {
+	if (e.estado === 'cancelada') return ['neutro', 'Cancelada']
+	if (e.estado === 'reabierta') return ['advertencia', 'Abierta para corregirla']
+	if (seHace(e)) return e.estado === 'con_fallas' ? ['advertencia', 'Preparándose, falta algo'] : ['info', 'Preparándose']
+	if (!e.entregadas) return ['info', 'Generada, falta entregarla']
+	if (e.entregadas < e.fichas) return ['advertencia', falta(e.fichas - e.entregadas, 'entregar')]
+	return e.firmadas < e.fichas ? ['advertencia', `Entregada, ${falta(e.fichas - e.firmadas, 'firmar').toLowerCase()}`] : ['exito', 'Entregada y firmada']
+}
+// Al pedir que se reabra o se cancele: lo que el municipio ya tiene. null si todavía no la recibe.
+export const yaLaRecibio = (e, hoy) => {
+	if (!e.entregadas) return null
+	const firmadas = e.firmadas ? ` y ${e.firmadas === 1 ? '1 ficha está firmada' : `${miles(e.firmadas)} fichas están firmadas`}` : ''
+	return e.entregadas < e.fichas ? `El municipio ya recibió ${e.entregadas === 1 ? '1 ficha' : `${miles(e.entregadas)} fichas`}${firmadas}.` : `El municipio ya la recibió el ${diaDe(e.entregada_el, hoy)}${firmadas}.`
+}
+const quedoCompleto = (d) => { const n = suma(hechas(d), 'fichas'); return `${conMayuscula(soloMes(d.mes ?? hechas(d)[0].mes))} quedó completo: ${n === 1 ? '1 ficha entregada y firmada' : `${miles(n)} fichas entregadas y firmadas`}.` }
 export const queSigue = (d) => {
 	const { faltan, listas } = numeros(d)
 	return {
 		completar: faltan === 1 ? 'Sigue: completar la ficha a la que le falta algo.' : `Sigue: completar las ${miles(faltan)} fichas a las que les falta algo.`,
 		revisar: 'Sigue: revisar cómo van a quedar las fichas.',
 		generar: vivas(d).length ? 'Sigue: esperar a que se terminen de generar.' : listas === 1 ? 'Sigue: generar la ficha que está lista.' : `Sigue: generar las ${miles(listas)} fichas que están listas.`,
-		entregar: 'Sigue: entregar las fichas al municipio.',
+		entregar: firmado(d) ? quedoCompleto(d) : suma(hechas(d), 'entregadas') < suma(hechas(d), 'fichas') || hechas(d).some((e) => e.estado === 'reabierta') ? 'Sigue: entregar las fichas al municipio.' : 'Sigue: marcar las fichas que ya estén firmadas.',
 	}[pasoQueSigue(d)]
 }
 

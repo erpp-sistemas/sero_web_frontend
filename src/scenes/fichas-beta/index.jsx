@@ -29,9 +29,10 @@ import Entregas from './Entregas'
 import Formato from './Formato'
 import Interruptor from './Interruptor'
 import Mes from './Mes'
+import MesAnterior from './MesAnterior'
 import { dondeFunciona } from './textos'
 
-const CERRADO = { cambiar: null, abierta: null, cuenta: null, ver: null, pagina: null, causa: null, completar: null, ficha: null, paso: null }
+const CERRADO = { cambiar: null, abierta: null, cuenta: null, ver: null, pagina: null, causa: null, completar: null, ficha: null, paso: null, antes: null, q: null }
 
 /* eslint-disable react/prop-types */
 const Contenido = ({ ctx, plaza, servicio, procesosServicio, puede, esSuperadmin }) => {
@@ -54,9 +55,11 @@ const Contenido = ({ ctx, plaza, servicio, procesosServicio, puede, esSuperadmin
 	const pedida = busqueda.get('vista')
 	const vista = pedida === 'entregas' || (pedida === 'formato' && veFormato) || (pedida === 'pruebas' && esSuperadmin) ? pedida : 'mes'
 	const id = vista === 'entregas' || vista === 'pruebas' ? busqueda.get('abierta') : null
+	const antes = vista === 'entregas' && /^20\d{2}-(0[1-9]|1[0-2])$/.test(busqueda.get('antes') ?? '') ? busqueda.get('antes') : null // un mes que se entregó antes de usar esta pantalla
+	const abrirAnterior = (mes) => poner({ ...CERRADO, vista: 'entregas', antes: mes }, { nuevo: true })
 	const irA = (v) => poner({ ...CERRADO, vista: v === 'mes' ? null : v }, { nuevo: true })
 	const abrir = (v, cual) => poner({ ...CERRADO, vista: v, abierta: cual }, { nuevo: true })
-	const url = { paso: busqueda.get('paso'), cuenta: busqueda.get('cuenta'), completar: busqueda.get('completar'), ficha: busqueda.get('ficha'), ver: busqueda.get('ver'), causa: busqueda.get('causa'), pagina: Math.max(1, Number(busqueda.get('pagina')) || 1) }
+	const url = { paso: busqueda.get('paso'), cuenta: busqueda.get('cuenta'), completar: busqueda.get('completar'), ficha: busqueda.get('ficha'), ver: busqueda.get('ver'), causa: busqueda.get('causa'), q: busqueda.get('q') ?? '', pagina: Math.max(1, Number(busqueda.get('pagina')) || 1) }
 	const abrirInterruptor = async () => {
 		setAviso(null)
 		try { setInterruptor((await leerInterruptorRequest(ctx)).data) } catch (e) { setAviso({ tipo: 'error', texto: mensajeDeError(e, 'No se pudo leer cómo está la generación.') }) }
@@ -82,10 +85,10 @@ const Contenido = ({ ctx, plaza, servicio, procesosServicio, puede, esSuperadmin
 				</Menu>
 			</Box>
 			{aviso && <Alert severity={aviso.tipo} role="status" onClose={() => setAviso(null)} sx={{ mb: 2 }}>{aviso.texto}</Alert>}
-			{vista === 'mes' && <Mes ctx={ctx} meses={meses} servicio={servicio} procesosServicio={procesosServicio} mes={busqueda.get('mes')} url={url} poner={poner} puede={puede} version={version} onCambio={cambio} onEncender={enciende ? abrirInterruptor : undefined} onEntrega={(x) => abrir('entregas', x)} />}
+			{vista === 'mes' && <Mes ctx={ctx} meses={meses} servicio={servicio} procesosServicio={procesosServicio} mes={busqueda.get('mes')} url={url} poner={poner} puede={puede} version={version} onCambio={cambio} onEncender={enciende ? abrirInterruptor : undefined} onEntrega={(x) => abrir('entregas', x)} onAnterior={abrirAnterior} />}
 			{vista === 'pruebas' && (id ? <Comparacion key={id} ctx={ctx} id={id} url={url} poner={poner} puede={puede} /> : <Comparar ctx={ctx} meses={meses} servicio={servicio} procesosServicio={procesosServicio} onAbrir={(x) => abrir('pruebas', x)} />)}
 			{vista === 'formato' && <Formato ctx={ctx} meses={meses} servicio={servicio} plaza={plaza} cambiar={busqueda.get('cambiar') === '1'} poner={poner} puede={puede} onCambio={cambio} />}
-			{vista === 'entregas' && (id ? <Entrega key={id} ctx={ctx} id={id} url={url} poner={poner} puede={puede} /> : <Entregas ctx={ctx} onAbrir={(x) => abrir('entregas', x)} />)}
+			{vista === 'entregas' && (id ? <Entrega key={id} ctx={ctx} id={id} url={url} poner={poner} puede={puede} /> : antes ? <MesAnterior key={antes} ctx={ctx} mes={antes} url={url} poner={poner} puede={puede} /> : <Entregas ctx={ctx} onAbrir={(x) => abrir('entregas', x)} onAnterior={abrirAnterior} />)}
 			{interruptor && (
 				<Interruptor ctx={ctx} real={interruptor.real} meses={meses.data?.meses ?? []} siguiente={interruptor.folio_siguiente} onCerrar={(si) => {
 					setInterruptor(null)

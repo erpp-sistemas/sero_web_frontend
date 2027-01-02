@@ -102,8 +102,8 @@ test('Fichas: completar y corregir, solo a quien puede guardar algo en la revisi
 	const tareas = (...p) => indiceDe(fichas, CONTENIDOS, (x) => ['fichas_beta.read', ...p].includes(x)).map((t) => t.tarea)
 	const puntos = (...p) => puntosDe(CONTENIDOS.fichas.paraQue, (x) => p.includes(x)).length
 	const ver = 'pagos_validos_beta.read'
-	assert.deepEqual(tareas(), ['revisar', 'historial'], 'con solo ver')
-	assert.deepEqual(tareas(ver), ['revisar', 'historial'], 'ver la revisión no es completar ni marcar fotos')
+	assert.deepEqual(tareas(), ['revisar', 'buscar-entregada', 'historial'], 'con solo ver')
+	assert.deepEqual(tareas(ver), ['revisar', 'buscar-entregada', 'historial'], 'ver la revisión no es completar ni marcar fotos')
 	assert.ok(tareas(ver, 'pagos_validos_beta.update').includes('revisar-fotos'))
 	assert.ok(!tareas('pagos_validos_beta.update').includes('revisar-fotos'), 'sin poder abrir la revisión')
 	assert.ok(!tareas(ver, 'fichas_beta.create', 'fichas_beta.approve').includes('comparar') && tareas('rol.superadmin').includes('comparar'), 'comparar es solo de Superadmin')

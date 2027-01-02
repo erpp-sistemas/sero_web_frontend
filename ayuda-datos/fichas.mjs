@@ -35,7 +35,7 @@ const preparadas = { id: 'preparadas', modo: 'revisar', id_usuario: 9001, creada
 const P = ['Persona de ejemplo', 'Otra persona']
 const E = {
 	id_entrega: 1, id_paquete: 1, id_plaza: 99, id_servicio: 1, mes: '2026-11', dias: 90, procesos: '1', procesos_nombres: ['Carta invitación'], porcentaje: 20, porcentaje_origen: 'escrito', calidad_foto: 'C', formato: 2, incluye_incompletas: false, fichas: 6, pagos: 6, monto: 20275.5, honorarios: 4055.1, iva: 648.82, folio_desde: 115, folio_hasta: 120,
-	creado_en: hora('11:20', '2026-12-08'), terminada_en: hora('11:24', '2026-12-08'), cancelada_en: null, cancelada_motivo: null, quien: P[0], cancelada_por: null, cerrada_en: hora('11:21', '2026-12-08'), cerrada_por: P[0], reabierta_en: null, congeladas: 6, fallas: 0, haciendo: 0, listas: 6, pdf_fallas: 0, pdf_haciendo: 0, estado: 'cerrada', solicitud: null,
+	creado_en: hora('11:20', '2026-12-08'), terminada_en: hora('11:24', '2026-12-08'), cancelada_en: null, cancelada_motivo: null, quien: P[0], cancelada_por: null, cerrada_en: hora('11:21', '2026-12-08'), cerrada_por: P[0], reabierta_en: null, congeladas: 6, fallas: 0, haciendo: 0, listas: 6, pdf_fallas: 0, pdf_haciendo: 0, estado: 'cerrada', solicitud: null, entregadas: 6, firmadas: 4, entregada_el: '2027-01-08',
 	desde: '2026-11-01', hasta: '2026-11-30',
 }
 const ev = (id_evento, tipo, quien, h, detalle = null) => ({ id_evento, tipo, quien, cuando: hora(h, id_evento < 4 ? '2026-12-08' : '2027-01-12'), cuenta: null, version: null, detalle })
@@ -46,6 +46,13 @@ const fichasDe = (version = 1) => listas.map((x, i) => ({ ...x, folio: `EJ/PRED/
 const entrega = { ...E, historial, fichas_por_zip: 300, partes: [{ parte: 1, desde: 0, cuantas: 6, bytes: 306000, listas: 6, faltan: 0, lista: true }], cuentas: fichasDe() }
 const conSolicitud = { ...entrega, id_entrega: 2, historial: [...historial, pedida], solicitud: { id_solicitud: 1, tipo: 'reapertura', motivo: MOTIVO, quien: P[1], id_usuario: 9002, cuando: pedida.cuando, mia: false, puedo_decidir: true, deciden: 2 } }
 const reabierta = { ...entrega, id_entrega: 3, estado: 'reabierta', reabierta_en: hora('10:05', '2027-01-12'), historial: [...historial, pedida, ev(5, 'reapertura_aprobada', P[0], '10:05', 'De acuerdo')] }
+// Cuatro firmadas de seis, entregadas el mismo día.
+const recibo = { fichas: entrega.cuentas.map((x, i) => ({ cuenta: x.cuenta, consecutivo: x.consecutivo, lista: true, entregada: '2027-01-08', firmada: i < 4 ? '2027-01-11' : null, firmada_antes: false })), movimientos: [
+	{ id_evento: 12, tipo: 'firmada', fecha: '2027-01-11', recibio: null, quien: P[0], cuando: hora('12:05', '2027-01-11'), fichas: 4, cuenta: null },
+	{ id_evento: 11, tipo: 'entregada', fecha: '2027-01-08', recibio: 'Persona del municipio', quien: P[0], cuando: hora('16:30', '2027-01-08'), fichas: 6, cuenta: null },
+] }
+// Un mes que se entregó antes de usar la pantalla.
+const antes = { mes: '2026-10', fichas: 8, pagos: 8, monto: 23525.5, sin_archivo: 0, partes: [{ parte: 1, desde: 0, cuantas: 8, bytes: 408000, lista: true }], cuentas: cuentas.map((x, i) => ({ cuenta: x.cuenta, consecutivo: i + 1, gestor: x.gestor, pagos: 1, total: x.total, archivo: true })) }
 const CAMBIOS = { revisadas: 6, cambios: [{ cuenta: '990013', tipo: 'datos', campos: [{ campo: 'fachada', antes: 'https://ejemplo/2026-11-13T10:24:00.000Z', ahora: 'https://ejemplo/2026-11-13T10:26:00.000Z' }] }] }
 const VERSIONES = { versiones: [{ version: 1, congelada: true, estado: 'lista', falla: null, motivo: null, bytes: 51000, cuando: hora('11:21', '2026-12-08'), quien: P[0] }] }
 
@@ -54,7 +61,7 @@ const version = (v, desde_mes, motivo, mas) => ({ id_formato: v, version: v, des
 const formato = { actual: 2, ultima: 2, siguiente: 3, calidad_servidor: 'C', ejemplo_folio: 'EJ/PRED/CUENTA/0001', base: BASE, meses: ['2026-11', '2026-12', '2027-01', '2027-02', '2027-03'], versiones: [version(2, '2026-11', 'Cada pago lleva su propio periodo.', { opciones: BASE, fichas: 6 }), version(1, null, 'La ficha de siempre.')] }
 
 export const respuestas = {
-	...comunes(['fichas_beta.read', 'fichas_beta.create', 'fichas_beta.update', 'fichas_beta.export', 'fichas_beta.approve', 'fichas_beta_cierre.create', 'fichas_beta_cierre.approve', 'fichas_beta_formato.read', 'fichas_beta_formato.create', 'pagos_validos_beta.read', 'pagos_validos_beta.update', 'operacion_fotos.create', 'operacion_ubicacion.create', 'predio_posicion.update']),
+	...comunes(['fichas_beta.read', 'fichas_beta.create', 'fichas_beta.update', 'fichas_beta.export', 'fichas_beta.approve', 'fichas_beta_cierre.create', 'fichas_beta_cierre.approve', 'fichas_beta_recibo.create', 'fichas_beta_formato.read', 'fichas_beta_formato.create', 'pagos_validos_beta.read', 'pagos_validos_beta.update', 'operacion_fotos.create', 'operacion_ubicacion.create', 'predio_posicion.update']),
 	'GET /pagos-dias': { dias: 90, recordado: true, opciones: [60, 90, 120], minimo: 1, maximo: 730 },
 	'GET /fichas-beta/meses': { meses: [{ mes: '2026-12', pagos: 40, entregado_en: null }, { mes: '2026-11', pagos: 38, entregado_en: 'aqui' }] },
 	'GET /fichas-beta/mes': mes,
@@ -69,6 +76,10 @@ export const respuestas = {
 	'GET /fichas-beta/entregas/1': entrega,
 	'GET /fichas-beta/entregas/2': conSolicitud,
 	'GET /fichas-beta/entregas/3': reabierta,
+	'GET /fichas-beta/entregas/1/recibo': recibo,
+	'GET /fichas-beta/entregas/2/recibo': recibo,
+	'GET /fichas-beta/entregas/3/recibo': recibo,
+	'GET /fichas-beta/anteriores/2026-10': antes,
 	'GET /fichas-beta/entregas/3/cambios': CAMBIOS,
 	'GET /fichas-beta/entregas/3/fichas/990013/versiones': VERSIONES,
 }
@@ -106,13 +117,23 @@ export const tomas = [
 	},
 	{
 		nombre: 'fichas-entrega', ruta: '/fichas-beta?vista=entregas&abierta=1', ancho: 1140, listo: { marca: 'fichas-descargar' },
-		recorte: [{ css: '[aria-labelledby="entrega"]' }], arriba: true, alto: 900,
+		recorte: [{ css: '[aria-labelledby="entrega-archivos"]' }], arriba: true, alto: 900,
 		marcas: [{ n: 2, en: { boton: 'Descargar fichas (ZIP)' } }, { n: 3, en: { boton: 'Descargar la relación (Excel)' } }],
 	},
 	{
 		nombre: 'fichas-imprimir', ruta: '/fichas-beta?vista=entregas&abierta=1', ancho: 1140, listo: { marca: 'fichas-imprimir' },
-		recorte: [{ marca: 'fichas-imprimir' }], arriba: true, alto: 900,
-		marcas: [{ n: 3, en: { boton: 'Descargar para imprimir (PDF)' } }, { n: 4, en: { boton: 'Descargar la prueba de impresión (PDF)' } }, { n: 6, en: { boton: 'Descargar la hoja de control (PDF)' } }],
+		recorte: [{ css: '[aria-labelledby="entrega-papel"]' }], arriba: true, alto: 900,
+		marcas: [{ n: 3, en: { boton: 'Descargar la prueba de impresión (PDF)' } }, { n: 4, en: { boton: 'Descargar para imprimir (PDF)' } }, { n: 6, en: { boton: 'Descargar la hoja de control (PDF)' } }],
+	},
+	{
+		nombre: 'fichas-recibo', ruta: '/fichas-beta?vista=entregas&abierta=1', ancho: 1140, listo: { texto: 'Lo que se ha marcado' },
+		recorte: [{ css: '[aria-labelledby="entrega-recibo"]' }], arriba: true, alto: 900,
+		marcas: [{ n: 3, en: { boton: 'Marcar como firmadas' } }, { n: 4, en: { boton: 'Ver cuáles' } }, { n: 5, en: { boton: 'Deshacer' } }],
+	},
+	{
+		nombre: 'fichas-antes', ruta: '/fichas-beta?vista=entregas&antes=2026-10', ancho: 1140, listo: { marca: 'fichas-buscar' },
+		recorte: [{ css: '[aria-labelledby="anterior-lista"]' }], arriba: true, alto: 560,
+		marcas: [{ n: 2, en: { marca: 'fichas-buscar' } }, { n: 3, en: { boton: 'Ver la ficha' } }],
 	},
 	{
 		nombre: 'fichas-solicitud', ruta: '/fichas-beta?vista=entregas&abierta=2', ancho: 1140, listo: { marca: 'fichas-solicitud' },
@@ -126,8 +147,8 @@ export const tomas = [
 	},
 	{
 		nombre: 'fichas-versiones', ruta: '/fichas-beta?vista=entregas&abierta=3', ancho: 1140, listo: { texto: 'Cambió después' },
-		antes: [{ clic: { boton: '990013' } }, { esperar: { texto: 'Versión 1, la vigente' } }],
-		recorte: [{ css: '.MuiDrawer-paper' }], alto: 720, marcas: [{ n: 2, en: { boton: 'Corregir fotos o ubicación' } }, { n: 4, en: { texto: 'Versiones' } }],
+		antes: [{ clic: { boton: '990013' } }, { esperar: { texto: 'La de ahora, del 8 de diciembre de 2026.' } }],
+		recorte: [{ css: '.MuiDrawer-paper' }], alto: 720, marcas: [{ n: 2, en: { boton: 'Corregir fotos o ubicación' } }, { n: 4, en: { texto: 'Cuándo se hizo' } }],
 	},
 	{
 		nombre: 'fichas-impresora', ruta: `${MES}&paso=entregar`, ancho: 1140, listo: { marca: 'fichas-impresora' },

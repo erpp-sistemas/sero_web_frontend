@@ -28,12 +28,14 @@ const SIN_ESCRIBIR = { porcentaje: '', origen: 'escrito', motivo: '', todas: fal
 const CLAVES = PASOS.map(([k]) => k)
 const mismaCuenta = (a, b) => a.dias === b.dias && a.procesos.join() === b.procesos.join()
 
-const Mes = ({ ctx, meses, servicio, procesosServicio, mes: pedido, url, poner, puede, version, onCambio, onEncender, onEntrega }) => {
+const Mes = ({ ctx, meses, onAnterior, servicio, procesosServicio, mes: pedido, url, poner, puede, version, onCambio, onEncender, onEntrega }) => {
 	const base = `${ctx.idPlaza}|${ctx.idServicio}`
 	const lista = meses.data?.meses ?? []
 	const mes = lista.some((m) => m.mes === pedido) ? pedido : mesInicial(lista)
 	const datos = useLectura(mes && `${base}|${mes}|${version}`, () => mesRequest(ctx, mes), { base: `${base}|${mes}`, falla: 'No se pudieron leer las fichas de ese mes.' })
-	const d = datos.error ? null : datos.data // con un error no se dejan a la vista las cifras de antes
+	const [marcas, setMarcas] = useState({}) // lo que se marca en Entregar, sin volver a contar todo el mes
+	const leido = datos.error ? null : datos.data
+	const d = useMemo(() => leido && { ...leido, entregas: leido.entregas.map((e) => ({ ...e, ...marcas[e.id_entrega] })) }, [leido, marcas]) // con un error no se dejan a la vista las cifras de antes
 	const leyendo = Boolean(d) && !datos.actual
 	const [escrito, setEscrito] = useState({ mes: null, ...SIN_ESCRIBIR }) // lo del paso Generar: no se pierde al ir a otro paso
 	const [cambiando, setCambiando] = useState(false)
@@ -84,6 +86,7 @@ const Mes = ({ ctx, meses, servicio, procesosServicio, mes: pedido, url, poner, 
 		const filas = recorrido.length ? recorrido : d.cuentas
 		return <Completar filtros={filtros} cuenta={url.completar} visita={filas.find((x) => x.cuenta === url.completar)?.fecha_gestion} lista={filas} textoVolver={url.ficha ? 'Volver a la ficha' : undefined} onIr={(f) => poner({ completar: f.cuenta })} onVolver={() => (desdeFicha.current ? navigate(-1) : poner({ completar: null }))} onCambio={alCambiar} />
 	}
+	const alMarcarEntrega = (id, m) => setMarcas((x) => ({ ...x, [id]: m }))
 	const irAPaso = (k) => poner({ paso: k, ver: null, pagina: null }, { nuevo: true })
 	const elegirMes = (
 		<TextField select size="small" value={mes} onChange={(e) => poner({ mes: e.target.value, paso: null, ver: null, pagina: null })} sx={{ width: { xs: '100%', sm: 220 } }} SelectProps={{ renderValue: () => 'Cambiar de mes', SelectDisplayProps: { 'aria-label': `Cambiar de mes. Ahora ves ${nombreMes(mes)}` }, MenuProps: { PaperProps: { sx: { maxHeight: 420 } } } }}>
@@ -103,7 +106,7 @@ const Mes = ({ ctx, meses, servicio, procesosServicio, mes: pedido, url, poner, 
 		)
 	}
 	if (!d) return <>{marco(pregunta, null, <Skeleton variant="rounded" height={104} />)}<EsqueletoTabla columnas={6} /></>
-	if (d.entregado_antes) return marco(`Las fichas de ${nombreMes(mes)} ya se entregaron.`)
+	if (d.entregado_antes) return marco(`Las fichas de ${nombreMes(mes)} ya se entregaron.`, null, <Button variant="outlined" onClick={() => onAnterior(mes)}>Ver sus fichas</Button>)
 
 	const todas = todasDelMes(d)
 	const nombres = nombresDe(d.procesos, procesosServicio)
@@ -122,7 +125,7 @@ const Mes = ({ ctx, meses, servicio, procesosServicio, mes: pedido, url, poner, 
 				{marco(pregunta, null, conQue)}
 				<EstadoPantalla icono={DescriptionOutlinedIcon} titulo={d.pagos_cargados.total ? `No hay pagos válidos en ${nombreMes(mes)}` : 'Todavía no hay pagos cargados'}
 					descripcion={d.pagos_cargados.total ? sinPagosValidos(d.pagos_cargados.total, d.dias, d.eleccion.puede) : 'Las fichas salen de los pagos que manda el municipio.'} />
-				<Box sx={{ mt: 2 }}><PasoEntregar ctx={ctx} d={d} poner={poner} puede={puede} onEntrega={onEntrega} /></Box>
+				<Box sx={{ mt: 2 }}><PasoEntregar ctx={ctx} d={d} poner={poner} puede={puede} onEntrega={onEntrega} onMarcas={alMarcarEntrega} /></Box>
 				{dialogo}
 			</>
 		)
@@ -151,7 +154,7 @@ const Mes = ({ ctx, meses, servicio, procesosServicio, mes: pedido, url, poner, 
 				{paso === 'completar' && <PasoCompletar ctx={ctx} d={d} filtros={filtros} url={url} poner={poner} puede={puede} leyendo={leyendo} onRevision={revisarCuenta} onCambio={onCambio} />}
 				{paso === 'revisar' && <PasoRevisar ctx={ctx} d={d} url={url} poner={poner} puede={puede} onVer={verFicha} onRevision={revisarCuenta} />}
 				{paso === 'generar' && <PasoGenerar ctx={ctx} d={d} procesosServicio={procesosServicio} escrito={deEsteMes} onEscribir={escribir} poner={poner} puede={puede} onEncender={onEncender} onCambio={onCambio} onEntrega={onEntrega} />}
-				{paso === 'entregar' && <PasoEntregar ctx={ctx} d={d} poner={poner} puede={puede} onEntrega={onEntrega} />}
+				{paso === 'entregar' && <PasoEntregar ctx={ctx} d={d} poner={poner} puede={puede} onEntrega={onEntrega} onMarcas={alMarcarEntrega} />}
 			</Box>
 			{dialogo}
 			{url.ficha && (
@@ -163,7 +166,7 @@ const Mes = ({ ctx, meses, servicio, procesosServicio, mes: pedido, url, poner, 
 }
 Mes.propTypes = {
 	ctx: PropTypes.object.isRequired, meses: PropTypes.object.isRequired, servicio: PropTypes.string.isRequired, procesosServicio: PropTypes.array.isRequired, mes: PropTypes.string, url: PropTypes.object.isRequired, poner: PropTypes.func.isRequired, puede: PropTypes.func.isRequired,
-	version: PropTypes.number.isRequired, onCambio: PropTypes.func.isRequired, onEncender: PropTypes.func, onEntrega: PropTypes.func.isRequired,
+	version: PropTypes.number.isRequired, onCambio: PropTypes.func.isRequired, onEncender: PropTypes.func, onEntrega: PropTypes.func.isRequired, onAnterior: PropTypes.func.isRequired,
 }
 
 export default Mes

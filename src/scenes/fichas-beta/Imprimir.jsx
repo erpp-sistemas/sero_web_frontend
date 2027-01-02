@@ -36,9 +36,12 @@ const Imprimir = ({ id, mes, partes }) => {
 		bajar(() => pruebaImpresionRequest(id), PRUEBA)
 	}
 	return (
-		<Box data-ayuda="fichas-imprimir" sx={{ mt: 2 }}>
-			<Typography component="h3" sx={{ fontWeight: 600, fontSize: letra.cuerpo }}>Para entregar impreso</Typography>
-			<Typography sx={{ color: colores.texto2, fontSize: letra.apoyo, mb: 1.75 }}>Todas las fichas en un solo PDF, en orden de folio, y la hoja para marcar las entregadas y las firmadas. Imprímelas al 100 % y por un solo lado.</Typography>
+		<Box data-ayuda="fichas-imprimir" sx={{ mt: 0.5 }}>
+			<Box sx={{ display: 'flex', flexWrap: 'wrap', columnGap: 1.5, rowGap: 0.5, alignItems: 'center', mb: 2 }}>
+				<Typography sx={{ color: colores.tinta, flex: '1 1 300px' }}>Primero revisa la impresora. La línea de la hoja debe medir 10 cm.</Typography>
+				<Button variant="outlined" disabled={bajando} onClick={pedirPrueba}>{bajando && cual === 'prueba' ? 'Preparando…' : 'Descargar la prueba de impresión (PDF)'}</Button>
+			</Box>
+			<Typography sx={{ color: colores.texto2, fontSize: letra.apoyo, mb: 1.5 }}>Después imprime las fichas: un solo PDF, en orden de folio, al 100 % y por un solo lado. En la hoja de control se marcan las entregadas y las firmadas.</Typography>
 			<Box sx={{ display: 'flex', flexWrap: 'wrap', gap: 1, alignItems: 'center' }}>
 				{!una && (
 					<TextField select size="small" label="Parte por imprimir" value={p.parte} disabled={bajando} onChange={(e) => setElegida(Number(e.target.value))} sx={{ width: { xs: '100%', sm: 300 } }} SelectProps={{ MenuProps: { PaperProps: { sx: { maxHeight: 360 } } } }}>
@@ -47,10 +50,6 @@ const Imprimir = ({ id, mes, partes }) => {
 				)}
 				<Button variant="outlined" disabled={bajando || !sePuede(p)} onClick={pedirFichas}>{bajando && cual === 'fichas' ? 'Preparando…' : 'Descargar para imprimir (PDF)'}</Button>
 				<Button variant="outlined" disabled={bajando || !sePuede(p)} onClick={() => pedir('control', controlEntregaRequest, 'Hoja de control')}>{bajando && cual === 'control' ? 'Preparando…' : 'Descargar la hoja de control (PDF)'}</Button>
-			</Box>
-			<Box sx={{ display: 'flex', flexWrap: 'wrap', columnGap: 1.5, rowGap: 0.5, alignItems: 'center', mt: 1.5 }}>
-				<Button variant="outlined" disabled={bajando} onClick={pedirPrueba}>{bajando && cual === 'prueba' ? 'Preparando…' : 'Descargar la prueba de impresión (PDF)'}</Button>
-				<Typography sx={{ color: colores.texto2, fontSize: letra.apoyo, flex: '1 1 260px' }}>Imprime primero esta hoja. Dice si la impresora respeta el tamaño.</Typography>
 			</Box>
 			{p.faltan > 0 && sePuede(p) && <Typography sx={{ color: colores.aviso, fontSize: letra.apoyo, mt: 1 }}>{`${una ? 'No incluye' : 'A esta parte le falta'}${una || p.faltan === 1 ? '' : 'n'} ${plural(p.faltan, 'ficha', 'fichas')}: ${p.faltan === 1 ? 'su PDF no salió' : 'sus PDF no salieron'}. La hoja de control dice cuáles.`}</Typography>}
 			{error && <Alert severity="error" sx={{ mt: 1 }}>{error}</Alert>}
